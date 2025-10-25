@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -41,7 +42,10 @@ class RememberAndForgotPassRow extends StatelessWidget {
           ),
         ),
         GestureDetector(
-          onTap: () {},
+          onTap: () {
+            /// navigate to forgot password page
+            Get.toNamed(Routes.forgetPassword);
+          },
           child: Text(
             'Forgot Password?',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(

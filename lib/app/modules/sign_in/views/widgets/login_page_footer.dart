@@ -13,23 +13,25 @@ class LoginPageFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          RichText(text: TextSpan(
-              style: Theme.of(context).textTheme.bodySmall,
-              children: <TextSpan>[
-                TextSpan(
-                    text: 'Don’t have an account?'
-                ),
-                TextSpan(
-                    text: ' Sign Up',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.secondaryColor
-                    ),
-                    recognizer: TapGestureRecognizer()..onTap=(){
-                      /// Navigate to sign up page
-                    }
-                )
-              ]
-          )),
+          Center(
+            child: RichText(text: TextSpan(
+                style: Theme.of(context).textTheme.bodySmall,
+                children: <TextSpan>[
+                  TextSpan(
+                      text: 'Don’t have an account?'
+                  ),
+                  TextSpan(
+                      text: ' Sign Up',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.secondaryColor
+                      ),
+                      recognizer: TapGestureRecognizer()..onTap=(){
+                        /// Navigate to sign up page
+                      }
+                  )
+                ]
+            )),
+          ),
           SizedBox(height: 24.h),
           // RichText(
           //     textAlign: TextAlign.center,

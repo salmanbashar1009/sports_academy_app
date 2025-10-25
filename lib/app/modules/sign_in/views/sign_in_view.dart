@@ -54,7 +54,7 @@ class SignInView extends StatelessWidget {
               /// log with social media bar
               LoginWithSocialMediaBar(),
               SizedBox(height: 16.h),
-              const LoginPageFooter(),
+              LoginPageFooter(),
 
             ],
           ),

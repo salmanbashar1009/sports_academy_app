@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
 
+import '../../../routes/app_pages.dart';
 import '../controllers/sign_up_controller.dart';
 
 class SignUpView extends GetView<SignUpController> {
@@ -35,6 +36,7 @@ class SignUpView extends GetView<SignUpController> {
                 title: "Subscribe",
                 backgroundColor: AppColors.tertiaryColor,
                 textColor: AppColors.textColor,
+                onTap: ()=> Get.offAllNamed(Routes.signIn)
               ),
               SizedBox(height: 32.h,),
               RichText(
