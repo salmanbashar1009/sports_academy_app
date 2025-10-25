@@ -1,6 +1,8 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/sign_up/views/widgets/sign_up_input_fields.dart';
 import 'package:bikelog_strive_app/app/modules/sign_up/views/widgets/signup_page_header.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,8 +17,9 @@ class SignUpView extends GetView<SignUpController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          surfaceTintColor: Colors.transparent,
-          leading: Utils.backButton(context: context)),
+        surfaceTintColor: Colors.transparent,
+        leading: Utils.backButton(context: context),
+      ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
         child: SingleChildScrollView(
@@ -26,9 +29,37 @@ class SignUpView extends GetView<SignUpController> {
               /// sign up page header
               SignupPageHeader(),
               SignUpInputFields(controller: controller),
-              SizedBox(height: 20.h,),
-              SizedBox(height: 56.h,)
+              SizedBox(height: 32.h),
+              Utils.primaryButton(
+                context: context,
+                title: "Subscribe",
+                backgroundColor: AppColors.tertiaryColor,
+                textColor: AppColors.textColor,
+              ),
+              SizedBox(height: 32.h,),
+              RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w500
+                      ),
+                      children: <TextSpan>[
+                        TextSpan(
+                            text: 'By signing up, you agree to the'
+                        ),
+                        TextSpan(
+                            text: ' Terms of Service and privacy policy',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600
+                            ),
+                            recognizer: TapGestureRecognizer()..onTap = (){
+                              /// navigate to terms of service page
+                            }
+                        )
+                      ]
+                  )),
 
+              SizedBox(height: 56.h),
             ],
           ),
         ),

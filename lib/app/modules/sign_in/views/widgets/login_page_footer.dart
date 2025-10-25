@@ -9,49 +9,51 @@ class LoginPageFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        RichText(text: TextSpan(
-            style: Theme.of(context).textTheme.bodySmall,
-            children: <TextSpan>[
-              TextSpan(
-                  text: 'Don’t have an account?'
-              ),
-              TextSpan(
-                  text: ' Sign Up',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.secondaryColor
-                  ),
-                  recognizer: TapGestureRecognizer()..onTap=(){
-                    /// Navigate to sign up page
-                  }
-              )
-            ]
-        )),
-        SizedBox(height: 24.h),
-        RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500
-            ),
-            children: <TextSpan>[
-              TextSpan(
-                  text: 'By signing up, you agree to the'
-              ),
-              TextSpan(
-                  text: ' Terms of Service and privacy policy',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600
-                  ),
-                  recognizer: TapGestureRecognizer()..onTap = (){
-                    /// navigate to terms of service page
-                  }
-              )
-            ]
-        )),
-      ],
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          RichText(text: TextSpan(
+              style: Theme.of(context).textTheme.bodySmall,
+              children: <TextSpan>[
+                TextSpan(
+                    text: 'Don’t have an account?'
+                ),
+                TextSpan(
+                    text: ' Sign Up',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.secondaryColor
+                    ),
+                    recognizer: TapGestureRecognizer()..onTap=(){
+                      /// Navigate to sign up page
+                    }
+                )
+              ]
+          )),
+          SizedBox(height: 24.h),
+          // RichText(
+          //     textAlign: TextAlign.center,
+          //     text: TextSpan(
+          //     style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          //         fontWeight: FontWeight.w500
+          //     ),
+          //     children: <TextSpan>[
+          //       TextSpan(
+          //           text: 'By signing up, you agree to the'
+          //       ),
+          //       TextSpan(
+          //           text: ' Terms of Service and privacy policy',
+          //           style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          //               fontWeight: FontWeight.w600
+          //           ),
+          //           recognizer: TapGestureRecognizer()..onTap = (){
+          //             /// navigate to terms of service page
+          //           }
+          //       )
+          //     ]
+          // )),
+        ],
+      ),
     );
   }
 }

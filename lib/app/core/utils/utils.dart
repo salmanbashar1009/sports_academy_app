@@ -12,6 +12,7 @@ class Utils {
     TextEditingController? controller,
     Widget? suffixIcon,
     bool? obscureText,
+    ValueChanged<String>? onChanged,
   }) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
@@ -33,6 +34,7 @@ class Utils {
             child: TextFormField(
               controller: controller,
               obscureText: obscureText ?? false,
+              onChanged: onChanged,
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -86,12 +88,14 @@ class Utils {
     double? radius,
     Color? backgroundColor,
     Color? borderColor,
+    Color? textColor,
     double? width,
     double? height,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        alignment: Alignment.center,
         width: width ?? double.infinity,
         height: height ?? 48.h,
         // padding: EdgeInsets.symmetric(vertical: 15.h),
@@ -106,7 +110,7 @@ class Utils {
               title ?? ' ',
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(color: AppColors.primaryColor),
+              ).textTheme.titleSmall?.copyWith(color: textColor ?? AppColors.primaryColor),
             ),
       ),
     );
