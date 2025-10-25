@@ -123,6 +123,7 @@ class Utils {
     Color? buttonColor,
   }) {
     return GestureDetector(
+      onTap: onTap ?? () => Navigator.pop(context),
       child: Icon(
         Icons.arrow_back,
         color: buttonColor ?? AppColors.textColor,

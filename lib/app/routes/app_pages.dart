@@ -12,6 +12,8 @@ import '../modules/sign_in/views/sign_in_view.dart';
 import '../modules/sign_up/bindings/sign_up_binding.dart';
 import '../modules/sign_up/views/sign_up_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/verify_account/bindings/verify_account_binding.dart';
+import '../modules/verify_account/views/verify_account_view.dart';
 
 part 'app_routes.dart';
 
@@ -54,6 +56,11 @@ class AppPages {
       name: _Paths.forgetPassword,
       page: () => const ForgetPasswordView(),
       binding: ForgetPasswordBinding(),
+    ),
+    GetPage(
+      name: _Paths.verifyAccount,
+      page: () => const VerifyAccountView(),
+      binding: VerifyAccountBinding(),
     ),
   ];
 }

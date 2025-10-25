@@ -10,6 +10,7 @@ abstract class Routes {
   static const signIn = _Paths.signIn;
   static const signUp = _Paths.signUp;
   static const forgetPassword = _Paths.forgetPassword;
+  static const verifyAccount = _Paths.verifyAccount;
 }
 
 abstract class _Paths {
@@ -21,4 +22,5 @@ abstract class _Paths {
   static const signIn = '/sigin';
   static const signUp = '/sign-up';
   static const forgetPassword = '/forget-password';
+  static const verifyAccount = '/verify-account';
 }

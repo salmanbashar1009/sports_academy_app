@@ -4,4 +4,6 @@ class AppIcons{
   static const String googleIcon = 'assets/icons/google.png';
   static const String facebookIcon = 'assets/icons/facebook.png';
 
+  /// forget password page icons
+ static const String checkEmail = 'assets/icons/checkEmail.png';
 }
