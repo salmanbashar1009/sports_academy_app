@@ -10,7 +10,7 @@ class Utils {
     IconData? icon,
     String? hintText,
     TextEditingController? controller,
-    Icon? suffixIcon,
+    Widget? suffixIcon,
     bool? obscureText,
   }) {
     return Container(
@@ -77,7 +77,7 @@ class Utils {
     );
   }
 
-/// primary button
+  /// primary button
   static Widget primaryButton({
     required BuildContext context,
     VoidCallback? onTap,
@@ -93,7 +93,7 @@ class Utils {
       onTap: onTap,
       child: Container(
         width: width ?? double.infinity,
-        height: height ?? 48.h  ,
+        height: height ?? 48.h,
         // padding: EdgeInsets.symmetric(vertical: 15.h),
         decoration: BoxDecoration(
           color: backgroundColor ?? AppColors.primaryColor,
@@ -109,6 +109,117 @@ class Utils {
               ).textTheme.titleSmall?.copyWith(color: AppColors.primaryColor),
             ),
       ),
+    );
+  }
+
+  /// back button
+  static Widget backButton({
+    required BuildContext context,
+    VoidCallback? onTap,
+    Color? buttonColor,
+  }) {
+    return GestureDetector(
+      child: Icon(
+        Icons.arrow_back,
+        color: buttonColor ?? AppColors.textColor,
+        size: 24.r,
+      ),
+    );
+  }
+
+  /// custom drop down container
+
+static Widget customDropdownContainer({
+    required BuildContext context,
+    required String title,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+    // String hintText = 'Select Role',
+    Color backgroundColor = Colors.white,
+    Color selectedColor = AppColors.secondaryColor,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: AppColors.greyColor,
+          ),
+        ),
+        SizedBox(height: 6.h),
+        Container(
+          height: 46.h,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(
+              color: AppColors.strokeColor,
+              width: 1.w,
+            ),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+                focusColor: AppColors.secondaryColor,
+              dropdownMenuTheme: DropdownMenuThemeData(
+                menuStyle: MenuStyle(
+                  padding: WidgetStateProperty.all(EdgeInsets.zero),
+                  elevation: WidgetStateProperty.all(2),
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                )
+              )
+
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                menuWidth: 150.w,
+                padding: EdgeInsets.symmetric(horizontal: 14.w),
+                dropdownColor: Colors.white,
+                icon: Icon(Icons.keyboard_arrow_down, color: AppColors.greyColor),
+                focusColor: Colors.white,
+                borderRadius: BorderRadius.circular(10.r),
+
+                selectedItemBuilder: (BuildContext context) {
+                  return items.map((String item) {
+                    return Container(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        item,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textColor.withAlpha(125),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
+                  }).toList();
+                },
+                items: items.map((String item) {
+
+                  final bool isSelected = item == value;
+                  return DropdownMenuItem<String>(
+                    value: item,
+                    child: Text(
+                      item,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color:  isSelected ? Colors.white : AppColors.textColor,
+                        fontWeight: FontWeight.w500 ,
+                      ),
+                    ),
+                  );
+                }).toList(),
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

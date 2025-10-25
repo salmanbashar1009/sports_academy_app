@@ -1,12 +1,9 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
-import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
-import 'package:bikelog_strive_app/app/core/utils/utils.dart';
-import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_input_fields.dart';
-import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_page_footer.dart';
-import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_with_social_media_bar.dart';
-import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/remember_and_forgot_pass_row.dart';
-import 'package:flutter/gestures.dart';
+import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/login_input_fields.dart';
+import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/login_page_footer.dart';
+import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/login_page_header.dart';
+import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/login_with_social_media_bar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -28,25 +25,8 @@ class SignInView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                AppImages.colorLogo,
-                fit: BoxFit.contain,
-                width: 97.w,
-                height: 35.h,
-              ),
-              SizedBox(height: 32.h),
-              Text(
-                'Sign in to your \nAccount',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              SizedBox(height: 12.h),
-              Text(
-                'Enter your email and password to access your team.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              SizedBox(height: 24.h),
-
-              SizedBox(height: 16.h),
+              /// login page header
+              const LoginPageHeader(),
 
               ///input fields
               LoginInputFields(controller: controller,),

@@ -1,10 +1,10 @@
-import 'package:bikelog_strive_app/app/modules/Sigin/controllers/sign_in_controller.dart';
-import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/remember_and_forgot_pass_row.dart';
+import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/remember_and_forgot_pass_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
+import '../../controllers/sign_in_controller.dart';
 
 class LoginInputFields extends StatelessWidget {
   const LoginInputFields({

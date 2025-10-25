@@ -50,7 +50,7 @@ class OnboardingFinalPage extends StatelessWidget {
                     title: 'Sing Up',
                     iconPath: AppIcons.loginIcon,
                     onTap: () {
-                      Get.offAllNamed(Routes.home);
+                      Get.offAllNamed(Routes.signUp);
                     },
                   ),
                 ),
