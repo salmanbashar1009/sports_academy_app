@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/verify_account/views/widgets/otp_field.dart';
 import 'package:bikelog_strive_app/app/modules/verify_account/views/widgets/otp_timer.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -64,6 +65,9 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
                     Icon(Icons.arrow_forward, color: AppColors.primaryColor),
                   ],
                 ),
+                onTap: (){
+                  Get.toNamed(Routes.resetPassword);
+                }
               ),
             ),
             SizedBox(height: 20.h),
