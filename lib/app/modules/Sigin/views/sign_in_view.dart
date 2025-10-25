@@ -3,7 +3,10 @@ import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_input_fields.dart';
+import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_page_footer.dart';
 import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/login_with_social_media_bar.dart';
+import 'package:bikelog_strive_app/app/modules/Sigin/views/widgets/remember_and_forgot_pass_row.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -46,62 +49,8 @@ class SignInView extends StatelessWidget {
               SizedBox(height: 16.h),
 
               ///input fields
-              LoginInputFields(),
+              LoginInputFields(controller: controller,),
 
-              /// remember me and forgot password row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Obx(
-                    () => Row(
-                      children: [
-                        Checkbox(
-                          value: controller.rememberMe.value,
-                          onChanged: (value) =>
-                              controller.rememberMe.value = value!,
-                          checkColor: AppColors.primaryColor,
-                          activeColor: AppColors.secondaryColor,
-                          side: BorderSide(
-                            color: AppColors.greyColor,
-                            width: 1.5.r,
-                          ),
-                        ),
-                        Text(
-                          'Remember me',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {},
-                    child: Text(
-                      'Forgot Password?',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.secondaryColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 24.h),
-              DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
-                  ),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Utils.customElevatedButton(
-                  context: context,
-                  title: 'Log in',
-                  onPressed: () {},
-                ),
-              ),
               SizedBox(height: 24.h),
               Row(
                 spacing: 16.w,
@@ -124,21 +73,9 @@ class SignInView extends StatelessWidget {
               SizedBox(height: 16.h),
               /// log with social media bar
               LoginWithSocialMediaBar(),
-              SizedBox(height: 16),
-              Center(
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text("Don't have an account? Sign Up"),
-                ),
-              ),
-              SizedBox(height: 8),
-              Center(
-                child: Text(
-                  'By signing up, you agree to the Terms of Service and privacy policy',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ),
+              SizedBox(height: 16.h),
+              const LoginPageFooter(),
+
             ],
           ),
         ),
@@ -146,5 +83,6 @@ class SignInView extends StatelessWidget {
     );
   }
 }
+
 
 

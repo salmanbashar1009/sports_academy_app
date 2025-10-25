@@ -93,8 +93,8 @@ class Utils {
       onTap: onTap,
       child: Container(
         width: width ?? double.infinity,
-        height: height ,
-        padding: EdgeInsets.symmetric(vertical: 15.h),
+        height: height ?? 48.h  ,
+        // padding: EdgeInsets.symmetric(vertical: 15.h),
         decoration: BoxDecoration(
           color: backgroundColor ?? AppColors.primaryColor,
           borderRadius: BorderRadius.circular(radius ?? 10.r),
