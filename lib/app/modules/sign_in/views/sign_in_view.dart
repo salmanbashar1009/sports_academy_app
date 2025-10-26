@@ -20,11 +20,12 @@ class SignInView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 56.h),
+        padding: EdgeInsets.symmetric(horizontal: 24.w,),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(height: 56.h,),
               /// login page header
               const LoginPageHeader(),
 
@@ -55,6 +56,7 @@ class SignInView extends StatelessWidget {
               LoginWithSocialMediaBar(),
               SizedBox(height: 16.h),
               LoginPageFooter(),
+              SizedBox(height: 16.h),
 
             ],
           ),
