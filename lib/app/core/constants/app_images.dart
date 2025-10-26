@@ -14,6 +14,9 @@ class AppImages {
 
   static const String onboardingFourth = 'assets/images/onboarding/onboardingFourth.png';
 
+  /// team management dashboard screen images
+ static const String striveLadies = 'assets/images/dashboard/strive_ladies.png';
+
 
 
 

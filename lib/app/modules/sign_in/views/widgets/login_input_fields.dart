@@ -1,6 +1,8 @@
 import 'package:bikelog_strive_app/app/modules/sign_in/views/widgets/remember_and_forgot_pass_row.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
@@ -57,7 +59,9 @@ class LoginInputFields extends StatelessWidget {
           child: Utils.customElevatedButton(
             context: context,
             title: 'Log in',
-            onPressed: () {},
+            onPressed: () {
+              Get.offAndToNamed(Routes.teamManagementDashboard);
+            },
           ),
         ),
       ],

@@ -41,7 +41,7 @@ class OnboardingController extends GetxController {
   }
 
   void skipOnboarding() {
-    Get.offAll(Routes.home);
+    Get.toNamed(Routes.onboardingFinalPage);
   }
 
   void onPageChanged(int page) {

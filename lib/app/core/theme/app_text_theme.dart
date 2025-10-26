@@ -8,12 +8,27 @@ class AppTextTheme {
   static TextTheme get light => TextTheme(
     /// heading text
     headlineLarge: GoogleFonts.poppins(
-      fontSize: 30,
+      fontSize: 30.sp,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textColor,
+    ),
+    headlineMedium: GoogleFonts.poppins(
+      fontSize: 26.sp,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textColor,
+    ),
+    headlineSmall: GoogleFonts.poppins(
+      fontSize: 24.sp,
       fontWeight: FontWeight.w600,
       color: AppColors.textColor,
     ),
 
     /// title text
+    titleLarge: GoogleFonts.leagueSpartan(
+      fontSize: 22.sp,
+      fontWeight: FontWeight.w700,
+      color: AppColors.textColor,
+    ),
     titleMedium: GoogleFonts.leagueSpartan(
       fontSize: 20.sp,
       fontWeight: FontWeight.w700,

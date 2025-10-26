@@ -14,6 +14,8 @@ import '../modules/sign_in/views/sign_in_view.dart';
 import '../modules/sign_up/bindings/sign_up_binding.dart';
 import '../modules/sign_up/views/sign_up_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
+import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
 import '../modules/verify_account/bindings/verify_account_binding.dart';
 import '../modules/verify_account/views/verify_account_view.dart';
 
@@ -68,6 +70,11 @@ class AppPages {
       name: _Paths.resetPassword,
       page: () => const ResetPasswordView(),
       binding: ResetPasswordBinding(),
+    ),
+    GetPage(
+      name: _Paths.teamManagementDashboard,
+      page: () => const TeamManagementDashboardView(),
+      binding: TeamManagementDashboardBinding(),
     ),
   ];
 }
