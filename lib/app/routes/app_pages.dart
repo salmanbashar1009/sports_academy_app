@@ -73,7 +73,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.teamManagementDashboard,
-      page: () => const TeamManagementDashboardView(),
+      page: () =>  TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
     ),
   ];

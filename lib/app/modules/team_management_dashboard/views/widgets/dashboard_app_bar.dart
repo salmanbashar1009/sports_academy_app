@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 
-class DashboardAppBar extends StatelessWidget {
+class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DashboardAppBar({super.key});
 
   @override
@@ -115,4 +115,7 @@ class DashboardAppBar extends StatelessWidget {
       // actionsPadding: EdgeInsets.only(right: 8.w),
     );
   }
+  // 👇 Required property to tell Scaffold the app bar height
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

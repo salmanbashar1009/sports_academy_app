@@ -3,21 +3,9 @@ import 'package:get/get.dart';
 class TeamManagementDashboardController extends GetxController {
   //TODO: Implement TeamManagementDashboardController
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
-  }
+  var selectedIndex = 0.obs;
 
-  @override
-  void onReady() {
-    super.onReady();
+  void changeTab(int index) {
+    selectedIndex.value = index;
   }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
 }

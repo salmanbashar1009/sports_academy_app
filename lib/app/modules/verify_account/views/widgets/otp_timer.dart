@@ -17,7 +17,7 @@ class OtpTimer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            "Didn't receive OTP",
+            "Didn't receive OTP?",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.textColor.withAlpha(150)
             ),

@@ -27,12 +27,12 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
           children: [
             SizedBox(height: 16.h),
             Text(
-              'Forget Password',
+              'Verify Account',
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             SizedBox(height: 12.h),
             Text(
-              'Please enter your email address to receive the verification code',
+              'Please enter the 4 digit code that was sent to roy@roy.com ',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             SizedBox(height: 58.h),
