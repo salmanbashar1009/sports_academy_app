@@ -91,6 +91,7 @@ class Utils {
     Color? textColor,
     double? width,
     double? height,
+    double? fontSize,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -110,7 +111,7 @@ class Utils {
               title ?? ' ',
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(color: textColor ?? AppColors.primaryColor),
+              ).textTheme.titleSmall?.copyWith(color: textColor ?? AppColors.primaryColor, fontSize: fontSize ?? 18.sp ),
             ),
       ),
     );

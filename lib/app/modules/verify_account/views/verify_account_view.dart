@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../controllers/verify_account_controller.dart';
 

@@ -6,4 +6,10 @@ class AppIcons{
 
   /// forget password page icons
  static const String checkEmail = 'assets/icons/checkEmail.png';
+
+ /// home icon
+ static const String matchIcon = 'assets/icons/matchIcon.png';
+ static const String personalIcon = 'assets/icons/personalIcon.png';
+ static const String rebelsIcon = 'assets/icons/rebelsIcon.png';
+ static const String trainingIcon = 'assets/icons/trainingIcon.png';
 }

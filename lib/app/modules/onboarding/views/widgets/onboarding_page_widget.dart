@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../data/models/onboarding_model.dart';
+import '../../../../data/models/onboarding/onboarding_model.dart';
 
 class OnboardingPageWidget extends StatelessWidget {
   final OnboardingPage page;

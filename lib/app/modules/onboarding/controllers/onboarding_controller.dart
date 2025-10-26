@@ -2,7 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../data/models/onboarding_model.dart';
+import '../../../data/models/onboarding/onboarding_model.dart';
 import '../../../routes/app_pages.dart';
 
 class OnboardingController extends GetxController {

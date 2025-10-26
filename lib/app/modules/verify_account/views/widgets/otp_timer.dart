@@ -25,7 +25,6 @@ class OtpTimer extends StatelessWidget {
 
           /// timer
           Obx(() {
-            final isActive = controller.countdown.value > 0;
 
             return GestureDetector(
               onTap: controller.resendCode,
@@ -51,4 +50,5 @@ class OtpTimer extends StatelessWidget {
       ),
     );
   }
+
 }
