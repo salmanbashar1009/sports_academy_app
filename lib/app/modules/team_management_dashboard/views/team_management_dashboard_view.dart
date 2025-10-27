@@ -24,20 +24,13 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:  DashboardAppBar(),
-      body: SafeArea(
-        child: Obx(()=>Stack(
-          // fit: StackFit.expand,
-          children: [
-            pages[controller.selectedIndex.value],
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: CustomBottomNavBar(controller: controller),
-            ),
-          ],
-        )),
+      // appBar:  DashboardAppBar(),
+      body: Column(
+        children: [
+          DashboardAppBar(),
+          Expanded(child: Obx(() => pages[controller.selectedIndex.value])),
+          CustomBottomNavBar(controller: controller),
+        ],
       ),
     );
   }
