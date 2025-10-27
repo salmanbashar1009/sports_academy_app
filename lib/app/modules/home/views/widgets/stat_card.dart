@@ -1,51 +1,47 @@
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class StatCard extends StatelessWidget {
-  const StatCard(this.title, this.value, this.icon, {super.key});
-
-  final String title;
-  final String value;
-  final IconData icon;
+class StatCardRow extends StatelessWidget {
+  const StatCardRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin:_getMargin(title),
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        gradient: _getGradientColor(title),
-        borderRadius: BorderRadius.circular(6.r),
-      ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        spacing: 3.w,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(fontSize: 10.sp,color: _getTextColor(title)),
-              ),
-              Text(
-                value,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(fontSize: 16.sp,color: _getValueAndIconColor(title)),
-              ),
-            ],
+          Utils.statCard(
+            context: context,
+            title: 'Total Sessions',
+            value: '5',
+            icon: Icons.calendar_today_outlined,
+            gradient: _getGradientColor('Total Sessions'),
+            textColor: _getTextColor('Total Sessions'),
+            valueAndIconColor: _getValueAndIconColor('Total Sessions'),
+            margin: _getMargin('Total Sessions')
           ),
-          SizedBox(height: 8),
-          Container(
-            width: 24.w,
-              height: 24.h,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(153),
-              ),
-              child: Icon(icon, color: _getValueAndIconColor(title), size: 16.r)),
+          Utils.statCard(
+            title: 'Active Players',
+            value: '15',
+            icon: Icons.people_outline,
+            context: context,
+            gradient: _getGradientColor("Active Players"),
+            textColor: _getTextColor("Active Players"),
+            valueAndIconColor: _getValueAndIconColor("Active Players"),
+            margin: _getMargin('Active Players')
+          ),
+          Utils.statCard(
+            title: 'Avg Attendance',
+            value: '15',
+            icon: Icons.people_outline,
+            context: context,
+            gradient: _getGradientColor('Avg Attendance'),
+            textColor: _getTextColor('Avg Attendance'),
+            valueAndIconColor: _getValueAndIconColor('Avg Attendance'),
+              margin: _getMargin('Avg Attendance')
+          ),
         ],
       ),
     );
@@ -55,28 +51,32 @@ class StatCard extends StatelessWidget {
     switch (title) {
       case 'Total Sessions':
         return LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)]);
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)],
+        );
       case 'Active Players':
         return LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFD4EDDA), Color(0xFFEDF7EF)]);
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFD4EDDA), Color(0xFFEDF7EF)],
+        );
       case 'Avg Attendance':
         return LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFE5D9), Color(0xFFFFF5F0)]);
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFE5D9), Color(0xFFFFF5F0)],
+        );
       default:
         return LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)]);
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)],
+        );
     }
   }
 
-  Color _getTextColor(String title){
+  Color _getTextColor(String title) {
     switch (title) {
       case 'Total Sessions':
         return Color(0xFF79573F).withAlpha(179);
@@ -89,7 +89,7 @@ class StatCard extends StatelessWidget {
     }
   }
 
-  Color _getValueAndIconColor(String title){
+  Color _getValueAndIconColor(String title) {
     switch (title) {
       case 'Total Sessions':
         return Color(0xFF79573F);
@@ -104,12 +104,12 @@ class StatCard extends StatelessWidget {
 
   EdgeInsets _getMargin(String title) {
     switch (title) {
-    case 'Total Sessions':
-      return EdgeInsets.only(left: 6.w);
+      case 'Total Sessions':
+        return EdgeInsets.only(left: 6.w);
       case 'Active Players':
-    return EdgeInsets.zero;
+        return EdgeInsets.zero;
       case 'Avg Attendance':
-    return EdgeInsets.only(right: 6.w);
+        return EdgeInsets.only(right: 6.w);
       default:
         return EdgeInsets.zero;
     }

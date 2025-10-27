@@ -92,6 +92,7 @@ class Utils {
     double? width,
     double? height,
     double? fontSize,
+    LinearGradient? gradient
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -104,14 +105,16 @@ class Utils {
           color: backgroundColor ?? AppColors.primaryColor,
           borderRadius: BorderRadius.circular(radius ?? 10.r),
           border: Border.all(color: borderColor ?? AppColors.strokeColor),
+          gradient: gradient
         ),
         child:
             child ??
             Text(
               title ?? ' ',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: textColor ?? AppColors.primaryColor, fontSize: fontSize ?? 18.sp ),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: textColor ?? AppColors.primaryColor,
+                fontSize: fontSize ?? 18.sp,
+              ),
             ),
       ),
     );
@@ -135,7 +138,7 @@ class Utils {
 
   /// custom drop down container
 
-static Widget customDropdownContainer({
+  static Widget customDropdownContainer({
     required BuildContext context,
     required String title,
     required String? value,
@@ -150,9 +153,9 @@ static Widget customDropdownContainer({
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: AppColors.greyColor,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
         ),
         SizedBox(height: 6.h),
         Container(
@@ -160,14 +163,11 @@ static Widget customDropdownContainer({
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(
-              color: AppColors.strokeColor,
-              width: 1.w,
-            ),
+            border: Border.all(color: AppColors.strokeColor, width: 1.w),
           ),
           child: Theme(
             data: Theme.of(context).copyWith(
-                focusColor: AppColors.secondaryColor,
+              focusColor: AppColors.secondaryColor,
               dropdownMenuTheme: DropdownMenuThemeData(
                 menuStyle: MenuStyle(
                   padding: WidgetStateProperty.all(EdgeInsets.zero),
@@ -177,9 +177,8 @@ static Widget customDropdownContainer({
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                )
-              )
-
+                ),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
@@ -188,7 +187,10 @@ static Widget customDropdownContainer({
                 menuWidth: 150.w,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 dropdownColor: Colors.white,
-                icon: Icon(Icons.keyboard_arrow_down, color: AppColors.greyColor),
+                icon: Icon(
+                  Icons.keyboard_arrow_down,
+                  color: AppColors.greyColor,
+                ),
                 focusColor: Colors.white,
                 borderRadius: BorderRadius.circular(10.r),
 
@@ -207,15 +209,14 @@ static Widget customDropdownContainer({
                   }).toList();
                 },
                 items: items.map((String item) {
-
                   final bool isSelected = item == value;
                   return DropdownMenuItem<String>(
                     value: item,
                     child: Text(
                       item,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color:  isSelected ? Colors.white : AppColors.textColor,
-                        fontWeight: FontWeight.w500 ,
+                        color: isSelected ? Colors.white : AppColors.textColor,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   );
@@ -226,6 +227,57 @@ static Widget customDropdownContainer({
           ),
         ),
       ],
+    );
+  }
+
+  static Widget statCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required BuildContext context,
+    required LinearGradient gradient,
+    EdgeInsets? margin,
+    Color? textColor,
+    Color? valueAndIconColor,
+  }) {
+    return Container(
+      margin:margin,
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontSize: 10.sp,color:textColor),
+              ),
+              Text(
+                value,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontSize: 16.sp,color: valueAndIconColor),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          Container(
+              width: 24.w,
+              height: 24.h,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withAlpha(153),
+              ),
+              child: Icon(icon, color:valueAndIconColor, size: 16.r)),
+        ],
+      ),
     );
   }
 }

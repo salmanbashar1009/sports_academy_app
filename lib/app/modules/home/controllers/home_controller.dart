@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
+import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -12,6 +14,7 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     _loadDummyData();
+    _loadDummyApprovals();
   }
 
   void _loadDummyData() {
@@ -44,10 +47,76 @@ class HomeController extends GetxController {
     ]);
   }
 
+  /// Approval section
+  var approvals = <Approval>[].obs;
+  var pendingCount = 0.obs;
+
+  void _loadDummyApprovals() {
+    approvals.assignAll([
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'Alice Johnson',
+        email: 'alice@example.com',
+        role: 'Player',
+      ),
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'John Doe',
+        email: 'jonh@example.com',
+        role: 'Player',
+      ),
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'Emma Wilson',
+        email: 'emma@example.com',
+        role: 'Player',
+      ),
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'Neymar Jr.',
+        email: 'neymar@example.com',
+        role: 'Player',
+      ),
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'Christiano Ronaldo',
+        email: 'ronaldo@example.com',
+        role: 'Player',
+      ),
+      Approval(
+        imagePath: AppImages.onboardingFourth,
+        name: 'Lionel Messi',
+        email: 'messi@example.com',
+        role: 'Player',
+      ),
+    ]);
+    pendingCount.value = approvals.length;
+  }
+
+  void approveItem(int index) {
+    approvals.removeAt(index);
+    pendingCount.value = approvals.length;
+    Get.snackbar('Success', 'Approval granted',
+        snackPosition: SnackPosition.BOTTOM);
+  }
+
+  void rejectItem(int index) {
+    approvals.removeAt(index);
+    pendingCount.value = approvals.length;
+    Get.snackbar('Success', 'Approval rejected',
+        snackPosition: SnackPosition.BOTTOM);
+  }
+
   /// Position dropdown controller
   final positionController = TextEditingController();
   final RxString selectedPosition = 'All Positions'.obs;
-  final List<String> positions = ['All Positions', 'Forward','Midfielder', 'Defender', 'Goalkeeper'];
+  final List<String> positions = [
+    'All Positions',
+    'Forward',
+    'Midfielder',
+    'Defender',
+    'Goalkeeper',
+  ];
 
   var players = <Player>[
     Player(name: "Emma Wilson", position: "Forward", attendance: 95.0),
@@ -63,16 +132,15 @@ class HomeController extends GetxController {
   }
 
   void editSession(int index) {
-    Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
-
+    Get.snackbar("Edit", "Editing ${sessions[index]} at index $index");
   }
 
   void cancelSession(int index) {
     sessions.removeAt(index);
+    Get.snackbar("Cancel", "Canceling ${sessions[index]} at index $index");
   }
 
   void viewSession(int index) {
-    Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
-
+    Get.snackbar("View", "Viewing ${players[index]} at index $index");
   }
 }

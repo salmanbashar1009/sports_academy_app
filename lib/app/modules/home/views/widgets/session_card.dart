@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../controllers/home_controller.dart';
-import 'get_session_icon.dart';
+import 'session_icon.dart';
 
 class SessionCard extends StatelessWidget {
   const SessionCard({super.key,required this.session,required this.index,required this.controller});
@@ -67,7 +67,7 @@ class SessionCard extends StatelessWidget {
             ],
           ),
           SizedBox(height:20.h),
-          SessionCardButtonRow()
+          SessionCardButtonRow(sessionIndex: index, controller: controller)
         ],
       ),
     );

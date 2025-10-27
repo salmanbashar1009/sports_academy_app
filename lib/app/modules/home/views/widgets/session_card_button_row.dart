@@ -1,10 +1,14 @@
+import 'package:bikelog_strive_app/app/modules/home/controllers/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/utils.dart';
 
 class SessionCardButtonRow extends StatelessWidget {
-  const SessionCardButtonRow({super.key});
+  const SessionCardButtonRow({super.key, required this.controller, required this.sessionIndex});
+
+  final HomeController controller;
+  final int sessionIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,17 @@ class SessionCardButtonRow extends StatelessWidget {
               backgroundColor: color.shade100.withAlpha(100),
               title: button['label'] as String,
               onTap: () {
-                // Handle button press
+               switch(label){
+                 case 'View':
+                   controller.viewSession(sessionIndex);
+                   break;
+                   case 'Cancel':
+                   controller.cancelSession(sessionIndex);
+                   break;
+                 case 'Edit':
+                   controller.editSession(sessionIndex);
+                   break;
+               }
               },
             ),
           ),
