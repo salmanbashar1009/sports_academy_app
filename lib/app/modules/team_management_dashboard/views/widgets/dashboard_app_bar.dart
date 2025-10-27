@@ -13,7 +13,6 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 4,
       shadowColor: Colors.black.withAlpha(30),
       surfaceTintColor: Colors.transparent,
-      // toolbarHeight: 60.h,
       leading: Container(
         height: 40.h,
         width: 40.h,
@@ -35,7 +34,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      toolbarHeight: 60.h,
+      // toolbarHeight: 80.h,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [

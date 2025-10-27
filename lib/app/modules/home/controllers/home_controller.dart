@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/home/player_model.dart';
 import '../../../data/models/home/session_model.dart';
 
 class HomeController extends GetxController {
@@ -42,17 +44,35 @@ class HomeController extends GetxController {
     ]);
   }
 
-  // void editSession(int index) {
-  //   // Implement edit logic here
-  //
-  // }
-  //
-  // void cancelSession(int index) {
-  //   sessions.removeAt(index);
-  // }
-  //
-  // void viewSession(int index) {
-  //   // Implement view logic here
-  //
-  // }
+  /// Position dropdown controller
+  final positionController = TextEditingController();
+  final RxString selectedPosition = 'All Positions'.obs;
+  final List<String> positions = ['All Positions', 'Forward','Midfielder', 'Defender', 'Goalkeeper'];
+
+  var players = <Player>[
+    Player(name: "Emma Wilson", position: "Forward", attendance: 95.0),
+    Player(name: "Emma Wilson", position: "Defender", attendance: 25.0),
+    Player(name: "Emma Wilson", position: "Goalkeeper", attendance: 95.0),
+    Player(name: "Emma Wilson", position: "Defender", attendance: 91.0),
+    Player(name: "Emma Wilson", position: "Midfielder", attendance: 95.0),
+  ].obs;
+
+  void editPlayer(int index) {
+    // Simulate edit action (e.g., navigate to edit screen)
+    Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
+  }
+
+  void editSession(int index) {
+    Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
+
+  }
+
+  void cancelSession(int index) {
+    sessions.removeAt(index);
+  }
+
+  void viewSession(int index) {
+    Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
+
+  }
 }

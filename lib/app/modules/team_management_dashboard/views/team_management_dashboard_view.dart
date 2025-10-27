@@ -24,7 +24,7 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const DashboardAppBar(),
+      appBar:  DashboardAppBar(),
       body: SafeArea(
         child: Obx(()=>Stack(
           // fit: StackFit.expand,
