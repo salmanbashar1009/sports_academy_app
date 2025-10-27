@@ -12,4 +12,11 @@ class AppIcons{
  static const String personalIcon = 'assets/icons/personalIcon.png';
  static const String rebelsIcon = 'assets/icons/rebelsIcon.png';
  static const String trainingIcon = 'assets/icons/trainingIcon.png';
+
+ /// bottom nav bar icons
+ static const String home = 'assets/icons/home.png';
+ static const String calender = 'assets/icons/calender.png';
+ static const String team = 'assets/icons/team.png';
+ static const String stat = 'assets/icons/stat.png';
+ static const String profile = 'assets/icons/profile.png';
 }

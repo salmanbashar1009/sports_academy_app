@@ -53,7 +53,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.signUp,
-      page: () => const SignUpView(),
+      page: () =>  SignUpView(),
       binding: SignUpBinding(),
     ),
     GetPage(

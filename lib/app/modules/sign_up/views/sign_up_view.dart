@@ -12,7 +12,11 @@ import '../../../routes/app_pages.dart';
 import '../controllers/sign_up_controller.dart';
 
 class SignUpView extends GetView<SignUpController> {
-  const SignUpView({super.key});
+   SignUpView({super.key});
+
+  @override
+  final controller = Get.put(SignUpController());
+
 
   @override
   Widget build(BuildContext context) {
