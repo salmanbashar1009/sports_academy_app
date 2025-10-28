@@ -13,6 +13,7 @@ abstract class Routes {
   static const verifyAccount = _Paths.verifyAccount;
   static const resetPassword = _Paths.resetPassword;
   static const teamManagementDashboard = _Paths.teamManagementDashboard;
+  static const addNewSession = _Paths.addNewSession;
 }
 
 abstract class _Paths {
@@ -27,4 +28,5 @@ abstract class _Paths {
   static const verifyAccount = '/verify-account';
   static const resetPassword = '/reset-password';
   static const teamManagementDashboard = '/team-management-dashboard';
+  static const addNewSession = '/add-new-session';
 }

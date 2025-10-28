@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../modules/add_new_session/bindings/add_new_session_binding.dart';
+import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/forget_password/bindings/forget_password_binding.dart';
 import '../modules/forget_password/views/forget_password_view.dart';
 import '../modules/home/bindings/home_binding.dart';
@@ -27,7 +29,7 @@ class AppPages {
   static final routes = [
     GetPage(
       name: _Paths.home,
-      page: () =>  HomeView(),
+      page: () => HomeView(),
       binding: HomeBinding(),
       transition: Transition.rightToLeft,
     ),
@@ -53,7 +55,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.signUp,
-      page: () =>  SignUpView(),
+      page: () => SignUpView(),
       binding: SignUpBinding(),
     ),
     GetPage(
@@ -73,8 +75,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.teamManagementDashboard,
-      page: () =>  TeamManagementDashboardView(),
+      page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
+    ),
+    GetPage(
+      name: _Paths.addNewSession,
+      page: () => const AddNewSessionView(),
+      binding: AddNewSessionBinding(),
     ),
   ];
 }

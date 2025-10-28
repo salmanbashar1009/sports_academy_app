@@ -5,6 +5,7 @@ import 'package:bikelog_strive_app/app/modules/sign_up/views/sign_up_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/dashboard_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
 
@@ -30,6 +31,7 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
           DashboardAppBar(),
           Expanded(child: Obx(() => pages[controller.selectedIndex.value])),
           CustomBottomNavBar(controller: controller),
+          SizedBox(height: 8.h,)
         ],
       ),
     );
