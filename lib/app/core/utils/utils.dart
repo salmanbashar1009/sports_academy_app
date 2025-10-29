@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 
 class Utils {
-  /// custom Text Form Field
+  /// custom Text Form Field with label,icon and divider
   static Widget customTextField({
     required BuildContext context,
     IconData? icon,
@@ -22,6 +22,7 @@ class Utils {
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
         spacing: 12.w,
         children: [
           Icon(icon, color: AppColors.greyColor.withAlpha(225)),
@@ -46,6 +47,46 @@ class Utils {
           ),
         ],
       ),
+    );
+  }
+
+  /// custom Text Form Field with label
+  static Widget customTextFieldWithLabel({
+    required BuildContext context,
+    String? title,
+    String? hintText,
+    TextEditingController? controller,
+    Widget? suffixIcon,
+    bool? obscureText,
+    int? maxLine,
+    ValueChanged<String>? onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title ?? '',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
+        ),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.strokeColor),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: TextFormField(
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.greyColor.withAlpha(225),
+              ),
+            ),
+            maxLines: maxLine ?? 1,
+          ),
+        ),
+      ],
     );
   }
 
@@ -92,7 +133,7 @@ class Utils {
     double? width,
     double? height,
     double? fontSize,
-    LinearGradient? gradient
+    LinearGradient? gradient,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -105,7 +146,7 @@ class Utils {
           color: backgroundColor ?? AppColors.primaryColor,
           borderRadius: BorderRadius.circular(radius ?? 10.r),
           border: Border.all(color: borderColor ?? AppColors.strokeColor),
-          gradient: gradient
+          gradient: gradient,
         ),
         child:
             child ??
@@ -136,9 +177,50 @@ class Utils {
     );
   }
 
+  /// custom app bar with title
+  static Widget buildAppBarTitle({
+    required BuildContext context,
+    String? title,
+    IconData? icon,
+  }) {
+    return AppBar(
+      leading: Utils.backButton(context: context),
+      surfaceTintColor: Colors.transparent,
+      elevation: 4,
+      toolbarHeight: 70.h,
+      shadowColor: Color(0xFF000000).withAlpha(55),
+      title: Row(
+        children: [
+          Container(
+            width: 44.w,
+            height: 44.h,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF2F7FA6).withAlpha(26), Color(0xFF2F7FA6)],
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(color: Color(0xFF1E546E), width: 2.w),
+            ),
+            child: Icon(icon, color: Colors.white, size: 24.r),
+          ),
+          SizedBox(width: 12.w),
+          Text(title ?? ''),
+        ],
+      ),
+      titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+        color: Color(0xFF2F7FA6),
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
   /// custom drop down container
 
   static Widget customDropdownContainer({
+    double? width,
     required BuildContext context,
     required String title,
     required String? value,
@@ -157,7 +239,7 @@ class Utils {
             context,
           ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
         ),
-        SizedBox(height: 6.h),
+
         Container(
           height: 46.h,
           decoration: BoxDecoration(
@@ -184,7 +266,7 @@ class Utils {
               child: DropdownButton<String>(
                 value: value,
                 isExpanded: true,
-                menuWidth: 150.w,
+                menuWidth: width ?? 150.w,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 dropdownColor: Colors.white,
                 icon: Icon(
@@ -241,7 +323,7 @@ class Utils {
     Color? valueAndIconColor,
   }) {
     return Container(
-      margin:margin,
+      margin: margin,
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
         gradient: gradient,
@@ -255,27 +337,30 @@ class Utils {
             children: [
               Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(fontSize: 10.sp,color:textColor),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 10.sp,
+                  color: textColor,
+                ),
               ),
               Text(
                 value,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(fontSize: 16.sp,color: valueAndIconColor),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 16.sp,
+                  color: valueAndIconColor,
+                ),
               ),
             ],
           ),
           SizedBox(height: 8),
           Container(
-              width: 24.w,
-              height: 24.h,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(153),
-              ),
-              child: Icon(icon, color:valueAndIconColor, size: 16.r)),
+            width: 24.w,
+            height: 24.h,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withAlpha(153),
+            ),
+            child: Icon(icon, color: valueAndIconColor, size: 16.r),
+          ),
         ],
       ),
     );

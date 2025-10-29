@@ -3,21 +3,14 @@ import 'package:get/get.dart';
 class AddNewSessionController extends GetxController {
   //TODO: Implement AddNewSessionController
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
-  }
+ var selectedSessionType = 'Training'.obs;
+  final List<String> sessionTypes = [
+    'Training',
+    'Match',
+    'Recovery',
+    'GYM'
+  ];
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
+  var selectedIntensity = 'Selected Intensity (optional)'.obs;
+  final List<String> intensity = ['Selected Intensity (optional)','Light','Medium','Hard'];
 }

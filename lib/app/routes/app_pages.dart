@@ -83,5 +83,6 @@ class AppPages {
       page: () => const AddNewSessionView(),
       binding: AddNewSessionBinding(),
     ),
+
   ];
 }

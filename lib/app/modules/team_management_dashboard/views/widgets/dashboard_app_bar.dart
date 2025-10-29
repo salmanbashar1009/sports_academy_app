@@ -6,7 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../routes/app_pages.dart';
 
-class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
+class DashboardAppBar extends StatelessWidget {
   const DashboardAppBar({super.key});
 
   @override
@@ -15,31 +15,33 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 4,
       shadowColor: Colors.black.withAlpha(30),
       surfaceTintColor: Colors.transparent,
-      leading: Container(
-        height: 40.h,
-        width: 40.h,
-        margin: EdgeInsets.only(left: 8.w),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.primaryColor, width: 2.w),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(25),
-              spreadRadius: 0.5,
-              blurRadius: 3,
-              offset: Offset(1, 2),
-            ),
-          ],
-          image: DecorationImage(
-            image: AssetImage(AppImages.onboardingFourth),
-            fit: BoxFit.fill,
-          ),
-        ),
-      ),
-      // toolbarHeight: 80.h,
+      leadingWidth: 0,
+      toolbarHeight: 70.h,
       title: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
+          Container(
+            height: 40.h,
+            width: 40.h,
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.primaryColor, width: 2.w),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withAlpha(25),
+                  spreadRadius: 0.5,
+                  blurRadius: 3,
+                  offset: Offset(1, 2),
+                ),
+              ],
+              image: DecorationImage(
+                image: AssetImage(AppImages.onboardingFourth),
+                fit: BoxFit.fill,
+              ),
+            ),
+          ),
+          SizedBox(width: 8.w,),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -54,7 +56,6 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           SizedBox(width: 10.w),
-
           GestureDetector(
             onTap: (){
               Get.toNamed(Routes.addNewSession);
@@ -91,7 +92,6 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-
           SizedBox(width: 6.w),
           Flexible(
             child: Container(
@@ -114,14 +114,6 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      centerTitle: false,
-      // actions: [
-      //
-      // ],
-      // actionsPadding: EdgeInsets.only(right: 8.w),
     );
   }
-  // 👇 Required property to tell Scaffold the app bar height
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
