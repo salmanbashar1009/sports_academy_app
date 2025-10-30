@@ -143,6 +143,7 @@ class HomeController extends GetxController {
   }
 
   void viewSession(int index) {
+    Get.toNamed(Routes.sessionDetails);
     Get.snackbar("View", "Viewing ${players[index]} at index $index");
   }
 }

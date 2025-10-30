@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/modules/session_details/bindings/session_details_binding.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/session_details_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -13,6 +15,7 @@ import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
 import '../modules/reset_password/bindings/reset_password_binding.dart';
 import '../modules/reset_password/views/reset_password_view.dart';
+
 import '../modules/sign_in/bindings/sigin_binding.dart';
 import '../modules/sign_in/views/sign_in_view.dart';
 import '../modules/sign_up/bindings/sign_up_binding.dart';
@@ -89,6 +92,11 @@ class AppPages {
       name: _Paths.editSession,
       page: () => const EditSessionView(),
       binding: EditSessionBinding(),
+    ),
+    GetPage(
+      name: _Paths.sessionDetails,
+      page: () =>  SessionDetailsView(),
+      binding: SessionDetailsBinding(),
     ),
   ];
 }
