@@ -14,6 +14,8 @@ abstract class Routes {
   static const resetPassword = _Paths.resetPassword;
   static const teamManagementDashboard = _Paths.teamManagementDashboard;
   static const addNewSession = _Paths.addNewSession;
+  static const sessionForm = _Paths.sessionForm;
+  static const editSession = _Paths.editSession;
 }
 
 abstract class _Paths {
@@ -29,4 +31,6 @@ abstract class _Paths {
   static const resetPassword = '/reset-password';
   static const teamManagementDashboard = '/team-management-dashboard';
   static const addNewSession = '/add-new-session';
+  static const sessionForm = '/session-form';
+  static const editSession = '/edit-session';
 }

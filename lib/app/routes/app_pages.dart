@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
+import '../modules/edit_session/bindings/edit_session_binding.dart';
+import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/forget_password/bindings/forget_password_binding.dart';
 import '../modules/forget_password/views/forget_password_view.dart';
 import '../modules/home/bindings/home_binding.dart';
@@ -83,6 +85,10 @@ class AppPages {
       page: () => const AddNewSessionView(),
       binding: AddNewSessionBinding(),
     ),
-
+    GetPage(
+      name: _Paths.editSession,
+      page: () => const EditSessionView(),
+      binding: EditSessionBinding(),
+    ),
   ];
 }

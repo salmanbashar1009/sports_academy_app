@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../../data/models/home/player_model.dart';
 import '../../../data/models/home/session_model.dart';
+import '../../../routes/app_pages.dart';
 
 class HomeController extends GetxController {
   //TODO: Implement HomeController
@@ -132,6 +133,7 @@ class HomeController extends GetxController {
   }
 
   void editSession(int index) {
+    Get.toNamed(Routes.editSession);
     Get.snackbar("Edit", "Editing ${sessions[index]} at index $index");
   }
 
