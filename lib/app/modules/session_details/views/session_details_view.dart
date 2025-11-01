@@ -1,6 +1,9 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/attendees_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_info_card.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -24,18 +27,21 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
             title: 'Session Details',
             icon: Icons.calendar_today_outlined,
           ),
-          SizedBox(height: 16.h,),
+          SizedBox(height: 16.h),
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding:  EdgeInsets.symmetric(horizontal: 24.w),
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
                 child: Column(
                   spacing: 16.h,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('🤾‍♀️ Passing & Ball Control',style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),),
+                    Text(
+                      '🤾‍♀️ Passing & Ball Control',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     Container(
                       padding: EdgeInsets.all(16.r),
                       decoration: BoxDecoration(
@@ -47,19 +53,32 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                         spacing: 16.h,
                         children: [
                           SessionInfoCard(),
-                          Text('Players Attending',style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500
-                          ),),
+                          Text(
+                            'Players Attending',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
+                          ),
                           AttendeesSection(controller: controller),
-                          SizedBox(height: 50,)
+                          Utils.customTextFieldWithLabel(
+                            context: context,
+                            title: 'Notes/Instruction',
+                            textColor: AppColors.textColor,
+                            maxLine: 4,
+                            hintText: 'No Attachments yet...',
+                            radius: 6.r
+                          ),
+                          MediaSection(),
+                          SessionDetailsButtonRow(),
+                          SizedBox(height: 8.h),
                         ],
                       ),
-                    )
+                    ),
+                    SizedBox(height: 32.h,)
                   ],
                 ),
               ),
             ),
-          )
+          ),
         ],
       ),
     );

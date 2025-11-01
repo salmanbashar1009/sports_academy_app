@@ -37,6 +37,7 @@ class AttendeesSection extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        // spacing: 0,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -81,7 +82,7 @@ class AttendeesSection extends StatelessWidget {
               crossAxisCount: 4,
               crossAxisSpacing: 12.w,
               mainAxisSpacing: 12.h,
-              childAspectRatio: 0.8,
+              childAspectRatio: 0.7,
             ),
             itemCount: controller.attendees.length,
             itemBuilder: (context, index) {
@@ -97,3 +98,5 @@ class AttendeesSection extends StatelessWidget {
     );
   }
 }
+
+

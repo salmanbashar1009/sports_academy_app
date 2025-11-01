@@ -59,6 +59,8 @@ class Utils {
     Widget? suffixIcon,
     bool? obscureText,
     int? maxLine,
+    Color? textColor,
+    double? radius,
     ValueChanged<String>? onChanged,
   }) {
     return Column(
@@ -68,13 +70,13 @@ class Utils {
           title ?? '',
           style: Theme.of(
             context,
-          ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
+          ).textTheme.bodyLarge?.copyWith(color: textColor ?? AppColors.greyColor),
         ),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.strokeColor),
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(radius ?? 10.r),
           ),
           child: TextFormField(
             decoration: InputDecoration(
