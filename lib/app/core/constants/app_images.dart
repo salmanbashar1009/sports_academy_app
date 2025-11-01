@@ -17,6 +17,9 @@ class AppImages {
   /// team management dashboard screen images
  static const String striveLadies = 'assets/images/dashboard/strive_ladies.png';
 
+ /// profile page images
+ static const String bgCircle = 'assets/images/profile/bgCircle.png';
+
 
 
 

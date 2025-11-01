@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/home/views/widgets/home_app_bar.dart';
 import 'package:bikelog_strive_app/app/modules/home/views/widgets/pending_approvals_pending_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/views/widgets/team_roster_section.dart';
@@ -18,6 +19,7 @@ class HomeView extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
+          HomeAppBar(),
           SizedBox(height: 30.h),
 
           /// stat tiles row

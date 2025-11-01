@@ -68,9 +68,9 @@ class Utils {
       children: [
         Text(
           title ?? '',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyLarge?.copyWith(color: textColor ?? AppColors.greyColor),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: textColor ?? AppColors.greyColor,
+          ),
         ),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
@@ -184,36 +184,49 @@ class Utils {
     required BuildContext context,
     String? title,
     IconData? icon,
+    Color? backgroundColor,
+    Color? textColor,
+    String? iconPath,
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
+      backgroundColor: backgroundColor ?? Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 4,
       toolbarHeight: 70.h,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
         children: [
-          Container(
-            width: 44.w,
-            height: 44.h,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF2F7FA6).withAlpha(26), Color(0xFF2F7FA6)],
-              ),
-              shape: BoxShape.circle,
-              border: Border.all(color: Color(0xFF1E546E), width: 2.w),
-            ),
-            child: Icon(icon, color: Colors.white, size: 24.r),
-          ),
-          SizedBox(width: 12.w),
+          iconPath != null
+              ? Image.asset(iconPath, width: 44.w, height: 48.h)
+              : Container(
+                  width: 44.w,
+                  height: 44.h,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFF2F7FA6).withAlpha(26),
+                        Color(0xFF2F7FA6),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 24.r),
+                ),
+
+          Spacer(),
           Text(title ?? ''),
+          Spacer(),
+          Spacer(),
+          Spacer(),
         ],
       ),
       titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-        color: Color(0xFF2F7FA6),
+        color: textColor ?? Color(0xFF2F7FA6),
         fontWeight: FontWeight.w600,
       ),
     );
