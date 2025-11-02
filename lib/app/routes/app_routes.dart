@@ -18,6 +18,7 @@ abstract class Routes {
   static const editSession = _Paths.editSession;
   static const sessionDetails = _Paths.sessionDetails;
   static const profile = _Paths.profile;
+  static const PROFILE_DETAILS = _Paths.PROFILE_DETAILS;
 }
 
 abstract class _Paths {
@@ -37,4 +38,5 @@ abstract class _Paths {
   static const editSession = '/edit-session';
   static const sessionDetails = '/session-page';
   static const profile = '/profile';
+  static const PROFILE_DETAILS = '/profile-details';
 }

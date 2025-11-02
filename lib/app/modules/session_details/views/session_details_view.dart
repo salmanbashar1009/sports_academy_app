@@ -3,7 +3,6 @@ import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/att
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

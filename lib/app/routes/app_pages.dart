@@ -13,6 +13,8 @@ import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
 import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
+import '../modules/profile_details/bindings/profile_details_binding.dart';
+import '../modules/profile_details/views/profile_details_view.dart';
 import '../modules/reset_password/bindings/reset_password_binding.dart';
 import '../modules/reset_password/views/reset_password_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
@@ -101,8 +103,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.profile,
-      page: () =>  ProfileView(),
+      page: () => ProfileView(),
       binding: ProfileBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_DETAILS,
+      page: () => const ProfileDetailsView(),
+      binding: ProfileDetailsBinding(),
     ),
   ];
 }

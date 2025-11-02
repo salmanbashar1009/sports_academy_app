@@ -187,18 +187,19 @@ class Utils {
     Color? backgroundColor,
     Color? textColor,
     String? iconPath,
+    double? elevation
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
       backgroundColor: backgroundColor ?? Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      elevation: 4,
+      elevation: elevation ?? 4,
       toolbarHeight: 70.h,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
         children: [
           iconPath != null
-              ? Image.asset(iconPath, width: 44.w, height: 48.h)
+              ? Image.asset(iconPath, width: 40.w, height: 40.h)
               : Container(
                   width: 44.w,
                   height: 44.h,
