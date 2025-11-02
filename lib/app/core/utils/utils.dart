@@ -79,6 +79,7 @@ class Utils {
             borderRadius: BorderRadius.circular(radius ?? 10.r),
           ),
           child: TextFormField(
+            controller: controller,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -172,7 +173,7 @@ class Utils {
     return GestureDetector(
       onTap: onTap ?? () => Navigator.pop(context),
       child: Icon(
-        Icons.arrow_back,
+        Icons.keyboard_backspace,
         color: buttonColor ?? AppColors.textColor,
         size: 24.r,
       ),
@@ -191,7 +192,7 @@ class Utils {
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
-      backgroundColor: backgroundColor ?? Colors.transparent,
+      backgroundColor: backgroundColor ?? AppColors.primaryColor,
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
       toolbarHeight: 70.h,
@@ -199,7 +200,7 @@ class Utils {
       title: Row(
         children: [
           iconPath != null
-              ? Image.asset(iconPath, width: 40.w, height: 40.h)
+              ? Image.asset(iconPath, width: 40.w,)
               : Container(
                   width: 44.w,
                   height: 44.h,
@@ -226,7 +227,7 @@ class Utils {
           Spacer(),
         ],
       ),
-      titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+      titleTextStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
         color: textColor ?? Color(0xFF2F7FA6),
         fontWeight: FontWeight.w600,
       ),

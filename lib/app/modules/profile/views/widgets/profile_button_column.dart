@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
+import '../../../../routes/app_pages.dart';
 
 class ProfileButtonColumn extends StatelessWidget {
   const ProfileButtonColumn({super.key});
@@ -29,7 +31,7 @@ class ProfileButtonColumn extends StatelessWidget {
               fontSize: 16.sp,
               textColor: AppColors.primaryColor,
               onTap: (){
-                // Get.offAllNamed(Routes.signIn);
+                Get.toNamed(Routes.profileDetails);
               }
           ),
         ),

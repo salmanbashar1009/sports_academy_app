@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_images.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
+import '../../../../routes/app_pages.dart';
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -52,14 +55,19 @@ class ProfileAvatar extends StatelessWidget {
                     ]
                 )
             ),
-            child: Container(
-              width: 30.w,
-              height: 30.h,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primaryColor
+            child: GestureDetector(
+              onTap: (){
+                Get.toNamed(Routes.profileDetails);
+              },
+              child: Container(
+                width: 30.w,
+                height: 30.h,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primaryColor
+                ),
+                child: Icon(Icons.edit_outlined,size: 16.r,color: Color(0xFF6C757D),),
               ),
-              child: Icon(Icons.edit_outlined,size: 16.r,color: Color(0xFF6C757D),),
             ),
           ),
         ),

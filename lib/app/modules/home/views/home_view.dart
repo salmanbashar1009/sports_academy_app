@@ -16,25 +16,31 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          HomeAppBar(),
-          SizedBox(height: 30.h),
+    return Column(
+      children: [
+        HomeAppBar(),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 30.h),
 
-          /// stat tiles row
-         StatCardRow(),
-          SizedBox(height: 30.h),
+                /// stat tiles row
+               StatCardRow(),
+                SizedBox(height: 30.h),
 
-          /// session block
-          UpcomingSessionSection(controller: controller),
-          SizedBox(height: 30.h),
-          TeamRosterSection(controller: controller),
-          SizedBox(height: 30.h),
-          PendingApprovalsPendingSection(),
-          SizedBox(height: 12.h,)
-        ],
-      ),
+                /// session block
+                UpcomingSessionSection(controller: controller),
+                SizedBox(height: 30.h),
+                TeamRosterSection(controller: controller),
+                SizedBox(height: 30.h),
+                PendingApprovalsPendingSection(),
+                SizedBox(height: 12.h,)
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

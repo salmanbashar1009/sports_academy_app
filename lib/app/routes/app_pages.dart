@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
+import '../modules/edit_profile/bindings/edit_profile_binding.dart';
+import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/forget_password/bindings/forget_password_binding.dart';
@@ -60,56 +62,73 @@ class AppPages {
       name: _Paths.signIn,
       page: () => SignInView(),
       binding: SiginBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.signUp,
       page: () => SignUpView(),
       binding: SignUpBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.forgetPassword,
       page: () => const ForgetPasswordView(),
       binding: ForgetPasswordBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.verifyAccount,
       page: () => const VerifyAccountView(),
       binding: VerifyAccountBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.resetPassword,
       page: () => const ResetPasswordView(),
       binding: ResetPasswordBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.addNewSession,
       page: () => const AddNewSessionView(),
       binding: AddNewSessionBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.editSession,
       page: () => const EditSessionView(),
       binding: EditSessionBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.sessionDetails,
       page: () => SessionDetailsView(),
       binding: SessionDetailsBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.profile,
       page: () => ProfileView(),
       binding: ProfileBinding(),
+      transition: Transition.rightToLeft,
     ),
     GetPage(
-      name: _Paths.PROFILE_DETAILS,
+      name: _Paths.profileDetails,
       page: () => const ProfileDetailsView(),
       binding: ProfileDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.editProfile,
+      page: () =>  EditProfileView(),
+      binding: EditProfileBinding(),
+      transition: Transition.rightToLeft,
     ),
   ];
 }

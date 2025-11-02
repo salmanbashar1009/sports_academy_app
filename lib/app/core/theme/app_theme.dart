@@ -10,6 +10,7 @@ class AppTheme {
       primaryColor: AppColors.secondaryColor,
       scaffoldBackgroundColor: AppColors.primaryColor,
       cardColor: AppColors.primaryColor,
+
       fontFamily: GoogleFonts.poppins().fontFamily,
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primaryColor,
@@ -25,8 +26,7 @@ class AppTheme {
         enabledBorder: InputBorder.none,
         errorBorder: InputBorder.none,
         disabledBorder: InputBorder.none,
-
-      )
+      ),
     );
   }
 }

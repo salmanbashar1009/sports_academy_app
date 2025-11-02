@@ -13,4 +13,6 @@ class AppColors {
 
   ///black opacity
   static const Color blackOpacity = Color(0xFF081C26);
+
+
 }

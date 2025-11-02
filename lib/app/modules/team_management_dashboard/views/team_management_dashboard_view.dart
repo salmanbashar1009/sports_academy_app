@@ -27,7 +27,7 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
       // appBar:  DashboardAppBar(),
       body: Stack(
         children: [
-          Expanded(child: Obx(() => pages[controller.selectedIndex.value])),
+          Obx(() => pages[controller.selectedIndex.value]),
           Positioned(
               left: 0,
               right: 0,
