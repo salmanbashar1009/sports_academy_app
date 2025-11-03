@@ -188,6 +188,7 @@ class Utils {
     Color? backgroundColor,
     Color? textColor,
     String? iconPath,
+    Widget? child,
     double? elevation
   }) {
     return AppBar(
@@ -217,7 +218,7 @@ class Utils {
                     shape: BoxShape.circle,
                     border: Border.all(color: Color(0xFF1E546E), width: 2.w),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 24.r),
+                  child: child ?? Icon(icon, color: Colors.white, size: 24.r),
                 ),
 
           Spacer(),

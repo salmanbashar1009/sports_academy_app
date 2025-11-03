@@ -10,6 +10,8 @@ import '../modules/forget_password/bindings/forget_password_binding.dart';
 import '../modules/forget_password/views/forget_password_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
+import '../modules/invite_members/bindings/invite_members_binding.dart';
+import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -126,9 +128,14 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.editProfile,
-      page: () =>  EditProfileView(),
+      page: () => EditProfileView(),
       binding: EditProfileBinding(),
       transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.inviteMembers,
+      page: () => const InviteMembersView(),
+      binding: InviteMembersBinding(),
     ),
   ];
 }

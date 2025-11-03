@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
   const InfoTileColumn({super.key});
@@ -41,41 +42,49 @@ class InfoTileColumn extends StatelessWidget {
           context: context,
           title: 'Privacey Policy',
         ),
-        Container(
-          padding: EdgeInsets.all(12.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: AppColors.greyColor,
+        GestureDetector(
+          onTap: (){
+            showDialog(
+              context: context,
+              builder: (context) => LogOutDialogSheet(),
+            );
+          },
+          child: Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8.r),
+              border: Border.all(
+                color: AppColors.greyColor,
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.logout_outlined,
-                color: Color(0xFFE62644),
-                size: 16.r,
-              ),
-              SizedBox(width: 16.w),
-              Text(
-                'Logout',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyLarge
-                    ?.copyWith(
-                  fontWeight: FontWeight.w600,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.logout_outlined,
                   color: Color(0xFFE62644),
+                  size: 16.r,
                 ),
-              ),
-              Spacer(),
-              GestureDetector(
-                child: Icon(
-                  Icons.arrow_forward_ios_outlined,
-                  size: 14.r,
-                  color: Colors.black.withAlpha(178),
+                SizedBox(width: 16.w),
+                Text(
+                  'Logout',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFE62644),
+                  ),
                 ),
-              ),
-            ],
+                Spacer(),
+                GestureDetector(
+                  child: Icon(
+                    Icons.arrow_forward_ios_outlined,
+                    size: 14.r,
+                    color: Colors.black.withAlpha(178),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

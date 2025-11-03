@@ -1,24 +1,30 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/modules/edit_profile/controllers/edit_profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:intl_phone_number_field/intl_phone_number_field.dart';
 
 class PhoneNumberInputField extends StatelessWidget {
-  const PhoneNumberInputField({super.key});
+   PhoneNumberInputField({super.key});
+  
+  final EditProfileController controller = Get.find<EditProfileController>();
 
   @override
   Widget build(BuildContext context) {
-    return InternationalPhoneNumberInput(
+    return Obx(()=>InternationalPhoneNumberInput(
       height: 42.h,
       formatter: MaskedInputFormatter('### ### ## ##'),
       initCountry: CountryCodeModel(
-        name: "United States",
-        dial_code: "+1",
-        code: "US",
+        name: "Bangladesh",
+        dial_code: controller.initialCountryDialCode.value,
+        code: controller.initialCountryCode.value,
       ),
       betweenPadding: 16.w,
       onInputChanged: (phone) {
-        /// print(phone.completeNumber);
+        controller.initialPhoneNumber.value = phone.number;
+        controller.initialCountryDialCode.value = phone.dial_code;
+        controller.initialCountryCode.value = phone.code;
       },
       dialogConfig: DialogConfig(
         backgroundColor: AppColors.primaryColor,
@@ -28,7 +34,7 @@ class PhoneNumberInputField extends StatelessWidget {
         topBarColor: AppColors.textColor,
         selectedItemColor: AppColors.secondaryColor.withAlpha(28),
         selectedIcon: Padding(
-          padding: const EdgeInsets.only(left: 10),
+          padding: EdgeInsets.only(left: 10.w),
           child: Image.asset(
             "assets/check.png",
             width: 20,
@@ -36,8 +42,8 @@ class PhoneNumberInputField extends StatelessWidget {
           ),
         ),
         textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColors.textColor
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor
         ),
         searchBoxTextStyle:  Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
@@ -49,14 +55,14 @@ class PhoneNumberInputField extends StatelessWidget {
         ),
       ),
       countryConfig: CountryConfig(
-        decoration: BoxDecoration(
-          border: Border.all(width: 1, color: AppColors.strokeColor),
-          borderRadius: BorderRadius.circular(4.r),
-        ),
-        noFlag: false,
-        textStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-          color: Color(0xFF595959)
-        )
+          decoration: BoxDecoration(
+            border: Border.all(width: 1, color: AppColors.strokeColor),
+            borderRadius: BorderRadius.circular(4.r),
+          ),
+          noFlag: false,
+          textStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
+              color: Color(0xFF595959)
+          )
       ),
       validator: (number) {
         if (number.number.isEmpty) {
@@ -73,7 +79,7 @@ class PhoneNumberInputField extends StatelessWidget {
         floatingLabelStyle: null,
         focusNode: null,
         radius:4.r,
-        hintText: "Phone Number",
+        hintText: controller.initialPhoneNumber.value,
         borderWidth: 1,
         backgroundColor: Colors.transparent,
         decoration: null,
@@ -94,6 +100,6 @@ class PhoneNumberInputField extends StatelessWidget {
           color: AppColors.greyColor.withAlpha(178),
         ),
       ),
-    );
+    ));
   }
 }

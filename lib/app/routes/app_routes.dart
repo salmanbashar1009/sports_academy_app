@@ -20,6 +20,7 @@ abstract class Routes {
   static const profile = _Paths.profile;
   static const profileDetails = _Paths.profileDetails;
   static const editProfile = _Paths.editProfile;
+  static const inviteMembers = _Paths.inviteMembers;
 }
 
 abstract class _Paths {
@@ -41,4 +42,5 @@ abstract class _Paths {
   static const profile = '/profile';
   static const profileDetails = '/profile-details';
   static const editProfile = '/edit-profile';
+  static const inviteMembers = '/invite-members';
 }

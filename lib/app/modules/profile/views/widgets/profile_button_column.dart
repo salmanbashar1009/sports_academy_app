@@ -39,11 +39,11 @@ class ProfileButtonColumn extends StatelessWidget {
             context: context,
             backgroundColor:AppColors.tertiaryColor,
             radius: 16.r,
-            title: 'Cancel',
+            title: 'Invite Members',
             textColor: AppColors.textColor,
             fontSize: 16.sp,
             onTap: (){
-              // Get.offAllNamed(Routes.signIn);
+              Get.offAllNamed(Routes.inviteMembers);
             }
         ),
         Utils.primaryButton(

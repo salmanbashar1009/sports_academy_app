@@ -27,45 +27,70 @@ class EditProfileView extends GetView<EditProfileController> {
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(height: 44.h),
-            ProfileAvatar(),
-            SizedBox(height: 10.h),
-            Text(
-              'Change Profile Picture',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-            ),
-            SizedBox(height: 30.h),
-            Utils.customTextFieldWithLabel(
-              context: context,
-              title: 'Name',
-              textColor: Color(0xFF333333),
-              radius: 4.r,
-              controller: controller.nameController,
-            ),
-            SizedBox(height: 12.h),
-            Utils.customTextFieldWithLabel(
-              context: context,
-              title: 'Email',
-              textColor: Color(0xFF333333),
-              radius: 4.r,
-              controller: controller.emailController,
-            ),
-            SizedBox(height: 12.h),
-            PhoneNumberInputField(),
-            SizedBox(height: 12.h),
-            Utils.customTextFieldWithLabel(
-              context: context,
-              title: 'Location',
-              textColor: Color(0xFF333333),
-              radius: 4.r,
-              controller: controller.locationController,
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(height: 44.h),
+              ProfileAvatar(),
+              SizedBox(height: 10.h),
+              Text(
+                'Change Profile Picture',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+              ),
+              SizedBox(height: 30.h),
+              Utils.customTextFieldWithLabel(
+                context: context,
+                title: 'Name',
+                textColor: Color(0xFF333333),
+                radius: 4.r,
+                controller: controller.nameController,
+              ),
+              SizedBox(height: 12.h),
+              Utils.customTextFieldWithLabel(
+                context: context,
+                title: 'Email',
+                textColor: Color(0xFF333333),
+                radius: 4.r,
+                controller: controller.emailController,
+              ),
+              SizedBox(height: 12.h),
+              PhoneNumberInputField(),
+              SizedBox(height: 12.h),
+              Utils.customTextFieldWithLabel(
+                context: context,
+                title: 'Location',
+                textColor: Color(0xFF333333),
+                radius: 4.r,
+                controller: controller.locationController,
+              ),
+              SizedBox(height: 30.h),
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+          
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Utils.primaryButton(
+                    context: context,
+                    backgroundColor:AppColors.secondaryColor,
+                    radius: 16.r,
+                    title: 'Update',
+                    fontSize: 16.sp,
+                    textColor: AppColors.primaryColor,
+                    onTap: (){
+                      // Get.toNamed(Routes.profileDetails);
+                    }
+                ),
+              ),
+              SizedBox(height: 30.h),
+            ],
+          ),
         ),
       ),
     );
