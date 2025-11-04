@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 import 'app_text_theme.dart';
@@ -11,7 +10,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.primaryColor,
       cardColor: AppColors.primaryColor,
 
-      fontFamily: GoogleFonts.poppins().fontFamily,
+      // fontFamily: GoogleFonts.poppins().fontFamily,
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primaryColor,
         elevation: 0,

@@ -1,60 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 
 class AppTextTheme {
   static TextTheme get light => TextTheme(
     /// heading text
-    headlineLarge: GoogleFonts.poppins(
+    headlineLarge: TextStyle(
       fontSize: 30.sp,
       fontWeight: FontWeight.w600,
       color: AppColors.textColor,
     ),
-    headlineMedium: GoogleFonts.poppins(
+    headlineMedium: TextStyle(
       fontSize: 26.sp,
       fontWeight: FontWeight.w600,
       color: AppColors.textColor,
     ),
-    headlineSmall: GoogleFonts.poppins(
+    headlineSmall: TextStyle(
       fontSize: 24.sp,
       fontWeight: FontWeight.w600,
       color: AppColors.textColor,
     ),
 
     /// title text
-    titleLarge: GoogleFonts.leagueSpartan(
+    titleLarge: TextStyle(
       fontSize: 22.sp,
       fontWeight: FontWeight.w700,
       color: AppColors.textColor,
     ),
-    titleMedium: GoogleFonts.leagueSpartan(
+    titleMedium: TextStyle(
       fontSize: 20.sp,
       fontWeight: FontWeight.w700,
       color: AppColors.textColor,
     ),
 
-    titleSmall: GoogleFonts.poppins(
+    titleSmall:TextStyle(
       fontSize: 18.sp,
       fontWeight: FontWeight.w500,
       color: AppColors.textColor,
     ),
 
-    bodyLarge: GoogleFonts.leagueSpartan(
+    bodyLarge: TextStyle(
       fontSize: 16.sp,
       fontWeight: FontWeight.w500,
       color: AppColors.textColor,
     ),
 
-    bodyMedium: GoogleFonts.poppins(
+    bodyMedium: TextStyle(
       fontSize: 14.sp,
       fontWeight: FontWeight.w400,
       color: AppColors.greyColor,
     ),
 
     /// regular body text
-    bodySmall: GoogleFonts.poppins(
+    bodySmall: TextStyle(
       fontSize: 12.sp,
       fontWeight: FontWeight.w400,
       color: AppColors.textColor,
