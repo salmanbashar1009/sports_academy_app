@@ -1,23 +1,15 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
-class TabBarContainer extends StatefulWidget {
-  const TabBarContainer({super.key});
+import '../../controllers/invite_members_controller.dart';
 
-  @override
-  State<TabBarContainer> createState() => _TabBarContainerState();
-}
+class TabBarContainer extends StatelessWidget {
+   TabBarContainer({super.key});
 
-class _TabBarContainerState extends State<TabBarContainer> {
+  final InviteMembersController controller = Get.find<InviteMembersController>();
 
-  int _selectedIndex = 0;
-
-  void _onTabSelected(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,34 +22,42 @@ class _TabBarContainerState extends State<TabBarContainer> {
           ),
         ),
       ),
-      child: Row(
+      child: Obx(()=> Row(
         children: [
           Expanded(
             child: _buildTab(
+              context: context,
               title: 'Invite Admin',
-              index: 0,
-              isSelected: _selectedIndex == 0,
+              isSelected: controller.tabBarSelectedIndex.value == 0,
+              onTap: (){
+                controller.onTabSelected(0);
+              }
             ),
           ),
 
           Expanded(
             child: _buildTab(
+              context: context,
               title: 'Invite Player',
-              index: 1,
-              isSelected: _selectedIndex == 1,
+              isSelected: controller.tabBarSelectedIndex.value == 1,
+              onTap: (){
+                controller.onTabSelected(1);
+              }
             ),
           ),
         ],
-      ),
+      )),
     );
   }
+
   Widget _buildTab({
+    required BuildContext context,
     required String title,
-    required int index,
     required bool isSelected,
+    VoidCallback? onTap,
   }) {
-    return GestureDetector(
-      onTap: () => _onTabSelected(index),
+    return  GestureDetector(
+      onTap: onTap,
       child: Container(
         padding:  EdgeInsets.symmetric(vertical: 8.r),
         decoration: BoxDecoration(
@@ -67,7 +67,6 @@ class _TabBarContainerState extends State<TabBarContainer> {
           title,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-
             fontWeight: FontWeight.w500,
             color: isSelected ? Color(0xFF1E546E) : AppColors.greyColor,
           ),

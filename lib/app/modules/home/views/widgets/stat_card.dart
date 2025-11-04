@@ -14,7 +14,7 @@ class StatCardRow extends StatelessWidget {
         children: [
           Utils.statCard(
             context: context,
-            title: 'Total Sessions',
+            title: 'Training',
             value: '5',
             icon: Icons.calendar_today_outlined,
             gradient: _getGradientColor('Total Sessions'),
@@ -23,7 +23,7 @@ class StatCardRow extends StatelessWidget {
             margin: _getMargin('Total Sessions')
           ),
           Utils.statCard(
-            title: 'Active Players',
+            title: 'Matches',
             value: '15',
             icon: Icons.people_outline,
             context: context,
@@ -33,7 +33,7 @@ class StatCardRow extends StatelessWidget {
             margin: _getMargin('Active Players')
           ),
           Utils.statCard(
-            title: 'Avg Attendance',
+            title: 'Personal',
             value: '15',
             icon: Icons.people_outline,
             context: context,

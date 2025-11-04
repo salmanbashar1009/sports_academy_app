@@ -242,6 +242,7 @@ class Utils {
     required BuildContext context,
     required String title,
     required String? value,
+    double? radius,
     required List<String> items,
     required ValueChanged<String?> onChanged,
     // String hintText = 'Select Role',
@@ -262,7 +263,7 @@ class Utils {
           height: 46.h,
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(radius ?? 10.r),
             border: Border.all(color: AppColors.strokeColor, width: 1.w),
           ),
           child: Theme(
