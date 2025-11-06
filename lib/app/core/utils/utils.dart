@@ -62,6 +62,7 @@ class Utils {
     Color? textColor,
     double? radius,
     ValueChanged<String>? onChanged,
+    bool? readOnly,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,6 +73,7 @@ class Utils {
             color: textColor ?? AppColors.greyColor,
           ),
         ),
+        SizedBox(height: 2.h,),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
           decoration: BoxDecoration(
@@ -80,11 +82,13 @@ class Utils {
           ),
           child: TextFormField(
             controller: controller,
+            readOnly: readOnly ?? false,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(225),
               ),
+              suffixIcon: suffixIcon
             ),
             maxLines: maxLine ?? 1,
           ),

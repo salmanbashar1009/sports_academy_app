@@ -2,12 +2,21 @@ import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
+import '../modules/auth/forget_password/bindings/forget_password_binding.dart';
+import '../modules/auth/forget_password/views/forget_password_view.dart';
+import '../modules/auth/reset_password/bindings/reset_password_binding.dart';
+import '../modules/auth/reset_password/views/reset_password_view.dart';
+import '../modules/auth/sign_in/bindings/sigin_binding.dart';
+import '../modules/auth/sign_in/views/sign_in_view.dart';
+import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
+import '../modules/auth/sign_up/views/sign_up_view.dart';
+
+import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
+import '../modules/auth/verify_account/views/verify_account_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
-import '../modules/forget_password/bindings/forget_password_binding.dart';
-import '../modules/forget_password/views/forget_password_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
@@ -19,19 +28,11 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
-import '../modules/reset_password/bindings/reset_password_binding.dart';
-import '../modules/reset_password/views/reset_password_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
 import '../modules/session_details/views/session_details_view.dart';
-import '../modules/sign_in/bindings/sigin_binding.dart';
-import '../modules/sign_in/views/sign_in_view.dart';
-import '../modules/sign_up/bindings/sign_up_binding.dart';
-import '../modules/sign_up/views/sign_up_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
-import '../modules/verify_account/bindings/verify_account_binding.dart';
-import '../modules/verify_account/views/verify_account_view.dart';
 
 part 'app_routes.dart';
 
@@ -137,5 +138,6 @@ class AppPages {
       page: () => const InviteMembersView(),
       binding: InviteMembersBinding(),
     ),
+
   ];
 }

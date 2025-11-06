@@ -1,5 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/custom_date_time_picker.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/file_picker_conteiner.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/player_selection_container.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,14 +13,9 @@ import '../../../core/utils/utils.dart';
 import '../controllers/session_form_controller.dart';
 
 class SessionFormView extends StatelessWidget {
-   SessionFormView({
-    super.key,
-
-  });
+  SessionFormView({super.key});
 
   final controller = Get.put(SessionFormController());
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -50,83 +47,132 @@ class SessionFormView extends StatelessWidget {
               SizedBox(height: 20.h),
 
               /// location text field & gps picker
-              Row(
-                spacing: 10.w,
-                crossAxisAlignment: CrossAxisAlignment.end,
+              controller.selectedSessionType.value == 'GYM' ? SizedBox.shrink() :
+              Column(
                 children: [
-                  Expanded(
-                    child: Utils.customTextFieldWithLabel(
-                      controller: controller.locationController,
-                      context: context,
-                      title: 'Location',
-                      hintText: 'Enter Location',
+                  Row(
+                    spacing: 10.w,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Utils.customTextFieldWithLabel(
+                          controller: controller.locationController,
+                          context: context,
+                          title: 'Location',
+                          hintText: 'Enter Location',
+                        ),
+                      ),
+                      DottedBorder(
+                        options: RoundedRectDottedBorderOptions(
+                          dashPattern: [2, 2],
+                          strokeWidth: 2,
+                          color: AppColors.strokeColor,
+                          radius: Radius.circular(8.r),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 11.5.h,
+                          ),
+                        ),
+                        child: SizedBox(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                color: Color(0xFF0A0A0A).withAlpha(128),
+                                size: 20.r,
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                'GPS',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Color(0xFF0A0A0A).withAlpha(128),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'No location captured',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10.sp,
+                      color: AppColors.greyColor,
                     ),
                   ),
-                  DottedBorder(
-                    options: RoundedRectDottedBorderOptions(
-                      dashPattern: [2, 2],
-                      strokeWidth: 2,
-                      color: AppColors.strokeColor,
-                      radius: Radius.circular(8.r),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 11.5.h,
-                      ),
-                    ),
-                    child: SizedBox(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                  SizedBox(height: 20.h),
+                ],
+              ),
+
+
+
+              Obx(
+                () => controller.selectedSessionType.value == 'Match'
+                    ? Column(
                         children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            color: Color(0xFF0A0A0A).withAlpha(128),
-                            size: 20,
+                          Utils.customTextFieldWithLabel(
+                            context: context,
+                            title: 'Opponent',
+                            hintText: 'Tiger',
+                            readOnly: true
                           ),
-                          SizedBox(width: 6),
+                          SizedBox(height: 20.h),
+                          Utils.customDropdownContainer(
+                            context: context,
+                            title: "Competition",
+                            value: 'League',
+                            items: ['League', 'Championship', 'Cup'],
+                            width: 160.w,
+                            onChanged: (value) {},
+                          ),
+                        ],
+                      )
+                    : controller.selectedSessionType.value == 'GYM'
+                    ? Column(
+                  spacing: 20.h,
+                  children: [
+                      Utils.customTextFieldWithLabel(
+                        context: context,
+                        title: 'Duration (minutes)',
+                        hintText: 'Enter Duration in minute',
+                        suffixIcon: Icon(Icons.access_time_outlined,color: AppColors.greyColor,size: 16.r,),
+                      ),
+                      Utils.customTextFieldWithLabel(
+                        context: context,
+                        title: 'Tag Players (Tag someone with you)',
+                        hintText: 'Enter...',
+                      ),
+                    PlayerSelectionContainer()
+
+                ],) : Column(
+                        children: [
+                          Utils.customDropdownContainer(
+                            context: context,
+                            title: 'Intensity',
+                            width: MediaQuery.of(context).size.width * 0.8,
+                            value: controller.selectedIntensity.value,
+                            items: controller.intensity,
+                            onChanged: (value) {
+                              controller.selectedIntensity.value = value!;
+                            },
+                          ),
+                          SizedBox(height: 8.h),
                           Text(
-                            'GPS',
-                            style: Theme.of(context).textTheme.bodyMedium
+                            'Intensity applies to Training only. For Matches leave blank.',
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: Color(0xFF0A0A0A).withAlpha(128),
+                                  fontSize: 10.sp,
+                                  color: AppColors.greyColor,
                                 ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                ],
               ),
-              SizedBox(height: 8.h),
-              Text(
-                'No location captured',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 10.sp,
-                  color: AppColors.greyColor,
-                ),
-              ),
-              SizedBox(height: 20.h),
 
-              /// intensity dropdown
-              Obx(
-                () => Utils.customDropdownContainer(
-                  context: context,
-                  title: 'Session Type',
-                  width: MediaQuery.of(context).size.width * 0.8,
-                  value: controller.selectedIntensity.value,
-                  items: controller.intensity,
-                  onChanged: (value) {
-                    controller.selectedIntensity.value = value!;
-                  },
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'Intensity applies to Training only. For Matches leave blank.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 10.sp,
-                  color: AppColors.greyColor,
-                ),
-              ),
               SizedBox(height: 16.h),
               Row(
                 spacing: 10.w,
@@ -154,48 +200,7 @@ class SessionFormView extends StatelessWidget {
                 maxLine: 3,
               ),
               SizedBox(height: 20.h),
-              Text(
-                'Attach photos / video (optional)',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
-              ),
-              Container(
-                alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.strokeColor),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.file_upload_outlined,
-                      color: AppColors.greyColor,
-                      size: 32.r,
-                    ),
-                    TextFormField(
-                      readOnly: true,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText:
-                            'Upload images, documents, or other files',
-                        hintStyle: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: Color(0xFF717182)),
-                      ),
-                    ),
-                    Utils.primaryButton(
-                      context: context,
-                      title: 'Choose Files',
-                      textColor: AppColors.textColor,
-                      width: 106.w,
-                      height: 32.h,
-                      fontSize: 14.sp,
-                    ),
-                  ],
-                ),
-              ),
+              FilePickerContainer(controller: controller),
               SizedBox(height: 20.h),
               Row(
                 spacing: 10.w,
@@ -215,11 +220,10 @@ class SessionFormView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Turn on to auto-post reschedule notice on the noticeboard when saving.',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.greyColor,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 10.sp,
+                        color: AppColors.greyColor,
+                      ),
                     ),
                   ),
                 ],

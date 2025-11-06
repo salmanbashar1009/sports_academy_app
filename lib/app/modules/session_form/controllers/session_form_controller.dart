@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -23,6 +24,21 @@ class SessionFormController extends GetxController {
   var selectedIntensity = 'Selected Intensity (optional)'.obs;
   final List<String> intensity = ['Selected Intensity (optional)','Light','Medium','Hard'];
 
+  /// players selection controller
+  final RxList<String> players = <String>[].obs;
+  final TextEditingController playerSelectionTextController = TextEditingController();
+
+  void addPlayer(String name) {
+    if (name.trim().isNotEmpty && !players.contains(name.trim())) {
+      players.add(name.trim());
+      playerSelectionTextController.clear();
+    }
+  }
+
+  void removePlayer(String name) {
+    players.remove(name);
+  }
+
 
 
   // 🕒 Function to pick date & time
@@ -37,6 +53,8 @@ class SessionFormController extends GetxController {
       lastDate: DateTime(2030),
     );
     if (date == null) return;
+
+    if (!context.mounted) return;
 
     // Pick time
     final time = await showTimePicker(
@@ -64,11 +82,31 @@ class SessionFormController extends GetxController {
     notesController.text = data.notes ?? '';
   }
 
+  /// file picker method
+  Future<void> pickFiles() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: false,
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'mp4', 'mp3', 'pdf', 'docx'],
+    );
+
+    if (result != null) {
+      final files = result.files;
+      for (var file in files) {
+        debugPrint('Picked: ${file.name} (${file.path})');
+      }
+    } else {
+      debugPrint('User canceled');
+    }
+  }
+
+
 
   @override
   void onClose() {
     locationController.dispose();
     notesController.dispose();
+    playerSelectionTextController.dispose();
     super.onClose();
   }
 

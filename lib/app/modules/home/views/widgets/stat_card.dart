@@ -31,7 +31,7 @@ class StatCardRow extends StatelessWidget {
             child: Utils.statCard(
               title: 'Matches',
               value: '75%',
-              icon: Icons.people_outline,
+              icon: Icons.emoji_events,
               context: context,
               gradient: _getGradientColor("Active Players"),
               textColor: _getTextColor("Active Players"),
@@ -117,16 +117,16 @@ class StatCardRow extends StatelessWidget {
     }
   }
 
-  EdgeInsets _getMargin(String title) {
-    switch (title) {
-      case 'Total Sessions':
-        return EdgeInsets.only(left: 6.w);
-      case 'Active Players':
-        return EdgeInsets.zero;
-      case 'Avg Attendance':
-        return EdgeInsets.only(right: 6.w);
-      default:
-        return EdgeInsets.zero;
-    }
-  }
+  // EdgeInsets _getMargin(String title) {
+  //   switch (title) {
+  //     case 'Total Sessions':
+  //       return EdgeInsets.only(left: 6.w);
+  //     case 'Active Players':
+  //       return EdgeInsets.zero;
+  //     case 'Avg Attendance':
+  //       return EdgeInsets.only(right: 6.w);
+  //     default:
+  //       return EdgeInsets.zero;
+  //   }
+  // }
 }

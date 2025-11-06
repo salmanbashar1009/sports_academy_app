@@ -74,4 +74,9 @@ class AddNewSessionController extends SessionFormController {
   }
 
 
+  /// file picker method
+
+
+
+
 }

@@ -15,7 +15,7 @@ class MediaSection extends StatelessWidget {
     final SessionDetailsController controller = Get.put(SessionDetailsController());
 
     return Container(
-      height: 300.h,
+      height: 320.h,
       padding: EdgeInsets.all(8.r),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.r),
@@ -158,25 +158,25 @@ class MediaSection extends StatelessWidget {
     );
   }
 
-  void _addNewMedia(SessionDetailsController controller) {
-    final newItem = MediaItem(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      imageUrl: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?w=400',
-      title: 'New Activity',
-      uploadedAt: DateTime.now(),
-    );
-
-    controller.addMediaItem(newItem);
-
-    Get.snackbar(
-      'Added',
-      'New media item added',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-    );
-  }
+  // void _addNewMedia(SessionDetailsController controller) {
+  //   final newItem = MediaItem(
+  //     id: DateTime.now().millisecondsSinceEpoch.toString(),
+  //     imageUrl: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?w=400',
+  //     title: 'New Activity',
+  //     uploadedAt: DateTime.now(),
+  //   );
+  //
+  //   controller.addMediaItem(newItem);
+  //
+  //   Get.snackbar(
+  //     'Added',
+  //     'New media item added',
+  //     snackPosition: SnackPosition.BOTTOM,
+  //     duration: const Duration(seconds: 2),
+  //     backgroundColor: Colors.green,
+  //     colorText: Colors.white,
+  //   );
+  // }
 }
 
 // Media Item Card Widget
@@ -186,11 +186,11 @@ class MediaItemCard extends StatelessWidget {
   final VoidCallback onLongPress;
 
   const MediaItemCard({
-    Key? key,
+    super.key,
     required this.item,
     required this.onTap,
     required this.onLongPress,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -202,8 +202,8 @@ class MediaItemCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 8,
+              color: Colors.black.withAlpha(28),
+              blurRadius: 8.r,
               offset: const Offset(0, 2),
             ),
           ],

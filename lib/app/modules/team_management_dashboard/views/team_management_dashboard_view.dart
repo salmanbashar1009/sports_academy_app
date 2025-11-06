@@ -1,7 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/home/views/home_view.dart';
 import 'package:bikelog_strive_app/app/modules/onboarding/views/widgets/onboarding_final_page.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
-import 'package:bikelog_strive_app/app/modules/sign_in/views/sign_in_view.dart';
+import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/sign_in_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
