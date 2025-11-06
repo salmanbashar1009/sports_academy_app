@@ -25,7 +25,7 @@ class PendingApprovalsHeader extends StatelessWidget {
           ),
           Spacer(),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
             decoration: BoxDecoration(
               color: Color(0xFFFFEDD4),
               borderRadius: BorderRadius.circular(100.r),
@@ -35,7 +35,7 @@ class PendingApprovalsHeader extends StatelessWidget {
                 '${controller.pendingCount.value} pending',
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+                ).textTheme.bodySmall?.copyWith(fontSize: 10.sp),
               ),
             ),
           ),

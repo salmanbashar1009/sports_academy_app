@@ -7,40 +7,55 @@ class StatCardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
+      padding:  EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
-        spacing: 3.w,
+        spacing: 4.w,
         children: [
-          Utils.statCard(
-            context: context,
-            title: 'Training',
-            value: '5',
-            icon: Icons.calendar_today_outlined,
-            gradient: _getGradientColor('Total Sessions'),
-            textColor: _getTextColor('Total Sessions'),
-            valueAndIconColor: _getValueAndIconColor('Total Sessions'),
-            margin: _getMargin('Total Sessions')
+          Expanded(
+            child: Utils.statCard(
+              context: context,
+              title: 'Training',
+              value: '92%',
+              icon: Icons.calendar_today_outlined,
+              gradient: _getGradientColor('Total Sessions'),
+              textColor: _getTextColor('Total Sessions'),
+              valueAndIconColor: _getValueAndIconColor('Total Sessions'),
+              isViewButtonVisible: true,
+              onTap: () {
+                // Handle view button tap
+              },
+            ),
           ),
-          Utils.statCard(
-            title: 'Matches',
-            value: '15',
-            icon: Icons.people_outline,
-            context: context,
-            gradient: _getGradientColor("Active Players"),
-            textColor: _getTextColor("Active Players"),
-            valueAndIconColor: _getValueAndIconColor("Active Players"),
-            margin: _getMargin('Active Players')
+          Expanded(
+            child: Utils.statCard(
+              title: 'Matches',
+              value: '75%',
+              icon: Icons.people_outline,
+              context: context,
+              gradient: _getGradientColor("Active Players"),
+              textColor: _getTextColor("Active Players"),
+              valueAndIconColor: _getValueAndIconColor("Active Players"),
+              isViewButtonVisible: true,
+              onTap: () {
+                // Handle view button tap
+              },
+            ),
           ),
-          Utils.statCard(
-            title: 'Personal',
-            value: '15',
-            icon: Icons.people_outline,
-            context: context,
-            gradient: _getGradientColor('Avg Attendance'),
-            textColor: _getTextColor('Avg Attendance'),
-            valueAndIconColor: _getValueAndIconColor('Avg Attendance'),
-              margin: _getMargin('Avg Attendance')
+          Expanded(
+            child: Utils.statCard(
+              title: 'Personal',
+              value: '12',
+              icon: Icons.people_outline,
+              context: context,
+              gradient: _getGradientColor('Avg Attendance'),
+              textColor: _getTextColor('Avg Attendance'),
+              valueAndIconColor: _getValueAndIconColor('Avg Attendance'),
+              isViewButtonVisible: true,
+              onTap: () {
+                // Handle view button tap
+              },
+            ),
           ),
         ],
       ),

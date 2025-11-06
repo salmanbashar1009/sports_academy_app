@@ -189,7 +189,7 @@ class Utils {
     Color? textColor,
     String? iconPath,
     Widget? child,
-    double? elevation
+    double? elevation,
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
@@ -201,7 +201,7 @@ class Utils {
       title: Row(
         children: [
           iconPath != null
-              ? Image.asset(iconPath, width: 40.w,)
+              ? Image.asset(iconPath, width: 40.w)
               : Container(
                   width: 44.w,
                   height: 44.h,
@@ -340,6 +340,9 @@ class Utils {
     EdgeInsets? margin,
     Color? textColor,
     Color? valueAndIconColor,
+    VoidCallback? onTap,
+    bool? isViewButtonVisible = false,
+
   }) {
     return Container(
       margin: margin,
@@ -348,38 +351,57 @@ class Utils {
         gradient: gradient,
         borderRadius: BorderRadius.circular(6.r),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Column(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 10.sp,
-                  color: textColor,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10.sp,
+                      color: textColor,
+                    ),
+                  ),
+                  Text(
+                    value,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: valueAndIconColor),
+                  ),
+                ],
               ),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 16.sp,
-                  color: valueAndIconColor,
+             Spacer(),
+              Container(
+                width: 24.w,
+                height: 24.h,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withAlpha(153),
                 ),
+                child: Icon(icon, color: valueAndIconColor, size: 16.r),
               ),
             ],
           ),
-          SizedBox(height: 8),
-          Container(
-            width: 24.w,
-            height: 24.h,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withAlpha(153),
-            ),
-            child: Icon(icon, color: valueAndIconColor, size: 16.r),
-          ),
+          isViewButtonVisible == true
+              ? GestureDetector(
+                  onTap: onTap ?? () {},
+                  child: Text(
+                    'View',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w600,
+                      color: valueAndIconColor
+                    ),
+                  ),
+                )
+              : SizedBox.shrink(),
         ],
       ),
     );

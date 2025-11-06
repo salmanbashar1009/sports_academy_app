@@ -10,7 +10,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.primaryColor,
       cardColor: AppColors.primaryColor,
 
-      // fontFamily: GoogleFonts.poppins().fontFamily,
+      fontFamily: 'Poppins',
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primaryColor,
         elevation: 0,

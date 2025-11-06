@@ -26,7 +26,7 @@ class HomeView extends StatelessWidget {
                 SizedBox(height: 30.h),
 
                 /// stat tiles row
-               StatCardRow(),
+                StatCardRow(),
                 SizedBox(height: 30.h),
 
                 /// session block
@@ -35,7 +35,7 @@ class HomeView extends StatelessWidget {
                 TeamRosterSection(controller: controller),
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
-                SizedBox(height: 12.h,)
+                SizedBox(height: 12.h),
               ],
             ),
           ),
@@ -44,5 +44,3 @@ class HomeView extends StatelessWidget {
     );
   }
 }
-
-
