@@ -194,6 +194,7 @@ class Utils {
     String? iconPath,
     Widget? child,
     double? elevation,
+    String? subTitle
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
@@ -226,7 +227,16 @@ class Utils {
                 ),
 
           Spacer(),
-          Text(title ?? ''),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title ?? ''),
+              subTitle != null  ? Text(subTitle,style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.secondaryColor,
+                fontWeight: FontWeight.w500,
+              ),) : SizedBox.shrink(),
+            ],
+          ),
           Spacer(),
           Spacer(),
           Spacer(),

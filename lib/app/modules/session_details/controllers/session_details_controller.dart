@@ -138,4 +138,8 @@ class SessionDetailsController extends GetxController {
       colorText: Colors.white,
     );
   }
+
+
+  /// Map location controller
+
 }

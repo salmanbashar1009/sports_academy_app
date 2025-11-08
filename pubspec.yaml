@@ -42,6 +42,9 @@ dependencies:
   dotted_border: ^3.1.0
   intl_phone_number_field: ^0.2.1
   file_picker: ^10.3.3
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+  flutter_map_tile_caching: ^10.1.1
 #  flutter_svg: ^2.2.1
 
 
