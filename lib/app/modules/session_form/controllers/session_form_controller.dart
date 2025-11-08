@@ -9,20 +9,52 @@ class SessionFormController extends GetxController {
 
   final form = SessionFormModel().obs;
 
-  final locationController = TextEditingController();
-  final notesController = TextEditingController();
+  final locationController = TextEditingController().obs;
+  final notesController = TextEditingController().obs;
 
-
+ /// session type controller
   var selectedSessionType = 'Training'.obs;
   final List<String> sessionTypes = [
     'Training',
     'Match',
     'Recovery',
-    'GYM'
+  ];
+
+  var strengthSessionType = 'GYM'.obs;
+  final List<String> gymCategories = [
+    'GYM',
+    'Gym – Upper Body',
+    'Gym – Lower Body',
+    'Gym – Full Body',
+    'Yoga',
+    'Stretching',
+    'Running',
+    'Cardio',
+    'Others',
   ];
 
   var selectedIntensity = 'Selected Intensity (optional)'.obs;
   final List<String> intensity = ['Selected Intensity (optional)','Light','Medium','Hard'];
+
+  /// member type controller
+  var selectedMember = 'Coach'.obs;
+  final List<String> members = [
+    'Coach',
+    'Strength & Conditioning coach',
+    'Selector',
+    'Stat',
+    'Kit Manager',
+  ];
+
+  /// competition type controller
+  var selectedCompetition = 'League'.obs;
+  final List<String> competitions = [
+    'League',
+    'Challenge game',
+    'Championship',
+    'Cup',
+  ];
+
 
   /// players selection controller
   final RxList<String> players = <String>[].obs;
@@ -78,8 +110,8 @@ class SessionFormController extends GetxController {
   void loadData(SessionFormModel? data) {
     if (data == null) return;
     form.value = data;
-    locationController.text = data.location ?? '';
-    notesController.text = data.notes ?? '';
+    locationController.value.text = data.location ?? '';
+    notesController.value.text = data.notes ?? '';
   }
 
   /// file picker method
@@ -104,8 +136,8 @@ class SessionFormController extends GetxController {
 
   @override
   void onClose() {
-    locationController.dispose();
-    notesController.dispose();
+    locationController.value.dispose();
+    notesController.value.dispose();
     playerSelectionTextController.dispose();
     super.onClose();
   }

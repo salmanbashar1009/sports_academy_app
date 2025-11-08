@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/utils.dart';
+import '../../controllers/session_form_controller.dart';
+import 'button_row.dart';
+import 'file_picker_conteiner.dart';
+
+class NotesAndAttchMediaSection extends StatelessWidget {
+   NotesAndAttchMediaSection({super.key});
+
+   final controller = Get.find<SessionFormController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(()=>Column(
+      children: [
+        SizedBox(height: 20.h,),
+        Utils.customTextFieldWithLabel(
+          controller: controller.notesController.value,
+          context: context,
+          title: 'Notes / Instructions',
+          hintText: 'Add any additional notes...',
+          maxLine: 3,
+        ),
+        SizedBox(height: 20.h),
+        FilePickerContainer(controller: controller),
+        SizedBox(height: 20.h),
+        Row(
+          spacing: 10.w,
+          children: [
+            Icon(
+              Icons.check_box_outline_blank_rounded,
+              color: AppColors.greyColor,
+              size: 15.r,
+            ),
+            Text(
+              'Reschedule Notice',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: AppColors.greyColor,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                'Turn on to auto-post reschedule notice on the noticeboard when saving.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 10.sp,
+                  color: AppColors.greyColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 32.h),
+        ButtonRow(),
+        SizedBox(height: 32.h),
+      ],
+    ));
+  }
+}
