@@ -61,27 +61,20 @@ class _ExerciseMultiSelectContainerState extends State<ExerciseMultiSelectContai
               decoration: BoxDecoration(
                 color: AppColors.primaryColor, //isSelected ? Colors.white : Colors.white.withOpacity(0.9),
                 borderRadius: BorderRadius.circular(4.r),
-                boxShadow: isSelected
-                    ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  )
-                ]
-                    : null,
+              //   boxShadow: isSelected
+              //       ? [
+              //     BoxShadow(
+              //       color: Colors.black.withOpacity(0.15),
+              //       blurRadius: 6,
+              //       offset: Offset(0, 2),
+              //     )
+              //   ]
+              //       : null,
+              // ),
               ),
               child: Text(
                 exercise,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected
-                      ? Colors.black
-                      : isDimmed
-                      ? Colors.grey.shade500
-                      : Colors.black87,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           );
