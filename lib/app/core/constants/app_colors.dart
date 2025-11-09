@@ -12,6 +12,8 @@ class AppColors {
   static const Color whiteOpacity = Color.fromARGB(128, 228, 227, 227);
   static const Color whiteOpacityBorder = Color.fromARGB(128, 131, 131, 131);
 
+
+
   /// border colors
   static const Color strokeColor = Color(0xFFDCDCDC);
 

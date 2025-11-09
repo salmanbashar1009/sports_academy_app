@@ -80,6 +80,7 @@ flutter:
     - assets/images/dashboard/
     - assets/images/profile/
     - assets/fonts/
+    - assets/images/profile/Playerreq.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

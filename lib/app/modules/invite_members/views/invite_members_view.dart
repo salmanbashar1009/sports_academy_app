@@ -8,6 +8,8 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
+import '../../../routes/app_pages.dart';
+import '../../profile_parts/assign_capabilities/views/bottom_sheet.dart';
 import '../controllers/invite_members_controller.dart';
 
 class InviteMembersView extends GetView<InviteMembersController> {
@@ -51,7 +53,8 @@ class InviteMembersView extends GetView<InviteMembersController> {
                   fontSize: 16.sp,
                   textColor: AppColors.primaryColor,
                   onTap: (){
-                    // Get.toNamed(Routes.profileDetails);
+                    showPermissionsBottomSheet(context);
+                    //Get.to(AssignCapabilitiesView());
                   }
               ),
             ),
