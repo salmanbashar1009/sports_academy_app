@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/bindings/completedmatch_binding.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/views/completedmatch_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -148,9 +150,11 @@ class AppPages {
       binding: InviteMembersBinding(),
     ),
     GetPage(
-      name: _Paths.ASSIGN_CAPABILITIES,
-      page: () => const AssignCapabilitiesView(),
-      binding: AssignCapabilitiesBinding(),
+
+      name: _Paths.COMPLETEDMATCH,
+      page: () => const CompletedmatchView(),
+      binding: CompletedmatchBinding(),
+
     ),
     GetPage(
       name: _Paths.PLAYER_REQUEST,

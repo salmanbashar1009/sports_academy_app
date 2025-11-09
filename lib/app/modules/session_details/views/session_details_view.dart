@@ -51,6 +51,22 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                         children: [
                           // TrainingRecoverySessionInfoCard(),
                           // MatchSessionInfoCard(),
+                          GymSessionInfoCard(),
+                          AttendeesSection(controller: controller),
+                          GymLocationCard(),
+                          ExerciseMultiSelectContainer(),
+                          Utils.customTextFieldWithLabel(
+                            context: context,
+                            title: 'Notes/Instruction',
+                            textColor: AppColors.textColor,
+                            maxLine: 4,
+                            hintText: 'No Attachments yet...',
+                            radius: 6.r,
+                          ),
+                          MediaSection(),
+                          SessionDetailsButtonRow(),
+                          SizedBox(height: 1.h,)
+
                           // GymSessionInfoCard(),
                           // AttendeesSection(controller: controller),
                           // GymLocationCard(),
