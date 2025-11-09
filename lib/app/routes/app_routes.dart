@@ -21,6 +21,12 @@ abstract class Routes {
   static const profileDetails = _Paths.profileDetails;
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
+  static const ASSIGN = _Paths.ASSIGN;
+  static const ASSIGN_CAPABILITIES = _Paths.ASSIGN_CAPABILITIES;
+  static const PLAYER_REQUEST = _Paths.PLAYER_REQUEST;
+  static const ABOUT_US = _Paths.ABOUT_US;
+  static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
+  static const PRIVACY = _Paths.PRIVACY;
 }
 
 abstract class _Paths {
@@ -43,4 +49,10 @@ abstract class _Paths {
   static const profileDetails = '/profile-details';
   static const editProfile = '/edit-profile';
   static const inviteMembers = '/invite-members';
+  static const ASSIGN = '/assign';
+  static const ASSIGN_CAPABILITIES = '/assign-capabilities';
+  static const PLAYER_REQUEST = '/player-request';
+  static const ABOUT_US = '/about-us';
+  static const TERMS_OF_SERVICE = '/terms-of-service';
+  static const PRIVACY = '/privacy';
 }

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../profile_parts/about_us/views/about_us_view.dart';
+import '../../../profile_parts/player_request/views/player_request_view.dart';
+import '../../../profile_parts/privacy/views/privacy_view.dart';
+import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
@@ -9,7 +13,7 @@ class InfoTileColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  Column(
+    return Column(
       children: [
         buildInfoTile(
           context: context,
@@ -21,9 +25,18 @@ class InfoTileColumn extends StatelessWidget {
           title: 'Sport',
           valueText: 'Hurling',
         ),
+        //  Approval navigates to PlayerRequestView()
         buildInfoTile(
           context: context,
           title: 'Approval',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>  PlayerRequestView(),
+              ),
+            );
+          },
         ),
         buildInfoTile(
           context: context,
@@ -36,17 +49,48 @@ class InfoTileColumn extends StatelessWidget {
         ),
         buildInfoTile(
           context: context,
-          title: 'Terms of Service',
+          title: 'Terms Of Service',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>  TermsOfServiceView(),
+              ),
+            );
+          },
         ),
         buildInfoTile(
           context: context,
-          title: 'Privacey Policy',
+          title: 'Privacy Policy',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>  PrivacyView(),
+              ),
+            );
+          },
         ),
+
+        buildInfoTile(
+          context: context,
+          title: 'About us',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>  AboutUsView(),
+              ),
+            );
+          },
+        ),
+
+        // ✅ Logout Button
         GestureDetector(
-          onTap: (){
+          onTap: () {
             showDialog(
               context: context,
-              builder: (context) => LogOutDialogSheet(),
+              builder: (context) => const LogOutDialogSheet(),
             );
           },
           child: Container(
@@ -61,27 +105,22 @@ class InfoTileColumn extends StatelessWidget {
               children: [
                 Icon(
                   Icons.logout_outlined,
-                  color: Color(0xFFE62644),
+                  color: const Color(0xFFE62644),
                   size: 16.r,
                 ),
                 SizedBox(width: 16.w),
                 Text(
                   'Logout',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.copyWith(
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFFE62644),
+                    color: const Color(0xFFE62644),
                   ),
                 ),
-                Spacer(),
-                GestureDetector(
-                  child: Icon(
-                    Icons.arrow_forward_ios_outlined,
-                    size: 14.r,
-                    color: Colors.black.withAlpha(178),
-                  ),
+                const Spacer(),
+                Icon(
+                  Icons.arrow_forward_ios_outlined,
+                  size: 14.r,
+                  color: Colors.black.withAlpha(178),
                 ),
               ],
             ),
@@ -90,43 +129,49 @@ class InfoTileColumn extends StatelessWidget {
       ],
     );
   }
+
+  // ✅ FIXED: Whole tile is now clickable
   Widget buildInfoTile({
     required BuildContext context,
     required String title,
     String? valueText,
     VoidCallback? onTap,
   }) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.greyColor),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          valueText != null
-              ? Text(
-            valueText,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w400),
-          )
-              : GestureDetector(
-            child: Icon(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque, // ensures full tile tap detection
+      child: Container(
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.all(12.r),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(color: AppColors.greyColor),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            valueText != null
+                ? Text(
+              valueText,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w400),
+            )
+                : Icon(
               Icons.arrow_forward_ios_outlined,
               size: 14.r,
               color: Colors.black.withAlpha(178),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
