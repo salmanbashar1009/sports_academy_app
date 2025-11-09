@@ -1,6 +1,8 @@
 // Media Gallery Screen
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/controllers/session_details_controller.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -13,7 +15,9 @@ class MediaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SessionDetailsController controller = Get.put(SessionDetailsController());
+    final SessionDetailsController controller = Get.put(
+      SessionDetailsController(),
+    );
 
     return Container(
       height: 320.h,
@@ -22,12 +26,10 @@ class MediaSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: Color(0xFFFFD6A7).withAlpha(128)),
         gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFD6A6).withAlpha(78),
-              Color(0xFFFFF9F5)
-            ]),
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFD6A6).withAlpha(78), Color(0xFFFFF9F5)],
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(10),
@@ -44,19 +46,16 @@ class MediaSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-               Text(
-                'Media',
-                style: Theme.of(context).textTheme.bodyLarge
-              ),
+              Text('Media', style: Theme.of(context).textTheme.bodyLarge),
               InkWell(
                 onTap: () => controller.shareMedia(),
                 child: Container(
-                  padding:  EdgeInsets.all(10.r),
+                  padding: EdgeInsets.all(10.r),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                   shape: BoxShape.circle
+                    shape: BoxShape.circle,
                   ),
-                  child:  Icon(
+                  child: Icon(
                     Icons.ios_share_outlined,
                     color: Color(0xFF1E546E),
                     size: 20.r,
@@ -65,36 +64,28 @@ class MediaSection extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16.h,),
+          SizedBox(height: 16.h),
 
-          Container(
-            height: 1.h,
-            color: AppColors.primaryColor,
-          ),
+          Container(height: 1.h, color: AppColors.primaryColor),
 
           // Media Grid
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
 
               if (controller.mediaItems.isEmpty) {
                 return const Center(
                   child: Text(
                     'No media items',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                 );
               }
 
               return GridView.builder(
-                gridDelegate: const  SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
@@ -108,10 +99,7 @@ class MediaSection extends StatelessWidget {
                   return MediaItemCard(
                     item: item,
                     onTap: () {
-                      // Get.to(
-                      //       () => MediaDetailScreen(item: item),
-                      //   transition: Transition.zoom,
-                      // );
+                      Get.toNamed(Routes.MATCH_MEDIA);
                     },
                     onLongPress: () {
                       // _showDeleteDialog(context, controller, item.id);

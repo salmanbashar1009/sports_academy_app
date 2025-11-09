@@ -202,8 +202,11 @@ class Utils {
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
       toolbarHeight: 70.h,
+      leadingWidth: 32.w,
+      centerTitle: false,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
