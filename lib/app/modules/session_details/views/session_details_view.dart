@@ -66,7 +66,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                             textColor: AppColors.textColor,
                             maxLine: 4,
                             hintText: 'No Attachments yet...',
-                            radius: 6.r
+                            radius: 6.r,
                           ),
                           MediaSection(),
                           SessionDetailsButtonRow(),
