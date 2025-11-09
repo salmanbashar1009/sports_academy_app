@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/utils/utils.dart';
 import '../../controllers/session_details_controller.dart';
@@ -11,12 +12,13 @@ import 'media_section.dart';
 class TrainingRecoverySessionInfoCard extends StatelessWidget {
    TrainingRecoverySessionInfoCard({super.key});
 
-  final SessionDetailsController controller = SessionDetailsController();
+  final SessionDetailsController controller = Get.find<SessionDetailsController>();
 
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      spacing: 30.h,
       children: [
         Container(
           padding:  EdgeInsets.symmetric(horizontal: 10.w,vertical: 6.h),
