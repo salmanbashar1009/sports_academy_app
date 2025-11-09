@@ -10,7 +10,6 @@ import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
 import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
-
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
@@ -28,6 +27,16 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
+import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
+import '../modules/profile_parts/about_us/views/about_us_view.dart';
+import '../modules/profile_parts/assign_capabilities/bindings/assign_capabilities_binding.dart';
+import '../modules/profile_parts/assign_capabilities/views/assign_capabilities_view.dart';
+import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
+import '../modules/profile_parts/player_request/views/player_request_view.dart';
+import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
+import '../modules/profile_parts/privacy/views/privacy_view.dart';
+import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
+import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
@@ -138,6 +147,30 @@ class AppPages {
       page: () => const InviteMembersView(),
       binding: InviteMembersBinding(),
     ),
-
+    GetPage(
+      name: _Paths.ASSIGN_CAPABILITIES,
+      page: () => const AssignCapabilitiesView(),
+      binding: AssignCapabilitiesBinding(),
+    ),
+    GetPage(
+      name: _Paths.PLAYER_REQUEST,
+      page: () => PlayerRequestView(),
+      binding: PlayerRequestBinding(),
+    ),
+    GetPage(
+      name: _Paths.ABOUT_US,
+      page: () => AboutUsView(),
+      binding: AboutUsBinding(),
+    ),
+    GetPage(
+      name: _Paths.TERMS_OF_SERVICE,
+      page: () => TermsOfServiceView(),
+      binding: TermsOfServiceBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRIVACY,
+      page: () =>  PrivacyView(),
+      binding: PrivacyBinding(),
+    ),
   ];
 }

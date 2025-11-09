@@ -8,6 +8,8 @@ class AppColors {
   static const Color greyColor = Color(0xFF6C7278);
   static const Color lightGreyColor = Color(0xFF101018);
 
+
+
   /// border colors
   static const Color strokeColor = Color(0xFFDCDCDC);
 
