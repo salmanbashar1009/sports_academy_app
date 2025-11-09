@@ -67,12 +67,12 @@ class Utils {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        title != null ? Text(
           title ?? '',
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: textColor ?? AppColors.greyColor,
           ),
-        ),
+        ) : SizedBox.shrink(),
         SizedBox(height: 2.h,),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),

@@ -111,7 +111,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.sessionDetails,
-      page: () => SessionDetailsView(),
+      page: () => const SessionDetailsView(),
       binding: SessionDetailsBinding(),
       transition: Transition.rightToLeft,
     ),

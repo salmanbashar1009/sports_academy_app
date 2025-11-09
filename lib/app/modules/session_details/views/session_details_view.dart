@@ -1,12 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/attendees_section.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/exercise_multi_select_container.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_location_card.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/training_recovery_session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/controllers/session_form_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,9 +9,7 @@ import '../../../core/utils/utils.dart';
 import '../controllers/session_details_controller.dart';
 
 class SessionDetailsView extends GetView<SessionDetailsController> {
-   SessionDetailsView({super.key});
-
-  final SessionFormController sessionFormController = Get.find<SessionFormController>();
+   const SessionDetailsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +28,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Column(
                   spacing: 30.h,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +66,9 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           // MediaSection(),
                           // SessionDetailsButtonRow(),
                           // SizedBox(height: 1.h,)
-                          TrainingRecoverySessionInfoCard()
+                          // TrainingRecoverySessionInfoCard()
+                          // MatchSessionInfoCard(),
+                          GymSessionInfoCard()
                         ],
                       ),
                     ),
