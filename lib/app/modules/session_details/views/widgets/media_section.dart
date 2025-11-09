@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../data/models/session_details/media_item_model.dart';
+import 'mediai_item_card.dart';
 
 class MediaSection extends StatelessWidget {
   const MediaSection({super.key});
@@ -113,7 +114,7 @@ class MediaSection extends StatelessWidget {
                       // );
                     },
                     onLongPress: () {
-                      _showDeleteDialog(context, controller, item.id);
+                      // _showDeleteDialog(context, controller, item.id);
                     },
                   );
                 },
@@ -125,38 +126,38 @@ class MediaSection extends StatelessWidget {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, SessionDetailsController controller, String id) {
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Delete Media'),
-        content: const Text('Are you sure you want to delete this media item?'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              controller.removeMediaItem(id);
-              Get.back();
-              Get.snackbar(
-                'Deleted',
-                'Media item removed',
-                snackPosition: SnackPosition.BOTTOM,
-                duration: const Duration(seconds: 2),
-                backgroundColor: Colors.red,
-                colorText: Colors.white,
-              );
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // void _showDeleteDialog(BuildContext context, SessionDetailsController controller, String id) {
+  //   Get.dialog(
+  //     AlertDialog(
+  //       title: const Text('Delete Media'),
+  //       content: const Text('Are you sure you want to delete this media item?'),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Get.back(),
+  //           child: const Text('Cancel'),
+  //         ),
+  //         TextButton(
+  //           onPressed: () {
+  //             controller.removeMediaItem(id);
+  //             Get.back();
+  //             Get.snackbar(
+  //               'Deleted',
+  //               'Media item removed',
+  //               snackPosition: SnackPosition.BOTTOM,
+  //               duration: const Duration(seconds: 2),
+  //               backgroundColor: Colors.red,
+  //               colorText: Colors.white,
+  //             );
+  //           },
+  //           child: const Text(
+  //             'Delete',
+  //             style: TextStyle(color: Colors.red),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   // void _addNewMedia(SessionDetailsController controller) {
   //   final newItem = MediaItem(
@@ -180,83 +181,3 @@ class MediaSection extends StatelessWidget {
 }
 
 // Media Item Card Widget
-class MediaItemCard extends StatelessWidget {
-  final MediaItem item;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const MediaItemCard({
-    super.key,
-    required this.item,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(28),
-              blurRadius: 8.r,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.network(
-                item.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey.shade300,
-                    child: const Icon(
-                      Icons.image,
-                      size: 50,
-                      color: Colors.grey,
-                    ),
-                  );
-                },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    color: Colors.grey.shade200,
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded /
-                            loadingProgress.expectedTotalBytes!
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withAlpha(78),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
