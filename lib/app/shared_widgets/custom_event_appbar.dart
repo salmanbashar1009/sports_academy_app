@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use, use_super_parameters
-
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -26,9 +26,9 @@ class CustomEventAppbar extends PreferredSize {
     required this.status,
     required this.dateTime,
     required this.location,
-    this.primaryColor = const Color(0xFF0891B2),
-    this.textColor = const Color(0xFF1F2937),
-    this.subtleColor = const Color(0xFF6B7280),
+    this.primaryColor = AppColors.secondaryColor,
+    this.textColor = AppColors.textColor,
+    this.subtleColor = AppColors.greyColor,
   }) : super(
          key: key,
          preferredSize: Size.fromHeight(
@@ -41,17 +41,14 @@ class CustomEventAppbar extends PreferredSize {
            child: Material(
              elevation: 2,
              child: Container(
-               color: Colors.white,
-               padding: const EdgeInsets.symmetric(
-                 horizontal: 16,
-                 vertical: 12,
-               ),
+               color: AppColors.primaryColor,
+               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                child: Row(
                  crossAxisAlignment: CrossAxisAlignment.start,
                  children: [
                    GestureDetector(
                      onTap: onBackPressed,
-                     child: Icon(Icons.arrow_back, color: textColor, size: 24),
+                     child: Icon(Icons.arrow_back, color: AppColors.textColor, size: 24),
                    ),
                    const SizedBox(width: 12),
                    Expanded(
@@ -60,18 +57,14 @@ class CustomEventAppbar extends PreferredSize {
                        children: [
                          Row(
                            children: [
-                             Icon(
-                               Icons.sports_soccer,
-                               size: 20,
-                               color: primaryColor,
-                             ),
+                             Icon(Icons.sports_soccer, size: 20, color: AppColors.secondaryColor),
                              const SizedBox(width: 8),
                              Text(
                                '${showCheckmark ? '' : ''}$title',
                                style: TextStyle(
                                  fontSize: 22,
                                  fontWeight: FontWeight.w600,
-                                 color: textColor,
+                                 color: AppColors.textColor,
                                ),
                              ),
                            ],
@@ -79,31 +72,16 @@ class CustomEventAppbar extends PreferredSize {
                          const SizedBox(height: 8),
                          Row(
                            children: [
-                             Text(
-                               category,
-                               style: TextStyle(
-                                 fontSize: 14,
-                                 color: subtleColor,
-                               ),
-                             ),
+                             Text(category, style: TextStyle(fontSize: 14, color: AppColors.greyColor)),
                              const SizedBox(width: 8),
-                             Text('•', style: TextStyle(color: subtleColor)),
+                             Text('•', style: TextStyle(color: AppColors.greyColor)),
                              const SizedBox(width: 8),
-                             Text(
-                               matchType,
-                               style: TextStyle(
-                                 fontSize: 14,
-                                 color: subtleColor,
-                               ),
-                             ),
+                             Text(matchType, style: TextStyle(fontSize: 14, color: AppColors.greyColor)),
                              const SizedBox(width: 12),
                              Container(
-                               padding: const EdgeInsets.symmetric(
-                                 horizontal: 8,
-                                 vertical: 4,
-                               ),
+                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                decoration: BoxDecoration(
-                                 color: primaryColor.withOpacity(0.15),
+                                 color: AppColors.secondaryColor.withOpacity(0.15),
                                  borderRadius: BorderRadius.circular(12),
                                ),
                                child: Text(
@@ -111,7 +89,7 @@ class CustomEventAppbar extends PreferredSize {
                                  style: TextStyle(
                                    fontSize: 12,
                                    fontWeight: FontWeight.w500,
-                                   color: primaryColor,
+                                   color: AppColors.secondaryColor,
                                  ),
                                ),
                              ),
@@ -120,34 +98,23 @@ class CustomEventAppbar extends PreferredSize {
                          const SizedBox(height: 12),
                          Row(
                            children: [
-                             Icon(
-                               Icons.calendar_today,
-                               size: 16,
-                               color: subtleColor,
-                             ),
+                             Icon(Icons.calendar_today, size: 16, color: AppColors.greyColor),
                              const SizedBox(width: 8),
                              Text(
                                _formatDateTime(dateTime),
-                               style: TextStyle(fontSize: 14, color: textColor),
+                               style: TextStyle(fontSize: 14, color: AppColors.textColor),
                              ),
                            ],
                          ),
                          const SizedBox(height: 8),
                          Row(
                            children: [
-                             Icon(
-                               Icons.location_on,
-                               size: 16,
-                               color: subtleColor,
-                             ),
+                             Icon(Icons.location_on, size: 16, color: AppColors.greyColor),
                              const SizedBox(width: 8),
                              Expanded(
                                child: Text(
                                  location,
-                                 style: TextStyle(
-                                   fontSize: 14,
-                                   color: textColor,
-                                 ),
+                                 style: TextStyle(fontSize: 14, color: AppColors.textColor),
                                ),
                              ),
                            ],
