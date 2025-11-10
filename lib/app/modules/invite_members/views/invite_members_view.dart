@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
-import '../../../routes/app_pages.dart';
 import '../../profile_parts/assign_capabilities/views/bottom_sheet.dart';
 import '../controllers/invite_members_controller.dart';
 

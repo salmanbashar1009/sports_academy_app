@@ -1,5 +1,10 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/attendees_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/exercise_multi_select_container.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_location_card.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_session_info_card.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -84,7 +89,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           // SizedBox(height: 1.h,)
                           // TrainingRecoverySessionInfoCard()
                           // MatchSessionInfoCard(),
-                          GymSessionInfoCard()
+                          // GymSessionInfoCard()
                         ],
                       ),
                     ),
