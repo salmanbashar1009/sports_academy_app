@@ -13,7 +13,7 @@ class MatchTabSlider extends GetView<UpcomingmatchController> {
     return Obx(() {
       return Container(
         padding: const EdgeInsets.all(4.0),
-        margin: const EdgeInsets.symmetric(horizontal: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
           color: AppColors.whiteOpacity.withOpacity(0.5),
           borderRadius: BorderRadius.circular(30.0),

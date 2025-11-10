@@ -12,8 +12,6 @@ class AppColors {
   static const Color whiteOpacity = Color.fromARGB(128, 228, 227, 227);
   static const Color whiteOpacityBorder = Color.fromARGB(128, 131, 131, 131);
 
-
-
   /// border colors
   static const Color strokeColor = Color(0xFFDCDCDC);
 
@@ -40,4 +38,23 @@ class AppColors {
   static const Color statWinRateBg = Color(0xFFE3F2FD);
   static const Color statWinRateIcon = Color(0xFF64B5F6);
   static const Color statWinRateText = Color(0xFF0D47A1);
+
+  // Completed Match Card Colors
+  static const Color completedMatchCardBg = Color(0xFFFFFFFF);
+  static const Color completedMatchIconBg = Color(0xFFFFF8E1);
+  static const Color completedMatchIcon = Color(0xFFA52A2A);
+  static const Color completedMatchTitle = Color(0xFF222222);
+  static const Color completedMatchStatusBg = Color(0xFFD9EDF8);
+  static const Color completedMatchStatusText = Color(0xFF2B4B62);
+
+  static const Color completedMatchEditButtonBg = Color(0xFFFBF1C9);
+  static const Color completedMatchEditButtonBorder = Color(0xFFD1D5DB);
+  static const Color completedMatchEditButtonText = Color(0xFF222222);
+
+  static const Color completedMatchViewButtonBg = Color(0xFFEAF9EC);
+  static const Color completedMatchViewButtonBorder = Color(0xFFA5D6A7);
+  static const Color completedMatchViewButtonText = Color(0xFF2E7D32);
+
+  static const Color completedMatchInfoIcon = Color(0xFF6C7278);
+  static const Color completedMatchInfoText = Color(0xFF4A4A4A);
 }

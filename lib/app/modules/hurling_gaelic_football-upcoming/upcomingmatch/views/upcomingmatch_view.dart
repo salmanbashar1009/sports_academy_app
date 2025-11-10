@@ -1,10 +1,10 @@
 // ignore_for_file: avoid_print, deprecated_member_use
-
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/custom_header_appbar1.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/custom_match_dialog.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/custome_stat_card.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/match_tab_slider.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/widgets/custom_header_appbar1.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/widgets/custom_match_dialog.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/widgets/custome_stat_card.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/widgets/match_tab_slider.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/widgets/upcoming_match_content.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,119 +28,128 @@ class UpcomingmatchView extends GetView<UpcomingmatchController> {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0),
         child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: SizedBox(
-                  height: 270, // height can be adjusted based on design
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 1.4, // width/height ratio of cards
-                    children: [
-                      CustomeStatCard(
-                        title: 'Upcoming',
-                        value: '3',
-                        icon: Icons.calendar_today_outlined,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.statUpcomingBg,
-                            AppColors.statUpcomingBg.withOpacity(0.5),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: SizedBox(
+                    height: 270, // height can be adjusted based on design
+                    child: GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 1.4, // width/height ratio of cards
+                      children: [
+                        CustomeStatCard(
+                          title: 'Upcoming',
+                          value: '3',
+                          icon: Icons.calendar_today_outlined,
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.statUpcomingBg,
+                              AppColors.statUpcomingBg.withOpacity(0.5),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          iconColor: AppColors.statUpcomingIcon,
+                          textColor: AppColors.statUpcomingText,
                         ),
-                        iconColor: AppColors.statUpcomingIcon,
-                        textColor: AppColors.statUpcomingText,
-                      ),
-                      CustomeStatCard(
-                        title: 'Wins',
-                        value: '1',
-                        icon: Icons.emoji_events_outlined,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.statWinsBg,
-                            AppColors.statWinsBg.withOpacity(0.5),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                        CustomeStatCard(
+                          title: 'Wins',
+                          value: '1',
+                          icon: Icons.emoji_events_outlined,
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.statWinsBg,
+                              AppColors.statWinsBg.withOpacity(0.5),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          iconColor: AppColors.statWinsIcon,
+                          textColor: AppColors.statWinsText,
                         ),
-                        iconColor: AppColors.statWinsIcon,
-                        textColor: AppColors.statWinsText,
-                      ),
-                      CustomeStatCard(
-                        title: 'Draws',
-                        value: '0',
-                        icon: Icons.show_chart_outlined,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.statDrawsBg,
-                            AppColors.statDrawsBg.withOpacity(0.5),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                        CustomeStatCard(
+                          title: 'Draws',
+                          value: '0',
+                          icon: Icons.show_chart_outlined,
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.statDrawsBg,
+                              AppColors.statDrawsBg.withOpacity(0.5),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          iconColor: AppColors.statDrawsIcon,
+                          textColor: AppColors.statDrawsText,
                         ),
-                        iconColor: AppColors.statDrawsIcon,
-                        textColor: AppColors.statDrawsText,
-                      ),
-                      CustomeStatCard(
-                        title: 'Win Rate',
-                        value: '33%',
-                        icon: Icons.bar_chart_rounded,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.statWinRateBg,
-                            AppColors.statWinRateBg.withOpacity(0.5),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                        CustomeStatCard(
+                          title: 'Win Rate',
+                          value: '33%',
+                          icon: Icons.bar_chart_rounded,
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.statWinRateBg,
+                              AppColors.statWinRateBg.withOpacity(0.5),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          iconColor: AppColors.statWinRateIcon,
+                          textColor: AppColors.statWinRateText,
                         ),
-                        iconColor: AppColors.statWinRateIcon,
-                        textColor: AppColors.statWinRateText,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                // const SizedBox(height: 10),
 
-              //MatchSliderTabBar,
-              const MatchTabSlider(),
+                //MatchSliderTabBar,
+                const MatchTabSlider(),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              Obx(() {
-                if (controller.selectedTab.value == MatchTab.upcoming) {
-                  return Column(
-                    children: [
-                      Text(
-                        'List of upcoming Matches will be displayed here.',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                Obx(() {
+                  if (controller.selectedTab.value == MatchTab.upcoming) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Column(
+                        children: [
+                          SizedBox(height: 5),
+
+                          UpcomingMatchContent(),
+
+                          SizedBox(height: 15),
+                        ],
                       ),
-                      // You can later replace this with your actual upcoming matches list
-                    ],
-                  );
-                } else if (controller.selectedTab.value == MatchTab.completed) {
-                  return Column(
-                    children: [
-                      Text(
-                        'List of Completed Matches will be displayed here.',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                    );
+                  } else if (controller.selectedTab.value ==
+                      MatchTab.completed) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Column(
+                        children: [
+                          Text(
+                            'List of Completed Matches will be displayed here.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          // You can later replace this with your actual completed matches list
+                        ],
                       ),
-                      // You can later replace this with your actual completed matches list
-                    ],
-                  );
-                } else {
-                  return const SizedBox.shrink(); // fallback (shouldn't happen)
-                }
-              }),
-            ],
+                    );
+                  } else {
+                    return const SizedBox.shrink(); // fallback (shouldn't happen)
+                  }
+                }),
+              ],
+            ),
           ),
         ),
       ),
