@@ -8,9 +8,9 @@ class LegendWidget extends StatelessWidget {
     return Row(
       children: [
         _buildLegendItem(const Color(0xFF4CAF50), 'Training'),
-        const SizedBox(width: 16),
+        const SizedBox(width: 60),
         _buildLegendItem(const Color(0xFF2196F3), 'Match'),
-        const SizedBox(width: 16),
+        const SizedBox(width: 60),
         _buildLegendItem(const Color(0xFFFFC107), 'Gym'),
       ],
     );

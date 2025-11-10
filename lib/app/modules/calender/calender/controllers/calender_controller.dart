@@ -91,7 +91,7 @@ class CalenderController extends GetxController {
   bool _hasMatchOnDay(int day) {
     // Add your logic here to check if the day has match
     // For now, matching the UI: day 5 has match
-    return day == 7;
+    return day == 5;
   }
 
   // Toggle between month and week view
