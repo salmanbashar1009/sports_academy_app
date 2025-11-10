@@ -9,6 +9,7 @@ class AppTheme {
       primaryColor: AppColors.secondaryColor,
       scaffoldBackgroundColor: AppColors.primaryColor,
       cardColor: AppColors.primaryColor,
+      shadowColor: AppColors.shadowColor,
 
       fontFamily: 'Poppins',
       appBarTheme: AppBarTheme(

@@ -51,8 +51,46 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 30.h,
                         children: [
+<<<<<<< HEAD
                           TrainingRecoverySessionInfoCard(),
                           MatchSessionInfoCard(),
+=======
+                          // TrainingRecoverySessionInfoCard(),
+                          // MatchSessionInfoCard(),
+                          GymSessionInfoCard(),
+                          AttendeesSection(controller: controller),
+                          GymLocationCard(),
+                          ExerciseMultiSelectContainer(),
+                          Utils.customTextFieldWithLabel(
+                            context: context,
+                            title: 'Notes/Instruction',
+                            textColor: AppColors.textColor,
+                            maxLine: 4,
+                            hintText: 'No Attachments yet...',
+                            radius: 6.r,
+                          ),
+                          MediaSection(),
+                          SessionDetailsButtonRow(),
+                          SizedBox(height: 1.h,)
+
+                          // GymSessionInfoCard(),
+                          // AttendeesSection(controller: controller),
+                          // GymLocationCard(),
+                          // ExerciseMultiSelectContainer(),
+                          // Utils.customTextFieldWithLabel(
+                          //   context: context,
+                          //   title: 'Notes/Instruction',
+                          //   textColor: AppColors.textColor,
+                          //   maxLine: 4,
+                          //   hintText: 'No Attachments yet...',
+                          //   radius: 6.r
+                          // ),
+                          // MediaSection(),
+                          // SessionDetailsButtonRow(),
+                          // SizedBox(height: 1.h,)
+                          // TrainingRecoverySessionInfoCard()
+                          // MatchSessionInfoCard(),
+>>>>>>> 75fb733c7a71b938ca1568fc5f213e963037a610
                           GymSessionInfoCard()
                         ],
                       ),

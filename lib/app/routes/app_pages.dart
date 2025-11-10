@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/bindings/completedmatch_binding.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/views/completedmatch_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -138,6 +140,36 @@ class AppPages {
       page: () => const InviteMembersView(),
       binding: InviteMembersBinding(),
     ),
+<<<<<<< HEAD
 
+=======
+    GetPage(
+
+      name: _Paths.COMPLETEDMATCH,
+      page: () => const CompletedmatchView(),
+      binding: CompletedmatchBinding(),
+
+    ),
+    GetPage(
+      name: _Paths.PLAYER_REQUEST,
+      page: () => PlayerRequestView(),
+      binding: PlayerRequestBinding(),
+    ),
+    GetPage(
+      name: _Paths.ABOUT_US,
+      page: () => AboutUsView(),
+      binding: AboutUsBinding(),
+    ),
+    GetPage(
+      name: _Paths.TERMS_OF_SERVICE,
+      page: () => TermsOfServiceView(),
+      binding: TermsOfServiceBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRIVACY,
+      page: () =>  PrivacyView(),
+      binding: PrivacyBinding(),
+    ),
+>>>>>>> 75fb733c7a71b938ca1568fc5f213e963037a610
   ];
 }

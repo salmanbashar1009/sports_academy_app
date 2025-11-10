@@ -44,6 +44,7 @@ class _ExerciseMultiSelectContainerState extends State<ExerciseMultiSelectContai
         runSpacing: 10.h,
         children: exercises.map((exercise) {
           final isSelected = _selected.contains(exercise);
+          // ignore: unused_local_variable
           final isDimmed = !isSelected && _selected.isNotEmpty;
 
           return GestureDetector(
