@@ -35,8 +35,7 @@ abstract class Routes {
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
 
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
-
-
+  static const CALENDER = _Paths.CALENDER;
 }
 
 abstract class _Paths {
@@ -70,6 +69,5 @@ abstract class _Paths {
   static const MATCH_MEDIA = '/match-media';
 
   static const ARCHIVE_SEASON = '/archive-season';
-
-
+  static const CALENDER = '/calender';
 }
