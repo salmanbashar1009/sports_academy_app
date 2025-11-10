@@ -24,7 +24,7 @@ class CalenderView extends GetView<CalenderController> {
         preferredSize: Size.fromHeight(70.h),
         child: Utils.buildAppBarTitle(
           context: context,
-          title: "Team Calender",
+          title: "Team Calendar",
           iconPath: 'assets/icons/calendericon.png',
         ),
       ),
