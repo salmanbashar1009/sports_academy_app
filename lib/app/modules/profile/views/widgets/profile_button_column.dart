@@ -50,7 +50,7 @@ class ProfileButtonColumn extends StatelessWidget {
             context: context,
             backgroundColor:AppColors.primaryColor,
             radius: 16.r,
-            title: 'Cancel',
+            title: 'Archive Season ',
             textColor: Color(0xFFDB8B03),
             borderColor:  Color(0xFFDB8B03),
             fontSize: 16.sp,

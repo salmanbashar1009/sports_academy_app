@@ -89,7 +89,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           // SizedBox(height: 1.h,)
                           // TrainingRecoverySessionInfoCard()
                           // MatchSessionInfoCard(),
-                          // GymSessionInfoCard()
+                         // GymSessionInfoCard()
                         ],
                       ),
                     ),
