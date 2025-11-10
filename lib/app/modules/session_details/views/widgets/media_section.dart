@@ -4,6 +4,9 @@ import 'package:bikelog_strive_app/app/modules/session_details/controllers/sessi
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+
+import '../../../../data/models/session_details/media_item_model.dart';
+import '../../../../routes/app_pages.dart';
 import 'mediai_item_card.dart';
 
 class MediaSection extends StatelessWidget {
@@ -106,10 +109,9 @@ class MediaSection extends StatelessWidget {
                   return MediaItemCard(
                     item: item,
                     onTap: () {
-                      // Get.to(
-                      //       () => MediaDetailScreen(item: item),
-                      //   transition: Transition.zoom,
-                      // );
+                      Get.toNamed(
+                           Routes.MATCH_MEDIA
+                      );
                     },
                     onLongPress: () {
                       // _showDeleteDialog(context, controller, item.id);

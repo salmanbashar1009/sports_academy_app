@@ -6,7 +6,8 @@ import '../controllers/about_us_controller.dart';
 
 class AboutUsView extends GetView<AboutUsController> {
    AboutUsView({super.key});
- final AboutUsController controller = Get.put(AboutUsController());
+ @override
+  final AboutUsController controller = Get.put(AboutUsController());
 
   @override
   Widget build(BuildContext context) {

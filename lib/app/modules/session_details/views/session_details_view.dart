@@ -1,10 +1,8 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/attendees_section.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/exercise_multi_select_container.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_location_card.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/session_details_button_row.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/match_session_info_card.dart';
+
+import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/training_recovery_session_info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -14,7 +12,7 @@ import '../../../core/utils/utils.dart';
 import '../controllers/session_details_controller.dart';
 
 class SessionDetailsView extends GetView<SessionDetailsController> {
-   const SessionDetailsView({super.key});
+  const SessionDetailsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -54,24 +52,13 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 30.h,
                         children: [
-                          // TrainingRecoverySessionInfoCard(),
-                          // MatchSessionInfoCard(),
+                          TrainingRecoverySessionInfoCard(),
+                          MatchSessionInfoCard(),
                           GymSessionInfoCard(),
-                          AttendeesSection(controller: controller),
-                          GymLocationCard(),
-                          ExerciseMultiSelectContainer(),
-                          Utils.customTextFieldWithLabel(
-                            context: context,
-                            title: 'Notes/Instruction',
-                            textColor: AppColors.textColor,
-                            maxLine: 4,
-                            hintText: 'No Attachments yet...',
-                            radius: 6.r,
-                          ),
-                          MediaSection(),
-                          SessionDetailsButtonRow(),
                           SizedBox(height: 1.h,)
 
+<<<<<<< HEAD
+=======
                           // GymSessionInfoCard(),
                           // AttendeesSection(controller: controller),
                           // GymLocationCard(),
@@ -90,6 +77,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           // TrainingRecoverySessionInfoCard()
                           // MatchSessionInfoCard(),
                          // GymSessionInfoCard()
+>>>>>>> b46577a84c331ff99d683a034d8cfb86066859ae
                         ],
                       ),
                     ),
