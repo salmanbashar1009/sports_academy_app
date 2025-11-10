@@ -29,7 +29,7 @@ class AboutUsController extends GetxController {
       ),
       AboutUsItem(
         number: '3.',
-        text: 'Lorem ipsum dolor sit amet consectetur. Imperdiet iaculis convallis bibendum massa id elementum consectetur neque mauris.',
+        text: 'Lorem ipsum dolor sit255 amet consectetur. Imperdiet iaculis convallis bibendum massa id elementum consectetur neque mauris.',
       ),
       AboutUsItem(
         number: '4.',

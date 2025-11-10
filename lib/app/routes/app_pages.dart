@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
+
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -22,6 +24,7 @@ import '../modules/hurling_gaelic_football-upcoming/match/bindings/match_binding
 import '../modules/hurling_gaelic_football-upcoming/match/views/match_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
+import '../modules/match_media/bindings/match_media_binding.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -31,6 +34,8 @@ import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
 import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
+import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
+import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
 import '../modules/profile_parts/player_request/views/player_request_view.dart';
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
@@ -174,10 +179,20 @@ class AppPages {
       page: () => PrivacyView(),
       binding: PrivacyBinding(),
     ),
+GetPage(
+  name: _Paths.UPCOMING_MATCH_VIEW,
+  page: () => const UpcomingMatchviewView(),
+  binding: UpcomingMatchViewBinding(),
+),
+GetPage(
+  name: _Paths.MATCH_MEDIA,
+  page: () =>  MatchMediaView(),
+  binding: MatchMediaBinding(),
+),
     GetPage(
-      name: _Paths.UPCOMING_MATCH_VIEW,
-      page: () => const UpcomingMatchviewView(),
-      binding: UpcomingMatchViewBinding(),
+      name: _Paths.ARCHIVE_SEASON,
+      page: () => const ArchiveSeasonView(),
+      binding: ArchiveSeasonBinding(),
     ),
   ];
 }

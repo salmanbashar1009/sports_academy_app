@@ -45,15 +45,18 @@ dependencies:
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   flutter_map_tile_caching: ^10.1.1
+  video_player: ^2.10.0
+  chewie: ^1.13.0
+  cached_network_image: ^3.4.1
+#  flutter_svg: ^2.2.1
+
   font_awesome_flutter: ^10.3.0
   flutter_svg: ^2.2.1
   percent_indicator: ^4.2.2
   badges: ^3.1.2
   timeline_tile: ^2.0.0
   sticky_headers: ^0.2.0
-  modal_bottom_sheet: ^3.3.0
   table_calendar: ^3.0.11
-  flutter_datetime_picker_plus: ^3.0.6
   carousel_slider: ^4.2.1
   photo_view: ^0.14.0
   signature: ^5.2.0
