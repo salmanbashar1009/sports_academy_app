@@ -34,6 +34,12 @@ abstract class Routes {
   static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
+
+  static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
+
+  static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
+
+
 }
 
 abstract class _Paths {
@@ -66,5 +72,11 @@ abstract class _Paths {
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const MATCH_MEDIA = '/match-media';
   static const ARCHIVE_SEASON = '/archive-season';
+
+
+  static const MATCH_MEDIA = '/match-media';
+
+  static const ARCHIVE_SEASON = '/archive-season';
+
 
 }

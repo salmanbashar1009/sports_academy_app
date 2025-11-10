@@ -55,7 +55,7 @@ class ProfileButtonColumn extends StatelessWidget {
             borderColor:  Color(0xFFDB8B03),
             fontSize: 16.sp,
             onTap: (){
-              // Get.offAllNamed(Routes.signIn);
+               Get.offAllNamed(Routes.ARCHIVE_SEASON);
             }
         ),
       ],

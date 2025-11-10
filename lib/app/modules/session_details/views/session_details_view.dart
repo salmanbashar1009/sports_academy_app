@@ -57,6 +57,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           GymSessionInfoCard(),
                           SizedBox(height: 1.h,)
 
+
                           // GymSessionInfoCard(),
                           // AttendeesSection(controller: controller),
                           // GymLocationCard(),

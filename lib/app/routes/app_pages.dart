@@ -1,6 +1,8 @@
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_view_view.dart';
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 
+
+import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -192,6 +194,13 @@ GetPage(
       name: _Paths.ARCHIVE_SEASON,
       page: () => const ArchiveSeasonView(),
       binding: ArchiveSeasonBinding(),
+      name: _Paths.MATCH_MEDIA,
+      page: () =>  MatchMediaView(),
+      binding: MatchMediaBinding(),
+
     ),
+  GetPage(name: _Paths.ARCHIVE_SEASON,
+  page: () => const ArchiveSeasonView(),
+binding: ArchiveSeasonBinding(),)
   ];
 }
