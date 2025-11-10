@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_view_view.dart';
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 
 import 'package:get/get.dart';
@@ -48,8 +49,6 @@ import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
 import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
-import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_roster_view.dart';
-
 part 'app_routes.dart';
 
 class AppPages {

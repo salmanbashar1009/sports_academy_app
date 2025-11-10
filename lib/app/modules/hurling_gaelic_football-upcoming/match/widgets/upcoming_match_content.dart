@@ -38,9 +38,6 @@ class UpcomingMatchContent extends StatelessWidget {
                 onView: () {
                   // handle view
                   Get.toNamed('/upcoming-match-view');
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('View tapped')));
                 },
                 leadingIcon: Icons
                     .sports_baseball, // swap to custom icon/asset if desired

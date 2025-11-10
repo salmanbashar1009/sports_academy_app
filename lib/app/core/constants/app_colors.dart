@@ -57,4 +57,8 @@ class AppColors {
 
   static const Color completedMatchInfoIcon = Color(0xFF6C7278);
   static const Color completedMatchInfoText = Color(0xFF4A4A4A);
+
+  static const Color rosterGreen = Color(0xFF4CAF50);
+  static const Color rosterOrange = Color(0xFFFF9800);
+  static const Color rosterRed = Color(0xFFF44336);
 }
