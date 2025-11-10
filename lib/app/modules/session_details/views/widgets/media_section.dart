@@ -1,13 +1,10 @@
 // Media Gallery Screen
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/controllers/session_details_controller.dart';
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../../data/models/session_details/media_item_model.dart';
 import 'mediai_item_card.dart';
 
 class MediaSection extends StatelessWidget {
@@ -99,7 +96,7 @@ class MediaSection extends StatelessWidget {
                   return MediaItemCard(
                     item: item,
                     onTap: () {
-                      Get.toNamed(Routes.MATCH_MEDIA);
+                      // Get.toNamed(Routes.MATCH_MEDIA);
                     },
                     onLongPress: () {
                       // _showDeleteDialog(context, controller, item.id);

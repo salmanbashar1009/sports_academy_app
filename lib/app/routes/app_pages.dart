@@ -10,6 +10,7 @@ import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
 import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
+
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
@@ -20,8 +21,6 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
-import '../modules/match_media/bindings/match_media_binding.dart';
-import '../modules/match_media/views/match_media_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -139,10 +138,6 @@ class AppPages {
       page: () => const InviteMembersView(),
       binding: InviteMembersBinding(),
     ),
-    GetPage(
-      name: _Paths.MATCH_MEDIA,
-      page: () =>  MatchMediaView(),
-      binding: MatchMediaBinding(),
-    ),
+
   ];
 }
