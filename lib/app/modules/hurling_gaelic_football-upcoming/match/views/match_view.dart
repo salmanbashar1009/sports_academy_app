@@ -119,7 +119,7 @@ class MatchView extends GetView<MatchController> {
                 Obx(() {
                   if (controller.selectedTab.value == MatchTab.upcoming) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 15.0),
                       child: Column(
                         children: [
                           SizedBox(height: 5),
@@ -133,7 +133,7 @@ class MatchView extends GetView<MatchController> {
                   } else if (controller.selectedTab.value ==
                       MatchTab.completed) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Column(
                         children: [
                           Text(
