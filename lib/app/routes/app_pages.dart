@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
-=======
->>>>>>> b46577a84c331ff99d683a034d8cfb86066859ae
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -175,15 +172,13 @@ class AppPages {
       binding: PrivacyBinding(),
     ),
     GetPage(
-<<<<<<< HEAD
       name: _Paths.MATCH_MEDIA,
       page: () =>  MatchMediaView(),
       binding: MatchMediaBinding(),
-=======
-      name: _Paths.ARCHIVE_SEASON,
-      page: () => const ArchiveSeasonView(),
-      binding: ArchiveSeasonBinding(),
->>>>>>> b46577a84c331ff99d683a034d8cfb86066859ae
+
     ),
+  GetPage(name: _Paths.ARCHIVE_SEASON,
+  page: () => const ArchiveSeasonView(),
+binding: ArchiveSeasonBinding(),)
   ];
 }
