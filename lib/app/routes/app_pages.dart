@@ -140,9 +140,6 @@ class AppPages {
       page: () => const InviteMembersView(),
       binding: InviteMembersBinding(),
     ),
-<<<<<<< HEAD
-
-=======
     GetPage(
 
       name: _Paths.COMPLETEDMATCH,
@@ -170,6 +167,5 @@ class AppPages {
       page: () =>  PrivacyView(),
       binding: PrivacyBinding(),
     ),
->>>>>>> 75fb733c7a71b938ca1568fc5f213e963037a610
   ];
 }
