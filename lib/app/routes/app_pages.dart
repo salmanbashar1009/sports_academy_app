@@ -1,5 +1,4 @@
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/bindings/completedmatch_binding.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/completedmatch/views/completedmatch_view.dart';
+import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -12,7 +11,6 @@ import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
 import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
-
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
@@ -23,6 +21,7 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
+import '../modules/match_media/bindings/match_media_binding.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -30,6 +29,14 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
+import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
+import '../modules/profile_parts/about_us/views/about_us_view.dart';
+import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
+import '../modules/profile_parts/player_request/views/player_request_view.dart';
+import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
+import '../modules/profile_parts/privacy/views/privacy_view.dart';
+import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
+import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
@@ -141,13 +148,6 @@ class AppPages {
       binding: InviteMembersBinding(),
     ),
     GetPage(
-
-      name: _Paths.COMPLETEDMATCH,
-      page: () => const CompletedmatchView(),
-      binding: CompletedmatchBinding(),
-
-    ),
-    GetPage(
       name: _Paths.PLAYER_REQUEST,
       page: () => PlayerRequestView(),
       binding: PlayerRequestBinding(),
@@ -166,6 +166,11 @@ class AppPages {
       name: _Paths.PRIVACY,
       page: () =>  PrivacyView(),
       binding: PrivacyBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_MEDIA,
+      page: () =>  MatchMediaView(),
+      binding: MatchMediaBinding(),
     ),
   ];
 }

@@ -68,7 +68,7 @@ class Utils {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         title != null ? Text(
-          title ?? '',
+          title,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: textColor ?? AppColors.greyColor,
           ),
@@ -176,10 +176,13 @@ class Utils {
   }) {
     return GestureDetector(
       onTap: onTap ?? () => Navigator.pop(context),
-      child: Icon(
-        Icons.keyboard_backspace,
-        color: buttonColor ?? AppColors.textColor,
-        size: 24.r,
+      child: Padding(
+        padding:  EdgeInsets.only(left: 12.w),
+        child: Icon(
+          Icons.keyboard_backspace,
+          color: buttonColor ?? AppColors.textColor,
+          size: 24.r,
+        ),
       ),
     );
   }
@@ -194,7 +197,8 @@ class Utils {
     String? iconPath,
     Widget? child,
     double? elevation,
-    String? subTitle
+    String? subTitle,
+    Color? iconColor
   }) {
     return AppBar(
       leading: Utils.backButton(context: context),
@@ -211,8 +215,8 @@ class Utils {
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
               : Container(
-                  width: 44.w,
-                  height: 44.h,
+                  width: 40.w,
+                  height: 40.h,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -224,16 +228,16 @@ class Utils {
                       ],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
+                    border: Border.all(color:  Color(0xFF1E546E), width: 2.w),
                   ),
-                  child: child ?? Icon(icon, color: Colors.white, size: 24.r),
+                  child: child ?? Icon(icon, color:iconColor ?? Colors.white, size: 24.r),
                 ),
 
           Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title ?? ''),
+              Text(title ?? '',),
               subTitle != null  ? Text(subTitle,style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.secondaryColor,
                 fontWeight: FontWeight.w500,
@@ -245,7 +249,7 @@ class Utils {
           Spacer(),
         ],
       ),
-      titleTextStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
+      titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: textColor ?? Color(0xFF2F7FA6),
         fontWeight: FontWeight.w600,
       ),
