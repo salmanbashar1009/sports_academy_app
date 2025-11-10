@@ -8,10 +8,10 @@ import 'package:bikelog_strive_app/app/shared_widgets/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/completedmatch_controller.dart';
+import '../controllers/upcomingmatch_controller.dart';
 
-class CompletedmatchView extends GetView<CompletedmatchController> {
-  const CompletedmatchView({super.key});
+class UpcomingmatchView extends GetView<UpcomingmatchController> {
+  const UpcomingmatchView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -86,8 +86,31 @@ class CompletedmatchView extends GetView<CompletedmatchController> {
 
               const SizedBox(height: 10),
 
-
-
+              Obx(() {
+                if (controller.selectedTab.value == MatchTab.upcoming) {
+                  return Column(
+                    children: [
+                      Text(
+                        'List of upcoming Matches will be displayed here.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      // You can later replace this with your actual upcoming matches list
+                    ],
+                  );
+                } else if (controller.selectedTab.value == MatchTab.completed) {
+                  return Column(
+                    children: [
+                      Text(
+                        'List of Completed Matches will be displayed here.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      // You can later replace this with your actual completed matches list
+                    ],
+                  );
+                } else {
+                  return const SizedBox.shrink(); // fallback (shouldn't happen)
+                }
+              }),
             ],
           ),
         ),

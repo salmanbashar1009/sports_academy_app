@@ -32,7 +32,7 @@ class CustomHeaderAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: const BoxDecoration(
           color: AppColors.primaryColor,
           boxShadow: [
@@ -45,25 +45,26 @@ class CustomHeaderAppBar extends StatelessWidget
         ),
         child: Row(
           children: [
-            // Left section expands naturally
+            // Left section
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // Back button
                   IconButton(
                     onPressed: onBackPressed ?? () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back,
                       color: AppColors.lightGreyColor,
+                      size: 24.sp,
                     ),
                   ),
 
+                  // Circular SVG Icon with gradient border
                   Container(
-                    width: 65, // increase this for outer border size
-                    height: 65,
-                    padding: const EdgeInsets.all(
-                      4,
-                    ), // inner spacing between border and svg
+                    width: 50.w,
+                    height: 50.w,
+                    padding: EdgeInsets.all(4.w),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -76,42 +77,54 @@ class CustomHeaderAppBar extends StatelessWidget
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: AppColors.secondaryColor,
-                        width: 3,
+                        width: 3.w,
                       ),
                     ),
                     child: Center(
                       child: SvgPicture.asset(
                         'assets/images/dashboard/madel.svg',
-                        width: 50,
-                        height: 50,
+                        width: 40.w,
+                        height: 40.h,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
 
-                  //Title and Subtitle
                   SizedBox(width: 10.w),
+
+                  // Title and subtitle
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.secondaryColor,
-                            overflow: TextOverflow.ellipsis,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.secondaryColor,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 8.sp,
-                            color: AppColors.greyColor,
+                        SizedBox(height: 1.5.h),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            subtitle,
+                            maxLines: 2,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: AppColors.greyColor,
+                              height: 1.1, // better spacing for 2 lines
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
                       ],
@@ -121,8 +134,9 @@ class CustomHeaderAppBar extends StatelessWidget
               ),
             ),
 
-            // Right button stays fixed width
-            SizedBox(width: 10),
+            SizedBox(width: 10.w),
+
+            // Right button
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14.r),
@@ -135,24 +149,28 @@ class CustomHeaderAppBar extends StatelessWidget
               child: ElevatedButton.icon(
                 onPressed: onButtonPressed,
                 icon: Icon(buttonIcon, color: Colors.white, size: 18.sp),
-                label: Text(
-                  buttonText,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    buttonText,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 15.h,
+                    horizontal: 12.w,
+                    vertical: 10.h,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   backgroundColor: AppColors.transparent,
                   shadowColor: AppColors.transparent,
+                  minimumSize: Size(60.w, 40.h),
                 ),
               ),
             ),
