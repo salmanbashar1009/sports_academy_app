@@ -6,7 +6,8 @@ import '../controllers/terms_of_service_controller.dart';
 
 class TermsOfServiceView extends GetView<TermsOfServiceController> {
    TermsOfServiceView({super.key});
-final controller = Get.put(TermsOfServiceController());
+@override
+  final controller = Get.put(TermsOfServiceController());
 
   @override
   Widget build(BuildContext context) {

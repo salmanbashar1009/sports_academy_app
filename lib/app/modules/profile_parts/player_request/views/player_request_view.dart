@@ -7,7 +7,8 @@ import '../controllers/player_request_controller.dart';
 
 class PlayerRequestView extends GetView<PlayerRequestController> {
    PlayerRequestView({super.key});
- final PlayerRequestController controller = Get.put(PlayerRequestController());
+ @override
+  final PlayerRequestController controller = Get.put(PlayerRequestController());
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +138,7 @@ class PlayerRequestView extends GetView<PlayerRequestController> {
 class PlayerInfoScreen extends GetView<PlayerRequestController> {
   final PlayerRequest request;
 
-  const PlayerInfoScreen({Key? key, required this.request}) : super(key: key);
+  const PlayerInfoScreen({super.key, required this.request});
 
   @override
   Widget build(BuildContext context) {

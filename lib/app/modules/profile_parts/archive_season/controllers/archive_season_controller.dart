@@ -22,6 +22,9 @@ class ArchiveSeasonController extends GetxController {
   var trainingSessions = <TrainingSession>[].obs;
   var seasonStats = Rx<SeasonStats?>(null);
 
+  final count = 0.obs;
+
+
   @override
   void onInit() {
     super.onInit();

@@ -76,7 +76,6 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           // TrainingRecoverySessionInfoCard()
                           // MatchSessionInfoCard(),
                          // GymSessionInfoCard()
-
                         ],
                       ),
                     ),

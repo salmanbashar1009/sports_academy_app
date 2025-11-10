@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 
 enum MatchTab { upcoming, completed }
 
-class UpcomingmatchController extends GetxController {
+class MatchController extends GetxController {
   final Rx<MatchTab> selectedTab = MatchTab.upcoming.obs;
 
   final RxList<Match> upcomingMatches = <Match>[].obs;

@@ -44,10 +44,6 @@ class PrivacyController extends GetxController {
     isLoading.value = false;
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 }
 
 // Model class for Privacy items

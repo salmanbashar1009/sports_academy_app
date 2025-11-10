@@ -1,11 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/controllers/upcomingmatch_controller.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/controllers/match_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class MatchTabSlider extends GetView<UpcomingmatchController> {
+class MatchTabSlider extends GetView<MatchController> {
   const MatchTabSlider({super.key});
   
   @override
@@ -13,7 +13,7 @@ class MatchTabSlider extends GetView<UpcomingmatchController> {
     return Obx(() {
       return Container(
         padding: const EdgeInsets.all(4.0),
-        margin: const EdgeInsets.symmetric(horizontal: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
           color: AppColors.whiteOpacity.withOpacity(0.5),
           borderRadius: BorderRadius.circular(30.0),
@@ -94,7 +94,7 @@ class MatchTabSlider extends GetView<UpcomingmatchController> {
                       style: TextStyle(
                         color: contentColor,
                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        fontSize: 15,
+                        fontSize: 13,
                         height: 1.1,
                       ),
                     ),

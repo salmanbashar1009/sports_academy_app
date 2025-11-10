@@ -6,7 +6,8 @@ import '../controllers/privacy_controller.dart';
 
 class PrivacyView extends GetView<PrivacyController> {
    PrivacyView({super.key});
-final controller = Get.put(PrivacyController());
+@override
+  final controller = Get.put(PrivacyController());
   @override
   Widget build(BuildContext context) {
     return Scaffold(
