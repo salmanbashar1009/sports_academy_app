@@ -11,7 +11,11 @@ class AppColors {
   static const Color transparent = Color(0x00000000);
   static const Color whiteOpacity = Color.fromARGB(128, 228, 227, 227);
   static const Color whiteOpacityBorder = Color.fromARGB(128, 131, 131, 131);
-
+  //add by tamim
+  static const Color textPrimary = Color(0xFF111827);
+  static const Color textSecondary = Color(0xFF6B7280);
+  static const Color completedColor = Color(0xFF10B981);
+  static const Color locationColor = Color(0xFFEF4444);
 
 
   /// border colors
