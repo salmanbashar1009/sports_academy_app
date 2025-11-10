@@ -28,7 +28,6 @@ class HomeView extends StatelessWidget {
                 /// stat tiles row
                 StatCardRow(),
                 SizedBox(height: 30.h),
-
                 /// session block
                 UpcomingSessionSection(controller: controller),
                 SizedBox(height: 30.h),

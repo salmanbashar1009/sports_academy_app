@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
-class StatCard extends StatelessWidget {
+class CustomeStatCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
-  final Color backgroundColor;
+  final LinearGradient gradient;
   final Color iconColor;
   final Color textColor;
 
-  const StatCard({
+  const CustomeStatCard({
     super.key,
     required this.title,
     required this.value,
     required this.icon,
-    required this.backgroundColor,
+    required this.gradient,
     required this.iconColor,
     required this.textColor,
   });
@@ -22,7 +22,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: backgroundColor,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(16),
       ),
       padding: const EdgeInsets.all(16),
@@ -37,18 +37,25 @@ class StatCard extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: textColor,
-                  fontSize: 18,
+                  fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Icon(icon, color: iconColor, size: 25),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(8), // adjust the size
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
             ],
           ),
           Text(
             value,
             style: TextStyle(
               color: textColor,
-              fontSize: 30,
+              fontSize: 27,
               fontWeight: FontWeight.bold,
             ),
           ),

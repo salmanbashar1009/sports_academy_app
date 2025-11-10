@@ -44,10 +44,6 @@ class AboutUsController extends GetxController {
     isLoading.value = false;
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 }
 
 // Model class for About Us items

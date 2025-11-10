@@ -3,8 +3,8 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/custom_header_appbar1.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/custom_match_dialog.dart';
+import 'package:bikelog_strive_app/app/shared_widgets/custome_stat_card.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/match_tab_slider.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -34,44 +34,72 @@ class UpcomingmatchView extends GetView<UpcomingmatchController> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: SizedBox(
-                  height: 270,
+                  height: 270, // height can be adjusted based on design
                   child: GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 17,
-                    mainAxisSpacing: 17,
-                    childAspectRatio: 1.5,
-                    children: const [
-                      StatCard(
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 1.4, // width/height ratio of cards
+                    children: [
+                      CustomeStatCard(
                         title: 'Upcoming',
                         value: '3',
                         icon: Icons.calendar_today_outlined,
-                        backgroundColor: AppColors.statUpcomingBg,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.statUpcomingBg,
+                            AppColors.statUpcomingBg.withOpacity(0.5),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                         iconColor: AppColors.statUpcomingIcon,
                         textColor: AppColors.statUpcomingText,
                       ),
-                      StatCard(
+                      CustomeStatCard(
                         title: 'Wins',
                         value: '1',
                         icon: Icons.emoji_events_outlined,
-                        backgroundColor: AppColors.statWinsBg,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.statWinsBg,
+                            AppColors.statWinsBg.withOpacity(0.5),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                         iconColor: AppColors.statWinsIcon,
                         textColor: AppColors.statWinsText,
                       ),
-                      StatCard(
+                      CustomeStatCard(
                         title: 'Draws',
                         value: '0',
                         icon: Icons.show_chart_outlined,
-                        backgroundColor: AppColors.statDrawsBg,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.statDrawsBg,
+                            AppColors.statDrawsBg.withOpacity(0.5),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                         iconColor: AppColors.statDrawsIcon,
                         textColor: AppColors.statDrawsText,
                       ),
-                      StatCard(
+                      CustomeStatCard(
                         title: 'Win Rate',
                         value: '33%',
                         icon: Icons.bar_chart_rounded,
-                        backgroundColor: AppColors.statWinRateBg,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.statWinRateBg,
+                            AppColors.statWinRateBg.withOpacity(0.5),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                         iconColor: AppColors.statWinRateIcon,
                         textColor: AppColors.statWinRateText,
                       ),
@@ -79,6 +107,7 @@ class UpcomingmatchView extends GetView<UpcomingmatchController> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 10),
 
               //MatchSliderTabBar,

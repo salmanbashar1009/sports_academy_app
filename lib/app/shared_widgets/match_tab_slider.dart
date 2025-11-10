@@ -94,7 +94,7 @@ class MatchTabSlider extends GetView<UpcomingmatchController> {
                       style: TextStyle(
                         color: contentColor,
                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        fontSize: 15,
+                        fontSize: 13,
                         height: 1.1,
                       ),
                     ),
