@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
+import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/media_gallery_section.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/dynamic_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,7 +16,6 @@ class MatchMediaView extends GetView<MatchMediaController> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
-        spacing: 24..h,
         children: [
           Utils.buildAppBarTitle(
             context: context,
@@ -23,10 +23,10 @@ class MatchMediaView extends GetView<MatchMediaController> {
             icon: Icons.photo_library_outlined,
             iconColor: Color(0xFF1E546E),
           ),
+          SizedBox(height: 24.h,),
           Padding(
             padding:  EdgeInsets.symmetric(horizontal:  20.w),
             child: Column(
-              spacing: 24..h,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -43,20 +43,34 @@ class MatchMediaView extends GetView<MatchMediaController> {
                     ),
                   ],
                 ),
+                SizedBox(height: 24.h,),
                 Obx(()=>DynamicTabBar(
                   tabs: controller.tabs,
                   selectedIndex: controller.selectedTabIndex.value,
                   onTabChanged: (index) => controller.changeTab(index),
                 ),),
-                CustomVideoPlayer(
-                  // Using a sample video URL
-                  videoUrl:
-                  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-                  autoPlay: false,
-                ),
               ],
             ),
-          )
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding:  EdgeInsets.symmetric(horizontal: 20.w),
+                child: Column(
+                  children: [
+                    SizedBox(height: 24.h,),
+                    CustomVideoPlayer(
+                      // Using a sample video URL
+                      videoUrl:
+                      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                      autoPlay: false,
+                    ),
+                    MediaGalleryLayout(),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

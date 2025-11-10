@@ -31,6 +31,11 @@ abstract class Routes {
   static const ABOUT_US = _Paths.ABOUT_US;
   static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
   static const PRIVACY = _Paths.PRIVACY;
+<<<<<<< HEAD
+  static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
+  static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
+
+=======
   static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
@@ -39,6 +44,7 @@ abstract class Routes {
 
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
   static const CALENDER = _Paths.CALENDER;
+>>>>>>> 36217c96b740ff410f971cd18f03332d94248a45
 }
 
 abstract class _Paths {
@@ -68,6 +74,10 @@ abstract class _Paths {
   static const ABOUT_US = '/about-us';
   static const TERMS_OF_SERVICE = '/terms-of-service';
   static const PRIVACY = '/privacy';
+<<<<<<< HEAD
+  static const MATCH_MEDIA = '/match-media';
+  static const ARCHIVE_SEASON = '/archive-season';
+=======
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const MATCH_MEDIA = '/match-media';
   static const ARCHIVE_SEASON = '/archive-season';
@@ -77,4 +87,5 @@ abstract class _Paths {
 
   static const ARCHIVE_SEASON = '/archive-season';
   static const CALENDER = '/calender';
+>>>>>>> 36217c96b740ff410f971cd18f03332d94248a45
 }
