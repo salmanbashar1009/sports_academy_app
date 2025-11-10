@@ -1,5 +1,3 @@
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/bindings/upcomingmatch_binding.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcomingmatch/views/upcomingmatch_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -20,6 +18,8 @@ import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
+import '../modules/hurling_gaelic_football-upcoming/match/bindings/match_binding.dart';
+import '../modules/hurling_gaelic_football-upcoming/match/views/match_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
@@ -42,6 +42,8 @@ import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
+import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
+import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_roster_view.dart';
 
 part 'app_routes.dart';
 
@@ -148,11 +150,9 @@ class AppPages {
       binding: InviteMembersBinding(),
     ),
     GetPage(
-
-      name: _Paths.UPCOMINGMATCH,
-      page: () => const UpcomingmatchView(),
-      binding: UpcomingmatchBinding(),
-
+      name: _Paths.MATCH,
+      page: () => const MatchView(),
+      binding: MatchBinding(),
     ),
     GetPage(
       name: _Paths.PLAYER_REQUEST,
@@ -171,8 +171,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PRIVACY,
-      page: () =>  PrivacyView(),
+      page: () => PrivacyView(),
       binding: PrivacyBinding(),
+    ),
+    GetPage(
+      name: _Paths.UPCOMING_MATCH_VIEW,
+      page: () => const UpcomingMatchviewView(),
+      binding: UpcomingMatchViewBinding(),
     ),
   ];
 }
