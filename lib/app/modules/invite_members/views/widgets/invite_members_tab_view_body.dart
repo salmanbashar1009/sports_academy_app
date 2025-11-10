@@ -91,7 +91,7 @@ class InviteMembersTabViewBody extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 24.h,),
-                  Utils.customTextFieldWithLabel(context: context,hintText: 'Email',radius: 8.r)
+                  Utils.customTextFieldWithLabel(context: context,hintText: 'Email',radius: 8.r,)
                 ],
               ),
       ),
