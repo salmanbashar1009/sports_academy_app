@@ -29,6 +29,8 @@ import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
 import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
+import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
+import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
 import '../modules/profile_parts/assign_capabilities/bindings/assign_capabilities_binding.dart';
 import '../modules/profile_parts/assign_capabilities/views/assign_capabilities_view.dart';
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
@@ -169,8 +171,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PRIVACY,
-      page: () =>  PrivacyView(),
+      page: () => PrivacyView(),
       binding: PrivacyBinding(),
+    ),
+    GetPage(
+      name: _Paths.ARCHIVE_SEASON,
+      page: () => const ArchiveSeasonView(),
+      binding: ArchiveSeasonBinding(),
     ),
   ];
 }
