@@ -1,3 +1,5 @@
+// ignore_for_file: constant_identifier_names
+
 part of 'app_pages.dart';
 // DO NOT EDIT. This is code generated via package:get_cli/get_cli.dart
 
@@ -21,7 +23,7 @@ abstract class Routes {
   static const profileDetails = _Paths.profileDetails;
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
-  static const COMPLETEDMATCH = _Paths.COMPLETEDMATCH;
+  static const UPCOMINGMATCH = _Paths.UPCOMINGMATCH;
 
   static const ASSIGN = _Paths.ASSIGN;
   static const ASSIGN_CAPABILITIES = _Paths.ASSIGN_CAPABILITIES;
@@ -29,7 +31,8 @@ abstract class Routes {
   static const ABOUT_US = _Paths.ABOUT_US;
   static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
   static const PRIVACY = _Paths.PRIVACY;
-  static const ARCHIVE_SEASON =_Paths.ARCHIVE_SEASON;
+  static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
+
 }
 
 abstract class _Paths {
@@ -52,7 +55,7 @@ abstract class _Paths {
   static const profileDetails = '/profile-details';
   static const editProfile = '/edit-profile';
   static const inviteMembers = '/invite-members';
-  static const COMPLETEDMATCH = '/completedmatch';
+  static const UPCOMINGMATCH = '/upcomingmatch';
   static const ASSIGN = '/assign';
   static const ASSIGN_CAPABILITIES = '/assign-capabilities';
   static const PLAYER_REQUEST = '/player-request';
@@ -60,4 +63,5 @@ abstract class _Paths {
   static const TERMS_OF_SERVICE = '/terms-of-service';
   static const PRIVACY = '/privacy';
   static const ARCHIVE_SEASON = '/archive-season';
+
 }

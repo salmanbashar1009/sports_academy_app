@@ -68,7 +68,7 @@ class Utils {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         title != null ? Text(
-          title ?? '',
+          title,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: textColor ?? AppColors.greyColor,
           ),
