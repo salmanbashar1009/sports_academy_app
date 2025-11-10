@@ -13,6 +13,7 @@ class DynamicTabBar extends StatelessWidget {
   final double indicatorHeight;
   final TextStyle? selectedTextStyle;
   final TextStyle? unselectedTextStyle;
+  final double? height;
 
   const DynamicTabBar({
     super.key,
@@ -25,6 +26,7 @@ class DynamicTabBar extends StatelessWidget {
     this.indicatorHeight = 2,
     this.selectedTextStyle,
     this.unselectedTextStyle,
+    this.height,
   });
 
   @override
@@ -37,12 +39,18 @@ class DynamicTabBar extends StatelessWidget {
           child: GestureDetector(
             onTap: () => onTabChanged(index),
             child: Container(
+              height: height,
+              alignment: Alignment.center,
               margin: EdgeInsets.zero,
               decoration: BoxDecoration(
-                color: isSelected ? indicatorColor.withAlpha(28) : Colors.transparent,
+                color: isSelected
+                    ? indicatorColor.withAlpha(28)
+                    : Colors.transparent,
                 border: Border(
                   bottom: BorderSide(
-                    color: isSelected ? indicatorColor : Color(0xFF6F6F6F).withAlpha(153),
+                    color: isSelected
+                        ? indicatorColor
+                        : Color(0xFF6F6F6F).withAlpha(153),
                     width: indicatorHeight.w,
                   ),
                 ),
@@ -53,17 +61,17 @@ class DynamicTabBar extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: isSelected
                     ? (selectedTextStyle ??
-                    TextStyle(
-                      color: selectedColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ))
+                          TextStyle(
+                            color: selectedColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ))
                     : (unselectedTextStyle ??
-                    TextStyle(
-                      color: unselectedColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    )),
+                          TextStyle(
+                            color: unselectedColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          )),
               ),
             ),
           ),

@@ -24,8 +24,8 @@ class MyApp extends StatelessWidget {
           initialBinding: SplashBinding(),
           initialRoute: Routes.splash,
           getPages: AppPages.routes,
-          // initialRoute: '/completedmatch',
-          // home: Get.toNamed('/completedmatch');
+          // initialRoute: '/match',
+          // home: Get.toNamed('/match');
         );
       },
     );

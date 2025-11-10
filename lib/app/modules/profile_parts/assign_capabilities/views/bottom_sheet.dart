@@ -7,7 +7,7 @@ import '../../../../core/utils/utils.dart';
 import '../controllers/assign_capabilities_controller.dart';
 
 class PermissionsBottomSheet extends GetView<AssignCapabilitiesController> {
-   PermissionsBottomSheet({Key? key}) : super(key: key);
+   PermissionsBottomSheet({super.key});
 
   void saveChanges(BuildContext context) {
     // Get only enabled permissions
@@ -21,6 +21,7 @@ class PermissionsBottomSheet extends GetView<AssignCapabilitiesController> {
     // Show success dialog
     showSuccessDialog(context, enabledPermissions);
   }
+  @override
   final controller = Get.put(AssignCapabilitiesController());
 
   @override
@@ -112,11 +113,11 @@ class PermissionItem extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   const PermissionItem({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +137,7 @@ class PermissionItem extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primaryColor,
+            activeThumbColor: AppColors.primaryColor,
             activeTrackColor: AppColors.secondaryColor,
             inactiveThumbColor: Colors.white,
             inactiveTrackColor: Colors.grey.shade300,
@@ -256,7 +257,7 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
                           ],
                         ),
                       ))
-                      .toList(),
+                      ,
                 ],
               ),
             ),
