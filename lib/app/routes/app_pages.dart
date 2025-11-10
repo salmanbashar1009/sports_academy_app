@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
-=======
->>>>>>> b46577a84c331ff99d683a034d8cfb86066859ae
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -36,8 +33,7 @@ import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
 import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
-import '../modules/profile_parts/assign_capabilities/bindings/assign_capabilities_binding.dart';
-import '../modules/profile_parts/assign_capabilities/views/assign_capabilities_view.dart';
+
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
 import '../modules/profile_parts/player_request/views/player_request_view.dart';
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
@@ -175,15 +171,14 @@ class AppPages {
       binding: PrivacyBinding(),
     ),
     GetPage(
-<<<<<<< HEAD
       name: _Paths.MATCH_MEDIA,
       page: () =>  MatchMediaView(),
       binding: MatchMediaBinding(),
-=======
+    ),
+    GetPage(
       name: _Paths.ARCHIVE_SEASON,
       page: () => const ArchiveSeasonView(),
       binding: ArchiveSeasonBinding(),
->>>>>>> b46577a84c331ff99d683a034d8cfb86066859ae
-    ),
+    )
   ];
 }
