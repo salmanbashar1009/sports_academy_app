@@ -1,15 +1,16 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/add_media_screen.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/media_gallery_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/widgets/add_media_screen.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/widgets/media_gallery_section.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/dynamic_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../core/constants/app_images.dart';
-import '../../../core/utils/utils.dart';
-import '../../../shared_widgets/custom_video_player.dart';
+import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/utils/utils.dart';
+import '../../../../../shared_widgets/custom_video_player.dart';
+import '../controllers/match_media_controller.dart';
+
 
 class MatchMediaView extends GetView<MatchMediaController> {
   const MatchMediaView({super.key});

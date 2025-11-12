@@ -1,8 +1,10 @@
-import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/gallery_item_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
+
+import '../../controllers/match_media_controller.dart';
+import 'gallery_item_card.dart';
 
 class MediaGalleryLayout extends StatelessWidget {
   const MediaGalleryLayout({super.key});

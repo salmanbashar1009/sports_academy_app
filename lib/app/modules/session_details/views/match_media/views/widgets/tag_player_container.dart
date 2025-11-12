@@ -1,9 +1,11 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+
+import '../../controllers/match_media_controller.dart';
 
 class TagPlayerContainer extends StatelessWidget {
   const TagPlayerContainer({super.key, required this.controller});

@@ -1,7 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
-import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/tag_player_container.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/widgets/tag_player_container.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/button_row.dart';
 
 import 'package:bikelog_strive_app/app/shared_widgets/file_picker_conteiner.dart';
@@ -9,6 +8,8 @@ import 'package:bikelog_strive_app/app/shared_widgets/file_picker_conteiner.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+
+import '../../controllers/match_media_controller.dart';
 
 class AddMediaScreen extends StatelessWidget {
   AddMediaScreen({super.key});
