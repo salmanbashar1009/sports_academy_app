@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-=======
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_view_view.dart';
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 
-
->>>>>>> 36217c96b740ff410f971cd18f03332d94248a45
 import 'package:bikelog_strive_app/app/modules/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
@@ -42,10 +38,6 @@ import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
 import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
-<<<<<<< HEAD
-
-=======
->>>>>>> 36217c96b740ff410f971cd18f03332d94248a45
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
 import '../modules/profile_parts/player_request/views/player_request_view.dart';
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
@@ -58,6 +50,7 @@ import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
 import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
+
 part 'app_routes.dart';
 
 class AppPages {
@@ -70,10 +63,7 @@ class AppPages {
       binding: HomeBinding(),
       transition: Transition.rightToLeft,
     ),
-    GetPage(
-      name: _Paths.splash,
-      page: () => const SplashView(),
-    ),
+    GetPage(name: _Paths.splash, page: () => const SplashView()),
     GetPage(
       name: _Paths.onboarding,
       page: () => const OnboardingView(),
@@ -187,39 +177,41 @@ class AppPages {
       page: () => PrivacyView(),
       binding: PrivacyBinding(),
     ),
-GetPage(
-  name: _Paths.UPCOMING_MATCH_VIEW,
-  page: () => const UpcomingMatchviewView(),
-  binding: UpcomingMatchViewBinding(),
-),
-GetPage(
-  name: _Paths.MATCH_MEDIA,
-  page: () =>  MatchMediaView(),
-  binding: MatchMediaBinding(),
-),
     GetPage(
-<<<<<<< HEAD
+      name: _Paths.UPCOMING_MATCH_VIEW,
+      page: () => const UpcomingMatchviewView(),
+      binding: UpcomingMatchViewBinding(),
+    ),
+    GetPage(
       name: _Paths.MATCH_MEDIA,
-      page: () =>  MatchMediaView(),
+      page: () => MatchMediaView(),
+      binding: MatchMediaBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_MEDIA,
+      page: () => MatchMediaView(),
       binding: MatchMediaBinding(),
     ),
     GetPage(
       name: _Paths.ARCHIVE_SEASON,
       page: () => const ArchiveSeasonView(),
       binding: ArchiveSeasonBinding(),
-    )
-=======
+    ),
+    GetPage(
       name: _Paths.ARCHIVE_SEASON,
       page: () => const ArchiveSeasonView(),
       binding: ArchiveSeasonBinding(),
+    ),
+    GetPage(
       name: _Paths.MATCH_MEDIA,
-      page: () =>  MatchMediaView(),
+      page: () => MatchMediaView(),
       binding: MatchMediaBinding(),
+    ),
 
+    GetPage(
+      name: _Paths.ARCHIVE_SEASON,
+      page: () => const ArchiveSeasonView(),
+      binding: ArchiveSeasonBinding(),
     ),
-  GetPage(name: _Paths.ARCHIVE_SEASON,
-  page: () => const ArchiveSeasonView(),
-binding: ArchiveSeasonBinding(),)
->>>>>>> 36217c96b740ff410f971cd18f03332d94248a45
   ];
 }

@@ -7,6 +7,14 @@ class MatchMediaController extends GetxController {
 
   final List<String> tabs = ['All', 'Photos', 'Videos'];
 
+
+  /// add media controller
+  RxBool isAddMedia = false.obs;
+
+  void toggleAddMedia(){
+    isAddMedia.toggle();
+  }
+
   void changeTab(int index) {
     selectedTabIndex.value = index;
     // Add your logic here (fetch data, update UI, etc.)

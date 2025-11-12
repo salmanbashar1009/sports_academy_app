@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/utils.dart';
-import '../../controllers/session_form_controller.dart';
+import '../core/constants/app_colors.dart';
+import '../core/utils/utils.dart';
+import '../modules/session_form/controllers/session_form_controller.dart';
 
 class FilePickerContainer extends StatelessWidget {
   const FilePickerContainer({
-    super.key,
-    required this.controller,
+    super.key, required this.onTap,
   });
 
-  final SessionFormController controller;
+  final VoidCallback onTap;
+
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class FilePickerContainer extends StatelessWidget {
                 width: 106.w,
                 height: 32.h,
                 fontSize: 14.sp,
-                onTap:  () async => await controller.pickFiles(),
+                onTap:  onTap,
               ),
             ],
           ),

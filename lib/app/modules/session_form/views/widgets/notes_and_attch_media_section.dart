@@ -6,7 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../../controllers/session_form_controller.dart';
 import 'button_row.dart';
-import 'file_picker_conteiner.dart';
+import '../../../../shared_widgets/file_picker_conteiner.dart';
 
 class NotesAndAttchMediaSection extends StatelessWidget {
    NotesAndAttchMediaSection({super.key});
@@ -26,7 +26,7 @@ class NotesAndAttchMediaSection extends StatelessWidget {
           maxLine: 3,
         ),
         SizedBox(height: 20.h),
-        FilePickerContainer(controller: controller),
+        FilePickerContainer(onTap: (){},),
         SizedBox(height: 20.h),
         Row(
           spacing: 10.w,

@@ -1,4 +1,6 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/match_media/controllers/match_media_controller.dart';
+import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/add_media_screen.dart';
 import 'package:bikelog_strive_app/app/modules/match_media/views/widgets/media_gallery_section.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/dynamic_tab_bar.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +17,7 @@ class MatchMediaView extends GetView<MatchMediaController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
+      body: Obx(()=> controller.isAddMedia.value ? AddMediaScreen() : Column(
         children: [
           Utils.buildAppBarTitle(
             context: context,
@@ -44,11 +46,11 @@ class MatchMediaView extends GetView<MatchMediaController> {
                   ],
                 ),
                 SizedBox(height: 24.h,),
-                Obx(()=>DynamicTabBar(
+                DynamicTabBar(
                   tabs: controller.tabs,
                   selectedIndex: controller.selectedTabIndex.value,
                   onTabChanged: (index) => controller.changeTab(index),
-                ),),
+                )
               ],
             ),
           ),
@@ -72,7 +74,18 @@ class MatchMediaView extends GetView<MatchMediaController> {
             ),
           ),
         ],
-      ),
+      ),),
+      floatingActionButton: Obx(()=> controller.isAddMedia.value == true ? SizedBox.shrink() : FloatingActionButton(
+        onPressed: (){
+          controller.toggleAddMedia();
+        },
+        backgroundColor: AppColors.primaryColor,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(100.r),
+            side: BorderSide(color: AppColors.secondaryColor,width: 3.r)
+        ),
+        child: Icon(Icons.add,size: 28.r,color: AppColors.secondaryColor,),
+      ),)
     );
   }
 }
