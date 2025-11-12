@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../../controllers/session_form_controller.dart';
-import 'button_row.dart';
+import '../../../../shared_widgets/button_row.dart';
 import '../../../../shared_widgets/file_picker_conteiner.dart';
 
 class NotesAndAttchMediaSection extends StatelessWidget {
