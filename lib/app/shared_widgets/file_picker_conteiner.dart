@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/utils/utils.dart';
-import '../modules/session_form/controllers/session_form_controller.dart';
+
 
 class FilePickerContainer extends StatelessWidget {
   const FilePickerContainer({
@@ -16,6 +16,7 @@ class FilePickerContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Attach photos / video (optional)',

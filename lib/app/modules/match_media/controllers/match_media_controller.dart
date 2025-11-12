@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/data/models/match_media/gallery_item_model.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
@@ -71,6 +72,31 @@ class MatchMediaController extends GetxController {
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 2),
     );
+  }
+
+  final RxList<String> taggedPlayers = <String>[].obs;
+  final TextEditingController textController = TextEditingController();
+  final FocusNode focusNode = FocusNode();
+
+  void addTag(String name) {
+    if (name.isEmpty) return;
+    final formatted = name.trim();
+    if (formatted.isNotEmpty && !taggedPlayers.contains(formatted)) {
+      taggedPlayers.add(formatted);
+      textController.clear();
+      update(); // Optional: since we're using .obs
+    }
+  }
+
+  void removeTag(String name) {
+    taggedPlayers.remove(name);
+  }
+
+  @override
+  void onClose() {
+    textController.dispose();
+    focusNode.dispose();
+    super.onClose();
   }
 
   @override
