@@ -54,28 +54,28 @@ class CalenderView extends GetView<CalenderController> {
               const SizedBox(height: 24),
 
               // Event Cards
-              const EventCardWidget(
+              EventCardWidget(
                 icon: Icons.fitness_center,
                 color: Color(0xFF4CAF50),
                 title: 'Training:',
                 time: '6:00 PM - 7:30 PM',
-                location: 'Main Field',
+                location: 'Main Field', onTap: () {  },
               ),
               const SizedBox(height: 12),
-              const EventCardWidget(
+               EventCardWidget(
                 icon: Icons.sports_soccer,
                 color: Color(0xFFFFC107),
                 title: 'GYM:',
                 time: '7:00 AM - 8:30 AM',
-                location: 'GYM A',
+                location: 'GYM A', onTap: () {  },
               ),
               const SizedBox(height: 12),
-              const EventCardWidget(
+               EventCardWidget(
                 icon: Icons.emoji_events,
                 color: Color(0xFF2196F3),
                 title: 'Match:',
                 time: '4:00 PM - 5:30 PM',
-                location: 'Main Field',
+                location: 'Main Field', onTap: () {  },
               ),
               const SizedBox(height: 24),
 

@@ -7,13 +7,14 @@ class EventCardWidget extends StatelessWidget {
   final String time;
   final String location;
 
-  const EventCardWidget({
+   EventCardWidget({
     super.key,
     required this.icon,
     required this.color,
     required this.title,
     required this.time,
-    required this.location,
+    required this.location, 
+     required final VoidCallback onTap
   });
 
   @override
