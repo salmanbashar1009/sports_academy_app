@@ -17,13 +17,13 @@ class PlayerStatusCard extends StatelessWidget {
   final Color? customBackgroundColor;
 
   const PlayerStatusCard({
-    Key? key,
+    super.key,
     required this.name,
     required this.role,
     required this.status,
     this.onTap,
     this.customBackgroundColor,
-  }) : super(key: key);
+  });
 
   /// Get the icon based on status
   IconData _getStatusIcon() {

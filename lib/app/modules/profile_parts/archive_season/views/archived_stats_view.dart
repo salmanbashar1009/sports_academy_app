@@ -7,7 +7,7 @@ import '../../../../core/utils/utils.dart';
 import '../controllers/archive_season_controller.dart';
 
 class ArchivedPlayerStatsScreen extends GetView<ArchiveSeasonController> {
-  const ArchivedPlayerStatsScreen({Key? key}) : super(key: key);
+  const ArchivedPlayerStatsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
