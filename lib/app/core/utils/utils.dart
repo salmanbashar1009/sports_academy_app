@@ -275,7 +275,7 @@ class Utils {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-       title !=null ? Text(
+        title != null ? Text(
           title,
           style: Theme.of(
             context,
