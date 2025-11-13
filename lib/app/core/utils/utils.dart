@@ -261,6 +261,7 @@ class Utils {
 
   static Widget customDropdownContainer({
     double? width,
+    double? height,
     required BuildContext context,
     String? title,
     required String? value,
@@ -274,15 +275,16 @@ class Utils {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (title != null) Text(
+        title != null ? Text(
           title,
           style: Theme.of(
             context,
           ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
-        ),
+        ) : SizedBox.shrink(),
 
         Container(
-          height: 46.h,
+          height: height ?? 46.h,
+          width: width ?? double.infinity,
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: BorderRadius.circular(radius ?? 10.r),

@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
 
 class GymLocationCard extends StatelessWidget {
-  const GymLocationCard({super.key});
+  final String name;
+
+  const GymLocationCard({super.key, required this.name});
 
   // Twin Peaks, San Francisco
   static const LatLng gymLocation = LatLng(37.755, -122.447);
@@ -20,7 +22,7 @@ class GymLocationCard extends StatelessWidget {
             Icon(Icons.map_outlined, size: 20.r, color: AppColors.greyColor),
             SizedBox(width: 10.w),
             Text(
-              'GYM Location',
+              name,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w500,
                 color: AppColors.textColor,
@@ -30,7 +32,6 @@ class GymLocationCard extends StatelessWidget {
             Transform.rotate(
                 angle: 90 * 3.14 / 180,
                 child: _IconButton(icon: Icons.cable_outlined)),
-
           ],
         ),
         SizedBox(height: 16.h),
@@ -39,16 +40,14 @@ class GymLocationCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: Color(0xFFFFD6A7).withAlpha(128)),
+            border: Border.all(color: const Color(0xFFFFD6A7).withAlpha(128)),
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFF9F5), Color(0xFFFFE5D9).withAlpha(78)],
+              colors: [const Color(0xFFFFF9F5), const Color(0xFFFFE5D9).withAlpha(78)],
             ),
           ),
           child: ClipRRect(
-            //borderRadius:
-            // const BorderRadius.vertical(bottom: Radius.circular(20)),
             child: SizedBox(
               height: 180,
               child: FlutterMap(
@@ -61,11 +60,9 @@ class GymLocationCard extends StatelessWidget {
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.gym.app',
                     maxZoom: 20,
-                    // Optional: show a placeholder when a tile fails to load
                     errorImage: const AssetImage('assets/fallback_tile.png'),
                   ),
                   MarkerLayer(
