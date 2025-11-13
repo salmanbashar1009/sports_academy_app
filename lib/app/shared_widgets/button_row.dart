@@ -14,7 +14,9 @@ class ButtonRow extends StatelessWidget {
     this.firstBgColor,
     this.lastBgColor,
     this.firstButtonOnTap,
-    this.lastButtonOnTap, this.firstButtonBottomColor, this.lasttButtonBottomColor,
+    this.fontSize,
+    this.lastButtonOnTap, this.firstButtonBottomColor,
+    this.lastButtonBottomColor, this.radius,
   });
 
   final String? firstButtonTitle;
@@ -26,7 +28,9 @@ class ButtonRow extends StatelessWidget {
   final VoidCallback? firstButtonOnTap;
   final VoidCallback? lastButtonOnTap;
   final Color? firstButtonBottomColor;
-  final Color? lasttButtonBottomColor;
+  final Color? lastButtonBottomColor;
+  final double? fontSize;
+  final double? radius;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +49,9 @@ class ButtonRow extends StatelessWidget {
             child: Utils.primaryButton(
               context: context,
               backgroundColor: firstBgColor ?? Color(0xFFE62644).withAlpha(28),
-              radius: 8.r,
+              radius: radius ?? 8.r,
               title: firstButtonTitle ?? 'Cancel',
-              fontSize: 16.sp,
+              fontSize: fontSize ?? 16.sp,
               textColor: firstTitleColor ?? Color(0xFFE62644),
               onTap: firstButtonOnTap ?? () {
                 // Get.offAllNamed(Routes.signIn);
@@ -60,17 +64,17 @@ class ButtonRow extends StatelessWidget {
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: lasttButtonBottomColor ?? Color(0xFF1C4E66), width: 2.r),
+                bottom: BorderSide(color: lastButtonBottomColor ?? Color(0xFF1C4E66), width: 2.r),
               ),
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Utils.primaryButton(
               context: context,
               backgroundColor:lastBgColor ?? AppColors.secondaryColor,
-              radius: 8.r,
+              radius: radius ?? 8.r,
               title: lastButtonTitle ?? 'Save Changes',
               textColor: lastTitleColor,
-              fontSize: 16.sp,
+              fontSize: fontSize ?? 16.sp,
               onTap: lastButtonOnTap ?? () {
                 // Get.offAllNamed(Routes.signIn);
               },

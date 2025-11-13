@@ -1,11 +1,11 @@
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
 import '../modules/analytics/views/analytics_view.dart';
+import '../modules/attendees_details/bindings/attendees_details_binding.dart';
+import '../modules/attendees_details/views/attendees_details_view.dart';
 import '../modules/auth/forget_password/bindings/forget_password_binding.dart';
 import '../modules/auth/forget_password/views/forget_password_view.dart';
 import '../modules/auth/reset_password/bindings/reset_password_binding.dart';
@@ -48,6 +48,8 @@ import '../modules/profile_parts/privacy/views/privacy_view.dart';
 import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
 import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
+import '../modules/session_details/views/match_media/bindings/match_media_binding.dart';
+import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
@@ -203,6 +205,11 @@ class AppPages {
       name: _Paths.NOTICEBOARD,
       page: () => const NoticeboardView(),
       binding: NoticeboardBinding(),
+    ),
+    GetPage(
+      name: _Paths.ATTENDEES_DETAILS,
+      page: () => const AttendeesDetailsView(),
+      binding: AttendeesDetailsBinding(),
     ),
   ];
 }

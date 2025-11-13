@@ -55,21 +55,19 @@ class DynamicTabBar extends StatelessWidget {
                   ),
                 ),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding:  EdgeInsets.symmetric(vertical: 6.h),
               child: Text(
                 tabs[index],
                 textAlign: TextAlign.center,
                 style: isSelected
                     ? (selectedTextStyle ??
-                          TextStyle(
+                         Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: selectedColor,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ))
                     : (unselectedTextStyle ??
-                          TextStyle(
+                    Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: unselectedColor,
-                            fontSize: 16,
                             fontWeight: FontWeight.w500,
                           )),
               ),
