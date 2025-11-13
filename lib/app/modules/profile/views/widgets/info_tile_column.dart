@@ -1,6 +1,8 @@
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/buildInfoTile_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
@@ -10,7 +12,9 @@ import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-  const InfoTileColumn({super.key});
+   InfoTileColumn({super.key, required this.controller});
+
+  final ProfileController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -22,15 +26,11 @@ class InfoTileColumn extends StatelessWidget {
           valueText: 'johnlee@example.com',
         ),
 
-        CustomInfoDropdown(
-          title: 'Sport',
-          options: ['Hurling', 'Football', 'Basketball'],
-          initialValue: 'Hurling',
-          onChanged: (value) {
-            print('New value: $value');
-          },
+        Obx(()=>        CustomInfoDropdown(title: "Sports", options:controller.sports, initialValue: controller.selectedSport.value, onChanged: (value){
+        controller.selectedSport.value = value;
+        controller.navigateToSportsPage(controller.selectedSport.value);
+        }),
         ),
-        
 
         SizedBox(height: 16.h),
         //  Approval navigates to PlayerRequestView()
