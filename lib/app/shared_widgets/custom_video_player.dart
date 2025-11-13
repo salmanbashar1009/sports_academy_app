@@ -214,15 +214,16 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                                   child: GestureDetector(
                                     onTap: _togglePlayPause,
                                     child: Container(
-                                      padding: const EdgeInsets.all(12),
+                                      width: 40.w,
+                                      height: 40.h,
                                       decoration: BoxDecoration(
                                         color: Colors.black45,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
+                                      child:  Icon(
                                         Icons.play_arrow,
                                         color: Colors.white,
-                                        size: 36,
+                                        size: 20.r,
                                       ),
                                     ),
                                   ),
@@ -233,33 +234,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Progress Bar
-                                SliderTheme(
-                                  data: SliderThemeData(
-                                    trackHeight: 2.5,
-                                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-                                    activeTrackColor: Colors.white,
-                                    inactiveTrackColor: Colors.white30,
-                                    thumbColor: Colors.white,
-                                  ),
-                                  child: Slider(
-                                    value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
-                                    min: 0.0,
-                                    max: duration.inMilliseconds > 0 ? duration.inMilliseconds.toDouble() : 1.0,
-                                    onChanged: (v) {
-                                      final newPos = Duration(milliseconds: v.toInt());
-                                      _controller.seekTo(newPos);
-                                    },
-                                    onChangeEnd: (v) {
-                                      _controller.seekTo(Duration(milliseconds: v.toInt()));
-                                    },
-                                  ),
-                                ),
-
-                                const SizedBox(height: 4),
-
-                                // Control Row
+                                SizedBox(height:16.h),
                                 Row(
                                   children: [
                                     // Play/Pause
@@ -291,22 +266,48 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                                       child: Icon(
                                         isMuted ? Icons.volume_off : Icons.volume_up,
                                         color: Colors.white,
-                                        size: 22,
+                                        size: 20.r,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                     SizedBox(width: 8.w),
 
                                     // Fullscreen
                                     GestureDetector(
                                       onTap: _toggleFullScreen,
-                                      child: const Icon(Icons.fullscreen, color: Colors.white, size: 22),
+                                      child:  Icon(Icons.fullscreen, color: Colors.white, size: 20.r),
                                     ),
-                                    const SizedBox(width: 8),
+                                     SizedBox(width: 8.w),
 
                                     // More
-                                    const Icon(Icons.more_vert, color: Colors.white, size: 22),
+                                     Icon(Icons.more_vert, color: Colors.white, size: 20.r),
                                   ],
                                 ),
+                                SizedBox(height:10.h),
+                                SliderTheme(
+                                  data: SliderThemeData(
+                                    trackHeight: 2.h,
+                                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                                    activeTrackColor: Colors.white54,
+                                    inactiveTrackColor: Color(0xFF6F6F6F),
+                                    thumbColor: Colors.white,
+                                  ),
+                                  child: Slider(
+                                    value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
+                                    min: 0.0,
+                                    max: duration.inMilliseconds > 0 ? duration.inMilliseconds.toDouble() : 1.0,
+                                    onChanged: (v) {
+                                      final newPos = Duration(milliseconds: v.toInt());
+                                      _controller.seekTo(newPos);
+                                    },
+                                    onChangeEnd: (v) {
+                                      _controller.seekTo(Duration(milliseconds: v.toInt()));
+                                    },
+                                  ),
+                                ),
+
+                                // Control Row
+
                               ],
                             ),
                           ],
