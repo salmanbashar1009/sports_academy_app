@@ -59,7 +59,7 @@ class GymSessionInfoCard extends StatelessWidget {
           ),
         ),
         AttendeesSection(controller: controller),
-        GymLocationCard(),
+        GymLocationCard(name: '',),
         ExerciseMultiSelectContainer(),
 
         Column(
