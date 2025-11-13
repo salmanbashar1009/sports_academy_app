@@ -102,7 +102,7 @@ class EventDetailsModal extends StatelessWidget {
                           attendance.initials,
                         ),
                       );
-                    }).toList(),
+                    }),
                     const SizedBox(height: 24),
                     const Text(
                       'Match Notes',

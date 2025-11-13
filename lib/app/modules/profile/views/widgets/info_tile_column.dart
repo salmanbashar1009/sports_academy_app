@@ -12,7 +12,7 @@ import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-   InfoTileColumn({super.key, required this.controller});
+   const InfoTileColumn({super.key, required this.controller});
 
   final ProfileController controller;
 
