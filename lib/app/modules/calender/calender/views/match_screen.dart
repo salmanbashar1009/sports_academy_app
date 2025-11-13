@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../shared_widgets/file_picker_conteiner.dart';
 import '../../../session_details/views/widgets/gym_location_card.dart';
-import '../../../session_form/views/widgets/file_picker_conteiner.dart';
 import '../../../session_form/controllers/session_form_controller.dart';
 import '../controllers/training_gym_matchController.dart';
 
@@ -130,7 +130,7 @@ class MatchCalendar extends StatelessWidget {
                     const SizedBox(height: 12),
                     const GymLocationCard(name: 'Location'),
                     const SizedBox(height: 12),
-                    FilePickerContainer(controller: fileController),
+                    FilePickerContainer(onTap: (){},),
                     const SizedBox(height: 30),
                   ],
                 )),
