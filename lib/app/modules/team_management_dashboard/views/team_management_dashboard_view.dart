@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
 
+import '../../analytics/views/analytics_view.dart';
 import '../../calender/calender/views/calender_view.dart';
 import '../controllers/team_management_dashboard_controller.dart';
 
@@ -17,7 +18,7 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
     HomeView(),
     CalenderView(),
     OnboardingFinalPage(),
-    HomeView(),
+    AnalyticsView(),
     ProfileView()
   ];
 

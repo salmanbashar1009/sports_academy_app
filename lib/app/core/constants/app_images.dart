@@ -21,6 +21,10 @@ class AppImages {
  static const String bgCircle = 'assets/images/profile/bgCircle.png';
 
 
+ ///analytics
+ static const String analyticsLogo = 'assets/images/analytics/analytics.png';
+
+
 
 
 
