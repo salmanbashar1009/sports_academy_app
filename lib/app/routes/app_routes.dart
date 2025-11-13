@@ -31,10 +31,8 @@ abstract class Routes {
   static const ABOUT_US = _Paths.ABOUT_US;
   static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
   static const PRIVACY = _Paths.PRIVACY;
-
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
-
   static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const CALENDER = _Paths.CALENDER;
   static const ANALYTICS = _Paths.ANALYTICS;
@@ -68,10 +66,8 @@ abstract class _Paths {
   static const ABOUT_US = '/about-us';
   static const TERMS_OF_SERVICE = '/terms-of-service';
   static const PRIVACY = '/privacy';
-
   static const MATCH_MEDIA = '/match-media';
   static const ARCHIVE_SEASON = '/archive-season';
-
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const CALENDER = '/calender';
   static const ANALYTICS = '/analytics';
