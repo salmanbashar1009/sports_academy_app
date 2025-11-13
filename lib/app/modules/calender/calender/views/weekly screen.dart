@@ -136,7 +136,7 @@ class EventCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Left side - Day and Date
+                // Left side - Day and Date sass
                 SizedBox(
                   width: 70,
                   child: Column(
