@@ -37,7 +37,8 @@ abstract class Routes {
 
   static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const CALENDER = _Paths.CALENDER;
-
+  static const ANALYTICS = _Paths.ANALYTICS;
+  static const NOTICEBOARD = _Paths.NOTICEBOARD;
 }
 
 abstract class _Paths {
@@ -73,5 +74,6 @@ abstract class _Paths {
 
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const CALENDER = '/calender';
-
+  static const ANALYTICS = '/analytics';
+  static const NOTICEBOARD = '/noticeboard';
 }
