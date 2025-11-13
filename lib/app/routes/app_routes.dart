@@ -37,6 +37,7 @@ abstract class Routes {
   static const CALENDER = _Paths.CALENDER;
   static const ANALYTICS = _Paths.ANALYTICS;
   static const NOTICEBOARD = _Paths.NOTICEBOARD;
+  static const ATTENDEES_DETAILS = _Paths.ATTENDEES_DETAILS;
 }
 
 abstract class _Paths {
@@ -72,4 +73,5 @@ abstract class _Paths {
   static const CALENDER = '/calender';
   static const ANALYTICS = '/analytics';
   static const NOTICEBOARD = '/noticeboard';
+  static const ATTENDEES_DETAILS = '/attendees-details';
 }
