@@ -262,7 +262,7 @@ class Utils {
   static Widget customDropdownContainer({
     double? width,
     required BuildContext context,
-    required String title,
+    String? title,
     required String? value,
     double? radius,
     required List<String> items,
@@ -274,7 +274,7 @@ class Utils {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        if (title != null) Text(
           title,
           style: Theme.of(
             context,
