@@ -11,7 +11,7 @@ import 'archived_stats_view.dart';
 import 'archived_training_view.dart';
 
 class ArchiveSeasonScreen extends GetView<ArchiveSeasonController> {
-  const ArchiveSeasonScreen({Key? key}) : super(key: key);
+  const ArchiveSeasonScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -4,8 +4,6 @@ import 'package:bikelog_strive_app/app/modules/session_details/controllers/sessi
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../../../data/models/session_details/media_item_model.dart';
 import '../../../../routes/app_pages.dart';
 import 'mediai_item_card.dart';
 

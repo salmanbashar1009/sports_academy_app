@@ -20,6 +20,7 @@ import 'gym_clander.dart';
 
 class CalenderView extends GetView<CalenderController> {
   CalenderView({super.key});
+  @override
   final CalenderController controller = Get.put(CalenderController());
 
   @override

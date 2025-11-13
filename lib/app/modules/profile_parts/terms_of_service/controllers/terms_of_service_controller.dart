@@ -44,10 +44,6 @@ class TermsOfServiceController extends GetxController {
     isLoading.value = false;
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 }
 
 // Model class for Terms items

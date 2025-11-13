@@ -23,7 +23,7 @@ abstract class Routes {
   static const profileDetails = _Paths.profileDetails;
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
-  static const UPCOMINGMATCH = _Paths.UPCOMINGMATCH;
+  static const MATCH = _Paths.MATCH;
 
   static const ASSIGN = _Paths.ASSIGN;
   static const ASSIGN_CAPABILITIES = _Paths.ASSIGN_CAPABILITIES;
@@ -31,11 +31,12 @@ abstract class Routes {
   static const ABOUT_US = _Paths.ABOUT_US;
   static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
   static const PRIVACY = _Paths.PRIVACY;
-
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
-
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
+  static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const CALENDER = _Paths.CALENDER;
+  static const ANALYTICS = _Paths.ANALYTICS;
+  static const NOTICEBOARD = _Paths.NOTICEBOARD;
 }
 
 abstract class _Paths {
@@ -58,16 +59,17 @@ abstract class _Paths {
   static const profileDetails = '/profile-details';
   static const editProfile = '/edit-profile';
   static const inviteMembers = '/invite-members';
-  static const UPCOMINGMATCH = '/upcomingmatch';
+  static const MATCH = '/match';
   static const ASSIGN = '/assign';
   static const ASSIGN_CAPABILITIES = '/assign-capabilities';
   static const PLAYER_REQUEST = '/player-request';
   static const ABOUT_US = '/about-us';
   static const TERMS_OF_SERVICE = '/terms-of-service';
   static const PRIVACY = '/privacy';
-
   static const MATCH_MEDIA = '/match-media';
-
   static const ARCHIVE_SEASON = '/archive-season';
+  static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const CALENDER = '/calender';
+  static const ANALYTICS = '/analytics';
+  static const NOTICEBOARD = '/noticeboard';
 }

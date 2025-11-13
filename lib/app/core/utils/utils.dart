@@ -198,10 +198,11 @@ class Utils {
     Widget? child,
     double? elevation,
     String? subTitle,
-    Color? iconColor
+    Color? iconColor,
+    VoidCallback? onTap,
   }) {
     return AppBar(
-      leading: Utils.backButton(context: context),
+      leading: Utils.backButton(context: context,onTap: onTap),
       backgroundColor: backgroundColor ?? AppColors.primaryColor,
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
