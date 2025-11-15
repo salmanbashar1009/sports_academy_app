@@ -2,10 +2,11 @@
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/upcoming_match_view/controllers/instruction_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+
+import '../../controllers/instruction_controller.dart';
 
 class InstructionsTab extends StatefulWidget {
   const InstructionsTab({super.key});

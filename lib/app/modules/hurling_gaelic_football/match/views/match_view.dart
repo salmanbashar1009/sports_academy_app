@@ -1,13 +1,15 @@
 // ignore_for_file: avoid_print, deprecated_member_use
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/controllers/match_controller.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/widgets/custom_header_appbar1.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/widgets/custom_match_dialog.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/widgets/custome_stat_card.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/widgets/match_tab_slider.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/widgets/upcoming_match_content.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../controllers/match_controller.dart';
+import '../widgets/custom_header_appbar1.dart';
+import '../widgets/custom_match_dialog.dart';
+import '../widgets/custome_stat_card.dart';
+import '../widgets/match_tab_slider.dart';
+import '../widgets/upcoming_match_content.dart';
 
 
 class MatchView extends GetView<MatchController> {
