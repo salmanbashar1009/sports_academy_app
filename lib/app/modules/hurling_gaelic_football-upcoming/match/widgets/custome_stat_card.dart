@@ -27,7 +27,7 @@ class CustomeStatCard extends StatelessWidget {
             gradient: gradient,
             borderRadius: BorderRadius.circular(16),
           ),
-          padding: EdgeInsets.all(constraints.maxWidth * 0.05),
+          padding: EdgeInsets.all(constraints.maxWidth * 0.07),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,

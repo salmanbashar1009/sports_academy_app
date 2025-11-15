@@ -53,13 +53,13 @@ class UpcomingMatchviewView extends GetView<UpcomingMatchViewController> {
   Widget _buildTabContent(int tabIndex) {
     switch (tabIndex) {
       case 0:
-        return const RosterAttendanceTab();
+        return RosterAttendanceTab();
       case 1:
-        return const LineoutTab();
+        return LineoutTab();
       case 2:
-        return const InstructionsTab();
+        return InstructionsTab();
       default:
-        return const _DefaultTab();
+        return _DefaultTab();
     }
   }
 }

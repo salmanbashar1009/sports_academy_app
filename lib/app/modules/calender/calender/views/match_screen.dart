@@ -7,7 +7,7 @@ import '../../../session_form/controllers/session_form_controller.dart';
 import '../controllers/training_gym_matchController.dart';
 
 class MatchCalendar extends StatelessWidget {
-  MatchCalendar({Key? key}) : super(key: key);
+  MatchCalendar({super.key});
 
   final controller = Get.put(EventDetailsController());
   final fileController = Get.put(SessionFormController());
@@ -37,7 +37,7 @@ class MatchCalendar extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
+                      color: Colors.grey.withAlpha(28),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -106,7 +106,7 @@ class MatchCalendar extends StatelessWidget {
                           attendance.initials,
                         ),
                       );
-                    }).toList(),
+                    }),
                     const SizedBox(height: 24),
                     const Text(
                       'Match Notes',

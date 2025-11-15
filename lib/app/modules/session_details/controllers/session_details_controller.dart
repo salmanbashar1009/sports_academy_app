@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/models/session_details/attendee_model.dart';
 import '../../../data/models/session_details/media_item_model.dart';
+import '../../../routes/app_pages.dart';
 
 class SessionDetailsController extends GetxController {
   //TODO: Implement SessionPageController
@@ -61,12 +62,7 @@ class SessionDetailsController extends GetxController {
   }
 
   void viewAllAttendees() {
-    Get.snackbar(
-      'View All',
-      'Showing all attendees',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
-    );
+    Get.toNamed(Routes.ATTENDEES_DETAILS);
   }
 
   int get confirmedCount =>

@@ -7,7 +7,7 @@ import '../../../../data/models/calendar/EventWeekModel.dart';
 import '../controllers/WeeklyScheduleController.dart';
 
 class WeeklyScheduleScreen extends StatelessWidget {
-  WeeklyScheduleScreen({Key? key}) : super(key: key);
+  const WeeklyScheduleScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +106,10 @@ class EventCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const EventCard({
-    Key? key,
+    super.key,
     required this.event,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

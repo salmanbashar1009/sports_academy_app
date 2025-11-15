@@ -1,5 +1,8 @@
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
+import 'package:bikelog_strive_app/app/modules/profile/views/widgets/buildInfoTile_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
@@ -9,7 +12,9 @@ import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-  const InfoTileColumn({super.key});
+   const InfoTileColumn({super.key, required this.controller});
+
+  final ProfileController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +25,14 @@ class InfoTileColumn extends StatelessWidget {
           title: 'Email',
           valueText: 'johnlee@example.com',
         ),
-        buildInfoTile(
-          context: context,
-          title: 'Sport',
-          valueText: 'Hurling',
+
+        Obx(()=>        CustomInfoDropdown(title: "Sports", options:controller.sports, initialValue: controller.selectedSport.value, onChanged: (value){
+        controller.selectedSport.value = value;
+        controller.navigateToSportsPage(controller.selectedSport.value);
+        }),
         ),
+
+        SizedBox(height: 16.h),
         //  Approval navigates to PlayerRequestView()
         buildInfoTile(
           context: context,
@@ -32,9 +40,7 @@ class InfoTileColumn extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>  PlayerRequestView(),
-              ),
+              MaterialPageRoute(builder: (context) => PlayerRequestView()),
             );
           },
         ),
@@ -43,19 +49,14 @@ class InfoTileColumn extends StatelessWidget {
           title: 'Subscription',
           valueText: 'Active',
         ),
-        buildInfoTile(
-          context: context,
-          title: 'Change Password',
-        ),
+        buildInfoTile(context: context, title: 'Change Password'),
         buildInfoTile(
           context: context,
           title: 'Terms Of Service',
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>  TermsOfServiceView(),
-              ),
+              MaterialPageRoute(builder: (context) => TermsOfServiceView()),
             );
           },
         ),
@@ -65,9 +66,7 @@ class InfoTileColumn extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>  PrivacyView(),
-              ),
+              MaterialPageRoute(builder: (context) => PrivacyView()),
             );
           },
         ),
@@ -78,9 +77,7 @@ class InfoTileColumn extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) =>  AboutUsView(),
-              ),
+              MaterialPageRoute(builder: (context) => AboutUsView()),
             );
           },
         ),
@@ -97,9 +94,7 @@ class InfoTileColumn extends StatelessWidget {
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(
-                color: AppColors.greyColor,
-              ),
+              border: Border.all(color: AppColors.greyColor),
             ),
             child: Row(
               children: [
@@ -152,24 +147,22 @@ class InfoTileColumn extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
             valueText != null
                 ? Text(
-              valueText,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w400),
-            )
+                    valueText,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
+                  )
                 : Icon(
-              Icons.arrow_forward_ios_outlined,
-              size: 14.r,
-              color: Colors.black.withAlpha(178),
-            ),
+                    Icons.arrow_forward_ios_outlined,
+                    size: 14.r,
+                    color: Colors.black.withAlpha(178),
+                  ),
           ],
         ),
       ),

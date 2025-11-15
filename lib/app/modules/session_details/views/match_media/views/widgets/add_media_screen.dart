@@ -47,7 +47,7 @@ class AddMediaScreen extends StatelessWidget {
                 lastButtonTitle: 'Cancel',
                 lastTitleColor: Color(0xFFE62644),
                 lastBgColor: Color(0xFFE62644).withAlpha(28),
-                lasttButtonBottomColor: Color(0xFFE62644),
+                lastButtonBottomColor: Color(0xFFE62644),
                 lastButtonOnTap: (){},
               ),
             ],

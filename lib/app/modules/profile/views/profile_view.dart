@@ -94,7 +94,7 @@ class ProfileView extends GetView<ProfileController> {
                                 offset: Offset(0, -16.h),
                                 child: Column(
                                   children: [
-                                    InfoTileColumn(),
+                                    InfoTileColumn(controller: controller,),
                                     SizedBox(height: 32.h,),
                                     ProfileButtonColumn(),
                                   ],
