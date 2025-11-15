@@ -1,6 +1,9 @@
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
 
 import '../../../../../core/constants/app_colors.dart';
 
@@ -27,7 +30,7 @@ class LoginPageFooter extends StatelessWidget {
                           color: AppColors.secondaryColor
                       ),
                       recognizer: TapGestureRecognizer()..onTap=(){
-                        /// Navigate to sign up page
+                        Get.toNamed(Routes.signUp);
                       }
                   )
                 ]

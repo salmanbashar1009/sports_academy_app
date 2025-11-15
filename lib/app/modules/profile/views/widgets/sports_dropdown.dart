@@ -36,6 +36,7 @@ class SportsDropdown extends StatelessWidget {
               'Rugby',
             ].map((sport) => GestureDetector(
               onTap: (){
+               Get.back();
                 controller.navigateToSportsPage(sport);
               },
               child: Container(
