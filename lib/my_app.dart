@@ -22,9 +22,9 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           themeMode: ThemeMode.light,
           initialBinding: SplashBinding(),
-          initialRoute: Routes.splash,
+          // initialRoute: Routes.splash,
           getPages: AppPages.routes,
-          // initialRoute: '/match',
+          initialRoute: '/splash',
           // home: Get.toNamed('/match');
         );
       },

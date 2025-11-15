@@ -6,7 +6,7 @@ import '../../../session_form/controllers/session_form_controller.dart';
 import '../controllers/training_gym_matchController.dart';
 
 class EventDetailsModal extends StatelessWidget {
-  EventDetailsModal({super.key});
+  EventDetailsModal({Key? key}) : super(key: key);
 
   final controller = Get.put(EventDetailsController());
   final fileController = Get.put(SessionFormController());
@@ -102,7 +102,7 @@ class EventDetailsModal extends StatelessWidget {
                           attendance.initials,
                         ),
                       );
-                    }),
+                    }).toList(),
                     const SizedBox(height: 24),
                     const Text(
                       'Match Notes',
@@ -126,7 +126,7 @@ class EventDetailsModal extends StatelessWidget {
                     const SizedBox(height: 12),
                     const GymLocationCard(name: 'Location'),
                     const SizedBox(height: 12),
-                    FilePickerContainer(onTap: () {  },),
+                    FilePickerContainer(onTap: (){},),
                     const SizedBox(height: 30),
                   ],
                 )),
