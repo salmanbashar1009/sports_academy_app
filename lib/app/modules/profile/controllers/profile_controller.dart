@@ -5,9 +5,6 @@ import '../../../routes/app_pages.dart';
 class ProfileController extends GetxController {
   //Implement ProfileController
 
-  final count = 0.obs;
-
-  void increment() => count.value++;
 
   /// Handles value changes from dropdown and performs navigation if needed
   
