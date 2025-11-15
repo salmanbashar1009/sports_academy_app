@@ -1,5 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
-import 'package:bikelog_strive_app/app/modules/profile/views/widgets/buildInfoTile_dropdown.dart';
+import 'package:bikelog_strive_app/app/modules/profile/views/widgets/sports_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -12,9 +12,9 @@ import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-   const InfoTileColumn({super.key, required this.controller});
+   const InfoTileColumn({super.key, });
 
-  final ProfileController controller;
+  // final ProfileController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +25,7 @@ class InfoTileColumn extends StatelessWidget {
           title: 'Email',
           valueText: 'johnlee@example.com',
         ),
-
-        Obx(()=>        CustomInfoDropdown(title: "Sports", options:controller.sports, initialValue: controller.selectedSport.value, onChanged: (value){
-        controller.selectedSport.value = value;
-        controller.navigateToSportsPage(controller.selectedSport.value);
-        }),
-        ),
-
+        SportsDropdown(),
         SizedBox(height: 16.h),
         //  Approval navigates to PlayerRequestView()
         buildInfoTile(
