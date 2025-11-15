@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_lineout.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_player_stats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -105,7 +106,7 @@ class CompletedMatchView extends GetView<CompletedMatchController> {
       case 0:
         return const CompletedMatchLineout();
       case 1:
-        return const _LineoutTab();
+        return  CompletedMatchPlayerStats();
       case 2:
         return const _InstructionTab();
       default:
@@ -114,28 +115,6 @@ class CompletedMatchView extends GetView<CompletedMatchController> {
   }
 }
 
-
-/// TAB: Lineout
-class _LineoutTab extends StatelessWidget {
-  const _LineoutTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(20.r),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            "Player Stats Here",
-            style: TextStyle(fontSize: 16.sp),
-          ),
-          // Add your lineout content here
-        ],
-      ),
-    );
-  }
-}
 
 /// TAB: Instructions
 class _InstructionTab extends StatelessWidget {

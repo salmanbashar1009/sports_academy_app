@@ -6,4 +6,10 @@ class CompletedMatchController extends GetxController {
   final count = 0.obs;
 
   void increment() => count.value++;
+
+  final List<String> sPlayers = [
+    "Jhon", "Max", "Messi", "Ronaldo"
+  ];
+
+  var selectedPlayer = Rx<String?>(null);
 }
