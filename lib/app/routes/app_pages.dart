@@ -14,16 +14,19 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
+
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
-import '../modules/hurling_gaelic_football-upcoming/match/bindings/match_binding.dart';
-import '../modules/hurling_gaelic_football-upcoming/match/views/match_view.dart';
-import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
-import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_view_view.dart';
+import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
+import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
+import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
+import '../modules/hurling_gaelic_football/match/views/match_view.dart';
+import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
+import '../modules/hurling_gaelic_football/upcoming_match_view/views/upcoming_match_view_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/noticeboard/bindings/noticeboard_binding.dart';
@@ -50,11 +53,8 @@ import '../modules/session_details/views/match_media/bindings/match_media_bindin
 import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
-import '../modules/team/trainig_log/modules/bindings/trainig_log_modules_binding.dart';
-import '../modules/team/trainig_log/modules/views/trainig_log_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
-
 
 part 'app_routes.dart';
 
@@ -208,9 +208,9 @@ class AppPages {
       binding: NoticeboardBinding(),
     ),
     GetPage(
-      name: _Paths.TRAINIG_LOG_MODULES,
-      page: () => TrainigLogModulesView(),
-      binding: TrainigLogModulesBinding(),
+      name: _Paths.COMPLETED_MATCH,
+      page: () => const CompletedMatchView(),
+      binding: CompletedMatchBinding(),
     ),
   ];
 }

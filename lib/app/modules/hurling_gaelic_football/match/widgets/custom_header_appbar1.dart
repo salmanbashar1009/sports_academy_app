@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../../shared_widgets/gradint_button.dart';
+
 
 class CustomHeaderAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -137,44 +139,14 @@ class CustomHeaderAppBar extends StatelessWidget
 
             SizedBox(width: 10.w),
 
-            // Right button
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14.r),
-                gradient: LinearGradient(
-                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: ElevatedButton.icon(
-                onPressed: onButtonPressed,
-                icon: Icon(buttonIcon, color: Colors.white, size: 18.sp),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    buttonText,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 10.h,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  backgroundColor: AppColors.transparent,
-                  shadowColor: AppColors.transparent,
-                  minimumSize: Size(60.w, 40.h),
-                ),
-              ),
-            ),
+            // Right button - Using GradientButton widget
+            GradientButton(
+              buttonText: buttonText,
+              buttonIcon: buttonIcon,
+              onButtonPressed: onButtonPressed ?? () {},
+              gradientStart: AppColors.gradientStart,
+              gradientEnd: AppColors.gradientEnd,
+            )
           ],
         ),
       ),

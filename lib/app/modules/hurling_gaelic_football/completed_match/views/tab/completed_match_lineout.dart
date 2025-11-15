@@ -9,8 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-class LineoutTab extends StatelessWidget {
-  const LineoutTab({super.key});
+class CompletedMatchLineout extends StatelessWidget {
+  const CompletedMatchLineout({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +108,7 @@ class LineoutTab extends StatelessWidget {
                   // imageUrl: 'https://i.pravatar.cc/150?img=1',
                   // isAsset: false,
                 ),
-                
+
                 // Defense Line (4 players)
                 PlayerWidget(
                   top: 90.h,
@@ -209,83 +209,6 @@ class LineoutTab extends StatelessWidget {
               ReserveCard(onTap: () {}),
             ],
           ),
-          SizedBox(height: 20.h),
-
-          Material(
-            elevation: 2,
-            borderRadius: BorderRadius.circular(10.r),
-            child: Utils.primaryButton(
-              context: context,
-              backgroundColor: AppColors.completedMatchInfoIcon,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.save_outlined, color: AppColors.primaryColor),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Confirm Lineout',
-                    style: TextStyle(
-                      color: AppColors.primaryColor,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () {},
-            ),
-          ),
-
-          SizedBox(height: 10),
-
-          Utils.primaryButton(
-            context: context,
-            backgroundColor: AppColors.primaryColor,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.delete_outline_rounded, color: AppColors.textColor),
-                SizedBox(width: 8.w),
-                Text(
-                  'Confirm Lineout',
-                  style: TextStyle(
-                    color: AppColors.textColor,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-            onTap: () {},
-          ),
-
-          SizedBox(height: 10),
-
-          Utils.primaryButton(
-            context: context,
-            backgroundColor: AppColors.tertiaryColor,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset(
-                  'assets/icons/send.svg',
-                  color: AppColors.textColor,
-                  height: 18.h,
-                ),
-                SizedBox(width: 8.w),
-                Text(
-                  'Publish Lineout',
-                  style: TextStyle(
-                    color: AppColors.textColor,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-            onTap: () {},
-          ),
-
           SizedBox(height: 20.h),
 
           Center(

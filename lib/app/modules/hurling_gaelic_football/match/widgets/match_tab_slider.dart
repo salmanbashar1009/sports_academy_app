@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football-upcoming/match/controllers/match_controller.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/match/controllers/match_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

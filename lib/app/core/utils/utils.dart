@@ -67,13 +67,15 @@ class Utils {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        title != null ? Text(
-          title,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: textColor ?? AppColors.greyColor,
-          ),
-        ) : SizedBox.shrink(),
-        SizedBox(height: 2.h,),
+        title != null
+            ? Text(
+                title,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: textColor ?? AppColors.greyColor,
+                ),
+              )
+            : SizedBox.shrink(),
+        SizedBox(height: 2.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
           decoration: BoxDecoration(
@@ -88,7 +90,7 @@ class Utils {
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(225),
               ),
-              suffixIcon: suffixIcon
+              suffixIcon: suffixIcon,
             ),
             maxLines: maxLine ?? 1,
           ),
@@ -177,7 +179,7 @@ class Utils {
     return GestureDetector(
       onTap: onTap ?? () => Navigator.pop(context),
       child: Padding(
-        padding:  EdgeInsets.only(left: 12.w),
+        padding: EdgeInsets.only(left: 12.w),
         child: Icon(
           Icons.keyboard_backspace,
           color: buttonColor ?? AppColors.textColor,
@@ -202,7 +204,7 @@ class Utils {
     VoidCallback? onTap,
   }) {
     return AppBar(
-      leading: Utils.backButton(context: context,onTap: onTap),
+      leading: Utils.backButton(context: context, onTap: onTap),
       backgroundColor: backgroundColor ?? AppColors.primaryColor,
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
@@ -229,20 +231,27 @@ class Utils {
                       ],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(color:  Color(0xFF1E546E), width: 2.w),
+                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
                   ),
-                  child: child ?? Icon(icon, color:iconColor ?? Colors.white, size: 24.r),
+                  child:
+                      child ??
+                      Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
                 ),
 
           Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title ?? '',),
-              subTitle != null  ? Text(subTitle,style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.secondaryColor,
-                fontWeight: FontWeight.w500,
-              ),) : SizedBox.shrink(),
+              Text(title ?? ''),
+              subTitle != null
+                  ? Text(
+                      subTitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.secondaryColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  : SizedBox.shrink(),
             ],
           ),
           Spacer(),
@@ -258,7 +267,6 @@ class Utils {
   }
 
   /// custom drop down container
-
   static Widget customDropdownContainer({
     double? width,
     double? height,
@@ -268,19 +276,21 @@ class Utils {
     double? radius,
     required List<String> items,
     required ValueChanged<String?> onChanged,
-    // String hintText = 'Select Role',
+    String? hintText,
     Color backgroundColor = Colors.white,
     Color selectedColor = AppColors.secondaryColor,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        title != null ? Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
-        ) : SizedBox.shrink(),
+        title != null
+            ? Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
+              )
+            : SizedBox.shrink(),
 
         Container(
           height: height ?? 46.h,
@@ -307,6 +317,13 @@ class Utils {
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                hint: Text(
+                  hintText ?? 'Select an option',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textColor.withAlpha(125),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
                 value: value,
                 isExpanded: true,
                 menuWidth: width ?? 150.w,
@@ -366,7 +383,6 @@ class Utils {
     Color? valueAndIconColor,
     VoidCallback? onTap,
     bool? isViewButtonVisible = false,
-
   }) {
     return Container(
       margin: margin,
@@ -401,7 +417,7 @@ class Utils {
                   ),
                 ],
               ),
-             Spacer(),
+              Spacer(),
               Container(
                 width: 24.w,
                 height: 24.h,
@@ -421,7 +437,7 @@ class Utils {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w600,
-                      color: valueAndIconColor
+                      color: valueAndIconColor,
                     ),
                   ),
                 )
