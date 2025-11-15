@@ -7,7 +7,7 @@ import '../../../session_form/controllers/session_form_controller.dart';
 import '../controllers/training_gym_matchController.dart';
 
 class GymCalendar extends StatelessWidget {
-  GymCalendar({Key? key}) : super(key: key);
+  GymCalendar({super.key});
 
   final controller = Get.put(EventDetailsController());
   final fileController = Get.put(SessionFormController());
@@ -106,7 +106,7 @@ class GymCalendar extends StatelessWidget {
                           attendance.initials,
                         ),
                       );
-                    }).toList(),
+                    }),
                     const SizedBox(height: 24),
                     const Text(
                       'Session Notes',
