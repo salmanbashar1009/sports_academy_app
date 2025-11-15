@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import '../../../../calender/calender/controllers/calender_controller.dart';
 
+class ToggleButtonTeam extends StatelessWidget {
+  final bool isMonthView;              // condition এখানেই নেবে
+  final ValueChanged<bool> onChanged;  // tap করলে parent-এ value পাঠাবে
 
-
-class ToggleButtonWidgetteam extends StatelessWidget {
-  final CalenderController controller;
-
-  const ToggleButtonWidgetteam({
+  const ToggleButtonTeam({
     super.key,
-    required this.controller,
+    required this.isMonthView,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => Container(
-      height: 45,
-      width: 200,
+    return Container(
+      height: 50,
+      width: 300,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF3D7B9F),
@@ -24,23 +22,22 @@ class ToggleButtonWidgetteam extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // ---------------- Month Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => controller.setViewMode(true),
+              onTap: () => onChanged(true),     // true → Month
               child: Container(
                 decoration: BoxDecoration(
-                  color: controller.isMonthView.value
-                      ? Colors.white
-                      : Colors.transparent,
+                  color: isMonthView ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Month',
+                  'Team',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: controller.isMonthView.value
+                    color: isMonthView
                         ? const Color(0xFF2B5A6F)
                         : Colors.white,
                   ),
@@ -48,23 +45,23 @@ class ToggleButtonWidgetteam extends StatelessWidget {
               ),
             ),
           ),
+
+          // ---------------- Week Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => controller.setViewMode(false),
+              onTap: () => onChanged(false),    // false → Week
               child: Container(
                 decoration: BoxDecoration(
-                  color: !controller.isMonthView.value
-                      ? Colors.white
-                      : Colors.transparent,
+                  color: !isMonthView ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Week',
+                  'Leaderboard',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: !controller.isMonthView.value
+                    color: !isMonthView
                         ? const Color(0xFF2B5A6F)
                         : Colors.white,
                   ),
@@ -74,6 +71,6 @@ class ToggleButtonWidgetteam extends StatelessWidget {
           ),
         ],
       ),
-    ));
+    );
   }
 }

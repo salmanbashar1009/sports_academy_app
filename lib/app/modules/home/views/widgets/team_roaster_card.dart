@@ -15,11 +15,14 @@ class TeamRoasterCard extends StatelessWidget {
     required this.player,
     required this.controller,
     required this.index,
+    required this.onTap,
   });
 
   final Player player;
   final HomeController controller;
   final int index;
+  final VoidCallback onTap;
+
 
   @override
   Widget build(BuildContext context) {
@@ -136,9 +139,7 @@ class TeamRoasterCard extends StatelessWidget {
               title: 'View Profile',
               fontSize: 16.sp,
               textColor: AppColors.primaryColor,
-              onTap: () {
-
-              },
+              onTap: onTap,
             ),
           ),
         ],
