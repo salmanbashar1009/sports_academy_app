@@ -38,7 +38,7 @@ class TeamRosterSection extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final player = controller.players[index];
 
-                  return TeamRoasterCard(player: player, controller: controller, index: index,);
+                  return TeamRoasterCard(player: player, controller: controller, index: index, onTap: () {  },);
                 },
               ),
             ),

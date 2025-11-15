@@ -1,5 +1,3 @@
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -48,10 +46,15 @@ import '../modules/profile_parts/privacy/views/privacy_view.dart';
 import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
 import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
+import '../modules/session_details/views/match_media/bindings/match_media_binding.dart';
+import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/team/trainig_log/modules/bindings/trainig_log_modules_binding.dart';
+import '../modules/team/trainig_log/modules/views/trainig_log_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
+
 
 part 'app_routes.dart';
 
@@ -203,6 +206,11 @@ class AppPages {
       name: _Paths.NOTICEBOARD,
       page: () => const NoticeboardView(),
       binding: NoticeboardBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRAINIG_LOG_MODULES,
+      page: () => TrainigLogModulesView(),
+      binding: TrainigLogModulesBinding(),
     ),
   ];
 }

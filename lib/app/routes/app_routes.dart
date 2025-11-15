@@ -38,6 +38,7 @@ abstract class Routes {
   static const ANALYTICS = _Paths.ANALYTICS;
   static const NOTICEBOARD = _Paths.NOTICEBOARD;
   static const ATTENDEES_DETAILS = _Paths.ATTENDEES_DETAILS;
+  static const TRAINIG_LOG_MODULES = _Paths.TRAINIG_LOG_MODULES;
 }
 
 abstract class _Paths {
@@ -74,4 +75,5 @@ abstract class _Paths {
   static const ANALYTICS = '/analytics';
   static const NOTICEBOARD = '/noticeboard';
   static const ATTENDEES_DETAILS = '/attendees-details';
+  static const TRAINIG_LOG_MODULES = '/trainig-log';
 }
