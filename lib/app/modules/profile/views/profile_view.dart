@@ -12,7 +12,9 @@ import 'widgets/profile_avatar.dart';
 import '../controllers/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
-  const ProfileView({super.key});
+   const ProfileView({super.key});
+
+  // final ProfileController controller = Get.put(ProfileController());
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +96,7 @@ class ProfileView extends GetView<ProfileController> {
                                 offset: Offset(0, -16.h),
                                 child: Column(
                                   children: [
-                                    InfoTileColumn(controller: controller,),
+                                    InfoTileColumn(),
                                     SizedBox(height: 32.h,),
                                     ProfileButtonColumn(),
                                   ],
