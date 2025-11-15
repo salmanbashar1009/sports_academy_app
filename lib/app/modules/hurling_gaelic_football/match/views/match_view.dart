@@ -1,5 +1,5 @@
 // ignore_for_file: avoid_print, deprecated_member_use
-
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/match/widgets/completed_match_content.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -138,10 +138,11 @@ class MatchView extends GetView<MatchController> {
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Column(
                         children: [
-                          Text(
-                            'List of Completed Matches will be displayed here.',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
+                          SizedBox(height: 5),
+
+                          CompletedMatchContent(),
+
+                          SizedBox(height: 15),
                           // You can later replace this with your actual completed matches list
                         ],
                       ),

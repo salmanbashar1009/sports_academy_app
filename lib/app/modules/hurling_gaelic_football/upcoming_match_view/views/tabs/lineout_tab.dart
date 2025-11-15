@@ -247,7 +247,7 @@ class LineoutTab extends StatelessWidget {
                 Icon(Icons.delete_outline_rounded, color: AppColors.textColor),
                 SizedBox(width: 8.w),
                 Text(
-                  'Confirm Lineout',
+                  'Clear Lineout',
                   style: TextStyle(
                     color: AppColors.textColor,
                     fontSize: 16.sp,
