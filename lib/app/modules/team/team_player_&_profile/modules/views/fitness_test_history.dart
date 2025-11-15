@@ -111,7 +111,7 @@ class PlayerFitnessOverview extends StatelessWidget {
                             context: context,
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
-                            builder: (_) => const AddResultView(),
+                            builder: (_) => AddResultView(),
                           );
                         },
                       ),

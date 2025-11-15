@@ -1,4 +1,3 @@
-
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/DatePickerField.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/NotesField.dart';
 import 'package:flutter/material.dart';
@@ -9,9 +8,8 @@ import '../../../../../core/utils/utils.dart';
 
 import '../controllers/add_result_controller.dart';
 
-
 class AddResultView extends StatelessWidget {
-  const AddResultView({Key? key}) : super(key: key);
+  const AddResultView({Key? key}) : super(key: key); // Removed parameter
 
   @override
   Widget build(BuildContext context) {
@@ -98,8 +96,8 @@ class AddResultView extends StatelessWidget {
                 // Custom DatePickerField widget
                 DatePickerField(
                   controller: controller.dateController,
-
-                  label: 'Date', setState: (void Function() p1) {  },
+                  label: 'Date',
+                  setState: (void Function() p1) {},
                 ),
 
                 const SizedBox(height: 16),
