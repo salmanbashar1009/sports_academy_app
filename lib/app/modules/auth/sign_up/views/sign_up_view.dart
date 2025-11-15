@@ -54,14 +54,26 @@ class SignUpView extends GetView<SignUpController> {
                             text: 'By signing up, you agree to the'
                         ),
                         TextSpan(
-                            text: ' Terms of Service and privacy policy',
+                            text: ' Terms of Service ',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 fontWeight: FontWeight.w600
                             ),
                             recognizer: TapGestureRecognizer()..onTap = (){
-                              /// navigate to terms of service page
+                              Get.toNamed(Routes.TERMS_OF_SERVICE);
                             }
-                        )
+                        ),
+                        TextSpan(
+                            text: 'and ',
+                        ),
+                        TextSpan(
+                            text: 'privacy policy',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600
+                            ),
+                            recognizer: TapGestureRecognizer()..onTap = (){
+                              Get.toNamed(Routes.PRIVACY);
+                            }
+                        ),
                       ]
                   )),
 
