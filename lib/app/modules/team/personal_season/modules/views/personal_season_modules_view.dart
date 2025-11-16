@@ -92,7 +92,11 @@ final PersonalSeasonModulesController controller = Get.put(PersonalSeasonModules
                         locationImage: session.locationImage,
                         gymLocation: session.gymLocation,
                         mapRadius: session.mapRadius,
-                        onTap: () => controller.navigateToDetails(session.id),
+                        onTap: () {
+                          print('Tapped session ID: ${session.id}');
+                          controller.navigateToDetails(session.id);
+                        },
+
                       ),
                     );
                   },

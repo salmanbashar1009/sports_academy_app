@@ -58,6 +58,8 @@ import '../modules/team/match_log_details/modules/bindings/match_log_details_mod
 import '../modules/team/match_log_details/modules/views/match_log_details_modules_view.dart';
 import '../modules/team/personal_season/modules/bindings/personal_season_modules_binding.dart';
 import '../modules/team/personal_season/modules/views/personal_season_modules_view.dart';
+import '../modules/team/personal_season_details/modules/bindings/personal_season_details_modules_binding.dart';
+import '../modules/team/personal_season_details/modules/views/personal_season_details_modules_view.dart';
 import '../modules/team/training_details/modules/bindings/training_details_modules_binding.dart';
 import '../modules/team/training_details/modules/views/training_details_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
@@ -238,6 +240,11 @@ class AppPages {
       name: _Paths.MATCH_LOG_DETAILS_MODULES,
       page: () => MatchLogDetailsModulesView(),
       binding: MatchLogDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.PERSONAL_SEASON_DETAILS_MODULES,
+      page: () =>  PersonalSeasonDetailsModulesView(),
+      binding: PersonalSeasonDetailsModulesBinding(),
     ),
   ];
 }

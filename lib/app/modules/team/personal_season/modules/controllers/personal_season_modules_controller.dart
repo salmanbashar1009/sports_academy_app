@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:bikelog_strive_app/app/modules/team/personal_season_details/modules/views/personal_season_details_modules_view.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -75,8 +76,7 @@ class PersonalSeasonModulesController extends GetxController {
 
   // Navigate to session details
   void navigateToDetails(String sessionId) {
-    // Implement navigation to details page
-    Get.toNamed('/session-details', arguments: sessionId);
+    Get.to(() =>  PersonalSeasonDetailsModulesView(), arguments: sessionId);
   }
 
   // Refresh sessions

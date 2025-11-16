@@ -43,6 +43,7 @@ abstract class Routes {
   static const PERSONAL_SEASON_MODULES = _Paths.PERSONAL_SEASON_MODULES;
   static const TRAINING_DETAILS_MODULES = _Paths.TRAINING_DETAILS_MODULES;
   static const MATCH_LOG_DETAILS_MODULES = _Paths.MATCH_LOG_DETAILS_MODULES;
+  static const PERSONAL_SEASON_DETAILS_MODULES = _Paths.PERSONAL_SEASON_DETAILS_MODULES;
 }
 
 abstract class _Paths {
@@ -84,4 +85,5 @@ abstract class _Paths {
   static const PERSONAL_SEASON_MODULES = '/personal-season';
   static const TRAINING_DETAILS_MODULES = '/training-details';
   static const MATCH_LOG_DETAILS_MODULES = '/match-log-details';
+  static const PERSONAL_SEASON_DETAILS_MODULES = '/personal-season-details';
 }
