@@ -1,0 +1,85 @@
+
+import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/profile_view_team.dart';
+import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/toggle_button_custom.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
+
+import '../../../../../core/utils/utils.dart';
+import '../../../../home/controllers/home_controller.dart';
+import '../../../../home/views/widgets/team_roaster_card.dart';
+import '../../../../home/views/widgets/team_roster_header.dart';
+
+import '../controllers/team_modules_controller.dart';
+
+class TeamModulesView extends GetView<TeamModulesController> {
+  TeamModulesView({super.key});
+
+  final HomeController homeController = Get.put(HomeController());
+
+  final RxBool isMonthView = true.obs;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(70.h),
+        child: Utils.buildAppBarTitle(
+          context: context,
+          title: "Team (all Players)",
+          iconPath: 'assets/icons/calendericon.png',
+        ),
+      ),
+
+      body: Column(
+        children: [
+          SizedBox(height: 12.h),
+
+          /// -------------------- Toggle Button --------------------
+          Obx(() {
+            return ToggleButtonTeam(
+              isMonthView: isMonthView.value,
+              onChanged: (v) {
+                isMonthView.value = v;
+              },
+            );
+          }),
+
+          SizedBox(height: 12.h),
+
+          /// -------------------- Team Roster Header --------------------
+          TeamRosterHeader(
+            controller: homeController,
+          ),
+
+          SizedBox(height: 12.h),
+
+          /// -------------------- Player List --------------------
+          Expanded(
+            child: Obx(() {
+              return ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: homeController.players.length,
+                itemBuilder: (context, index) {
+                  final player = homeController.players[index];
+                  return TeamRoasterCard(
+                    player: player,
+                    controller: homeController,
+                    index: index, onTap: () {
+                       Navigator.push(context, MaterialPageRoute(builder: (context)=> ProfileViewTeam()));
+
+                  },
+                  );
+                },
+              );
+            }),
+
+          ),
+          SizedBox(height: 65.h),
+        ],
+      ),
+    );
+  }
+}
