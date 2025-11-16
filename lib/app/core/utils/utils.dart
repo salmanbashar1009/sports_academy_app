@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -376,14 +377,16 @@ class Utils {
   static Widget statCard({
     required String title,
     required String value,
-    required IconData icon,
+    IconData? icon,
     required BuildContext context,
     required LinearGradient gradient,
+    LinearGradient? circleGradient,
     EdgeInsets? margin,
     Color? textColor,
     Color? valueAndIconColor,
     VoidCallback? onTap,
     bool? isViewButtonVisible = false,
+    String? imagePath
   }) {
     return Container(
       margin: margin,
@@ -422,11 +425,13 @@ class Utils {
               Container(
                 width: 24.w,
                 height: 24.h,
+                padding: EdgeInsets.all(3.r),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white.withAlpha(153),
+                  gradient: circleGradient
                 ),
-                child: Icon(icon, color: valueAndIconColor, size: 16.r),
+                child: imagePath !=null ? Image.asset(imagePath) : Icon(icon, color: valueAndIconColor, size: 16.r),
               ),
             ],
           ),

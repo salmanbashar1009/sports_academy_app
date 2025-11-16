@@ -1,3 +1,5 @@
+import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
+import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -14,15 +16,13 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
-
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
-import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
-import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
+
 import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
 import '../modules/hurling_gaelic_football/match/views/match_view.dart';
 import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
@@ -49,8 +49,6 @@ import '../modules/profile_parts/privacy/views/privacy_view.dart';
 import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
 import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
-import '../modules/session_details/views/match_media/bindings/match_media_binding.dart';
-import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
@@ -114,7 +112,7 @@ class AppPages {
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
-      transition: Transition.rightToLeft,
+      transition: Transition.noTransition,
     ),
     GetPage(
       name: _Paths.addNewSession,
@@ -206,11 +204,6 @@ class AppPages {
       name: _Paths.NOTICEBOARD,
       page: () => const NoticeboardView(),
       binding: NoticeboardBinding(),
-    ),
-    GetPage(
-      name: _Paths.COMPLETED_MATCH,
-      page: () => const CompletedMatchView(),
-      binding: CompletedMatchBinding(),
     ),
   ];
 }
