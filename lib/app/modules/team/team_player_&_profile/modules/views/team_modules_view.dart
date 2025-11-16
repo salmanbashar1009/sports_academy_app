@@ -7,10 +7,11 @@ import 'package:get/get.dart';
 
 
 import '../../../../../core/utils/utils.dart';
-import '../../../../home/controllers/home_controller.dart';
-import '../../../../home/views/widgets/team_roaster_card.dart';
-import '../../../../home/views/widgets/team_roster_header.dart';
+import '../../../../coach/controllers/home_controller.dart';
 
+
+import '../../../../coach/views/widgets/team_roaster_card.dart';
+import '../../../../coach/views/widgets/team_roster_header.dart';
 import '../controllers/team_modules_controller.dart';
 
 class TeamModulesView extends GetView<TeamModulesController> {

@@ -1,8 +1,9 @@
-import 'package:bikelog_strive_app/app/modules/home/controllers/home_controller.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/utils.dart';
+import '../../controllers/home_controller.dart';
 
 class SessionCardButtonRow extends StatelessWidget {
   const SessionCardButtonRow({super.key, required this.controller, required this.sessionIndex});

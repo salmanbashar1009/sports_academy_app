@@ -34,7 +34,7 @@ class AddNewSessionController extends SessionFormController {
         location: 'Stadium A',
         competition: 'League',
         opponent: 'City FC',
-        description: 'Important home match against top rivals',
+        description: 'Important coach match against top rivals',
         typeColor:Color(0xFFDCFCE7),
       ),
     ];

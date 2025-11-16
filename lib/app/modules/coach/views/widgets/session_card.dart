@@ -1,4 +1,5 @@
-import 'package:bikelog_strive_app/app/modules/home/views/widgets/session_card_button_row.dart';
+
+import 'package:bikelog_strive_app/app/modules/coach/views/widgets/session_card_button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
