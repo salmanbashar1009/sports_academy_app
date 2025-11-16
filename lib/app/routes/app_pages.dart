@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
-import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -23,10 +22,11 @@ import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
-import '../modules/hurling_gaelic_football-upcoming/match/bindings/match_binding.dart';
-import '../modules/hurling_gaelic_football-upcoming/match/views/match_view.dart';
-import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
-import '../modules/hurling_gaelic_football-upcoming/upcoming_match_view/views/upcoming_match_view_view.dart';
+
+import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
+import '../modules/hurling_gaelic_football/match/views/match_view.dart';
+import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
+import '../modules/hurling_gaelic_football/upcoming_match_view/views/upcoming_match_view_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/noticeboard/bindings/noticeboard_binding.dart';
@@ -112,10 +112,7 @@ class AppPages {
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
-      transition: Transition.noTransition,
-      transitionDuration: Duration(milliseconds:  500),
-      curve: Curves.easeInOut
-
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.addNewSession,
