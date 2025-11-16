@@ -14,7 +14,6 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
-
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
@@ -53,6 +52,14 @@ import '../modules/session_details/views/match_media/bindings/match_media_bindin
 import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/team/match_log/modules/bindings/match_log_modules_binding.dart';
+import '../modules/team/match_log/modules/views/match_log_modules_view.dart';
+import '../modules/team/match_log_details/modules/bindings/match_log_details_modules_binding.dart';
+import '../modules/team/match_log_details/modules/views/match_log_details_modules_view.dart';
+import '../modules/team/personal_season/modules/bindings/personal_season_modules_binding.dart';
+import '../modules/team/personal_season/modules/views/personal_season_modules_view.dart';
+import '../modules/team/training_details/modules/bindings/training_details_modules_binding.dart';
+import '../modules/team/training_details/modules/views/training_details_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
 
@@ -211,6 +218,26 @@ class AppPages {
       name: _Paths.COMPLETED_MATCH,
       page: () => const CompletedMatchView(),
       binding: CompletedMatchBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_LOG_MODULES,
+      page: () => const MatchLogModulesView(),
+      binding: MatchLogModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.PERSONAL_SEASON_MODULES,
+      page: () => PersonalSeasonModulesView(),
+      binding: PersonalSeasonModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRAINING_DETAILS_MODULES,
+      page: () => TrainingDetailsModulesView(),
+      binding: TrainingDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_LOG_DETAILS_MODULES,
+      page: () => MatchLogDetailsModulesView(),
+      binding: MatchLogDetailsModulesBinding(),
     ),
   ];
 }

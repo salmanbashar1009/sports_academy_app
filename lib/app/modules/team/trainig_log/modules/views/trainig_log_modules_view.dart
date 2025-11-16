@@ -6,6 +6,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../../team_player_&_profile/modules/views/fitness_test_history.dart';
+import '../../../training_details/modules/views/training_details_modules_view.dart';
 import '../controllers/trainig_log_modules_controller.dart';
 
 class TrainigLogModulesView extends GetView<TrainigLogModulesController> {
@@ -31,49 +32,77 @@ class TrainigLogModulesView extends GetView<TrainigLogModulesController> {
                 child: Column(
                   children: [
                     FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/beepTest.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      iconBackground: const Color(0xFFFFDECC),
-                      title: 'Beep Test',
-                      date: 'May 2026',
-                      time: 'Score: 12.8 (+2.3%)',
+                      profileImage: 'assets/icons/beepTest.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
+                      statusLabel: 'Completed',
+                      statusColor: const Color(0xFF4CAF50),
+                      onTap: () {
+                        Get.to(() => TrainingDetailsModulesView());
+
+                      },
+                    ),
+                    FitnessTestCarda(
+                      profileImage: 'assets/icons/beepTest.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
+                      statusLabel: 'Missed',
+                      statusColor: const Color(0xFFFF0000),
+                      onTap: () {
+                        print('Beep Test');
+                      },
+                    ),
+                    FitnessTestCarda(
+                      profileImage: 'assets/icons/beepTest.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
+                      statusLabel: 'Completed',
+                      statusColor: const Color(0xFF4CAF50),
+                      onTap: () {
+                        print('Beep Test');
+                      },
+                    ),
+                    FitnessTestCarda(
+                      profileImage: 'assets/icons/beepTest.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
+                      statusLabel: 'Completed',
+                      statusColor: const Color(0xFF4CAF50),
+                      onTap: () {
+                        print('Beep Test');
+                      },
+                    ),
+                    FitnessTestCarda(
+                      profileImage: 'assets/icons/beepTest.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
+                      statusLabel: 'Completed',
+                      statusColor: const Color(0xFF4CAF50),
+                      onTap: () {
+                        print('Beep Test');
+                      },
+                    ),
+                    FitnessTestCarda(
+                      profileImage: 'assets/icons/sprinta.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
                       statusLabel: 'Completed',
                       statusColor: const Color(0xFF4CAF50),
                       onTap: () {
                         // Handle tap
                       },
                     ),
-                    SizedBox(height: 16),
                     FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      iconBackground: const Color(0xFFFFDECC),
-                      title: 'Sprint',
-                      date: 'April 2026',
-                      time: 'Time: 5.1s (-1.2%)',
-                      statusLabel: 'Completed',
-                      statusColor: const Color(0xFF4CAF50),
-                      onTap: () {
-                        // Handle tap
-                      },
-                    ),
-                    SizedBox(height: 16),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/run_icon.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      iconBackground: const Color(0xFFFFDECC),
-                      title: 'Endurance',
-                      date: 'March 2026',
-                      time: 'Score: 48 (+6.5%)',
+                      profileImage: 'assets/icons/run_icon.png',
+                      title: 'Training',
+                      date: 'January 15, 2026',
+                      time: '7:00 PM',
                       statusLabel: 'Completed',
                       statusColor: const Color(0xFF4CAF50),
                       onTap: () {

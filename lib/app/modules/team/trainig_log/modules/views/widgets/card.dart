@@ -2,25 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FitnessTestCarda extends StatelessWidget {
-  final Widget? iconWidget;           // Custom icon widget (image/icon)
-  final Color? iconBackground;        // Icon background color
-  final String title;                 // Card title (e.g., "Training")
-  final String date;                  // Date (e.g., "January 15, 2026")
-  final String time;                  // Time (e.g., "7:00 PM")
-  final String statusLabel;           // Status label (e.g., "Attending")
-  final Color? statusColor;           // Status indicator color
-  final VoidCallback? onTap;          // Optional tap callback
+  final String? profileImage;
+  final String title;
+  final String date;
+  final String time;
+  final String statusLabel;
+  final Color? statusColor;
+  final VoidCallback? onTap;
+  final String? backgroundImage;
 
   const FitnessTestCarda({
     Key? key,
-    this.iconWidget,
-    this.iconBackground,
+    this.profileImage,
     required this.title,
     required this.date,
     required this.time,
     required this.statusLabel,
     this.statusColor,
     this.onTap,
+    this.backgroundImage,
   }) : super(key: key);
 
   @override
@@ -32,93 +32,133 @@ class FitnessTestCarda extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: const Color(0xFFFFF4EC),
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: const Color(0xFFFFE5D9),
             width: 1,
           ),
+          image: backgroundImage != null
+              ? DecorationImage(
+            image: AssetImage(backgroundImage!),
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+            opacity: 0.15,
+          )
+              : null,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Icon Container
+            // Circular Profile Image
             Container(
               width: 48.w,
               height: 48.w,
               decoration: BoxDecoration(
-                color: iconBackground ?? const Color(0xFFFFDECC),
                 shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(
+                  color: const Color(0xFFFFFFFF),
+                  width: 4,
+                ),
+                image: profileImage != null
+                    ? DecorationImage(
+                  image: AssetImage(profileImage!),
+                  fit: BoxFit.cover,
+                )
+                    : null,
               ),
-              child: Center(
-                child: iconWidget ?? const SizedBox.shrink(),
-              ),
+              child: profileImage == null
+                  ? Icon(
+                Icons.person,
+                size: 24.w,
+                color: const Color(0xFFFF8A50),
+              )
+                  : null,
             ),
+
             SizedBox(width: 12.w),
 
-            // Content Section (Title, Date, Time)
+            // Middle text contents
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Title
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w700,
                       color: const Color(0xFF1A1A1A),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    date,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF1A1A1A),
-                    ),
+
+                  SizedBox(height: 4.h),
+
+                  // Date + Status Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Left side → Date
+                      Flexible(
+                        child: Text(
+                          date,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF666666),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+
+                      SizedBox(width: 8.w),
+
+                      // Right side → Circle + Status text
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8.w,
+                            height: 8.w,
+                            decoration: BoxDecoration(
+                              color: statusColor ?? const Color(0xFF4CAF50),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            statusLabel,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: statusColor ?? const Color(0xFF4CAF50),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 1.h),
+
+                  SizedBox(height: 4.h),
+
+                  // Time text
                   Text(
                     time,
                     style: TextStyle(
-                      fontSize: 13.sp,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w400,
                       color: const Color(0xFF666666),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
-            ),
-
-            // Status Badge Section
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8.w,
-                      height: 8.w,
-                      decoration: BoxDecoration(
-                        color: statusColor ?? const Color(0xFF4CAF50),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w500,
-                        color: statusColor ?? const Color(0xFF4CAF50),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
           ],
         ),

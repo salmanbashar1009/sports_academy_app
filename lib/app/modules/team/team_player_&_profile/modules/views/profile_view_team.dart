@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../profile/views/widgets/profile_avatar.dart';
+import '../../../match_log/modules/views/match_log_modules_view.dart';
+import '../../../personal_season/modules/views/personal_season_modules_view.dart';
 import '../../../trainig_log/modules/views/trainig_log_modules_view.dart';
 import 'add_injury_modal_sheet.dart';
 import 'add_result_mopdal_sheet.dart';
@@ -81,9 +83,9 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    _buildStatCard(context, '92%', 'Training\nAttendance', 'View'),
-                                    _buildStatCard(context, '88%', 'Match\nAttendance', 'View'),
-                                    _buildStatCard(context, '12', 'Personal\nSessions', 'View'),
+                                    _buildStatCard(context, '92%', 'Training\nAttendance', 'View', 0),
+                                    _buildStatCard(context, '88%', 'Match\nAttendance', 'View', 1),
+                                    _buildStatCard(context, '12', 'Personal\nSessions', 'View', 2),
                                   ],
                                 ),
                               )
@@ -256,7 +258,9 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
   }
 
   // Stat Card - navigate to TrainigLogModulesView
-  Widget _buildStatCard(BuildContext context, String value, String label, String action) {
+  Widget _buildStatCard(
+      BuildContext context, String value, String label, String action, int index) {
+
     return Expanded(
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 4.w),
@@ -268,27 +272,41 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+            Text(value,
+                style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold)),
             SizedBox(height: 4.h),
             Text(label,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600, height: 1.2),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis),
+                style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600)),
             SizedBox(height: 8.h),
             TextButton(
               onPressed: () {
-                // Navigate all stat cards to TrainigLogModulesView
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => TrainigLogModulesView()));
+                if (index == 0) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => TrainigLogModulesView()),
+                  );
+                } else if (index == 1) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => MatchLogModulesView()),
+                  );
+                } else if (index == 2) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => PersonalSeasonModulesView()),
+                  );
+                }
               },
-              child: Text(action, style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryColor)),
+              child: Text(action,
+                  style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryColor)),
             ),
           ],
         ),
       ),
     );
   }
+
 
   // Fitness Row
   Widget _buildFitnessRow(BuildContext context, String discipline, String test1, String test2, String best,
