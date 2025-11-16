@@ -14,12 +14,13 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
+import '../modules/coach/bindings/home_binding.dart';
+import '../modules/coach/views/home_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
-import '../modules/home/bindings/home_binding.dart';
-import '../modules/home/views/home_view.dart';
+
 import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
 import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
 import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';

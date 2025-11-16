@@ -1,11 +1,19 @@
-import 'package:bikelog_strive_app/app/modules/home/views/widgets/team_roaster_card.dart';
-import 'package:bikelog_strive_app/app/modules/home/views/widgets/team_roster_header.dart';
+
+import 'package:bikelog_strive_app/app/modules/coach/views/widgets/team_roaster_card.dart';
+import 'package:bikelog_strive_app/app/modules/coach/views/widgets/team_roster_header.dart';
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../../../core/constants/app_colors.dart';
+
+
 import '../../controllers/home_controller.dart';
+
+
+import '../../controllers/home_controller.dart';
+
 
 class TeamRosterSection extends StatelessWidget {
   const TeamRosterSection({

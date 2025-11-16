@@ -102,7 +102,7 @@ flutter:
     - assets/images/dashboard/
     - assets/images/profile/
     - assets/fonts/
-    - assets/images/profile/Playerreq.jpg
+    - assets/images/profile/
     - assets/game_pitch/
 
   # An image asset can refer to one or more resolution-specific "variants", see

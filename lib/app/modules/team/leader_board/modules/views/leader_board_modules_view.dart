@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../../../../home/controllers/home_controller.dart';
-import '../../../../home/views/widgets/team_roster_header.dart';
+import '../../../../coach/controllers/home_controller.dart';
+import '../../../../coach/views/widgets/team_roster_header.dart';
 import '../controllers/leader_board_modules_controller.dart';
 import 'card_widgets.dart'; // PlayerProfileCardleader import
 

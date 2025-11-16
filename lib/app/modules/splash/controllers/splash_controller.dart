@@ -33,7 +33,7 @@ class SplashController extends GetxController {
   //   final token = await api.getValidToken();
   //
   //   if (token != null) {
-  //     Get.offAllNamed('/home');
+  //     Get.offAllNamed('/coach');
   //   } else {
   //     await api.logout(); // Clear any stale token
   //     Get.offAllNamed('/login');
