@@ -15,11 +15,11 @@ class CustomModalSheetTeamsInjury extends StatelessWidget {
   final double borderRadius;
 
   const CustomModalSheetTeamsInjury({
-    Key? key,
+    super.key,
     this.child,
     this.backgroundColor = Colors.white,
     this.borderRadius = 16.0,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class CustomModalSheetTeamsInjury extends StatelessWidget {
 }
 
 class InjuryModalView extends StatefulWidget {
-  const InjuryModalView({Key? key}) : super(key: key);
+  const InjuryModalView({super.key});
 
   @override
   State<InjuryModalView> createState() => _InjuryModalViewState();

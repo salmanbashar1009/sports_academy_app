@@ -9,7 +9,7 @@ import '../../../../../core/utils/utils.dart';
 import '../controllers/add_result_controller.dart';
 
 class AddResultView extends StatelessWidget {
-  const AddResultView({Key? key}) : super(key: key); // Removed parameter
+  const AddResultView({super.key}); // Removed parameter
 
   @override
   Widget build(BuildContext context) {

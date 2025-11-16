@@ -16,6 +16,7 @@ import '../controllers/profile_view_team_controller.dart';
 
 class ProfileViewTeam extends GetView<ProfileViewTeamController> {
   ProfileViewTeam({super.key});
+  @override
   final ProfileViewTeamController controller = Get.put(ProfileViewTeamController());
 
   @override

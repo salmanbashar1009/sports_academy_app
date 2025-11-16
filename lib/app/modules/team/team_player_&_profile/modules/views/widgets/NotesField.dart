@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class NotesField extends StatelessWidget {
   final TextEditingController controller;
 
-  const NotesField({Key? key, required this.controller}) : super(key: key);
+  const NotesField({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {

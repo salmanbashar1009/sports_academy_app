@@ -17,7 +17,7 @@ class GradientButton extends StatelessWidget {
   final double? minimumHeight;
 
   const GradientButton({
-    Key? key,
+    super.key,
     required this.buttonText,
     required this.buttonIcon,
     required this.onButtonPressed,
@@ -31,7 +31,7 @@ class GradientButton extends StatelessWidget {
     this.fontWeight = FontWeight.bold,
     this.minimumWidth,
     this.minimumHeight,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
