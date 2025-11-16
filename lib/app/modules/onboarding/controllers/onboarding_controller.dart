@@ -35,7 +35,7 @@ class OnboardingController extends GetxController {
         curve: Curves.easeInOut,
       );
     } else {
-      // Navigate to home or login screen
+      // Navigate to coach or login screen
       Get.toNamed(Routes.onboardingFinalPage);
     }
   }

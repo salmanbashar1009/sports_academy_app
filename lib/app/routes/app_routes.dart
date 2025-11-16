@@ -50,7 +50,7 @@ abstract class Routes {
 
 abstract class _Paths {
   _Paths._();
-  static const home = '/home';
+  static const home = '/coach';
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const onboardingFinalPage = '/onboardingFinalPage';
