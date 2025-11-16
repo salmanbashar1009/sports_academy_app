@@ -1,13 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/available_players_widget.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/player_widget.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/reserve_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
 class CompletedMatchLineout extends StatelessWidget {
   const CompletedMatchLineout({super.key});

@@ -8,7 +8,7 @@ import 'add_result_mopdal_sheet.dart';
 import 'custom_test_modal_sheet.dart';
 
 class PlayerFitnessOverview extends StatelessWidget {
-  const PlayerFitnessOverview({Key? key}) : super(key: key);
+  const PlayerFitnessOverview({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +171,7 @@ class FitnessTestCard extends StatelessWidget {
   final Widget? iconWidget;
 
   const FitnessTestCard({
-    Key? key,
+    super.key,
     this.icon,
     this.iconColor,
     required this.title,
@@ -179,7 +179,7 @@ class FitnessTestCard extends StatelessWidget {
     required this.percentage,
     required this.isPositive,
     this.iconWidget,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

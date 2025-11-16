@@ -60,21 +60,8 @@ class ProfileViewTeamController extends GetxController {
   final injuries = <String>['Hamstring strain'].obs;
   final medicalConditions = <String>['Hamstring strain'].obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    // Initialize any data here
-  }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 
   // Methods
   void addFitnessTest() {

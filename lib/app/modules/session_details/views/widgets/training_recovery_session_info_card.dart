@@ -50,6 +50,7 @@ class TrainingRecoverySessionInfoCard extends StatelessWidget {
             radius: 6.r
         ),
         MediaSection(),
+
         SessionDetailsButtonRow(),
       ],
     );

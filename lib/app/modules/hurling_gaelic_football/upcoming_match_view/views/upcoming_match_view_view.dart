@@ -2,7 +2,6 @@ import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_
 import 'package:bikelog_strive_app/app/shared_widgets/custom_event_appbar.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/dynamic_tab_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../controllers/upcoming_match_view_controller.dart';
 import 'tabs/lineout_tab.dart';
