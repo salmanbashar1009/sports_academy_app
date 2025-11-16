@@ -65,6 +65,9 @@ dependencies:
   signature: ^5.2.0
   step_progress_indicator: ^1.0.2
   animated_text_kit: ^4.2.2
+  dio: ^5.9.0
+  flutter_secure_storage: ^9.2.4
+  get_storage: ^2.1.1
 
 
 

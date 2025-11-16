@@ -21,9 +21,11 @@ class _SplashViewState extends State<SplashView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final controller = Get.find<SplashController>();
       debugPrint('Navigate to home');
-      controller.navigateToHome();
+      controller.checkAndNavigate();
     });
   }
+
+
 
   @override
   Widget build(BuildContext context) {
