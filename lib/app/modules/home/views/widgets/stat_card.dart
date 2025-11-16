@@ -2,6 +2,8 @@ import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/constants/app_icons.dart';
+
 class StatCardRow extends StatelessWidget {
   const StatCardRow({super.key});
 
@@ -17,7 +19,7 @@ class StatCardRow extends StatelessWidget {
               context: context,
               title: 'Training',
               value: '92%',
-              icon: Icons.calendar_today_outlined,
+              imagePath: AppIcons.trainingIcon,
               gradient: _getGradientColor('Total Sessions'),
               textColor: _getTextColor('Total Sessions'),
               valueAndIconColor: _getValueAndIconColor('Total Sessions'),
@@ -31,7 +33,7 @@ class StatCardRow extends StatelessWidget {
             child: Utils.statCard(
               title: 'Matches',
               value: '75%',
-              icon: Icons.emoji_events,
+              imagePath: AppIcons.rebelsIcon,
               context: context,
               gradient: _getGradientColor("Active Players"),
               textColor: _getTextColor("Active Players"),
@@ -46,7 +48,7 @@ class StatCardRow extends StatelessWidget {
             child: Utils.statCard(
               title: 'Personal',
               value: '12',
-              icon: Icons.people_outline,
+              imagePath: AppIcons.personal,
               context: context,
               gradient: _getGradientColor('Avg Attendance'),
               textColor: _getTextColor('Avg Attendance'),

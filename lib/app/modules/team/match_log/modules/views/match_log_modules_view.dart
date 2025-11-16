@@ -32,18 +32,27 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                 child: Column(
                   children: [
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',
                       statusLabel: 'Completed',
                       statusColor: const Color(0xFF4CAF50),
+                      iconBackground: const Color(0xFFFFDECC),
                       onTap: () {
                         Get.to(() => MatchLogDetailsModulesView());
                       },
                     ),
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',
@@ -54,7 +63,11 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                       },
                     ),
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',
@@ -65,7 +78,11 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                       },
                     ),
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',
@@ -76,7 +93,11 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                       },
                     ),
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',
@@ -87,7 +108,11 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                       },
                     ),
                     FitnessTestCarda(
-                      profileImage: 'assets/images/profile/Playerreq.jpg',
+                      iconWidget: Image.asset(
+                        'assets/icons/sprinta.png',
+                        width: 32,
+                        height: 32,
+                      ),
                       title: 'Match vs Stapleton',
                       date: 'January 15, 2026',
                       time: '7:00 PM. Riverside Stadium',

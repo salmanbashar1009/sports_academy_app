@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../widgets/create_add_player_dialog.dart';
 import '../../controllers/completed_match_controller.dart';
 
 class CompletedMatchPlayerStats extends StatelessWidget {
@@ -29,7 +30,14 @@ class CompletedMatchPlayerStats extends StatelessWidget {
               child: GradientButton(
                 buttonText: 'Add Players',
                 buttonIcon: Icons.add,
-                onButtonPressed: () {},
+                onButtonPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return PlayerStatsDialog();
+                    },
+                  );
+                },
                 gradientStart: AppColors.gradientStart,
                 gradientEnd: AppColors.gradientEnd,
               ),
@@ -88,6 +96,10 @@ class CompletedMatchPlayerStats extends StatelessWidget {
             profileImagePath: 'assets/images/profile/Playerreq.jpg',
             stat1Label: 'Goals',
             stat1Value: '5',
+            stat2Label: 'Foul',
+            stat2Value: '1',
+            stat3Label: 'Assists',
+            stat3Value: '2',
             onViewAllPressed: () {
               // Handle view all action
             },
