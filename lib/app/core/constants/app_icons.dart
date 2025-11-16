@@ -16,7 +16,7 @@ class AppIcons{
  static const String personal = 'assets/icons/personal.png';
 
  /// bottom nav bar icons
- static const String home = 'assets/icons/coach.png';
+ static const String home = 'assets/icons/home.png';
  static const String calender = 'assets/icons/calender.png';
  static const String team = 'assets/icons/team.png';
  static const String stat = 'assets/icons/stat.png';
