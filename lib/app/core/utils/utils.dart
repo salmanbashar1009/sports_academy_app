@@ -269,6 +269,7 @@ class Utils {
   /// custom drop down container
   static Widget customDropdownContainer({
     double? width,
+    double? popupWidth,
     double? height,
     required BuildContext context,
     String? title,
@@ -326,7 +327,7 @@ class Utils {
                 ),
                 value: value,
                 isExpanded: true,
-                menuWidth: width ?? 150.w,
+                menuWidth: popupWidth ?? 150.w,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 dropdownColor: Colors.white,
                 icon: Icon(
