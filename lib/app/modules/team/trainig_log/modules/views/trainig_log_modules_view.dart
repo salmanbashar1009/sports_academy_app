@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
+import '../../../team_player_&_profile/modules/views/fitness_test_history.dart';
 import '../controllers/trainig_log_modules_controller.dart';
 
 class TrainigLogModulesView extends GetView<TrainigLogModulesController> {

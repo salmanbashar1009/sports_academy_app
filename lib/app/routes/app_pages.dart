@@ -1,7 +1,4 @@
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
 import 'package:get/get.dart';
-
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -22,7 +19,8 @@ import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
-
+import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
+import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
 import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
 import '../modules/hurling_gaelic_football/match/views/match_view.dart';
 import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
@@ -49,8 +47,22 @@ import '../modules/profile_parts/privacy/views/privacy_view.dart';
 import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
 import '../modules/profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../modules/session_details/bindings/session_details_binding.dart';
+import '../modules/session_details/views/match_media/bindings/match_media_binding.dart';
+import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/team/leader_board/modules/bindings/leader_board_modules_binding.dart';
+import '../modules/team/leader_board/modules/views/leader_board_modules_view.dart';
+import '../modules/team/match_log/modules/bindings/match_log_modules_binding.dart';
+import '../modules/team/match_log/modules/views/match_log_modules_view.dart';
+import '../modules/team/match_log_details/modules/bindings/match_log_details_modules_binding.dart';
+import '../modules/team/match_log_details/modules/views/match_log_details_modules_view.dart';
+import '../modules/team/personal_season/modules/bindings/personal_season_modules_binding.dart';
+import '../modules/team/personal_season/modules/views/personal_season_modules_view.dart';
+import '../modules/team/personal_season_details/modules/bindings/personal_season_details_modules_binding.dart';
+import '../modules/team/personal_season_details/modules/views/personal_season_details_modules_view.dart';
+import '../modules/team/training_details/modules/bindings/training_details_modules_binding.dart';
+import '../modules/team/training_details/modules/views/training_details_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
 
@@ -112,7 +124,7 @@ class AppPages {
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
-      transition: Transition.noTransition,
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: _Paths.addNewSession,
@@ -204,6 +216,41 @@ class AppPages {
       name: _Paths.NOTICEBOARD,
       page: () => const NoticeboardView(),
       binding: NoticeboardBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPLETED_MATCH,
+      page: () => const CompletedMatchView(),
+      binding: CompletedMatchBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_LOG_MODULES,
+      page: () => const MatchLogModulesView(),
+      binding: MatchLogModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.PERSONAL_SEASON_MODULES,
+      page: () => PersonalSeasonModulesView(),
+      binding: PersonalSeasonModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRAINING_DETAILS_MODULES,
+      page: () => TrainingDetailsModulesView(),
+      binding: TrainingDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.MATCH_LOG_DETAILS_MODULES,
+      page: () => MatchLogDetailsModulesView(),
+      binding: MatchLogDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.PERSONAL_SEASON_DETAILS_MODULES,
+      page: () => PersonalSeasonDetailsModulesView(),
+      binding: PersonalSeasonDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.LEADER_BOARD_MODULES,
+      page: () => LeaderBoardModulesView(),
+      binding: LeaderBoardModulesBinding(),
     ),
   ];
 }
