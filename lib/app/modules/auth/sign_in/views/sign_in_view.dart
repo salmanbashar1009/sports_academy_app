@@ -20,44 +20,46 @@ class SignInView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w,),
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 56.h,),
+              SizedBox(height: 56.h),
+
               /// login page header
               const LoginPageHeader(),
 
               ///input fields
-              LoginInputFields(controller: controller,),
+              LoginInputFields(controller: controller),
 
               SizedBox(height: 24.h),
               Row(
                 spacing: 16.w,
                 children: [
                   Expanded(
-                    child: Container(
-                      height: 1,
-                      color: AppColors.strokeColor,
+                    child: Container(height: 1, color: AppColors.strokeColor),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'or login with',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.greyColor,
+                      ),
                     ),
                   ),
-                  Expanded(child: Text('or login with', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.greyColor),)),
                   Expanded(
-                    child: Container(
-                      height: 1,
-                      color: AppColors.strokeColor,
-                    ),
+                    child: Container(height: 1, color: AppColors.strokeColor),
                   ),
                 ],
               ),
               SizedBox(height: 16.h),
+
               /// log with social media bar
               LoginWithSocialMediaBar(),
               SizedBox(height: 16.h),
               LoginPageFooter(),
               SizedBox(height: 16.h),
-
             ],
           ),
         ),
@@ -65,6 +67,3 @@ class SignInView extends StatelessWidget {
     );
   }
 }
-
-
-

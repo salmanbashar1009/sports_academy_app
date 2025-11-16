@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/bindings/match_media_binding.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/match_media_view.dart';
+import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
 
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -111,7 +112,10 @@ class AppPages {
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
-      transition: Transition.rightToLeft,
+      transition: Transition.noTransition,
+      transitionDuration: Duration(milliseconds:  500),
+      curve: Curves.easeInOut
+
     ),
     GetPage(
       name: _Paths.addNewSession,

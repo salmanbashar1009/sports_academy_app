@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/home/views/home_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
@@ -24,7 +25,7 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar:  DashboardAppBar(),
+      backgroundColor: AppColors.primaryColor,
       body: Stack(
         children: [
           Obx(() => pages[controller.selectedIndex.value]),
