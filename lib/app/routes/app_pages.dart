@@ -112,7 +112,7 @@ class AppPages {
       name: _Paths.teamManagementDashboard,
       page: () => TeamManagementDashboardView(),
       binding: TeamManagementDashboardBinding(),
-      transition: Transition.rightToLeft,
+      transition: Transition.noTransition,
     ),
     GetPage(
       name: _Paths.addNewSession,
