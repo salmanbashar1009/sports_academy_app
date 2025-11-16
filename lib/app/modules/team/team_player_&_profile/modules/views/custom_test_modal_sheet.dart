@@ -16,11 +16,11 @@ class CustomModalSheetteamstest extends StatelessWidget {
   final double borderRadius;
 
   const CustomModalSheetteamstest({
-    Key? key,
+    super.key,
     this.child,
     this.backgroundColor = Colors.white,
     this.borderRadius = 16.0,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

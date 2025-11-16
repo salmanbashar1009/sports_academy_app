@@ -12,7 +12,7 @@ class FitnessTestCarda extends StatelessWidget {
   final VoidCallback? onTap;          // Optional tap callback
 
   const FitnessTestCarda({
-    Key? key,
+    super.key,
     this.iconWidget,
     this.iconBackground,
     required this.title,
@@ -21,7 +21,7 @@ class FitnessTestCarda extends StatelessWidget {
     required this.statusLabel,
     this.statusColor,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

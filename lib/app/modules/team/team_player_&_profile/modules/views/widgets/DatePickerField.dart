@@ -7,11 +7,11 @@ class DatePickerField extends StatelessWidget {
   final String label; // new parameter for label text
 
   const DatePickerField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.setState,
     required this.label, // initialize label
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
