@@ -23,6 +23,8 @@ import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 
+import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
+import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
 import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
 import '../modules/hurling_gaelic_football/match/views/match_view.dart';
 import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
@@ -204,6 +206,11 @@ class AppPages {
       name: _Paths.NOTICEBOARD,
       page: () => const NoticeboardView(),
       binding: NoticeboardBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPLETED_MATCH,
+      page: () => const CompletedMatchView(),
+      binding: CompletedMatchBinding(),
     ),
   ];
 }

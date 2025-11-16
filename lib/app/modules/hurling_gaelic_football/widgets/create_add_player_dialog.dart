@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/widgets/pstats_result_dialog.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/widgets/sports_stats_container.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'package:get/get.dart';
 import 'add_custom_statistics.dart';
 
 class PlayerStatsDialog extends StatefulWidget {
+  const PlayerStatsDialog({super.key});
+
   @override
   State<PlayerStatsDialog> createState() => _PlayerStatsDialogState();
 }
@@ -469,7 +472,6 @@ class _PlayerStatsDialogState extends State<PlayerStatsDialog> {
                     builder: (context) => const AddCustomStatisticsDialog(),
                   ).then((result) {
                     if (result != null) {
-                      print('Dialog result: $result');
                       // Only go back after dialog is closed and we have a result
                       Get.back();
                     }
@@ -550,7 +552,13 @@ class _PlayerStatsDialogState extends State<PlayerStatsDialog> {
                   Expanded(
                     child: Utils.primaryButton(
                       height: 40.h,
-                      onTap: () {},
+                      onTap: () {
+                        Get.back();
+                        Get.dialog(
+                          const PstatsResultDialog(),
+                          barrierDismissible: true,
+                        );
+                      },
                       radius: 8,
                       context: context,
                       backgroundColor: Color(0xFFFFD700),
