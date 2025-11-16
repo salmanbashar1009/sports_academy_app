@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -52,6 +51,8 @@ import '../modules/session_details/views/match_media/bindings/match_media_bindin
 import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/team/leader_board/modules/bindings/leader_board_modules_binding.dart';
+import '../modules/team/leader_board/modules/views/leader_board_modules_view.dart';
 import '../modules/team/match_log/modules/bindings/match_log_modules_binding.dart';
 import '../modules/team/match_log/modules/views/match_log_modules_view.dart';
 import '../modules/team/match_log_details/modules/bindings/match_log_details_modules_binding.dart';
@@ -243,8 +244,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PERSONAL_SEASON_DETAILS_MODULES,
-      page: () =>  PersonalSeasonDetailsModulesView(),
+      page: () => PersonalSeasonDetailsModulesView(),
       binding: PersonalSeasonDetailsModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.LEADER_BOARD_MODULES,
+      page: () => LeaderBoardModulesView(),
+      binding: LeaderBoardModulesBinding(),
     ),
   ];
 }

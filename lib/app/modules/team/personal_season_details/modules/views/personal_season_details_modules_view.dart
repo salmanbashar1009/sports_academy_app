@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/team/personal_season_details/modules/views/widgets/all_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,7 +36,7 @@ final controller5 = Get.put(SessionDetailsController());
               padding: EdgeInsets.all(16),
               child: Column(
                 children: [
-                  TrainingRecoverySessionInfoCard(),
+                  seasoinCardwidgetss(),
                   // Add more widgets here if needed
                 ],
               ),
