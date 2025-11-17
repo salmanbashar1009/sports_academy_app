@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -40,6 +41,8 @@ import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
 import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
+import '../modules/profile_parts/chat/modules/bindings/chat_modules_binding.dart';
+import '../modules/profile_parts/chat/modules/views/chat_modules_view.dart';
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
 import '../modules/profile_parts/player_request/views/player_request_view.dart';
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
@@ -251,6 +254,11 @@ class AppPages {
       name: _Paths.NOTICE_BOARD_MODULES,
       page: () => NoticeBoardModulesView(),
       binding: NoticeBoardModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHAT_MODULES,
+      page: () =>  ChatModulesView(),
+      binding: ChatModulesBinding(),
     ),
   ];
 }

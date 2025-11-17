@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
+import '../../../profile_parts/chat/modules/views/chat_modules_view.dart';
 import '../../../profile_parts/player_request/views/player_request_view.dart';
 import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
@@ -26,6 +27,16 @@ class InfoTileColumn extends StatelessWidget {
         SportsDropdown(),
         SizedBox(height: 16.h),
         //  Approval navigates to PlayerRequestView()
+        buildInfoTile(
+          context: context,
+          title: 'Chat',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ChatModulesView()),
+            );
+          },
+        ),
         buildInfoTile(
           context: context,
           title: 'Approval',
