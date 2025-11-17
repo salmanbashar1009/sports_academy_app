@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -14,7 +13,6 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
-
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
@@ -251,7 +249,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.NOTICE_BOARD_MODULES,
-      page: () => const NoticeBoardModulesView(),
+      page: () => NoticeBoardModulesView(),
       binding: NoticeBoardModulesBinding(),
     ),
   ];
