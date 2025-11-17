@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_icons.dart'; // update this import as needed
+import '../../../../../core/constants/app_icons.dart';
+
 
 class SessionIcon extends StatelessWidget {
   final String type;

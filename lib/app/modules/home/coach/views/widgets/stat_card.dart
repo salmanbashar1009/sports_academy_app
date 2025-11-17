@@ -2,7 +2,7 @@ import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_icons.dart';
+import '../../../../../core/constants/app_icons.dart';
 
 class StatCardRow extends StatelessWidget {
   const StatCardRow({super.key});
