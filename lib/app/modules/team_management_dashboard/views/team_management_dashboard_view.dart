@@ -20,13 +20,10 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
   final pages = [
     HomeView(),
     CalenderView(),
-<<<<<<< HEAD
-    OnboardingFinalPage(),
-    AnalyticsView(),
-=======
     TeamModulesView(),
-    NoticeBoardModulesView(),
->>>>>>> 8e3bcc7198e50d29078f0975fd5c22f913f10d41
+    //NoticeBoardModulesView(),
+    AnalyticsView(),
+
     ProfileView()
   ];
 
