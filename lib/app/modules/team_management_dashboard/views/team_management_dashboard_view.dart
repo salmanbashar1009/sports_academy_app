@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
 
+import '../../analytics/views/analytics_view.dart';
 import '../../calender/calender/views/calender_view.dart';
 
 import '../../home/coach/views/home_view.dart';
@@ -20,7 +21,9 @@ class TeamManagementDashboardView extends GetView<TeamManagementDashboardControl
     HomeView(),
     CalenderView(),
     TeamModulesView(),
-    NoticeBoardModulesView(),
+    //NoticeBoardModulesView(),
+    AnalyticsView(),
+
     ProfileView()
   ];
 
