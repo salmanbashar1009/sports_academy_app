@@ -3,9 +3,11 @@ import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../data/models/home/player_model.dart';
-import '../../../data/models/home/session_model.dart';
-import '../../../routes/app_pages.dart';
+import '../../../../data/models/home/player_model.dart';
+import '../../../../data/models/home/session_model.dart';
+import '../../../../routes/app_pages.dart';
+
+
 
 class HomeController extends GetxController {
   //TODO: Implement HomeController

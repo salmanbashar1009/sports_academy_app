@@ -7,7 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../calender/calender/views/calender_view.dart';
-import '../../coach/views/home_view.dart';
+
+import '../../home/coach/views/home_view.dart';
 import '../../notice_board/modules/views/notice_board_modules_view.dart';
 import '../../team/team_player_&_profile/modules/views/team_modules_view.dart';
 import '../controllers/team_management_dashboard_controller.dart';

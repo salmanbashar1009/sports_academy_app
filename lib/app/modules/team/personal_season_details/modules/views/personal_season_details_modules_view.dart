@@ -6,7 +6,6 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../../../session_details/controllers/session_details_controller.dart';
-import '../../../../session_details/views/widgets/training_recovery_session_info_card.dart';
 import '../controllers/personal_season_details_modules_controller.dart';
 
 class PersonalSeasonDetailsModulesView
