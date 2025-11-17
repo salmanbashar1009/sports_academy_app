@@ -8,7 +8,7 @@ import '../controllers/archive_season_controller.dart';
 import 'widgets/warning_show_dialog.dart';
 
 class ArchivedTrainingsScreen extends GetView<ArchiveSeasonController> {
-  const ArchivedTrainingsScreen({Key? key}) : super(key: key);
+  const ArchivedTrainingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -31,19 +31,27 @@ abstract class Routes {
   static const ABOUT_US = _Paths.ABOUT_US;
   static const TERMS_OF_SERVICE = _Paths.TERMS_OF_SERVICE;
   static const PRIVACY = _Paths.PRIVACY;
-
   static const MATCH_MEDIA = _Paths.MATCH_MEDIA;
   static const ARCHIVE_SEASON = _Paths.ARCHIVE_SEASON;
-
   static const UPCOMING_MATCH_VIEW = _Paths.UPCOMING_MATCH_VIEW;
   static const CALENDER = _Paths.CALENDER;
   static const ANALYTICS = _Paths.ANALYTICS;
   static const NOTICEBOARD = _Paths.NOTICEBOARD;
+  static const ATTENDEES_DETAILS = _Paths.ATTENDEES_DETAILS;
+  static const COMPLETED_MATCH = _Paths.COMPLETED_MATCH;
+  static const MATCH_LOG_MODULES = _Paths.MATCH_LOG_MODULES;
+  static const PERSONAL_SEASON_MODULES = _Paths.PERSONAL_SEASON_MODULES;
+  static const TRAINING_DETAILS_MODULES = _Paths.TRAINING_DETAILS_MODULES;
+  static const MATCH_LOG_DETAILS_MODULES = _Paths.MATCH_LOG_DETAILS_MODULES;
+  static const PERSONAL_SEASON_DETAILS_MODULES =
+      _Paths.PERSONAL_SEASON_DETAILS_MODULES;
+  static const LEADER_BOARD_MODULES = _Paths.LEADER_BOARD_MODULES;
+  static const NOTICE_BOARD_MODULES = _Paths.NOTICE_BOARD_MODULES;
 }
 
 abstract class _Paths {
   _Paths._();
-  static const home = '/home';
+  static const home = '/coach';
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const onboardingFinalPage = '/onboardingFinalPage';
@@ -68,12 +76,19 @@ abstract class _Paths {
   static const ABOUT_US = '/about-us';
   static const TERMS_OF_SERVICE = '/terms-of-service';
   static const PRIVACY = '/privacy';
-
   static const MATCH_MEDIA = '/match-media';
   static const ARCHIVE_SEASON = '/archive-season';
-
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const CALENDER = '/calender';
   static const ANALYTICS = '/analytics';
   static const NOTICEBOARD = '/noticeboard';
+  static const ATTENDEES_DETAILS = '/attendees-details';
+  static const COMPLETED_MATCH = '/completed-match';
+  static const MATCH_LOG_MODULES = '/match-log';
+  static const PERSONAL_SEASON_MODULES = '/personal-season';
+  static const TRAINING_DETAILS_MODULES = '/training-details';
+  static const MATCH_LOG_DETAILS_MODULES = '/match-log-details';
+  static const PERSONAL_SEASON_DETAILS_MODULES = '/personal-season-details';
+  static const LEADER_BOARD_MODULES = '/leader-board';
+  static const NOTICE_BOARD_MODULES = '/notice-board';
 }

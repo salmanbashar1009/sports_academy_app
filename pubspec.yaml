@@ -65,7 +65,13 @@ dependencies:
   signature: ^5.2.0
   step_progress_indicator: ^1.0.2
   animated_text_kit: ^4.2.2
+<<<<<<< HEAD
   fl_chart: ^1.1.1
+=======
+  dio: ^5.9.0
+  flutter_secure_storage: ^9.2.4
+  get_storage: ^2.1.1
+>>>>>>> 8e3bcc7198e50d29078f0975fd5c22f913f10d41
 
 
 
@@ -100,7 +106,8 @@ flutter:
     - assets/images/dashboard/
     - assets/images/profile/
     - assets/fonts/
-    - assets/images/profile/Playerreq.jpg
+    - assets/images/profile/
+    - assets/game_pitch/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

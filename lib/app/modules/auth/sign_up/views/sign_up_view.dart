@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/sign_up_input_fields.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/signup_page_header.dart';
@@ -20,6 +21,7 @@ class SignUpView extends GetView<SignUpController> {
 
   @override
   Widget build(BuildContext context) {
+    final storage = StorageService();
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,
@@ -40,7 +42,10 @@ class SignUpView extends GetView<SignUpController> {
                 title: "Subscribe",
                 backgroundColor: AppColors.tertiaryColor,
                 textColor: AppColors.textColor,
-                onTap: ()=> Get.offAllNamed(Routes.signIn)
+                onTap: () async{
+                  await storage.markOnboardingSeen();
+                  Get.offAllNamed(Routes.signIn);
+                }
               ),
               SizedBox(height: 32.h,),
               RichText(
@@ -54,14 +59,26 @@ class SignUpView extends GetView<SignUpController> {
                             text: 'By signing up, you agree to the'
                         ),
                         TextSpan(
-                            text: ' Terms of Service and privacy policy',
+                            text: ' Terms of Service ',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 fontWeight: FontWeight.w600
                             ),
                             recognizer: TapGestureRecognizer()..onTap = (){
-                              /// navigate to terms of service page
+                              Get.toNamed(Routes.TERMS_OF_SERVICE);
                             }
-                        )
+                        ),
+                        TextSpan(
+                            text: 'and ',
+                        ),
+                        TextSpan(
+                            text: 'privacy policy',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600
+                            ),
+                            recognizer: TapGestureRecognizer()..onTap = (){
+                              Get.toNamed(Routes.PRIVACY);
+                            }
+                        ),
                       ]
                   )),
 

@@ -9,6 +9,7 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
 
   final count = 0.obs;
 
+<<<<<<< HEAD
   @override
   void onInit() {
     super.onInit();
@@ -20,6 +21,9 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
     tabController.dispose();
     super.onClose();
   }
+=======
+
+>>>>>>> 8e3bcc7198e50d29078f0975fd5c22f913f10d41
 
   void increment() => count.value++;
 

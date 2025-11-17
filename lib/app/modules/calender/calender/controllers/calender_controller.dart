@@ -169,12 +169,6 @@ class CalenderController extends GetxController {
         day == today.day;
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    // You can fetch initial events here
-    // fetchEvents();
-  }
 
   @override
   void onClose() {
