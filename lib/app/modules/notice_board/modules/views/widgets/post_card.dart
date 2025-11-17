@@ -7,11 +7,6 @@ import '../../../../../core/utils/utils.dart';
 import '../../controllers/notice_board_modules_controller.dart';
 import '../notice_board_modules_view.dart';
 
-
-
-
-
-
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback onLike;
@@ -33,7 +28,7 @@ class PostCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFF5D94D),
+        color: const Color(0xFF5D94D), // Keep your original background
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFD6A780),
@@ -57,7 +52,8 @@ class PostCard extends StatelessWidget {
                 child: CircleAvatar(
                   backgroundColor: Colors.transparent,
                   radius: 20,
-                  backgroundImage: const AssetImage('assets/images/profile/Playerreq.jpg'),
+                  backgroundImage: const AssetImage(
+                      'assets/images/profile/Playerreq.jpg'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -160,13 +156,12 @@ class PostCard extends StatelessWidget {
               _ShareButton(
                 icon: Icons.share,
                 label: 'Share',
-                color: Colors.blue,
               ),
               const SizedBox(width: 8),
               _ShareButton(
                 icon: Icons.delete_outline,
                 label: 'Delete',
-                color: Colors.red,
+                isDelete: true,
               ),
             ],
           ),
@@ -213,30 +208,34 @@ class _ActionButton extends StatelessWidget {
 class _ShareButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
+  final bool isDelete;
 
   const _ShareButton({
     required this.icon,
     required this.label,
-    required this.color,
+    this.isDelete = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final Color backgroundColor = isDelete
+        ? const Color(0xFFD73956) // Semi-transparent red
+        : const Color(0xFF2F7FA6); // Solid turquoise
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 16),
+          Icon(icon, color: Colors.white, size: 16),
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(
-              color: color,
+            style: const TextStyle(
+              color: Colors.white,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
