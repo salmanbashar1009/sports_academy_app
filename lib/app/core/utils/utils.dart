@@ -394,6 +394,13 @@ class Utils {
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(6.r),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 4.r,
+            color: Colors.black.withAlpha(20),
+            offset: Offset(0.w, 4.h)
+          )
+        ]
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,

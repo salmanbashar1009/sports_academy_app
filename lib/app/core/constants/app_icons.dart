@@ -3,11 +3,12 @@ class AppIcons{
   static const String loginIcon = 'assets/icons/login.png';
   static const String googleIcon = 'assets/icons/google.png';
   static const String facebookIcon = 'assets/icons/facebook.png';
+  static const String  Noticeicon = 'assets/icons/noticeicon.png';
 
   /// forget password page icons
  static const String checkEmail = 'assets/icons/checkEmail.png';
 
- /// home icon
+ /// coach icon
  static const String matchIcon = 'assets/icons/matchIcon.png';
  static const String personalIcon = 'assets/icons/personalIcon.png';
  static const String rebelsIcon = 'assets/icons/rebelsIcon.png';
@@ -22,4 +23,5 @@ class AppIcons{
  static const String stat = 'assets/icons/stat.png';
  static const String profile = 'assets/icons/profile.png';
  static const String  profileHeaderIcon = 'assets/icons/profileHeaderIcon.png';
+
 }
