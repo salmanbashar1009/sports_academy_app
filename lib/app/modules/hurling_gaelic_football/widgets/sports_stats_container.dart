@@ -189,9 +189,9 @@ class _SportsStatsContainerState extends State<SportsStatsContainer> {
 
   @override
   void dispose() {
-    // Clean up controllers when widget is disposed
-    redController.dispose();
-    yellowController.dispose();
+    // Dispose controllers when the widget is disposed
+    Get.delete<YesNoToggleController>(tag: 'redCards');
+    Get.delete<YesNoToggleController>(tag: 'yellowCards');
     super.dispose();
   }
 }

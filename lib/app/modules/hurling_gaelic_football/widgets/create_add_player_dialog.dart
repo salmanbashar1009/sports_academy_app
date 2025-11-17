@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/widgets/pstats_result_dialog.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/widgets/sports_stats_container.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/widgets/stats_checkbox_list_container.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -254,86 +255,9 @@ class _PlayerStatsDialogState extends State<PlayerStatsDialog> {
                 ],
               ),
               if (sStatsExpanded) ...[
-                SizedBox(height: 10),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(
-                          right: 25.r,
-                          left: 25.r,
-                          top: 25.r,
-                        ),
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemCount: availableStats.length,
-                          itemBuilder: (context, index) {
-                            final stat = availableStats[index];
-                            final isSelected = stats.contains(stat);
-
-                            return CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              dense: true,
-                              value: isSelected,
-                              onChanged: (value) {
-                                setState(() {
-                                  if (value == true) {
-                                    stats.add(stat);
-                                  } else {
-                                    stats.remove(stat);
-                                  }
-                                });
-                              },
-                              activeColor: Color(0xFF2F7FA6),
-                              checkColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(7),
-                              ),
-                              title: Text(
-                                stat,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                  color: Color(0xFF333333),
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(
-                          right: 25.r,
-                          left: 25.r,
-                          bottom: 15.r,
-                        ),
-                        child: Utils.primaryButton(
-                          height: 40.h,
-                          radius: 8,
-                          onTap: () {},
-                          context: context,
-                          backgroundColor: AppColors.secondaryColor,
-                          child: Text(
-                            'Add Stats',
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.primaryColor,
-                            ),
-                          ),
-                          textColor: AppColors.primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    SizedBox(height: 10),
+                    StatsListContainer(),
+                  ],
               if (pStatsExpanded) ...[
                 SizedBox(height: 10),
                 Container(
@@ -457,10 +381,10 @@ class _PlayerStatsDialogState extends State<PlayerStatsDialog> {
               // Add Custom Stat Section
               Text(
                 'Add Custom Stat',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF0A0A0A),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1a1a1a),
                 ),
               ),
               SizedBox(height: 12),
@@ -511,9 +435,9 @@ class _PlayerStatsDialogState extends State<PlayerStatsDialog> {
               // Match Notes Section
               Text(
                 'Match Notes',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
                   color: Color(0xFF1a1a1a),
                 ),
               ),

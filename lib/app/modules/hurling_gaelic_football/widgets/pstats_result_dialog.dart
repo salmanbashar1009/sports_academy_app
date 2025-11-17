@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_utils/stat_item_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -42,23 +43,23 @@ improvement areas.''';
     },
   ];
 
-  final List<StatItem> playerStats = [
-    StatItem(label: "Goals", value: "2", isStarred: true),
-    StatItem(label: "Points Scored", value: "2", isStarred: true),
-    StatItem(label: "Assists", value: "1", isStarred: true),
-    StatItem(label: "Lost Possession", value: "0"),
-    StatItem(label: "Tackles", value: "2"),
-    StatItem(label: "Wides", value: "8.8 km"),
-    StatItem(label: "Turnovers Won", value: "1"),
-    StatItem(label: "Puckouts Won", value: "2"),
-    StatItem(label: "Possessions", value: "7.5 km"),
-    StatItem(label: "Frees Conceded", value: "0"),
-    StatItem(label: "Work Rate", value: "5"),
-    StatItem(label: "Minutes Played", value: "6"),
-    StatItem(label: "Frees Taken", value: "2"),
-    StatItem(label: "Frees Won", value: "1"),
-    StatItem(label: "Yellow Cards", value: "Yes"),
-    StatItem(label: "Red Cards", value: "No"),
+  final List<StatItem1> playerStats = [
+    StatItem1(label: "Goals", value: "2", isStarred: true),
+    StatItem1(label: "Points Scored", value: "2", isStarred: true),
+    StatItem1(label: "Assists", value: "1", isStarred: true),
+    StatItem1(label: "Lost Possession", value: "0"),
+    StatItem1(label: "Tackles", value: "2"),
+    StatItem1(label: "Wides", value: "8.8 km"),
+    StatItem1(label: "Turnovers Won", value: "1"),
+    StatItem1(label: "Puckouts Won", value: "2"),
+    StatItem1(label: "Possessions", value: "7.5 km"),
+    StatItem1(label: "Frees Conceded", value: "0"),
+    StatItem1(label: "Work Rate", value: "5"),
+    StatItem1(label: "Minutes Played", value: "6"),
+    StatItem1(label: "Frees Taken", value: "2"),
+    StatItem1(label: "Frees Won", value: "1"),
+    StatItem1(label: "Yellow Cards", value: "Yes"),
+    StatItem1(label: "Red Cards", value: "No"),
   ];
 
   /// Retrieves player data by name
