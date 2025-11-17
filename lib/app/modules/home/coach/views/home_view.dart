@@ -1,8 +1,8 @@
-import 'package:bikelog_strive_app/app/modules/coach/views/widgets/home_app_bar.dart';
-import 'package:bikelog_strive_app/app/modules/coach/views/widgets/pending_approvals_pending_section.dart';
-import 'package:bikelog_strive_app/app/modules/coach/views/widgets/stat_card.dart';
-import 'package:bikelog_strive_app/app/modules/coach/views/widgets/team_roster_section.dart';
-import 'package:bikelog_strive_app/app/modules/coach/views/widgets/upcoming_session_section.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/home_app_bar.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/pending_approvals_pending_section.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/team_roster_section.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/upcoming_session_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
