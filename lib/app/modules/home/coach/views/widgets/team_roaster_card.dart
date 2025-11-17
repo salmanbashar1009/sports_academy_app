@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_images.dart';
-import '../../../../core/utils/utils.dart';
-import '../../../../data/models/home/player_model.dart';
+import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/utils/utils.dart';
+import '../../../../../data/models/home/player_model.dart';
 import '../../controllers/home_controller.dart';
 import 'gradient_progress_bar.dart';
 

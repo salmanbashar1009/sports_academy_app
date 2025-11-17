@@ -2,7 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/utils/utils.dart';
+
+import '../../../../../core/utils/utils.dart';
 import '../../controllers/home_controller.dart';
 
 class SessionCardButtonRow extends StatelessWidget {

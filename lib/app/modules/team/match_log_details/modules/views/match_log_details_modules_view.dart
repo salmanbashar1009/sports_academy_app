@@ -10,7 +10,6 @@ import '../../../../../core/utils/utils.dart';
 import '../../../../session_details/controllers/session_details_controller.dart';
 import '../../../../session_details/views/widgets/attendees_section.dart';
 import '../../../../session_details/views/widgets/media_section.dart';
-import '../../../training_details/modules/views/widegts/card_upper.dart';
 import '../controllers/match_log_details_modules_controller.dart';
 
 class MatchLogDetailsModulesView
