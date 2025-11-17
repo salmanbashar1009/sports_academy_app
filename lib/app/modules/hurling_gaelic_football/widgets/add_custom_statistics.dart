@@ -29,9 +29,16 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
     super.dispose();
   }
 
-
   void _handleCancel() {
     Navigator.of(context).pop();
+  }
+
+  void _handleSave() {
+    // Implement save logic
+  }
+
+  void _handleUploadFile() {
+    // Implement file upload logic
   }
 
   @override
@@ -39,6 +46,10 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.primaryColor,
+          borderRadius: BorderRadius.circular(16),
+        ),
         width: 500,
         padding: const EdgeInsets.all(20),
         child: SingleChildScrollView(
@@ -69,23 +80,24 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
               ),
               SizedBox(height: 10.h),
 
-              // Stat Name Field
+              // Value/Percentage Field
               Utils.customTextFieldWithLabel(
                 context: context,
                 title: 'Value/percentage(%)',
                 textColor: AppColors.textColor,
                 hintText: 'Enter Value/percentage',
-                // controller: valuecontroller,
+                controller: _valuePercentageController,
               ),
 
               SizedBox(height: 10.h),
 
+              // Stat Name Field
               Utils.customTextFieldWithLabel(
                 context: context,
                 title: 'State Name',
                 textColor: AppColors.textColor,
                 hintText: 'Enter State Name',
-                // controller: addstatecontroller,
+                controller: _statNameController,
               ),
 
               SizedBox(height: 20.h),
@@ -101,7 +113,7 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
                       height: 40.h,
                       fontSize: 14.sp,
                       backgroundColor: AppColors.transparent,
-                      onTap: () {},
+                      onTap: _handleCancel,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -113,7 +125,7 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
                       height: 40.h,
                       fontSize: 14.sp,
                       backgroundColor: Color(0xFF2F7FA6),
-                      onTap: () {},
+                      onTap: _handleSave,
                     ),
                   ),
                 ],
@@ -129,7 +141,7 @@ class _AddCustomStatisticsDialogState extends State<AddCustomStatisticsDialog> {
                 width: double.infinity,
                 fontSize: 14.sp,
                 backgroundColor: AppColors.tertiaryColor,
-                onTap: () {},
+                onTap: _handleUploadFile,
               ),
             ],
           ),

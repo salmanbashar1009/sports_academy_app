@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -67,7 +68,7 @@ class CompletedMatchContent extends StatelessWidget {
                   onView: () {
                     ScaffoldMessenger.of(context)
                         .showSnackBar(const SnackBar(content: Text('View tapped')));
-                    Get.toNamed('/completed-match');
+                    Get.toNamed(Routes.COMPLETED_MATCH);
                   },
                   leadingIcon: Icons.sports_baseball,
                 ),
