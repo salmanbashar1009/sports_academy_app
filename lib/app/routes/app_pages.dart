@@ -14,12 +14,10 @@ import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
-
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
-
 import '../modules/home/coach/bindings/home_binding.dart';
 import '../modules/home/coach/views/home_view.dart';
 import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
@@ -32,8 +30,6 @@ import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/notice_board/modules/bindings/notice_board_modules_binding.dart';
 import '../modules/notice_board/modules/views/notice_board_modules_view.dart';
-import '../modules/noticeboard/bindings/noticeboard_binding.dart';
-import '../modules/noticeboard/views/noticeboard_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -45,6 +41,8 @@ import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
 import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
+import '../modules/profile_parts/chat/modules/bindings/chat_modules_binding.dart';
+import '../modules/profile_parts/chat/modules/views/chat_modules_view.dart';
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
 import '../modules/profile_parts/player_request/views/player_request_view.dart';
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
@@ -218,11 +216,6 @@ class AppPages {
       binding: AnalyticsBinding(),
     ),
     GetPage(
-      name: _Paths.NOTICEBOARD,
-      page: () => const NoticeboardView(),
-      binding: NoticeboardBinding(),
-    ),
-    GetPage(
       name: _Paths.COMPLETED_MATCH,
       page: () => const CompletedMatchView(),
       binding: CompletedMatchBinding(),
@@ -259,8 +252,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.NOTICE_BOARD_MODULES,
-      page: () => const NoticeBoardModulesView(),
+      page: () => NoticeBoardModulesView(),
       binding: NoticeBoardModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHAT_MODULES,
+      page: () =>  ChatModulesView(),
+      binding: ChatModulesBinding(),
     ),
   ];
 }

@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analysis.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
