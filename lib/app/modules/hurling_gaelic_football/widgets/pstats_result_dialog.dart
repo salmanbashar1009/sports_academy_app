@@ -112,7 +112,7 @@ improvement areas.''';
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
-              color: AppColors.textColor?.withOpacity(0.7) ?? Colors.grey[600],
+              color: AppColors.textColor.withOpacity(0.7) ?? Colors.grey[600],
             ),
           ),
         ],
