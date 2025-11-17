@@ -132,20 +132,25 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: showCreatePostDialog,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2196F3),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      '+ Create Post',
-                      style: TextStyle(fontSize: 15, color: Colors.white),
-                    ),
-                  ),
+
+
+
+
+
+                  // ElevatedButton(
+                  //   onPressed: showCreatePostDialog,
+                  //   style: ElevatedButton.styleFrom(
+                  //     backgroundColor: const Color(0xFF2196F3),
+                  //     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(8),
+                  //     ),
+                  //   ),
+                  //   child: const Text(
+                  //     '+ Create Post',
+                  //     style: TextStyle(fontSize: 15, color: Colors.white),
+                  //   ),
+                  // ),
                 ],
               ),
             ),

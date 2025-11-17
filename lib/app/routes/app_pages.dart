@@ -20,7 +20,6 @@ import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
-
 import '../modules/hurling_gaelic_football/completed_match/bindings/completed_match_binding.dart';
 import '../modules/hurling_gaelic_football/completed_match/views/completed_match_view.dart';
 import '../modules/hurling_gaelic_football/match/bindings/match_binding.dart';
@@ -31,8 +30,6 @@ import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/notice_board/modules/bindings/notice_board_modules_binding.dart';
 import '../modules/notice_board/modules/views/notice_board_modules_view.dart';
-import '../modules/noticeboard/bindings/noticeboard_binding.dart';
-import '../modules/noticeboard/views/noticeboard_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
@@ -215,11 +212,6 @@ class AppPages {
       name: _Paths.ANALYTICS,
       page: () => const AnalyticsView(),
       binding: AnalyticsBinding(),
-    ),
-    GetPage(
-      name: _Paths.NOTICEBOARD,
-      page: () => const NoticeboardView(),
-      binding: NoticeboardBinding(),
     ),
     GetPage(
       name: _Paths.COMPLETED_MATCH,
