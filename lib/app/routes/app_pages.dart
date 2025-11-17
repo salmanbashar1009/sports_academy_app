@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -28,6 +29,8 @@ import '../modules/hurling_gaelic_football/upcoming_match_view/bindings/upcoming
 import '../modules/hurling_gaelic_football/upcoming_match_view/views/upcoming_match_view_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
+import '../modules/notice_board/modules/bindings/notice_board_modules_binding.dart';
+import '../modules/notice_board/modules/views/notice_board_modules_view.dart';
 import '../modules/noticeboard/bindings/noticeboard_binding.dart';
 import '../modules/noticeboard/views/noticeboard_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
@@ -252,6 +255,11 @@ class AppPages {
       name: _Paths.LEADER_BOARD_MODULES,
       page: () => LeaderBoardModulesView(),
       binding: LeaderBoardModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.NOTICE_BOARD_MODULES,
+      page: () => const NoticeBoardModulesView(),
+      binding: NoticeBoardModulesBinding(),
     ),
   ];
 }
