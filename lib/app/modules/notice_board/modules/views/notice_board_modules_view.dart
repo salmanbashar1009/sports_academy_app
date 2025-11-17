@@ -261,11 +261,11 @@ class PostCard extends StatelessWidget {
   final VoidCallback onComment;
 
   const PostCard({
-    Key? key,
+    super.key,
     required this.post,
     required this.onLike,
     required this.onComment,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -480,8 +480,7 @@ class _ShareButton extends StatelessWidget {
 class CreatePostDialog extends StatefulWidget {
   final Function(String title, String content) onPostCreated;
 
-  const CreatePostDialog({Key? key, required this.onPostCreated})
-      : super(key: key);
+  const CreatePostDialog({super.key, required this.onPostCreated});
 
   @override
   State<CreatePostDialog> createState() => _CreatePostDialogState();
@@ -635,8 +634,7 @@ class _CreatePostDialogState extends State<CreatePostDialog> {
 class CommentDialog extends StatefulWidget {
   final Function(String comment) onCommentPosted;
 
-  const CommentDialog({Key? key, required this.onCommentPosted})
-      : super(key: key);
+  const CommentDialog({super.key, required this.onCommentPosted});
 
   @override
   State<CommentDialog> createState() => _CommentDialogState();

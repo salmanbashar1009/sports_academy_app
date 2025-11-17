@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_details_stats.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_lineout.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/completed_match/views/tab/completed_match_player_stats.dart';
 import 'package:flutter/material.dart';
@@ -108,35 +109,13 @@ class CompletedMatchView extends GetView<CompletedMatchController> {
       case 1:
         return  CompletedMatchPlayerStats();
       case 2:
-        return const _InstructionTab();
+        return CompletedMatchDetailsStats();
       default:
         return const _DefaultTab();
     }
   }
 }
 
-
-/// TAB: Instructions
-class _InstructionTab extends StatelessWidget {
-  const _InstructionTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(20.r),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            "Details Stats Here",
-            style: TextStyle(fontSize: 16.sp),
-          ),
-          // Add your instructions content here
-        ],
-      ),
-    );
-  }
-}
 
 /// DEFAULT TAB (Fallback)
 class _DefaultTab extends StatelessWidget {
