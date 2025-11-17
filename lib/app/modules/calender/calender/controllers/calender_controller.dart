@@ -5,7 +5,7 @@ class CalenderController extends GetxController {
   final isMonthView = true.obs;
   final currentDate = DateTime.now().obs;
 
-  // Get current month and year as formatted string
+  // Get current month and year as formatted strings
   String get currentMonthYear {
     final months = [
       'January',

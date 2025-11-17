@@ -7,11 +7,11 @@ class CounterField extends StatelessWidget {
   final Function(int) onChanged;
 
   const CounterField({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

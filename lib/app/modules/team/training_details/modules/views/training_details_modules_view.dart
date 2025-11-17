@@ -10,11 +10,11 @@ import '../../../../session_details/controllers/session_details_controller.dart'
 import '../../../../session_details/views/widgets/attendees_section.dart';
 import '../../../../session_details/views/widgets/media_section.dart';
 import '../controllers/training_details_modules_controller.dart';
-
 class TrainingDetailsModulesView
     extends GetView<TrainingDetailsModulesController> {
    TrainingDetailsModulesView({super.key});
-final TrainingDetailsModulesController controller = Get.put(TrainingDetailsModulesController());
+@override
+  final TrainingDetailsModulesController controller = Get.put(TrainingDetailsModulesController());
 final SessionDetailsController controller1 = Get.put(SessionDetailsController());
 
 

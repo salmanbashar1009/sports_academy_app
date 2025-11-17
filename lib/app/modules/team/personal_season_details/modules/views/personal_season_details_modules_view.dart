@@ -11,7 +11,8 @@ import '../controllers/personal_season_details_modules_controller.dart';
 class PersonalSeasonDetailsModulesView
     extends GetView<PersonalSeasonDetailsModulesController> {
    PersonalSeasonDetailsModulesView({super.key});
-final controller = Get.put(PersonalSeasonDetailsModulesController());
+@override
+  final controller = Get.put(PersonalSeasonDetailsModulesController());
 final controller5 = Get.put(SessionDetailsController());
 
   @override
