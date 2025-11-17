@@ -6,6 +6,7 @@ import '../../../../../core/utils/utils.dart';
 import '../../../../../shared_widgets/dynamic_tab_bar.dart';
 import '../controllers/chat_modules_controller.dart';
 import 'chat_all.dart';
+import 'message.dart';
 
 class ChatModulesView extends GetView<ChatModulesController> {
    ChatModulesView({super.key});
@@ -24,19 +25,23 @@ final ChatModulesController controller = Get.put(ChatModulesController());
               title: 'Sports Chat',
               icon: Icons.sports_soccer,
               iconColor: Color(0xFF1E546E),
+              elevation: 0
             ),
           ),
 
           const SizedBox(height: 12),
 
           // Dynamic TabBar
-          Obx(() => DynamicTabBarChat(
-            height: 40.h,
-            tabs: controller.tabs,
-            selectedIndex: controller.selectedIndex.value,
-            onTabChanged: (index) {
-              controller.selectedIndex.value = index;
-            },
+          Obx(() => Padding(
+            padding:  EdgeInsets.symmetric(horizontal: 20.r),
+            child: DynamicTabBarChat(
+              height: 40.h,
+              tabs: controller.tabs,
+              selectedIndex: controller.selectedIndex.value,
+              onTabChanged: (index) {
+                controller.selectedIndex.value = index;
+              },
+            ),
           )),
 
           const SizedBox(height: 20),
@@ -53,10 +58,7 @@ final ChatModulesController controller = Get.put(ChatModulesController());
                   );
                 case 1:
                   return Center(
-                    child: Text(
-                      "Team",
-                      style: TextStyle(fontSize: 18),
-                    ),
+                    child: TeamChatScreen(),
                   );
                 case 2:
                   return Center(
