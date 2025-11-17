@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
-import '../../../../../core/constants/app_colors.dart';
-import '../../controllers/home_controller.dart';
+import '../../../../../../core/constants/app_colors.dart';
+import '../../../controllers/home_controller.dart';
 
 class PendingApprovalsHeader extends StatelessWidget {
   const PendingApprovalsHeader({super.key, required this.controller});

@@ -9,8 +9,8 @@ import '../../../../../core/utils/utils.dart';
 
 
 import '../../../../home/coach/controllers/home_controller.dart';
-import '../../../../home/coach/views/widgets/team_roaster_card.dart';
-import '../../../../home/coach/views/widgets/team_roster_header.dart';
+import '../../../../home/coach/views/widgets/coach_parts/team_roaster_card.dart';
+import '../../../../home/coach/views/widgets/coach_parts/team_roster_header.dart';
 import '../../../leader_board/modules/views/leader_board_modules_view.dart';
 
 import '../controllers/team_modules_controller.dart';
