@@ -8,13 +8,13 @@ class TrainingSessionWidget extends StatelessWidget {
   final String type;
 
   const TrainingSessionWidget({
-    Key? key,
+    super.key,
     this.date = 'Mon, 12 Aug 2025',
     this.time = '07:30 - 09:00',
     this.location = 'Falcons Training Center',
     this.session = 'Session A',
     this.type = 'Indoor',
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -10,7 +10,8 @@ import '../controllers/personal_season_modules_controller.dart';
 
 class PersonalSeasonModulesView extends GetView<PersonalSeasonModulesController> {
    PersonalSeasonModulesView({super.key});
-final PersonalSeasonModulesController controller = Get.put(PersonalSeasonModulesController());
+@override
+  final PersonalSeasonModulesController controller = Get.put(PersonalSeasonModulesController());
 
   @override
   Widget build(BuildContext context) {

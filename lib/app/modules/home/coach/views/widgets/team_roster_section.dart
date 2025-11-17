@@ -9,10 +9,6 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../controllers/home_controller.dart';
 
-
-
-
-
 class TeamRosterSection extends StatelessWidget {
   const TeamRosterSection({
     super.key,

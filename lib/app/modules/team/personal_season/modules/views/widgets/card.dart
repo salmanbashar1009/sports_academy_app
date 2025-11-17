@@ -15,7 +15,7 @@ class FitnessTestCardWithImages extends StatelessWidget {
   final VoidCallback? onTap;
 
   const FitnessTestCardWithImages({
-    Key? key,
+    super.key,
     required this.dateTime,
     required this.gymName,
     this.statusColor = const Color(0xFF4CAF50),
@@ -25,7 +25,7 @@ class FitnessTestCardWithImages extends StatelessWidget {
     this.imageWidth = 135,  // fixed width
     this.imageHeight = 72,  // fixed height
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

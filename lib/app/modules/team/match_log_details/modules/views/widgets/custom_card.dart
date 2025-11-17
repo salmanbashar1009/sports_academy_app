@@ -14,7 +14,7 @@ class MatchCardWidget extends StatelessWidget {
   final Color backgroundColor;
 
   const MatchCardWidget({
-    Key? key,
+    super.key,
     this.homeTeam = 'Blue Hawks',
     this.awayTeam = 'Red City',
     this.homeTeamLogo = '',
@@ -26,7 +26,7 @@ class MatchCardWidget extends StatelessWidget {
     this.stadium = 'Riverside Arena',
     this.matchResult = 'Win',
     this.backgroundColor = const Color(0xFFFFF9F5),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

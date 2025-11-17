@@ -26,6 +26,7 @@ class NoticeBoardModulesController extends GetxController {
   // Observable list of posts
   final RxList<Post> posts = <Post>[].obs;
 
+
   @override
   void onInit() {
     super.onInit();
@@ -116,3 +117,11 @@ class NoticeBoardModulesController extends GetxController {
     super.onClose();
   }
 }
+
+  final count = 0.obs;
+
+
+
+  void increment() => count.value++;
+
+

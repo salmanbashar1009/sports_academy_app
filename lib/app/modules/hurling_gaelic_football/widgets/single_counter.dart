@@ -6,10 +6,10 @@ class SingleCounter extends StatelessWidget {
   final Function(int) onChanged;
 
   const SingleCounter({
-    Key? key,
+    super.key,
     required this.value,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
