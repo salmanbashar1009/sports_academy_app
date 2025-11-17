@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../../../routes/app_pages.dart';
+import '../views/widgets/player_parts/session_card_player.dart';
 
 
 
@@ -24,26 +25,26 @@ class HomeController extends GetxController {
     sessions.assignAll([
       Session(
         type: "Training",
-        dateTime: 'Thu, May 9 \n7:00 AM',
+        dateTime: 'Thu, May 9 • 7:00 AM',
         location: "Main Field",
         coach: "Sarah Johnson",
       ),
       Session(
         type: "Match",
-        dateTime: 'Thu, May 9 \n7:00 AM',
+        dateTime: 'Thu, May 9 • 7:00 AM',
         location: "Stadium A",
         coach: "Mike Roberts",
       ),
       Session(
         type: "Match vs Rebels",
-        dateTime: 'Thu, May 9 \n7:00 AM',
+        dateTime: 'Thu, May 9 • 7:00 AM',
         location: "Stadium A",
         coach: "Mike Roberts",
         opponent: "Rebels",
       ),
       Session(
         type: "Personal",
-        dateTime: 'Thu, May \n9 7:00 AM',
+        dateTime: 'Thu, May • 9 7:00 AM',
         location: "GymX",
         coach: "Mike Roberts",
       ),
@@ -148,4 +149,85 @@ class HomeController extends GetxController {
     Get.toNamed(Routes.sessionDetails);
     Get.snackbar("View", "Viewing ${players[index]} at index $index");
   }
+
+
+
+
+  /// player session controller
+
+
+
+  final isLoading = false.obs;
+  final selectedAttendance = 'Mark as Attendance'.obs;
+
+
+
+  void onViewPressed() {
+    Get.snackbar(
+      'View',
+      'Opening training session details...',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  void onAttendancePressed() {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildAttendanceOption('Mark as Present'),
+            _buildAttendanceOption('Mark as Absent'),
+            _buildAttendanceOption('Mark as Late'),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Get.back(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey[300],
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.black87),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttendanceOption(String option) {
+    return InkWell(
+      onTap: () {
+        selectedAttendance.value = option;
+        Get.back();
+        Get.snackbar(
+          'Attendance',
+          '$option selected',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        child: Text(
+          option,
+          style: const TextStyle(fontSize: 16),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+
+
 }

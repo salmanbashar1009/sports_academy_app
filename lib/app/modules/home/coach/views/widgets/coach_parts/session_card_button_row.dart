@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 
-import '../../../../../core/utils/utils.dart';
-import '../../controllers/home_controller.dart';
+import '../../../../../../core/utils/utils.dart';
+import '../../../controllers/home_controller.dart';
 
 class SessionCardButtonRow extends StatelessWidget {
   const SessionCardButtonRow({super.key, required this.controller, required this.sessionIndex});
@@ -16,6 +16,7 @@ class SessionCardButtonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.max,
       children: List.generate(3, (index) {
         final buttons = [
           {'label': 'View', 'color': Colors.green},
