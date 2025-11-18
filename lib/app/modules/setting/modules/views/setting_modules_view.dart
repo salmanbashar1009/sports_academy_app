@@ -8,6 +8,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../controllers/setting_modules_controller.dart';
+import 'gps_screen.dart';
 
 class SettingModulesView extends GetView<SettingModulesController> {
   const SettingModulesView({super.key});
@@ -37,7 +38,7 @@ class SettingModulesView extends GetView<SettingModulesController> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) =>  PrivacyView()),
+                        MaterialPageRoute(builder: (_) =>  GpsScreen()),
                       );
                     },
                   ),
