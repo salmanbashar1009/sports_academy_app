@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/setting/modules/views/widgets/frame_with_shadow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -51,6 +52,17 @@ class SettingModulesView extends GetView<SettingModulesController> {
                       );
                     },
                   ),
+                  buildInfoTile(
+                    context: context,
+                    title: '  Delete account',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) =>  PrivacyView()),
+                      );
+                    },
+                  ),
+
 
                 ],
               ),
