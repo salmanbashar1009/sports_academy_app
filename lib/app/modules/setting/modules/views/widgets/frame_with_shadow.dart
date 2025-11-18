@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
-class FrameWithShadow extends StatefulWidget {
-  @override
-  State<FrameWithShadow> createState() => _FrameWithShadowState();
-}
+import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/utils/utils.dart';
+import '../../controllers/setting_modules_controller.dart';
 
-class _FrameWithShadowState extends State<FrameWithShadow> {
-  bool isGPSMandatory = true;
 
+class FrameWithShadow extends GetView<SettingModulesController> {
+   FrameWithShadow({Key? key}) : super(key: key);
+final SettingModulesController controller = Get.put(SettingModulesController());
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -91,86 +93,46 @@ class _FrameWithShadowState extends State<FrameWithShadow> {
                               height: 1.25,
                             ),
                           ),
-                          Transform.scale(
-                            scale: 1.2,
-                            child: Switch(
-                              value: isGPSMandatory,
-                              onChanged: (value) {
-                                setState(() {
-                                  isGPSMandatory = value;
-                                });
-                              },
-                              activeColor: Colors.white,
-                              activeTrackColor: const Color(0xFF2F7FA6),
-                              inactiveThumbColor: Colors.white,
-                              inactiveTrackColor: Colors.grey[400],
+                          Obx(
+                                () => Transform.scale(
+                              scale: 1.2,
+                              child: Switch(
+                                value: controller.isGPSMandatory.value,
+                                onChanged: controller.toggleGPSMandatory,
+                                activeColor: Colors.white,
+                                activeTrackColor: const Color(0xFF2F7FA6),
+                                inactiveThumbColor: Colors.white,
+                                inactiveTrackColor: Colors.grey[400],
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                     SizedBox(height: 16),
-                    Container(
-                      width: 327,
-                      height: 48,
-                      decoration: ShapeDecoration(
-                        color: const Color(0xFF2F7FA6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          'Save Settings',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w500,
-                            height: 1.25,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    Container(
-                      width: 327,
-                      height: 48,
-                      decoration: ShapeDecoration(
-                        color: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          side: BorderSide(
-                            width: 1.11,
-                            color: const Color(0xFFD0D5DB),
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          'Cancel',
-                          style: TextStyle(
-                            color: const Color(0xFF222222),
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w500,
-                            height: 1.25,
-                          ),
-                        ),
-                      ),
+                    Utils.primaryButton(
+                      context: context,
+                      title: 'Save Settings',
+                      backgroundColor: AppColors.secondaryColor,
+                      height: 48.h,
+                      width: 327.h,
+                      radius: 16.r,
+                      onTap: controller.saveSettings,
                     ),
                   ],
                 ),
               ),
               SizedBox(height: 16),
-              Text(
-                'Current Status: GPS Required for Player \nSessions ✅',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 14,
-                  fontFamily: 'Poppins',
-                  fontWeight: FontWeight.w500,
+              Obx(
+                    () => Text(
+                  controller.currentStatusText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
