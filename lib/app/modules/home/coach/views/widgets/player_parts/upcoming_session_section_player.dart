@@ -1,9 +1,6 @@
 
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_card_coach.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/player_parts/session_card_player.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_icon.dart';
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_type_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
