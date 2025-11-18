@@ -24,7 +24,6 @@ abstract class Routes {
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
   static const MATCH = _Paths.MATCH;
-
   static const ASSIGN = _Paths.ASSIGN;
   static const ASSIGN_CAPABILITIES = _Paths.ASSIGN_CAPABILITIES;
   static const PLAYER_REQUEST = _Paths.PLAYER_REQUEST;
