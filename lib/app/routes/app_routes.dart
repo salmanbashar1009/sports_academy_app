@@ -24,7 +24,6 @@ abstract class Routes {
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
   static const MATCH = _Paths.MATCH;
-
   static const ASSIGN = _Paths.ASSIGN;
   static const ASSIGN_CAPABILITIES = _Paths.ASSIGN_CAPABILITIES;
   static const PLAYER_REQUEST = _Paths.PLAYER_REQUEST;
@@ -48,6 +47,7 @@ abstract class Routes {
   static const NOTICE_BOARD_MODULES = _Paths.NOTICE_BOARD_MODULES;
   static const PLAYER = _Paths.PLAYER;
   static const CHAT_MODULES = _Paths.CHAT_MODULES;
+  static const SETTING_MODULES = _Paths.SETTING_MODULES;
 }
 
 abstract class _Paths {
@@ -95,5 +95,6 @@ abstract class _Paths {
   static const PLAYER = '/player';
 
   static const CHAT_MODULES = '/chat';
+  static const SETTING_MODULES = '/setting';
 
 }

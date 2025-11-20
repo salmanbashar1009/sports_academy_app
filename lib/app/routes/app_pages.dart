@@ -55,6 +55,8 @@ import '../modules/session_details/bindings/session_details_binding.dart';
 import '../modules/session_details/views/match_media/bindings/match_media_binding.dart';
 import '../modules/session_details/views/match_media/views/match_media_view.dart';
 import '../modules/session_details/views/session_details_view.dart';
+import '../modules/setting/modules/bindings/setting_modules_binding.dart';
+import '../modules/setting/modules/views/setting_modules_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team/leader_board/modules/bindings/leader_board_modules_binding.dart';
 import '../modules/team/leader_board/modules/views/leader_board_modules_view.dart';
@@ -264,8 +266,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.CHAT_MODULES,
-      page: () =>  ChatModulesView(),
+      page: () => ChatModulesView(),
       binding: ChatModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.SETTING_MODULES,
+      page: () => const SettingModulesView(),
+      binding: SettingModulesBinding(),
     ),
   ];
 }
