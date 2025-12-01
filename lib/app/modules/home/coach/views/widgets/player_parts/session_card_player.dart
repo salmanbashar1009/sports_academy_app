@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -74,6 +75,32 @@ class SessionCardPlayer extends StatelessWidget {
               )
             ],
           ),
+          SizedBox(
+            height: 40.h,
+            child: Row(
+              spacing: 24.w,
+              children: [
+                Utils.primaryButton(
+                  context: context,
+                  width: 95.w,
+                  title: 'View',
+                  radius: 8.r,
+                  backgroundColor: Color(0xFF008236).withAlpha(51),
+                  borderColor: Colors.black.withAlpha(25),
+                  textColor: Color(0xFF008236)
+                ),
+                Expanded(
+                  child: Utils.primaryButton(
+                    context: context,
+                    title: 'View',
+                    backgroundColor: Color(0xFF008236).withAlpha(51),
+                    borderColor: Colors.black.withAlpha(25),
+                    textColor: Color(0xFF008236)
+                  ),
+                ),
+              ],
+            ),
+          )
 
         ],
       ),
