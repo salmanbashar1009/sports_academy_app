@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/utils.dart';
-import '../../../routes/app_pages.dart';
 
 class IndividualAnalysisScreen extends StatelessWidget {
   const IndividualAnalysisScreen({super.key});

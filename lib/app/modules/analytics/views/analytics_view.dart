@@ -95,7 +95,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Color(0xff0000000D)
+                          color: Color(0xff0000000d)
                         )
                       ]
                     ),
@@ -272,7 +272,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                              color: Color(0xff0000000D)
+                              color: Color(0xff0000000d)
                           )
                         ]
                     ),
