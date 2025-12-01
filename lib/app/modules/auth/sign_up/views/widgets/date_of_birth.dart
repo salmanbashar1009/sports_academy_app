@@ -33,10 +33,9 @@ class DateOfBirth extends StatelessWidget {
             );
 
             if (picked != null) {
+              // ✅ Store in YYYY-MM-DD format for easy parsing
               controller.dateofbirthcontroller.text =
-              "${picked.month.toString().padLeft(2, '0')}/"
-                  "${picked.day.toString().padLeft(2, '0')}/"
-                  "${picked.year}";
+              "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
             }
           },
 
@@ -44,7 +43,7 @@ class DateOfBirth extends StatelessWidget {
             child: Utils.customTextField(
               context: context,
               icon: Icons.calendar_month,
-              hintText: 'mm/dd/yyyy',
+              hintText: 'yyyy-mm-dd',
               controller: controller.dateofbirthcontroller,
             ),
           ),

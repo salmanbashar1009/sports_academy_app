@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
@@ -23,7 +22,7 @@ class inviteToken extends StatelessWidget {
           context: context,
           icon: Icons.token,
           hintText: 'Enter invite token',
-          controller: controller.teamNameController,
+          controller: controller.inviteTokenController, // ✅ Fixed - was teamNameController
         ),
       ],
     );

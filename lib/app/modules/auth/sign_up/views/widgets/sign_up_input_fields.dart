@@ -6,6 +6,7 @@ import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/sport_
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/team_name_dropdown_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../controllers/sign_up_controller.dart';
@@ -26,43 +27,62 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        /// role dropdown container
-        RoleDropDownContainer(controller: widget.controller),
-        SizedBox(height: 20.h),
-        /// name and email input fields
-        NameAndEmailInputFields(),
-        TeamNameDropDownContainer(controller: widget.controller),
-        SizedBox(height: 8.h),
-        Text(
-          "This selection configures the pitch & lineup format.",
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.greyColor,fontSize: 11.sp),
-        ),
-        SizedBox(height: 8.h),
-        inviteToken(controller: widget.controller),
-        SizedBox(height: 20.h),
-        SportDropDownContainer(controller: widget.controller),
-        SizedBox(height: 8.h),
-        Text(
-          "This selection configures the pitch & lineup format.",
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.greyColor,fontSize: 11.sp),
-        ),
-        SizedBox(height: 8.h,),
-        GenderSelect(controller: widget.controller),
-        SizedBox(height: 8.h,),
-        DateOfBirth(controller: widget.controller),
-        SizedBox(height: 8.h,),
-        inviteLink(controller: widget.controller),
-        SizedBox(height: 20.h,),
-        PasswordInputFields(controller: widget.controller)
+    return Obx(() {
+      final selectedRole = widget.controller.selectedRole.value;
+      final isAdmin = selectedRole == 'Admin/Coach';
+      final isPlayer = selectedRole == 'Player';
+      final isParents = selectedRole == 'Parents';
 
-      ],
-    );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// role dropdown container
+          RoleDropDownContainer(controller: widget.controller),
+          SizedBox(height: 20.h),
+
+          /// name and email input fields (common for all)
+          NameAndEmailInputFields(controller: widget.controller),
+
+          /// Admin/Coach specific fields
+          if (isAdmin) ...[
+            TeamNameDropDownContainer(controller: widget.controller),
+            SizedBox(height: 8.h),
+            Text(
+              "This selection configures the pitch & lineup format.",
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.greyColor, fontSize: 11.sp),
+            ),
+            SizedBox(height: 20.h),
+            SportDropDownContainer(controller: widget.controller),
+            SizedBox(height: 8.h),
+            Text(
+              "This selection configures the pitch & lineup format.",
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.greyColor, fontSize: 11.sp),
+            ),
+            SizedBox(height: 20.h),
+          ],
+
+          /// Player specific fields
+          if (isPlayer) ...[
+            DateOfBirth(controller: widget.controller),
+            SizedBox(height: 8.h),
+            GenderSelect(controller: widget.controller),
+            SizedBox(height: 8.h),
+            inviteToken(controller: widget.controller),
+            SizedBox(height: 20.h),
+          ],
+
+          /// Parents specific fields
+          if (isParents) ...[
+            inviteLink(controller: widget.controller),
+            SizedBox(height: 20.h),
+          ],
+
+          /// Password section (common for all)
+          PasswordInputFields(controller: widget.controller)
+        ],
+      );
+    });
   }
 }

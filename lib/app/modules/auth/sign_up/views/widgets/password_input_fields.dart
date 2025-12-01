@@ -1,4 +1,3 @@
-
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/password_validation_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -40,10 +39,10 @@ class _PasswordInputFieldsState extends State<PasswordInputFields> {
           icon: Icons.lock_outline,
           hintText: '************',
           obscureText: !_isPasswordVisible,
+          controller: widget.controller.passwordController, // ✅ Added
           onChanged: (value) {
             widget.controller.validatePassword(value);
           },
-
           suffixIcon: GestureDetector(
             onTap: (){
               setState(() {
@@ -65,6 +64,7 @@ class _PasswordInputFieldsState extends State<PasswordInputFields> {
           icon: Icons.lock_outline,
           hintText: 'Confirm Password',
           obscureText: !_isConfirmPasswordVisible,
+          controller: widget.controller.confirmPasswordController, // ✅ Added
           suffixIcon: GestureDetector(
             onTap: (){
               setState(() {
