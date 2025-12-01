@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../../../routes/app_pages.dart';
-import '../views/widgets/player_parts/session_card_player.dart';
 
 
 

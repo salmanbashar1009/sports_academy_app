@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
+// ignore_for_file: unused_local_variable
 
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/utils/utils.dart';
+import 'package:flutter/material.dart';
+
 import '../../controllers/notice_board_modules_controller.dart';
-import '../notice_board_modules_view.dart';
 
 class PostCard extends StatelessWidget {
   final Post post;

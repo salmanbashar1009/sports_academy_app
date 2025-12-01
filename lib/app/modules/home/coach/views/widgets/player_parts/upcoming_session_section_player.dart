@@ -1,4 +1,5 @@
 
+// ignore_for_file: unused_local_variable
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/player_parts/session_card_player.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
 import 'package:flutter/material.dart';
