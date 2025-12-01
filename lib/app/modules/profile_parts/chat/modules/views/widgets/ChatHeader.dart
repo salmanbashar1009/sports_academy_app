@@ -4,7 +4,7 @@ import '../../../../../../data/models/chat/caht_model.dart';
 
 /// Header widget for team chat
 class ChatHeader extends StatelessWidget {
-  const ChatHeader({Key? key}) : super(key: key);
+  const ChatHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +48,9 @@ class ReceivedMessageBubble extends StatelessWidget {
   final Message message;
 
   const ReceivedMessageBubble({
-    Key? key,
+    super.key,
     required this.message,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +119,9 @@ class SentMessageBubble extends StatelessWidget {
   final Message message;
 
   const SentMessageBubble({
-    Key? key,
+    super.key,
     required this.message,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -180,13 +180,13 @@ class ChatInputBar extends StatelessWidget {
   final VoidCallback onVoice;
 
   const ChatInputBar({
-    Key? key,
+    super.key,
     required this.controller,
     required this.isTyping,
     required this.onSend,
     required this.onAttachment,
     required this.onVoice,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -272,9 +272,9 @@ class MessagesList extends StatelessWidget {
   final List<Message> messages;
 
   const MessagesList({
-    Key? key,
+    super.key,
     required this.messages,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

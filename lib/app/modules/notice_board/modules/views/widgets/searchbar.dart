@@ -6,10 +6,10 @@ class SearchBarWidget extends StatelessWidget {
   final Function(String)? onChanged;
 
   const SearchBarWidget({
-    Key? key,
+    super.key,
     this.controller,
     this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -8,11 +8,11 @@ class ReserveCard extends StatelessWidget {
   final bool isHighlighted;
 
   const ReserveCard({
-    Key? key,
+    super.key,
     this.player,
     required this.onTap,
     this.isHighlighted = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

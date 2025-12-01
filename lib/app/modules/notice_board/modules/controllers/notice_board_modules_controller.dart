@@ -112,10 +112,6 @@ class NoticeBoardModulesController extends GetxController {
     // Fetch new posts from API
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 }
 
   final count = 0.obs;

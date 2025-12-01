@@ -26,8 +26,8 @@ class PlayerWidget1 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 50.w,
-      height: 50.h,
+      width: 50.r,
+      height: 50.r,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
@@ -57,14 +57,14 @@ class PlayerWidget1 extends StatelessWidget {
                     child: isAsset
                         ? Image.asset(
                             imageUrl!,
-                            width: 50.w,
-                            height: 50.h,
+                            width: 50.r,
+                            height: 50.r,
                             fit: BoxFit.cover,
                           )
                         : Image.network(
                             imageUrl!,
-                            width: 50.w,
-                            height: 50.h,
+                            width: 50.r,
+                            height: 50.r,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
                               return _buildPlaceholder();
@@ -101,14 +101,14 @@ class PlayerWidget1 extends StatelessWidget {
 
   Widget _buildPlaceholder() {
     return Container(
-      width: 50.w,
-      height: 50.h,
+      width: 50.r,
+      height: 50.r,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.grey[300],
+        // color: Colors.white.withAlpha(20),
       ),
       child: Icon(
-        Icons.person_outline,
+        Icons.add,
         color: Colors.grey[600],
         size: 30.sp,
       ),
