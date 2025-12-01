@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../core/utils/utils.dart';
-import '../../../../../shared_widgets/dynamic_tab_bar.dart';
 import '../controllers/chat_modules_controller.dart';
 import 'chat_all.dart';
 import 'message.dart';

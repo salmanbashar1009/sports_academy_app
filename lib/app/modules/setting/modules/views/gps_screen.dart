@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/utils/utils.dart';
-import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../controllers/setting_modules_controller.dart';
 
 class GpsScreen extends GetView<SettingModulesController> {
