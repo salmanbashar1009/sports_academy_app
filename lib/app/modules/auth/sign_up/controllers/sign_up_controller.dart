@@ -7,10 +7,11 @@ class SignUpController extends GetxController {
   /// Role dropdown controller
   final roleController = TextEditingController();
   final RxString selectedRole = 'Select Role'.obs;
-  final List<String> roles = ['Select Role','Admin/Coach', 'Player'];
+  final List<String> roles = ['Select Role','Admin/Coach', 'Player','Parents'];
+
 
   /// Team Name dropdown controller
-  final teamController = TextEditingController();
+  final teamNameController = TextEditingController();
   final RxString selectedTeam = 'Select Team'.obs;
   final List<String> teams = ['Select Team','Strive Ladies', 'Warriors Rugby'];
 
@@ -20,6 +21,15 @@ class SignUpController extends GetxController {
   final List<String> sports = ['Select Sport','Hurling','Gaelic Football', 'Soccer', 'Rugby'];
 
 
+  final genderController = TextEditingController();
+  final RxString selectGender = 'Select Gender'.obs;
+  final List<String> gender = [
+    'Select Gender',
+    'Male',
+    'Female',
+  ];
+  final TextEditingController dateofbirthcontroller = TextEditingController();
+  final TextEditingController invitelinkController = TextEditingController();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final emailController = TextEditingController();
@@ -43,14 +53,7 @@ class SignUpController extends GetxController {
 
   @override
   void onClose() {
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    firstNameController.dispose();
-    lastNameController.dispose();
-    emailController.dispose();
-    roleController.dispose();
-    teamController.dispose();
-    sportController.dispose();
+    teamNameController.dispose();
     super.onClose();
   }
 
