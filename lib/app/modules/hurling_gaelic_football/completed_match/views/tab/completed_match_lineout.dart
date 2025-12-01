@@ -75,12 +75,12 @@ class CompletedMatchLineout extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AvailablePlayersWidget(
-            players: players,
-            onPlayerTap: (player) {
-              debugPrint('Tapped: ${player.name}');
-            },
-          ),
+          // AvailablePlayersWidget(
+          //   players: players,
+          //   onPlayerTap: (player) {
+          //     debugPrint('Tapped: ${player.name}');
+          //   },
+          // ),
 
           SizedBox(height: 20),
 
