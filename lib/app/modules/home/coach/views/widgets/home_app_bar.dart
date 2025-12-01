@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -21,6 +22,7 @@ class HomeAppBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
+          /// avatar
           Container(
             height: 40.h,
             width: 40.h,
@@ -42,6 +44,8 @@ class HomeAppBar extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8.w,),
+
+          /// title and subtitle
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -56,6 +60,8 @@ class HomeAppBar extends StatelessWidget {
             ],
           ),
           SizedBox(width: 10.w),
+
+          /// add session button only for coach end
           GestureDetector(
             onTap: (){
               Get.toNamed(Routes.addNewSession);
@@ -109,7 +115,7 @@ class HomeAppBar extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(Icons.notifications),
+              child: Image.asset(AppIcons.notice), // notice icon for coach & notification icon for player
             ),
           ),
         ],

@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../controllers/home_controller.dart';
+import '../../../controllers/home_controller.dart';
 
 class GradientProgressBar extends StatelessWidget {
   const GradientProgressBar({super.key, required this.controller, required this.index});

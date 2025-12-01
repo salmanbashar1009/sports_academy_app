@@ -1,12 +1,13 @@
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/sports_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
+import '../../../profile_parts/chat/modules/views/chat_modules_view.dart';
 import '../../../profile_parts/player_request/views/player_request_view.dart';
 import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
+import '../../../setting/modules/views/setting_modules_view.dart';
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
@@ -26,6 +27,16 @@ class InfoTileColumn extends StatelessWidget {
         SportsDropdown(),
         SizedBox(height: 16.h),
         //  Approval navigates to PlayerRequestView()
+        buildInfoTile(
+          context: context,
+          title: 'Chat',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ChatModulesView()),
+            );
+          },
+        ),
         buildInfoTile(
           context: context,
           title: 'Approval',
@@ -70,6 +81,16 @@ class InfoTileColumn extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => AboutUsView()),
+            );
+          },
+        ),
+        buildInfoTile(
+          context: context,
+          title: 'Setting',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SettingModulesView()),
             );
           },
         ),

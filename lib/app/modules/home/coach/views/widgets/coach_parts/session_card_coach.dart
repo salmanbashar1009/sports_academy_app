@@ -1,13 +1,14 @@
 
 
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_button_row.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_card_button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../data/models/home/session_model.dart';
-import '../../controllers/home_controller.dart';
-import 'session_icon.dart';
+import '../../../../../../core/constants/app_colors.dart';
+import '../../../../../../data/models/home/session_model.dart';
+import '../../../controllers/home_controller.dart';
+import '../session_icon.dart';
+import '../session_type_chip.dart';
 
 class SessionCard extends StatelessWidget {
   const SessionCard({super.key,required this.session,required this.index,required this.controller});
@@ -27,32 +28,19 @@ class SessionCard extends StatelessWidget {
           )
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Row(
             spacing: 16.w,
             children: [
               SessionIcon(type: session.type),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w,vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: Colors.green,
-                  borderRadius: BorderRadius.circular(10.0),
-                ),
+              SessionTypeChip(type:  session.type),
+              SizedBox(
+                width: 100.w,
                 child: Text(
-                  session.type,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10.sp
-                  ),
+                  session.dateTime,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-              ),
-              Column(
-                children: [
-                  Text(
-                    session.dateTime,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
               ),
               SizedBox(
                 width: 90.w,
@@ -77,3 +65,4 @@ class SessionCard extends StatelessWidget {
   }
 
 }
+
