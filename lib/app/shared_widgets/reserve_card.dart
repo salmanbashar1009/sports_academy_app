@@ -1,9 +1,9 @@
-import 'package:bikelog_strive_app/app/shared_widgets/available_players_widget.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ReserveCard extends StatelessWidget {
-  final Player? player;
+  final LineupPlayer? player; 
   final VoidCallback onTap;
   final bool isHighlighted;
 

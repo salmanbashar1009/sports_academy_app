@@ -1,9 +1,9 @@
-class Player {
+class LineupPlayer {
   final String name;
   final int number;
   final String imageUrl;
 
-  Player({
+  LineupPlayer({
     required this.name,
     required this.number,
     required this.imageUrl,
@@ -12,7 +12,7 @@ class Player {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Player &&
+      other is LineupPlayer &&
           runtimeType == other.runtimeType &&
           number == other.number &&
           name == other.name;
@@ -22,7 +22,7 @@ class Player {
 }
 
 class DragData {
-  final Player? player;
+  final LineupPlayer? player;
   final int? reserveIndex;
   final bool isPlayer;
   final bool isReserve;
@@ -34,7 +34,7 @@ class DragData {
     required this.isReserve,
   });
 
-  factory DragData.fromPlayer(Player player) {
+  factory DragData.fromPlayer(LineupPlayer player) {
     return DragData(
       player: player,
       isPlayer: true,
@@ -42,7 +42,7 @@ class DragData {
     );
   }
 
-  factory DragData.fromReserve(Player? player, int index) {
+  factory DragData.fromReserve(LineupPlayer? player, int index) {
     return DragData(
       player: player,
       reserveIndex: index,
