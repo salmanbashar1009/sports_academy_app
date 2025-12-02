@@ -16,8 +16,22 @@ class LineoutTab extends StatefulWidget {
 }
 
 class _LineoutTabState extends State<LineoutTab> {
+  final Map<int, String> positionNames = {
+    1: 'GK (Goalkeeper)',
+    2: 'LB (Left Back)',
+    3: 'CB (Center Back)',
+    4: 'CB (Center Back)',
+    5: 'RB (Right Back)',
+    6: 'LM (Left Midfield)',
+    7: 'DM (Defensive Midfield)',
+    8: 'RM (Right Midfield)',
+    9: 'LW (Left Wing)',
+    10: 'ST (Striker)',
+    11: 'RW (Right Wing)',
+  };
+
   // Map to store assigned players by position
-  final Map<int, Player? > assignedPlayers = {
+  final Map<int, Player?> assignedPlayers = {
     1: null,
     2: null,
     3: null,
@@ -60,7 +74,7 @@ class _LineoutTabState extends State<LineoutTab> {
     super.initState();
     // Store a copy of original reserve players
     originalReservePlayers = List<Player?>.from(reservePlayers);
-    
+
     availablePlayers = [
       Player(
         name: 'Alex',
@@ -122,7 +136,7 @@ class _LineoutTabState extends State<LineoutTab> {
 
   // Get players that are not assigned anywhere
   List<Player> get unassignedPlayers {
-    final assigned = assignedPlayers.values. whereType<Player>().toList();
+    final assigned = assignedPlayers.values.whereType<Player>().toList();
     final reserves = reservePlayers.whereType<Player>().toList();
     return availablePlayers.where((player) {
       return !assigned.contains(player) && !reserves.contains(player);
@@ -132,7 +146,7 @@ class _LineoutTabState extends State<LineoutTab> {
   void assignPlayerToPosition(int position, Player player) {
     setState(() {
       // Remove player from other positions if already assigned
-      assignedPlayers. forEach((key, value) {
+      assignedPlayers.forEach((key, value) {
         if (value == player && key != position) {
           assignedPlayers[key] = null;
         }
@@ -180,8 +194,8 @@ class _LineoutTabState extends State<LineoutTab> {
   void clearLineout() {
     setState(() {
       // Clear all field positions
-      assignedPlayers. updateAll((key, value) => null);
-      
+      assignedPlayers.updateAll((key, value) => null);
+
       // Restore reserve players to their original positions
       for (int i = 0; i < reservePlayers.length; i++) {
         reservePlayers[i] = originalReservePlayers[i];
@@ -206,14 +220,14 @@ class _LineoutTabState extends State<LineoutTab> {
                 ),
                 Text(
                   'Drag to field positions',
-                  style: Theme. of(
+                  style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?. copyWith(color: AppColors.greyColor),
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 10. h),
+          SizedBox(height: 10.h),
 
           _buildAvailablePlayers(),
 
@@ -225,7 +239,7 @@ class _LineoutTabState extends State<LineoutTab> {
             height: 500.h,
             decoration: BoxDecoration(
               color: Colors.green[700],
-              borderRadius: BorderRadius.circular(16. r),
+              borderRadius: BorderRadius.circular(16.r),
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -279,7 +293,7 @@ class _LineoutTabState extends State<LineoutTab> {
               _buildReserveDragTarget(2),
             ],
           ),
-          SizedBox(height: 20. h),
+          SizedBox(height: 20.h),
 
           Material(
             elevation: 2,
@@ -296,7 +310,7 @@ class _LineoutTabState extends State<LineoutTab> {
                     'Confirm Lineout',
                     style: TextStyle(
                       color: AppColors.primaryColor,
-                      fontSize: 16. sp,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -318,7 +332,7 @@ class _LineoutTabState extends State<LineoutTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons. delete_outline_rounded, color: AppColors.textColor),
+                Icon(Icons.delete_outline_rounded, color: AppColors.textColor),
                 SizedBox(width: 8.w),
                 Text(
                   'Clear Lineout',
@@ -359,10 +373,47 @@ class _LineoutTabState extends State<LineoutTab> {
             ),
             onTap: () {
               // Implement publish logic
+              debugPrint('=== LINEOUT PUBLISHED ===');
+              debugPrint('\n--- FIELD POSITIONS ---');
+              assignedPlayers.forEach((position, player) {
+                final positionName =
+                    positionNames[position] ?? 'Position $position';
+                if (player != null) {
+                  debugPrint(
+                    '$positionName: ${player.name} (#${player.number})',
+                  );
+                } else {
+                  debugPrint('$positionName: EMPTY');
+                }
+              });
+
+              // Print reserve bench
+              debugPrint('\n--- RESERVE BENCH ---');
+              for (int i = 0; i < reservePlayers.length; i++) {
+                final player = reservePlayers[i];
+                if (player != null) {
+                  debugPrint(
+                    'Reserve ${i + 1}: ${player.name} (#${player.number})',
+                  );
+                } else {
+                  debugPrint('Reserve ${i + 1}: EMPTY');
+                }
+              }
+
+              // Print unassigned players
+              debugPrint('\n--- UNASSIGNED PLAYERS ---');
+              if (unassignedPlayers.isEmpty) {
+                debugPrint('All players have been assigned');
+              } else {
+                for (var player in unassignedPlayers) {
+                  debugPrint('${player.name} (#${player.number})');
+                }
+              }
+              debugPrint('\n=== END OF LINEOUT ===\n');
             },
           ),
 
-          SizedBox(height: 20. h),
+          SizedBox(height: 20.h),
 
           Center(
             child: Text(
@@ -387,7 +438,7 @@ class _LineoutTabState extends State<LineoutTab> {
           return Padding(
             padding: EdgeInsets.only(right: 12.w),
             child: Draggable<DragData>(
-              data: DragData. fromPlayer(player),
+              data: DragData.fromPlayer(player),
               feedback: Material(
                 color: Colors.transparent,
                 child: Opacity(opacity: 0.7, child: _buildPlayerAvatar(player)),
@@ -437,8 +488,8 @@ class _LineoutTabState extends State<LineoutTab> {
       left: left,
       child: DragTarget<DragData>(
         onAcceptWithDetails: (details) {
-          if (details.data. isPlayer) {
-            assignPlayerToPosition(position, details.data.player! );
+          if (details.data.isPlayer) {
+            assignPlayerToPosition(position, details.data.player!);
           } else if (details.data.isReserve) {
             swapReserveWithField(details.data.reserveIndex!, position);
           }
@@ -446,8 +497,8 @@ class _LineoutTabState extends State<LineoutTab> {
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
           return PlayerWidget1(
-            number: position. toString(),
-            imageUrl: player?. imageUrl,
+            number: position.toString(),
+            imageUrl: player?.imageUrl,
             isAsset: false,
             isHighlighted: isHovering,
           );
@@ -477,7 +528,7 @@ class _LineoutTabState extends State<LineoutTab> {
                       child: _buildPlayerAvatar(player),
                     ),
                   )
-                : SizedBox. shrink(),
+                : SizedBox.shrink(),
             childWhenDragging: player != null
                 ? Opacity(
                     opacity: 0.3,
@@ -547,14 +598,10 @@ class DragData {
   });
 
   factory DragData.fromPlayer(Player player) {
-    return DragData(
-      player: player,
-      isPlayer: true,
-      isReserve: false,
-    );
+    return DragData(player: player, isPlayer: true, isReserve: false);
   }
 
-  factory DragData.fromReserve(Player?  player, int index) {
+  factory DragData.fromReserve(Player? player, int index) {
     return DragData(
       player: player,
       reserveIndex: index,
