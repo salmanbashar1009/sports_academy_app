@@ -37,15 +37,16 @@ class SignUpView extends GetView<SignUpController> {
               SignupPageHeader(),
               SignUpInputFields(controller: controller),
               SizedBox(height: 32.h),
-              Utils.primaryButton(
+              Obx(() => Utils.primaryButton(
                 context: context,
-                title: "Subscribe",
+                title: controller.isLoading.value ? "Please wait..." : "Subscribe",
                 backgroundColor: AppColors.tertiaryColor,
                 textColor: AppColors.textColor,
-                onTap: () async{
-                  await storage.markOnboardingSeen();
-                  Get.offAllNamed(Routes.signIn);
-                }
+                isLoading: controller.isLoading, // ← MUST PASS THIS
+                onTap: () {
+                  controller.createAccount();
+                },
+              ),
               ),
               SizedBox(height: 32.h,),
               RichText(
