@@ -1,6 +1,9 @@
-// lineout_tab.dart - Refactored version
+// lineout_tab_refactored.dart - Simplified version using Get.find()
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/controllers/lineout_controller.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/formation_model.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/lineup_manager.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/lineup_widgets.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
@@ -8,11 +11,7 @@ import 'package:bikelog_strive_app/app/shared_widgets/available_players_widget.d
 import 'package:bikelog_strive_app/app/shared_widgets/reserve_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-// Import your reusable widgets (create these files based on the artifact above)
-// import 'package:bikelog_strive_app/app/models/player_lineup_models.dart';
-// import 'package:bikelog_strive_app/app/widgets/lineup_manager.dart';
-// import 'package:bikelog_strive_app/app/widgets/lineup_widgets.dart';
+import 'package:get/get.dart';
 
 class LineoutTab extends StatefulWidget {
   const LineoutTab({super.key});
@@ -23,31 +22,44 @@ class LineoutTab extends StatefulWidget {
 
 class _LineoutTabState extends State<LineoutTab> {
   late LineupManager lineupManager;
+  late SoccerFormation currentFormation;
+  String selectedFormationCode = 'FORMATION_433';
+  late LineoutController controller;
 
   @override
   void initState() {
     super.initState();
     
-    // Initialize lineup manager with football-specific configuration
+    // Get the controller
+    controller = Get.find<LineoutController>();
+
+    // Initialize with default formation
+    currentFormation = FormationFactory.getFormation(selectedFormationCode);
+
+    // Initialize lineup manager with formation-specific configuration
+    _initializeLineupManager();
+
+    // Listen to changes
+    lineupManager.addListener(() {
+      setState(() {});
+    });
+
+    // Listen to controller formation changes
+    controller.selectedFormationType.listen((formationType) {
+      _handleFormationChange(formationType);
+    });
+  }
+
+  void _initializeLineupManager() {
+    final positionCount = currentFormation.playerCount;
+
     lineupManager = LineupManager(
-      assignedPlayers: {
-        1: null,
-        2: null,
-        3: null,
-        4: null,
-        5: null,
-        6: null,
-        7: null,
-        8: null,
-        9: null,
-        10: null,
-        11: null,
-      },
+      assignedPlayers: {for (int i = 1; i <= positionCount; i++) i: null},
       reservePlayers: [
         LineupPlayer(
           name: 'Alexi',
           number: 23,
-          imageUrl: 'https://i.pravatar.cc/150?img=19',
+          imageUrl: 'https://i.pravatar.cc/150? img=19',
         ),
         LineupPlayer(
           name: 'Alex',
@@ -117,108 +129,52 @@ class _LineoutTabState extends State<LineoutTab> {
           imageUrl: 'https://i.pravatar.cc/150?img=10',
         ),
       ],
-      positionNames: {
-        1: 'GK (Goalkeeper)',
-        2: 'LB (Left Back)',
-        3: 'CB (Center Back)',
-        4: 'CB (Center Back)',
-        5: 'RB (Right Back)',
-        6: 'LM (Left Midfield)',
-        7: 'DM (Defensive Midfield)',
-        8: 'RM (Right Midfield)',
-        9: 'LW (Left Wing)',
-        10: 'ST (Striker)',
-        11: 'RW (Right Wing)',
-      },
+      positionNames: currentFormation.positionNames,
     );
+  }
 
-    // Listen to changes
-    lineupManager.addListener(() {
-      setState(() {});
+  void _changeFormation(String formationCode) {
+    setState(() {
+      selectedFormationCode = formationCode;
+      currentFormation = FormationFactory.getFormation(formationCode);
+
+      // Reinitialize lineup manager with new formation
+      lineupManager. dispose();
+      _initializeLineupManager();
+
+      lineupManager.addListener(() {
+        setState(() {});
+      });
     });
+  }
+
+  /// Handle formation change from controller
+  void _handleFormationChange(String formationDisplay) {
+    // Map display name to formation code
+    final formationCode = _getFormationCodeFromDisplay(formationDisplay);
+    if (formationCode. isNotEmpty) {
+      _changeFormation(formationCode);
+    }
+  }
+
+  /// Convert display name (e.g., '4-3-3') to formation code (e.g., 'FORMATION_433')
+  String _getFormationCodeFromDisplay(String displayName) {
+    switch (displayName. trim()) {
+      case '4-3-3':
+        return 'FORMATION_433';
+      case '4-2-3-1':
+        return 'FORMATION_4231';
+      case '3-5-2':
+        return 'FORMATION_352';
+      default:
+        return '';
+    }
   }
 
   @override
   void dispose() {
     lineupManager.dispose();
     super.dispose();
-  }
-
-  // Football field positions configuration
-  List<PositionConfig> _getFootballPositions(double fieldWidth) {
-    final centerX = fieldWidth / 2 - 25.w;
-    return [
-      // Goalkeeper (1) - Centered
-      PositionConfig(
-        positionNumber: 1,
-        positionName: 'GK',
-        top: 20.h,
-        left: centerX,
-      ),
-      // Defense Line (4 players)
-      PositionConfig(
-        positionNumber: 2,
-        positionName: 'LB',
-        top: 90.h,
-        left: 30.w,
-      ),
-      PositionConfig(
-        positionNumber: 3,
-        positionName: 'CB',
-        top: 100.h,
-        left: 100.w,
-      ),
-      PositionConfig(
-        positionNumber: 4,
-        positionName: 'CB',
-        top: 100.h,
-        left: fieldWidth - 150.w,
-      ),
-      PositionConfig(
-        positionNumber: 5,
-        positionName: 'RB',
-        top: 90.h,
-        left: fieldWidth - 80.w,
-      ),
-      // Midfield Line (3 players)
-      PositionConfig(
-        positionNumber: 6,
-        positionName: 'LM',
-        top: 200.h,
-        left: 30.w,
-      ),
-      PositionConfig(
-        positionNumber: 7,
-        positionName: 'DM',
-        top: 225.h,
-        left: centerX,
-      ),
-      PositionConfig(
-        positionNumber: 8,
-        positionName: 'RM',
-        top: 200.h,
-        left: fieldWidth - 80.w,
-      ),
-      // Forward/Striker Line (3 players)
-      PositionConfig(
-        positionNumber: 9,
-        positionName: 'LW',
-        top: 320.h,
-        left: 30.w,
-      ),
-      PositionConfig(
-        positionNumber: 10,
-        positionName: 'ST',
-        top: 350.h,
-        left: centerX,
-      ),
-      PositionConfig(
-        positionNumber: 11,
-        positionName: 'RW',
-        top: 320.h,
-        left: fieldWidth - 80.w,
-      ),
-    ];
   }
 
   @override
@@ -228,6 +184,23 @@ class _LineoutTabState extends State<LineoutTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Formation Selector Dropdown from Controller
+          Obx(
+            () => Utils.customDropdownContainer(
+              selectedColor: AppColors.textColor,
+              context: context,
+              title: 'Formation',
+              hintText: 'Select Formation',
+              value: controller.selectedFormationType.value,
+              items: controller.formationOptions,
+              onChanged: (value) {
+                controller.changeFormation(value);
+              },
+            ),
+          ),
+
+          SizedBox(height: 15. h),
+
           // Header
           Center(
             child: Column(
@@ -237,18 +210,23 @@ class _LineoutTabState extends State<LineoutTab> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text(
+                  '${currentFormation.formationName} - ${currentFormation.description}',
+                  style: Theme.of(
+                    context,
+                  ). textTheme.bodyMedium?. copyWith(color: AppColors.greyColor),
+                ),
+                Text(
                   'Drag to field positions',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(color: AppColors.greyColor),
+                  style: Theme. of(
+                    context,
+                  ). textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
                 ),
               ],
             ),
           ),
           SizedBox(height: 10.h),
 
-          // Available Players List (Reusable Widget)
+          // Available Players List
           AvailablePlayersList(
             players: lineupManager.unassignedPlayers,
             height: 100.h,
@@ -256,13 +234,17 @@ class _LineoutTabState extends State<LineoutTab> {
 
           SizedBox(height: 20),
 
-          // Sport Field (Reusable Widget)
+          // Sport Field with Current Formation
           LayoutBuilder(
             builder: (context, constraints) {
+              final positions = currentFormation.getPositions(
+                constraints.maxWidth,
+              );
+
               return SportFieldWidget(
                 backgroundImagePath: 'assets/game_pitch/gaa_football.png',
-                positions: _getFootballPositions(constraints.maxWidth),
-                assignedPlayers: lineupManager.assignedPlayers,
+                positions: positions,
+                assignedPlayers: lineupManager. assignedPlayers,
                 onPlayerAssigned: lineupManager.assignPlayerToPosition,
                 onReserveSwapped: lineupManager.swapReserveWithField,
                 playerWidgetBuilder: (number, imageUrl, isHighlighted) {
@@ -290,7 +272,7 @@ class _LineoutTabState extends State<LineoutTab> {
           ),
           SizedBox(height: 10),
 
-          // Reserve Bench (Reusable Widgets)
+          // Reserve Bench
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: 10.w,
@@ -311,33 +293,35 @@ class _LineoutTabState extends State<LineoutTab> {
             }),
           ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: 20. h),
 
-          // Action Buttons (Reusable Widget)
+          // Action Buttons
           LineupActionButtons(
             onConfirm: () {
+              debugPrint('Formation: ${currentFormation.formationName}');
               debugPrint('Assigned players: ${lineupManager.assignedPlayers}');
               debugPrint('Reserve players: ${lineupManager.reservePlayers}');
             },
             onClear: lineupManager.clearLineup,
             onPublish: () {
               final report = lineupManager.getLineupReport();
-              debugPrint(report);
+              debugPrint(
+                '$report\nFormation: ${currentFormation.formationName}',
+              );
             },
             confirmColor: AppColors.completedMatchInfoIcon,
             clearColor: AppColors.primaryColor,
             publishColor: AppColors.tertiaryColor,
-            
           ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: 20. h),
 
           // Footer Text
           Center(
             child: Text(
-              "Drag attending players to jersey slots. Only attending players shown.",
+              "Drag attending players to jersey slots.  Only attending players shown.",
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.greyColor, fontSize: 16.sp),
+              style: TextStyle(color: AppColors.greyColor, fontSize: 16. sp),
             ),
           ),
         ],
