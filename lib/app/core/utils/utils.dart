@@ -149,7 +149,7 @@ class Utils {
     LinearGradient? gradient,
     RxBool? isLoading, // ← ADD THIS
   }) {
-    return Obx(() => GestureDetector(
+    return GestureDetector(
       onTap: isLoading != null && isLoading.value ? null : onTap,
       child: Container(
         alignment: Alignment.center,
@@ -175,7 +175,7 @@ class Utils {
               ),
             ),
       ),
-    ));
+    );
   }
 
 
