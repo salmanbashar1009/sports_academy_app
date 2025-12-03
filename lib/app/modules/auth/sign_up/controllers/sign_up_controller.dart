@@ -10,9 +10,8 @@ class SignUpController extends GetxController {
 
   /// Role dropdown controller
   final roleController = TextEditingController();
-  final RxString selectedRole = 'Select Role'.obs;
+  final RxString selectedRole = 'Admin/Coach'.obs;
   final List<String> roles = [
-    'Select Role',
     'Admin/Coach',
     'Player',
     'Parents'
