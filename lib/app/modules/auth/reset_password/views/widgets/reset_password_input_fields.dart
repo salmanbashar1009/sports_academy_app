@@ -35,11 +35,13 @@ class _ResetPasswordInputFieldsState extends State<ResetPasswordInputFields> {
         ),
         Utils.customTextField(
           context: context,
+          controller: widget.controller.passwordController,
           icon: Icons.lock_outline,
           hintText: '************',
           obscureText: !_isPasswordVisible,
           onChanged: (value) {
             widget.controller.validatePassword(value);
+            print("🔒 Password typed: $value");
           },
 
           suffixIcon: GestureDetector(
@@ -60,9 +62,13 @@ class _ResetPasswordInputFieldsState extends State<ResetPasswordInputFields> {
         ),
         Utils.customTextField(
           context: context,
+          controller: widget.controller.confirmPasswordController,
           icon: Icons.lock_outline,
           hintText: 'Confirm Password',
           obscureText: !_isConfirmPasswordVisible,
+          onChanged: (value) {
+            print("🔒 Confirm Password typed: $value");
+          },
           suffixIcon: GestureDetector(
             onTap: (){
               setState(() {

@@ -117,7 +117,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.verifyAccount,
-      page: () => const VerifyAccountView(),
+      page: () => VerifyAccountView(),
       binding: VerifyAccountBinding(),
       transition: Transition.rightToLeft,
     ),

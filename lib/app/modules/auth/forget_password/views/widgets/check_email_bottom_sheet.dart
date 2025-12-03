@@ -6,10 +6,12 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../../../../routes/app_pages.dart';
+import '../../controllers/forget_password_controller.dart';
 
 
 class CheckEmailBottomSheet extends StatelessWidget {
-  const CheckEmailBottomSheet({super.key});
+   CheckEmailBottomSheet({super.key});
+  final controller = Get.find<ForgetPasswordController>();
 
   @override
   Widget build(BuildContext context) {
@@ -76,10 +78,12 @@ class CheckEmailBottomSheet extends StatelessWidget {
                   title: 'Done',
                   // backgroundColor: AppColors.secondaryColor,
                   onPressed: () {
-                    // Pop the bottom sheet first
                     Navigator.pop(context);
-                    // Then navigate to verify account page
-                    Get.toNamed(Routes.verifyAccount);
+
+                    Get.toNamed(
+                      Routes.verifyAccount,
+                      arguments: controller.email.value,   // <-- Email পাঠানো হচ্ছে
+                    );
                   },
                 ),
               ),

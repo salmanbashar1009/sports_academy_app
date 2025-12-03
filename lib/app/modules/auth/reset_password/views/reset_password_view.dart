@@ -61,35 +61,57 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
                 isValid: controller.hasSpecialChar.value,
               )),
               SizedBox(height: 20.h,),
-              DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-          
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
-                  ),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Utils.primaryButton(
-                    context: context,
-                    backgroundColor:AppColors.secondaryColor,
-                    radius: 16.r,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Update Password",
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppColors.primaryColor,
-                          ),
-                        ),
-                        SizedBox(width: 16.w),
-                        Icon(Icons.arrow_forward, color: AppColors.primaryColor),
-                      ],
+              Obx(
+                () => DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+            
+                    border: Border(
+                      bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
                     ),
-                    onTap: (){
-                      Get.offAllNamed(Routes.signIn);
-                    }
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Utils.primaryButton(
+                      context: context,
+                      backgroundColor:AppColors.secondaryColor,
+                      radius: 16.r,
+                      child: controller.isLoading.value
+                          ? SizedBox(
+                              height: 20.h,
+                              width: 20.w,
+                              child: CircularProgressIndicator(
+                                color: AppColors.primaryColor,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Update Password",
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: AppColors.primaryColor,
+                                  ),
+                                ),
+                                SizedBox(width: 16.w),
+                                Icon(Icons.arrow_forward, color: AppColors.primaryColor),
+                              ],
+                            ),
+                      onTap: controller.isLoading.value
+                          ? null
+                          : () async {
+                              print("🔵 Update Password button clicked");
+                              
+                              final success = await controller.resetPassword();
+                              
+                              if (success) {
+                                print("✅ Password reset successful - Navigating to Sign In");
+                                Get.offAllNamed(Routes.signIn);
+                              } else {
+                                print("❌ Password reset failed - Staying on current screen");
+                              }
+                            }
+                  ),
                 ),
               ),
               SizedBox(height: 32.h),
