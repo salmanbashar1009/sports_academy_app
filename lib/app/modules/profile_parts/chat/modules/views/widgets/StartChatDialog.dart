@@ -5,7 +5,7 @@ import '../../../../../../core/utils/utils.dart';
 
 
 class StartChatDialog extends StatelessWidget {
-  const StartChatDialog({Key? key}) : super(key: key);
+  const StartChatDialog({super.key});
 
   @override
   Widget build(BuildContext context) {

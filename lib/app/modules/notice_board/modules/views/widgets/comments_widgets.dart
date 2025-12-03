@@ -9,8 +9,7 @@ import '../../../../../core/utils/utils.dart';
 class CommentDialog extends StatefulWidget {
   final Function(String comment) onCommentPosted;
 
-  const CommentDialog({Key? key, required this.onCommentPosted})
-      : super(key: key);
+  const CommentDialog({super.key, required this.onCommentPosted});
 
   @override
   State<CommentDialog> createState() => _CommentDialogState();

@@ -10,11 +10,11 @@ class PostCard extends StatelessWidget {
   final VoidCallback onComment;
 
   const PostCard({
-    Key? key,
+    super.key,
     required this.post,
     required this.onLike,
     required this.onComment,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class PostCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF5D94D), // Keep your original background
+        color: const Color(0x0ff5d94d), // Keep your original background
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFD6A780),

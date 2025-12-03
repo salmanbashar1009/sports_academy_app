@@ -8,8 +8,7 @@ import '../../../../../core/utils/utils.dart';
 class CreatePostDialog extends StatefulWidget {
   final Function(String title, String content) onPostCreated;
 
-  const CreatePostDialog({Key? key, required this.onPostCreated})
-      : super(key: key);
+  const CreatePostDialog({super.key, required this.onPostCreated});
 
   @override
   State<CreatePostDialog> createState() => _CreatePostDialogState();

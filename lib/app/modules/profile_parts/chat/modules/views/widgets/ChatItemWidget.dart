@@ -10,14 +10,14 @@ class ChatItemWidget extends StatelessWidget {
   final VoidCallback? onTap;
 
   const ChatItemWidget({
-    Key? key,
+    super.key,
     required this.initial,
     required this.backgroundColor,
     required this.title,
     required this.subtitle,
     required this.unreadCount,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

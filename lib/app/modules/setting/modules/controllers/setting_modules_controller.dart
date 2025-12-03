@@ -10,15 +10,7 @@ class SettingModulesController extends GetxController {
     loadSettings();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 
   /// Load saved settings (you can implement local storage here)
   void loadSettings() {

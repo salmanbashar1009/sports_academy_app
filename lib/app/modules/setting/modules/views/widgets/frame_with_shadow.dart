@@ -8,8 +8,9 @@ import '../../controllers/setting_modules_controller.dart';
 
 
 class FrameWithShadow extends GetView<SettingModulesController> {
-   FrameWithShadow({Key? key}) : super(key: key);
-final SettingModulesController controller = Get.put(SettingModulesController());
+   FrameWithShadow({super.key});
+@override
+  final SettingModulesController controller = Get.put(SettingModulesController());
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -47,7 +48,7 @@ final SettingModulesController controller = Get.put(SettingModulesController());
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(height: 16),
-              Container(
+              SizedBox(
                 width: 330,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

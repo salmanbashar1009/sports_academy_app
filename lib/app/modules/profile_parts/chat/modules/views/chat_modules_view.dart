@@ -9,7 +9,8 @@ import 'message.dart';
 
 class ChatModulesView extends GetView<ChatModulesController> {
    ChatModulesView({super.key});
-final ChatModulesController controller = Get.put(ChatModulesController());
+@override
+  final ChatModulesController controller = Get.put(ChatModulesController());
 
   @override
   Widget build(BuildContext context) {

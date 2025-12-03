@@ -33,11 +33,28 @@ class ForgetPasswordView extends GetView<ForgetPasswordController> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               SizedBox(height: 24.h),
-              Utils.customTextField(
-                context: context,
-                icon: Icons.email_outlined,
-                hintText: 'roy@roy.com',
-              ),
+              Obx(() => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Utils.customTextField(
+                    context: context,
+                    icon: Icons.email_outlined,
+                    hintText: 'roy@roy.com',
+                    onChanged: (v) => controller.email.value = v,
+                  ),
+                  if (controller.emailError.value.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: 8.h, left: 16.w),
+                      child: Text(
+                        controller.emailError.value,
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ),
+                ],
+              )),
               SizedBox(height: 24.h),
               DecoratedBox(
                 position: DecorationPosition.foreground,
@@ -53,13 +70,26 @@ class ForgetPasswordView extends GetView<ForgetPasswordController> {
                   title: 'Send Code',
                   radius: 16.r,
                   // backgroundColor: AppColors.secondaryColor,
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      // backgroundColor: Colors.transparent,
-                      builder: (context) => const CheckEmailBottomSheet(),
-                    );
+                  onPressed: () async {
+                    // Validate email first
+                    if (controller.email.value.isEmpty) {
+                      controller.emailError.value = 'Email is required';
+                      return;
+                    }
+                    
+                    // Clear error and send OTP
+                    controller.emailError.value = '';
+                    await controller.sendOtp();
+                    
+                    // Show bottom sheet only if email is valid
+                    if (controller.emailError.value.isEmpty) {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        // backgroundColor: Colors.transparent,
+                        builder: (context) => CheckEmailBottomSheet(),
+                      );
+                    }
                   },
                 ),
               ),

@@ -5,7 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class ChatListScreen extends GetView<ChatModulesController> {
-   ChatListScreen({Key? key}) : super(key: key);
+   ChatListScreen({super.key});
+  @override
   final ChatModulesController controller = Get.put(ChatModulesController());
   @override
   Widget build(BuildContext context) {
