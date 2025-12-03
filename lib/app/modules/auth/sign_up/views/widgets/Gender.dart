@@ -11,12 +11,11 @@ class GenderSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-          () => Utils.customDropdownContainer(
+    return Obx(() => Utils.customDropdownContainer(
         context: context,
         title: "Gender",
         value: controller.selectGender.value,
-        items: controller.gender,
+        items: controller.genders,
         onChanged: (value) => controller.selectGender.value = value!,
       ),
     );
