@@ -8,7 +8,7 @@ import '../../../../core/utils/utils.dart';
 import '../controllers/setting_modules_controller.dart';
 
 class GpsScreen extends GetView<SettingModulesController> {
-  GpsScreen({super.key});
+  const GpsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

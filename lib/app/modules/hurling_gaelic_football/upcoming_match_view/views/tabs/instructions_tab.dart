@@ -72,7 +72,8 @@ class _InstructionsTabState extends State<InstructionsTab> {
                     selectedColor: AppColors.textColor,
                     context: context,
                     title: 'Formation',
-                    width: MediaQuery.of(context).size.width - 80,
+                    // width: MediaQuery.of(context).size.width - 80,
+                    hintText: 'select Formation',
                     value: controller.selectedFormationType.value,
                     items: controller.formationOptions,
                     onChanged: controller.changeFormation,
@@ -116,7 +117,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                               () => Utils.customDropdownContainer(
                                 selectedColor: AppColors.textColor,
                                 context: context,
-                                width: 100,
+                                hintText: 'select',
                                 value: controller.getMatchup(key),
                                 items: InstructionsController.matchupsOptions,
                                 onChanged: (value) =>
@@ -201,7 +202,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   child: Utils.primaryButton(
                     context: context,
                     backgroundColor: AppColors.secondaryColor,
-                    width: MediaQuery.of(context).size.width * 0.4,
+                    // width: MediaQuery.of(context).size.width * 0.4,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

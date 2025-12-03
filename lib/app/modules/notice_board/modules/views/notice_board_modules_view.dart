@@ -12,6 +12,7 @@ import '../controllers/notice_board_modules_controller.dart';
 
 class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
   NoticeBoardModulesView({super.key});
+  @override
   final NoticeBoardModulesController controller = Get.put(NoticeBoardModulesController());
 
   @override
