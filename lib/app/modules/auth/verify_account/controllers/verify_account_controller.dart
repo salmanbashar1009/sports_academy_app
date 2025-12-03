@@ -1,18 +1,118 @@
 import 'dart:async';
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../core/services/api_services/api_service.dart';
 
 class VerifyAccountController extends GetxController {
-  //TODO: Implement VerifyAccountController
   var countdown = 60.obs;
   Timer? _timer;
 
+  final email = ''.obs;    // Email from previous screen
+  final otp = ''.obs;      // User entered OTP
+  final isLoading = false.obs;
+
   @override
   void onInit() {
+    email.value = Get.arguments ?? '';
     super.onInit();
     startTimer();
   }
 
+  // ==============================
+  // VERIFY OTP API
+  // ==============================
+  Future<bool> verifyOtp() async {
+    if (email.value.isEmpty || otp.value.isEmpty) {
+      print("⚠️ Email or OTP missing");
+      Get.snackbar(
+        "Error",
+        "Email or OTP is missing",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return false;
+    }
+
+    try {
+      isLoading.value = true;
+
+      final response = await ApiService().post(
+        path: "/auth/verify-otp",
+        data: {
+          "email": email.value,
+          "otp": otp.value,
+        },
+      );
+
+      print("✅ OTP Verified → $response");
+
+      Get.snackbar(
+        "Success",
+        "OTP verified successfully",
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 2),
+      );
+
+      return true;  // ✅ Success
+
+    } catch (e) {
+      print("❌ Verify OTP Error → $e");
+
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+
+      return false; // ❌ Failed
+
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // ==============================
+  // RESEND OTP
+  // ==============================
+  Future<void> resendOtp() async {
+    if (email.value.isEmpty) {
+      print("⚠️ Email is empty");
+      return;
+    }
+
+    try {
+      final response = await ApiService().post(
+        path: "/auth/send-otp",
+        data: {"email": email.value},
+      );
+
+      print("🔄 OTP Resent → $response");
+
+      Get.snackbar(
+        'OTP Sent',
+        'A new code has been sent',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 2),
+      );
+
+    } catch (e) {
+      print("❌ Resend OTP Error → $e");
+      Get.snackbar(
+        "Error",
+        "Failed to resend OTP",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+
+  // ==============================
+  // TIMER
+  // ==============================
   void startTimer() {
     countdown.value = 60;
     _timer?.cancel();
@@ -29,13 +129,7 @@ class VerifyAccountController extends GetxController {
   void resendCode() {
     if (countdown.value == 0) {
       startTimer();
-      // Add your resend OTP logic here
-      Get.snackbar(
-        'OTP Sent',
-        'A new code has been sent to your device',
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
-      );
+      resendOtp();
     }
   }
 
