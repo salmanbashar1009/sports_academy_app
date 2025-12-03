@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get_rx/src/rx_types/rx_types.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import '../constants/app_colors.dart';
 
@@ -131,6 +133,7 @@ class Utils {
   }
 
   /// primary button
+  /// primary button with loading support
   static Widget primaryButton({
     required BuildContext context,
     VoidCallback? onTap,
@@ -144,22 +147,26 @@ class Utils {
     double? height,
     double? fontSize,
     LinearGradient? gradient,
+    RxBool? isLoading, // ← ADD THIS
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isLoading != null && isLoading.value ? null : onTap,
       child: Container(
         alignment: Alignment.center,
         width: width ?? double.infinity,
         height: height ?? 48.h,
-        // padding: EdgeInsets.symmetric(vertical: 15.h),
         decoration: BoxDecoration(
           color: backgroundColor ?? AppColors.primaryColor,
           borderRadius: BorderRadius.circular(radius ?? 10.r),
           border: Border.all(color: borderColor ?? AppColors.strokeColor),
           gradient: gradient,
         ),
-        child:
-            child ??
+        child: isLoading != null && isLoading.value
+            ? const CircularProgressIndicator(
+          color: Colors.white,
+          strokeWidth: 2,
+        )
+            : child ??
             Text(
               title ?? ' ',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -170,6 +177,7 @@ class Utils {
       ),
     );
   }
+
 
   /// back button
   static Widget backButton({

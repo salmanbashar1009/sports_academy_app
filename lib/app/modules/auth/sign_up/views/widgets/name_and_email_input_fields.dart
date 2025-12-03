@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/auth/sign_up/controllers/sign_up_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -5,7 +6,9 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 
 class NameAndEmailInputFields extends StatelessWidget {
-  const NameAndEmailInputFields({super.key});
+  const NameAndEmailInputFields({super.key, required this.controller});
+
+  final SignUpController controller; // ✅ Added this parameter
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class NameAndEmailInputFields extends StatelessWidget {
                     context: context,
                     icon: Icons.person_outline,
                     hintText: 'Name',
+                    controller: controller.firstNameController, // ✅ Added
                   ),
                 ],
               ),
@@ -45,6 +49,7 @@ class NameAndEmailInputFields extends StatelessWidget {
                     context: context,
                     icon: Icons.person_outline,
                     hintText: 'Name',
+                    controller: controller.lastNameController, // ✅ Added
                   ),
                 ],
               ),
@@ -60,8 +65,9 @@ class NameAndEmailInputFields extends StatelessWidget {
         ),
         Utils.customTextField(
           context: context,
-          icon: Icons.person_outline,
+          icon: Icons.email_outlined, // ✅ Changed icon
           hintText: 'roy@roy.com',
+          controller: controller.emailController, // ✅ Added
         ),
         SizedBox(height: 20.h),
       ],

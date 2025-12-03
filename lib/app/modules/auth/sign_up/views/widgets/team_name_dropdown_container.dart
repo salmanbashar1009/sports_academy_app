@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
+import 'package:flutter/material.dart';
+import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_up_controller.dart';
 
@@ -11,14 +11,21 @@ class TeamNameDropDownContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => Utils.customDropdownContainer(
-        context: context,
-        title: "Team Name",
-        value: controller.selectedTeam.value,
-        items: controller.teams,
-        onChanged: (value) => controller.selectedTeam.value = value!,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Team Name',
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: AppColors.greyColor),
+        ),
+        Utils.customTextField(
+          context: context,
+           icon: Icons.people_alt,
+          hintText: 'Enter Team Name',
+          controller: controller.teamNameController,
+        ),
+      ],
     );
   }
 }

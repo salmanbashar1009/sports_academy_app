@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import '../../controllers/verify_account_controller.dart';
 
 class OtpField extends StatelessWidget {
   const OtpField({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<VerifyAccountController>();
+    
     return  Padding(
-      padding:  EdgeInsets.symmetric(horizontal: 32.w),
+      padding:  EdgeInsets.symmetric(horizontal: 10.w),
       child: PinCodeTextField(
-        length: 4,
+        length: 6,
         obscureText: false,
         animationType: AnimationType.fade,
         pinTheme: PinTheme(
@@ -25,12 +29,21 @@ class OtpField extends StatelessWidget {
           activeColor: Colors.green,  ///AppColors.secondaryColor,
           inactiveColor: Color(0xFFA1A1A1).withAlpha(100),
           selectedColor: Colors.green,
+          fieldOuterPadding: EdgeInsets.symmetric(horizontal: 2),
 
 
         ),
         animationDuration: Duration(milliseconds: 300),
         backgroundColor: Colors.transparent,
         enableActiveFill: true,
+        onCompleted: (value) {
+          controller.otp.value = value;
+          print("📝 OTP Completed: $value");
+        },
+        onChanged: (value) {
+          controller.otp.value = value;
+          print("🔄 OTP Changed: $value (Length: ${value.length})");
+        },
         appContext: context,
       ),
     );

@@ -7,6 +7,7 @@ class VerifyAccountBinding extends Bindings {
   void dependencies() {
     Get.lazyPut<VerifyAccountController>(
       () => VerifyAccountController(),
+
     );
   }
 }

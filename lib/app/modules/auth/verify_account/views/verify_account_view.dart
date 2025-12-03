@@ -32,41 +32,68 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Please enter the 4 digit code that was sent to roy@roy.com ',
+              'Please enter the 6 digit code that was sent to ${controller.email.value.isNotEmpty ? controller.email.value : "your email"}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             SizedBox(height: 58.h),
             OtpField(),
             SizedBox(height: 20.h),
-            DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
+            Obx(
+              () => DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
 
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
-                borderRadius: BorderRadius.circular(16.r),
-              ),
-              child: Utils.primaryButton(
-                context: context,
-                backgroundColor:AppColors.secondaryColor,
-                radius: 16.r,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Verify Account",
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.primaryColor,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    Icon(Icons.arrow_forward, color: AppColors.primaryColor),
-                  ],
+                child: Utils.primaryButton(
+                  context: context,
+                  backgroundColor:AppColors.secondaryColor,
+                  radius: 16.r,
+                  child: controller.isLoading.value
+                      ? SizedBox(
+                          height: 20.h,
+                          width: 20.w,
+                          child: CircularProgressIndicator(
+                            color: AppColors.primaryColor,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Verify Account",
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                color: AppColors.primaryColor,
+                              ),
+                            ),
+                            SizedBox(width: 16.w),
+                            Icon(Icons.arrow_forward, color: AppColors.primaryColor),
+                          ],
+                        ),
+                  onTap: controller.isLoading.value
+                      ? null
+                      : () async {
+                          print("🔵 Button clicked - Starting OTP verification");
+                          print("📧 Email: ${controller.email.value}");
+                          print("🔢 OTP: ${controller.otp.value}");
+                          
+                          final success = await controller.verifyOtp();
+                          
+                          print("📊 Verification result: $success");
+                          
+                          if (success) {
+                            print("✅ Verification successful - Navigating to reset password");
+                            print("📧 Passing email to Reset Password: ${controller.email.value}");
+                            Get.toNamed(Routes.resetPassword, arguments: controller.email.value);
+                          } else {
+                            print("❌ Verification failed - Staying on current screen");
+                          }
+                        }
                 ),
-                onTap: (){
-                  Get.toNamed(Routes.resetPassword);
-                }
               ),
             ),
             SizedBox(height: 20.h),
