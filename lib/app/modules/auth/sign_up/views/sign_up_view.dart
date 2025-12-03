@@ -21,7 +21,7 @@ class SignUpView extends GetView<SignUpController> {
 
   @override
   Widget build(BuildContext context) {
-    final storage = StorageService();
+    // final storage = StorageService();
     return Scaffold(
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,

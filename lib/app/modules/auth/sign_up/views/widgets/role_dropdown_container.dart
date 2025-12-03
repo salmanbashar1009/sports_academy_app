@@ -15,10 +15,13 @@ class RoleDropDownContainer extends StatelessWidget {
       () => Utils.customDropdownContainer(
         context: context,
         title: "Role",
-        value: controller.selectedRole.value,
+        value:controller.selectedRole.value ,
         items: controller.roles,
-
-        onChanged: (value) => controller.selectedRole.value = value!,
+        onChanged: (value) {
+          if(value != null){
+            controller.selectedRole.value = value;
+          }
+        },
       ),
     );
   }
