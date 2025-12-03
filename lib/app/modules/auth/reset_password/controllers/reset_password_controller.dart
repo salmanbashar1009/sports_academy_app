@@ -27,7 +27,7 @@ class ResetPasswordController extends GetxController {
   }
 
   void validatePassword(String password) {
-    hasMinLength.value = password.length >= 8 && password.length <= 10;
+    hasMinLength.value = password.length >= 8;
     hasUppercase.value = password.contains(RegExp(r'[A-Z]'));
     hasLowercase.value = password.contains(RegExp(r'[a-z]'));
     hasNumber.value = password.contains(RegExp(r'[0-9]'));
