@@ -31,7 +31,25 @@ class LoginInputFields extends StatelessWidget {
           context: context,
           icon: Icons.email_outlined,
           hintText: 'roy@roy.com',
+          onChanged: (value) {
+            controller.email.value = value;
+            controller.emailError.value = ''; // Clear error on typing
+          },
         ),
+        Obx(() {
+          if (controller.emailError.value.isEmpty) {
+            return SizedBox.shrink();
+          }
+          return Padding(
+            padding: EdgeInsets.only(top: 4.h),
+            child: Text(
+              controller.emailError.value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.red,
+              ),
+            ),
+          );
+        }),
         SizedBox(height: 16.h),
         Text(
           'Password',
@@ -43,7 +61,26 @@ class LoginInputFields extends StatelessWidget {
           context: context,
           icon: Icons.lock_outline,
           hintText: '********',
+          onChanged: (value) {
+            controller.password.value = value;
+            controller.passwordError.value = ''; // Clear error on typing
+          },
+          obscureText: true,
         ),
+        Obx(() {
+          if (controller.passwordError.value.isEmpty) {
+            return SizedBox.shrink();
+          }
+          return Padding(
+            padding: EdgeInsets.only(top: 4.h),
+            child: Text(
+              controller.passwordError.value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.red,
+              ),
+            ),
+          );
+        }),
         SizedBox(height: 16.h,),
         /// remember me and forgot password row
         RememberAndForgotPassRow(controller: controller),
@@ -57,14 +94,29 @@ class LoginInputFields extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(16.r),
           ),
-          child: Utils.customElevatedButton(
-            context: context,
-            title: 'Log in',
-            onPressed: () async{
-              await storage.markOnboardingSeen();
-              Get.offAndToNamed(Routes.teamManagementDashboard);
-            },
-          ),
+          child: Obx(() {
+            return Utils.customElevatedButton(
+              context: context,
+              child: controller.isLoading.value
+                  ? SizedBox(
+                      height: 20.h,
+                      width: 20.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryColor,
+                        ),
+                      ),
+                    )
+                  : null,
+              title: controller.isLoading.value ? null : 'Log in',
+              onPressed: controller.isLoading.value
+                  ? null
+                  : () async {
+                await controller.login();
+              },
+            );
+          }),
         ),
       ],
     );

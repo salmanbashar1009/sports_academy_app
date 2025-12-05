@@ -76,3 +76,88 @@ class SignUpResponse {
     );
   }
 }
+
+// Login Request Model
+class LoginRequest {
+  final String email;
+  final String password;
+
+  LoginRequest({
+    required this.email,
+    required this.password,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      "email": email,
+      "password": password,
+    };
+  }
+}
+
+// Login Response Model
+class LoginResponse {
+  final bool success;
+  final String message;
+  final LoginData data;
+
+  LoginResponse({
+    required this.success,
+    required this.message,
+    required this.data,
+  });
+
+  factory LoginResponse.fromJson(Map<String, dynamic> json) {
+    return LoginResponse(
+      success: json["success"] ?? false,
+      message: json["message"] ?? "",
+      data: LoginData.fromJson(json["data"] ?? {}),
+    );
+  }
+}
+
+class LoginData {
+  final String accessToken;
+  final String refreshToken;
+  final UserData user;
+
+  LoginData({
+    required this.accessToken,
+    required this.refreshToken,
+    required this.user,
+  });
+
+  factory LoginData.fromJson(Map<String, dynamic> json) {
+    return LoginData(
+      accessToken: json["accessToken"] ?? "",
+      refreshToken: json["refreshToken"] ?? "",
+      user: UserData.fromJson(json["user"] ?? {}),
+    );
+  }
+}
+
+class UserData {
+  final String id;
+  final String role;
+  final String email;
+  final String? firstName;
+  final String? lastName;
+
+  UserData({
+    required this.id,
+    required this.role,
+    required this.email,
+    this.firstName,
+    this.lastName,
+  });
+
+  factory UserData.fromJson(Map<String, dynamic> json) {
+    return UserData(
+      id: json["id"] ?? "",
+      role: json["role"] ?? "",
+      email: json["email"] ?? "",
+      firstName: json["firstName"],
+      lastName: json["lastName"],
+    );
+  }
+}
