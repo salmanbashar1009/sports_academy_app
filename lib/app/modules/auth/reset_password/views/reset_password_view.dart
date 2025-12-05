@@ -5,7 +5,6 @@ import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../../../core/constants/app_colors.dart';
 import '../../sign_up/views/widgets/password_validation_item.dart';
 import '../controllers/reset_password_controller.dart';
