@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/instruction_controller.dart';
+import '../../controllers/lineout_controller.dart';
 
 class InstructionsTab extends StatefulWidget {
   const InstructionsTab({super.key});
@@ -29,11 +30,13 @@ class _InstructionsTabState extends State<InstructionsTab> {
   final TextEditingController matcht2Controller = TextEditingController();
   final TextEditingController matcht3Controller = TextEditingController();
   late InstructionsController controller;
+  late LineoutController lineoutController;
 
   @override
   void initState() {
     super.initState();
     controller = Get.find<InstructionsController>();
+    lineoutController = Get.find<LineoutController>();
   }
 
   @override
@@ -67,16 +70,30 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   maxLine: 2,
                 ),
                 SizedBox(height: 10.h),
+                // Obx(
+                //   () => Utils.customDropdownContainer(
+                //     selectedColor: AppColors.textColor,
+                //     context: context,
+                //     title: 'Formation',
+                //     // width: MediaQuery.of(context).size.width - 80,
+                //     hintText: 'select Formation',
+                //     value: controller.selectedFormationType.value,
+                //     items: controller.formationOptions,
+                //     onChanged: controller.changeFormation,
+                //   ),
+                // ),
+                // Formation Selector Dropdown from Controller
                 Obx(
                   () => Utils.customDropdownContainer(
                     selectedColor: AppColors.textColor,
                     context: context,
                     title: 'Formation',
-                    // width: MediaQuery.of(context).size.width - 80,
-                    hintText: 'select Formation',
-                    value: controller.selectedFormationType.value,
-                    items: controller.formationOptions,
-                    onChanged: controller.changeFormation,
+                    hintText: 'Select Formation',
+                    value: lineoutController.selectedFormationType.value,
+                    items: lineoutController.formationOptions,
+                    onChanged: (value) {
+                      lineoutController.changeFormation(value);
+                    },
                   ),
                 ),
                 SizedBox(height: 5.h),

@@ -4,15 +4,22 @@ import 'package:get/get.dart';
 
 class LineoutController extends GetxController {
   // Formation related
-  final formationOptions = const ['Select Formation', '4-3-3', '4-2-3-1', '3-5-2'];
+  final formationOptions = const [
+    'Select Formation',
+    '4-3-3',
+    '4-2-3-1',
+    '3-5-2',
+    '4-4-2',
+  ];
   final selectedFormationType = RxString('Select Formation');
 
   /// Change formation
-  void changeFormation(String?  formation) {
+  void changeFormation(String? formation) {
     if (formation != null && formation != 'Select Formation') {
       selectedFormationType.value = formation;
       debugPrint('Formation changed to: $formation');
-      // You can add additional logic here if needed
+    } else if (formation == 'Select Formation') {
+      selectedFormationType.value = 'Select Formation';
     }
   }
 

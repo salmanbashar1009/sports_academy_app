@@ -10,7 +10,7 @@ class FormationPosition {
   final String positionCode; // e.g., 'GK', 'CB', 'LW'
   final double top;
   final double left;
-  final String description; // e.g., 'Goalkeeper', 'Center Back'
+  final String? description; // e.g., 'Goalkeeper', 'Center Back'
 
   FormationPosition({
     required this.positionNumber,
@@ -18,7 +18,7 @@ class FormationPosition {
     required this.positionCode,
     required this.top,
     required this.left,
-    required this.description,
+    this.description,
   });
 
   /// Convert FormationPosition to PositionConfig
@@ -59,8 +59,6 @@ abstract class SoccerFormation {
   /// Position names map for this formation
   Map<int, String> get positionNames;
 
-  /// Detailed description of the formation
-  String get description;
 }
 
 /// Factory class to get formations

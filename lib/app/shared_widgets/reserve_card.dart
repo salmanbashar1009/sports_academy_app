@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ReserveCard extends StatelessWidget {
-  final LineupPlayer? player; 
+  final LineupPlayer? player;
   final VoidCallback onTap;
   final bool isHighlighted;
 
@@ -30,7 +30,7 @@ class ReserveCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: isHighlighted 
+              color: isHighlighted
                   ? Colors.yellow.withOpacity(0.3)
                   : Colors.black.withOpacity(0.1),
               blurRadius: isHighlighted ? 10 : 4,
@@ -58,10 +58,7 @@ class ReserveCard extends StatelessWidget {
                   ),
                   Text(
                     '#${player!.number}',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 10.sp, color: Colors.grey),
                   ),
                 ],
               )

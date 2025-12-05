@@ -14,8 +14,8 @@ class Formation433 extends SoccerFormation {
   @override
   int get playerCount => 11;
 
-  @override
-  String get description => 'Classic attacking formation with 3 forwards';
+  // @override
+  // String get description => 'Classic attacking formation with 3 forwards';
 
   @override
   Map<int, String> get positionNames => {
@@ -143,8 +143,8 @@ class Formation4231 extends SoccerFormation {
   @override
   int get playerCount => 11;
 
-  @override
-  String get description => 'Defensive formation with 2 defensive midfielders';
+  // @override
+  // String get description => 'Defensive formation with 2 defensive midfielders';
 
   @override
   Map<int, String> get positionNames => {
@@ -273,9 +273,9 @@ class Formation352 extends SoccerFormation {
   @override
   int get playerCount => 10;
 
-  @override
-  String get description =>
-      'Attacking formation with 5 midfielders and wing-backs';
+  // @override
+  // String get description =>
+  //     'Attacking formation with 5 midfielders and wing-backs';
 
   @override
   Map<int, String> get positionNames => {
@@ -343,7 +343,7 @@ class Formation352 extends SoccerFormation {
         positionNumber: 6,
         positionName: 'LM',
         positionCode: 'MID',
-        top: 250.h,
+        top: 200.h,
         left: 90.w,
         description: 'Left Midfield',
       ),
@@ -351,7 +351,7 @@ class Formation352 extends SoccerFormation {
         positionNumber: 7,
         positionName: 'CM',
         positionCode: 'MID',
-        top: 210.h,
+        top: 250.h,
         left: centerX,
         description: 'Central Midfield',
       ),
@@ -359,7 +359,7 @@ class Formation352 extends SoccerFormation {
         positionNumber: 8,
         positionName: 'RM',
         positionCode: 'MID',
-        top: 250.h,
+        top: 200.h,
         left: fieldWidth - 140.w,
         description: 'Right Midfield',
       ),
@@ -404,18 +404,18 @@ class Formation442 extends SoccerFormation {
   @override
   int get playerCount => 11;
 
-  @override
-  String get description => 'Attacking formation with 5 midfielders and wing-backs';
+  // @override
+  // String get description => 'Attacking formation with 5 midfielders and wing-backs';
 
   @override
   Map<int, String> get positionNames => {
     1: 'GK (Goalkeeper)',
-    2: 'CB (Center Back)',
+    2: 'LB (Left Back)',
     3: 'CB (Center Back)',
     4: 'CB (Center Back)',
-    5: 'LWB (Left Wing-Back)',
-    6: 'LM (Left Midfield)',
-    7: 'CM (Central Midfield)',
+    5: 'RB (Right Back)',
+    6: 'LWB (Left Wing-Back)',
+    7: 'LM (Left Midfield)',
     8: 'RM (Right Midfield)',
     9: 'RWB (Right Wing-Back)',
     10: 'ST (Striker)',
@@ -435,21 +435,21 @@ class Formation442 extends SoccerFormation {
         left: centerX,
         description: 'Goalkeeper',
       ),
-      // Defense Line (3 players)
+      // Defense Line (4 players)
       FormationPosition(
         positionNumber: 2,
-        positionName: 'CB',
+        positionName: 'LB',
         positionCode: 'DEF',
-        top: 100.h,
-        left: 50.w,
-        description: 'Center Back (Left)',
+        top: 120.h,
+        left: 30.w,
+        description: 'Left Back',
       ),
       FormationPosition(
         positionNumber: 3,
         positionName: 'CB',
         positionCode: 'DEF',
         top: 100.h,
-        left: centerX,
+        left: 100.w,
         description: 'Center Back (Center)',
       ),
       FormationPosition(
@@ -457,39 +457,39 @@ class Formation442 extends SoccerFormation {
         positionName: 'CB',
         positionCode: 'DEF',
         top: 100.h,
-        left: fieldWidth - 100.w,
-        description: 'Center Back (Right)',
+        left: 180.w,
+        description: 'Center Back (Center)',
       ),
-      // Wing-backs & Midfield Line (5 players)
       FormationPosition(
         positionNumber: 5,
+        positionName: 'RB',
+        positionCode: 'DEF',
+        top: 120.h,
+        left: fieldWidth - 80.w,
+        description: 'Right Back',
+      ),
+      // Wing-backs & Midfield Line (4 players)
+      FormationPosition(
+        positionNumber: 6,
         positionName: 'LWB',
         positionCode: 'MID',
-        top: 230.h,
+        top: 250.h,
         left: 20.w,
         description: 'Left Wing-Back',
       ),
       FormationPosition(
-        positionNumber: 6,
+        positionNumber: 7,
         positionName: 'LM',
         positionCode: 'MID',
-        top: 250.h,
+        top: 230.h,
         left: 90.w,
         description: 'Left Midfield',
-      ),
-      FormationPosition(
-        positionNumber: 7,
-        positionName: 'CM',
-        positionCode: 'MID',
-        top: 210.h,
-        left: centerX,
-        description: 'Central Midfield',
       ),
       FormationPosition(
         positionNumber: 8,
         positionName: 'RM',
         positionCode: 'MID',
-        top: 250.h,
+        top: 230.h,
         left: fieldWidth - 140.w,
         description: 'Right Midfield',
       ),
@@ -497,15 +497,15 @@ class Formation442 extends SoccerFormation {
         positionNumber: 9,
         positionName: 'RWB',
         positionCode: 'MID',
-        top: 230.h,
+        top: 250.h,
         left: fieldWidth - 70.w,
         description: 'Right Wing-Back',
       ),
-      // Striker (1)
+      // Striker (2)
       FormationPosition(
         positionNumber: 10,
         positionName: 'ST',
-        positionCode: 'FWD',
+        positionCode: 'LST',
         top: 350.h,
         left: centerX - 40.w,
         description: 'Striker',
@@ -513,7 +513,7 @@ class Formation442 extends SoccerFormation {
       FormationPosition(
         positionNumber: 11,
         positionName: 'ST',
-        positionCode: 'FWD',
+        positionCode: 'RST',
         top: 350.h,
         left: centerX + 40.w,
         description: 'Striker',
