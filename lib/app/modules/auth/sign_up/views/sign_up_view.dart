@@ -1,5 +1,4 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/sign_up_input_fields.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/signup_page_header.dart';

@@ -238,7 +238,6 @@ class _LineoutTabState extends State<LineoutTab> {
               final positions = currentFormation.getPositions(
                 constraints.maxWidth,
               );
-
               return SportFieldWidget(
                 backgroundImagePath: 'assets/game_pitch/soccer.png',
                 positions: positions,
