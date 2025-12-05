@@ -1,6 +1,9 @@
 // lineout_tab_refactored.dart - Simplified version using Get.find()
+// ignore_for_file: unused_label
+
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/controllers/lineout_controller.dart';
+import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/add_reserve_player.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/formation_model.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/lineup_manager.dart';
 import 'package:bikelog_strive_app/app/modules/hurling_gaelic_football/upcoming_match_view/views/widgets/lineout/lineup_widgets.dart';
@@ -66,12 +69,12 @@ class _LineoutTabState extends State<LineoutTab> {
 
     lineupManager = LineupManager(
       assignedPlayers: {for (int i = 1; i <= positionCount; i++) i: null},
-      reservePlayers: [],
+      reservePlayers: [null, null, null],
       availablePlayers: [
         LineupPlayer(
           name: 'Alex',
           number: 9,
-          imageUrl: 'https://i.pravatar.cc/150?img=1',
+          imageUrl: 'https://i.pravatar.cc/150? img=1',
         ),
         LineupPlayer(
           name: 'Brian',
@@ -126,7 +129,7 @@ class _LineoutTabState extends State<LineoutTab> {
         LineupPlayer(
           name: 'Alexi',
           number: 23,
-          imageUrl: 'https://i.pravatar.cc/150? img=19',
+          imageUrl: 'https://i.pravatar.cc/150?img=19',
         ),
         LineupPlayer(
           name: 'Alex',
@@ -228,6 +231,7 @@ class _LineoutTabState extends State<LineoutTab> {
             height: 80.h,
           ),
           SizedBox(height: 10.h),
+
           // Sport Field with Current Formation
           LayoutBuilder(
             builder: (context, constraints) {
@@ -236,7 +240,7 @@ class _LineoutTabState extends State<LineoutTab> {
               );
 
               return SportFieldWidget(
-                backgroundImagePath: 'assets/game_pitch/gaa_football.png',
+                backgroundImagePath: 'assets/game_pitch/soccer.png',
                 positions: positions,
                 assignedPlayers: lineupManager.assignedPlayers,
                 onPlayerAssigned: lineupManager.assignPlayerToPosition,
@@ -267,27 +271,33 @@ class _LineoutTabState extends State<LineoutTab> {
           SizedBox(height: 10),
 
           // Reserve Bench
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.center,
             spacing: 10.w,
+            runSpacing: 10.h,
             children: List.generate(3, (index) {
-              return ReserveBenchTarget(
-                index: index,
-                player: lineupManager.reservePlayers[index],
-                onPlayerAssigned: lineupManager.assignPlayerToReserve,
-                onPlayerRemoved: lineupManager.removePlayerFromReserve,
-                reserveCardBuilder: (player, isHighlighted, onTap) {
-                  return ReserveCard(
-                    player: player,
-                    isHighlighted: isHighlighted,
-                    onTap: onTap,
+              final player = index < lineupManager.reservePlayers.length
+                  ? lineupManager.reservePlayers[index]
+                  : null;
+              return ReserveCard(
+                player: player,
+                isHighlighted: false,
+                onTap: () {
+                  if (player != null) {
+                    lineupManager.removePlayerFromReserve(index);
+                  }
+
+                  showDialog(
+                    context: context,
+                    builder: (context) =>
+                        AddReservePlayerDialog(lineupManager: lineupManager),
                   );
                 },
               );
             }),
           ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: 10.h),
 
           // Action Buttons
           LineupActionButtons(
