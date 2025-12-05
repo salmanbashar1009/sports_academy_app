@@ -10,8 +10,9 @@ class SignUpController extends GetxController {
 
   /// Role dropdown controller
   final roleController = TextEditingController();
-  final RxString selectedRole = 'Admin/Coach'.obs;
+  final RxString  selectedRole = 'Select Role'.obs;
   final List<String> roles = [
+    'Select Role',
     'Admin/Coach',
     'Player',
     'Parents'
@@ -32,12 +33,12 @@ class SignUpController extends GetxController {
   ];
 
   /// Gender (Player only)
-  final genderController = TextEditingController();
+  // final genderController = TextEditingController();
   final RxString selectGender = 'Select Gender'.obs;
-  final List<String> gender = ['Select Gender', 'Male', 'Female'];
+  final List<String> genders = ['Select Gender','Male', 'Female'];
 
   /// Date of birth (Player only)
-  final dateofbirthcontroller = TextEditingController();
+  final dateOfBirthController = TextEditingController();
 
   /// Player invite token
   final inviteTokenController = TextEditingController();
@@ -118,7 +119,7 @@ class SignUpController extends GetxController {
 
     // Player validation
     if (selectedRole.value == "Player") {
-      if (dateofbirthcontroller.text.trim().isEmpty) {
+      if (dateOfBirthController.text.trim().isEmpty) {
         Get.snackbar("Error", "Please select date of birth",
             snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.red, colorText: Colors.white);
         return false;
@@ -184,41 +185,81 @@ class SignUpController extends GetxController {
     try {
       isLoading.value = true;
 
-      final Map<String, dynamic> body = {
+      final Map<String, dynamic> adminCoachBody = {
         "email": emailController.text.trim(),
-        "password": passwordController.text.trim(),
+        "password": passwordController.text,
         "signInMethod": "password",
         "firstName": firstNameController.text.trim(),
         "lastName": lastNameController.text.trim(),
         "role": _mapRoleToApiValue(selectedRole.value),
+        "teamName": teamNameController.text,
+        "sport": selectedSport.value
       };
 
-      /// Admin section
-      if (selectedRole.value == "Admin/Coach") {
-        body["teamName"] = teamNameController.text.trim();
-        body["sport"] = _mapSportToApiValue(selectedSport.value);
-      }
+      final Map<String, dynamic> playerBody = {
+        "email": emailController.text.trim(),
+        "password": passwordController.text,
+        "signInMethod": "password",
+        "firstName": firstNameController.text.trim(),
+        "lastName": lastNameController.text.trim(),
+        "role": _mapRoleToApiValue(selectedRole.value),
+        "age": 20,
+        "playerInvitationToken" : invitelinkController,
+        "gender" : selectGender.value
 
-      /// Player section
-      if (selectedRole.value == "Player") {
-        body["age"] = _calculateAge();
-        body["gender"] = selectGender.value.toLowerCase();
-        body["playerInvitationToken"] = inviteTokenController.text.trim();
-      }
+      };
 
-      /// Parent section
-      if (selectedRole.value == "Parents" && invitelinkController.text.trim().isNotEmpty) {
-        body["inviteLink"] = invitelinkController.text.trim();
-      }
+      final Map<String, dynamic> parentBody = {
+        "email": emailController.text.trim(),
+        "password": passwordController.text,
+        "signInMethod": "password",
+        "firstName": firstNameController.text.trim(),
+        "lastName": lastNameController.text.trim(),
+        "role": _mapRoleToApiValue(selectedRole.value),
+        // "playerInvitationToken" : invitelinkController,
+      };
 
-      print("Request Body: $body"); // Debug log
+      Map<String, dynamic> selectedBody(){
+      switch(selectedRole.value){
+        case 'Admin/Coach':
+          return adminCoachBody;
+        case 'Player':
+          return playerBody;
+        case 'Parent':
+          return parentBody;
+        default:
+          return {};
+      }
+    }
+
+
+
+      // /// Admin section
+      // if (selectedRole.value == "Admin/Coach") {
+      //   adminCoachBody["teamName"] = teamNameController.text.trim();
+      //   adminCoachBody["sport"] = _mapSportToApiValue(selectedSport.value);
+      // }
+      //
+      // /// Player section
+      // if (selectedRole.value == "Player") {
+      //   adminCoachBody["age"] = _calculateAge();
+      //   adminCoachBody["gender"] = selectGender.value.toLowerCase();
+      //   adminCoachBody["playerInvitationToken"] = inviteTokenController.text.trim();
+      // }
+      //
+      // /// Parent section
+      // if (selectedRole.value == "Parents" && invitelinkController.text.trim().isNotEmpty) {
+      //   adminCoachBody["inviteLink"] = invitelinkController.text.trim();
+      // }
+
+      debugPrint("Request Body: $adminCoachBody"); // Debug log
 
       final response = await _api.post<Map<String, dynamic>>(
         path: "/user",
-        data: body,
+        data: selectedBody(),
       );
 
-      print("Response: $response"); // Debug log
+      debugPrint("Response: $response"); // Debug log
 
       Get.snackbar(
         "Success",
@@ -235,7 +276,7 @@ class SignUpController extends GetxController {
       // Get.offAllNamed(Routes.LOGIN); // Uncomment and adjust route as needed
 
     } catch (e) {
-      print("Error: $e"); // Debug log
+      debugPrint("Error: $e"); // Debug log
       Get.snackbar(
         "Error",
         e.toString(),
@@ -263,10 +304,10 @@ class SignUpController extends GetxController {
   }
 
   /// Auto age calculation
-  int _calculateAge() {
+  int calculateAge(String date) {
     try {
       // ✅ Now parsing YYYY-MM-DD format
-      final parts = dateofbirthcontroller.text.trim().split('-');
+      final parts = date.split('-');
       if (parts.length != 3) return 0;
 
       final year = int.parse(parts[0]);
@@ -282,7 +323,7 @@ class SignUpController extends GetxController {
       }
       return age;
     } catch (e) {
-      print("Age calculation error: $e");
+      debugPrint("Age calculation error: $e");
       return 0;
     }
   }
@@ -295,7 +336,7 @@ class SignUpController extends GetxController {
     passwordController.clear();
     confirmPasswordController.clear();
     teamNameController.clear();
-    dateofbirthcontroller.clear();
+   dateOfBirthController.clear();
     inviteTokenController.clear();
     invitelinkController.clear();
     selectedRole.value = 'Select Role';
@@ -308,8 +349,7 @@ class SignUpController extends GetxController {
     roleController.dispose();
     teamNameController.dispose();
     sportController.dispose();
-    genderController.dispose();
-    dateofbirthcontroller.dispose();
+    dateOfBirthController.dispose();
     inviteTokenController.dispose();
     invitelinkController.dispose();
     firstNameController.dispose();

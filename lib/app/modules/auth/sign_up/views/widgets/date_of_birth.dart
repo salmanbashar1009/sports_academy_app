@@ -34,7 +34,7 @@ class DateOfBirth extends StatelessWidget {
 
             if (picked != null) {
               // ✅ Store in YYYY-MM-DD format for easy parsing
-              controller.dateofbirthcontroller.text =
+              controller.dateOfBirthController.text =
               "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
             }
           },
@@ -44,7 +44,11 @@ class DateOfBirth extends StatelessWidget {
               context: context,
               icon: Icons.calendar_month,
               hintText: 'yyyy-mm-dd',
-              controller: controller.dateofbirthcontroller,
+              controller: controller.dateOfBirthController,
+              onChanged: (value){
+                debugPrint('\n\n========== $value');
+                controller.calculateAge(value);
+              }
             ),
           ),
         ),

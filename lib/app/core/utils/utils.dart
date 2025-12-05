@@ -327,7 +327,7 @@ class Utils {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 hint: Text(
-                  hintText ?? 'Select an option',
+                  hintText ?? 'Select Role',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textColor.withAlpha(125),
                     fontWeight: FontWeight.w400,
