@@ -10,7 +10,10 @@ class LineoutController extends GetxController {
     '4-2-3-1',
     '3-5-2',
     '4-4-2',
-    '3-3-2-3-3', // FIXED: Changed from '3-3-2-3' to '3-3-2-3-3'
+    '3-3-2-3-3',
+    '4-2-2-3-3', 
+    '3-4-2-3-2',
+    'rugby',
   ];
   final selectedFormationType = RxString('Select Formation');
 
