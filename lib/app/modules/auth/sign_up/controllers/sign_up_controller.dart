@@ -296,13 +296,6 @@ class SignUpController extends GetxController {
     if (role == "Parents") return "parent";
     return "user";
   }
-
-  /// Convert UI sport to API sport value
-  String _mapSportToApiValue(String sport) {
-    // ✅ Based on API, sport should be lowercase without spaces
-    return sport.toLowerCase().replaceAll(' ', '');
-  }
-
   /// Auto age calculation
   int calculateAge(String date) {
     try {

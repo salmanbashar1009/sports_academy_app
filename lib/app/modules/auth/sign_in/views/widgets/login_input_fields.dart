@@ -1,6 +1,4 @@
-import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/widgets/remember_and_forgot_pass_row.dart';
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -17,7 +15,6 @@ class LoginInputFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storage = StorageService();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
