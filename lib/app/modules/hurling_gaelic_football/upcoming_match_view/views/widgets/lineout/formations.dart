@@ -271,7 +271,7 @@ class Formation352 extends SoccerFormation {
   String get formationCode => 'FORMATION_352';
 
   @override
-  int get playerCount => 10;
+  int get playerCount => 11;
 
   // @override
   // String get description =>
@@ -393,7 +393,7 @@ class Formation352 extends SoccerFormation {
 }
 
 
-/// 4-4-2 Formation: 1 GK, 4 DEF, 2 DM, 2 MID  2 ST (Wing-back heavy)
+/// 4-4-2 Formation: 1 GK, 4 DEF, 4 MID, 2 ST (Balanced)
 class Formation442 extends SoccerFormation {
   @override
   String get formationName => '4-4-2';
@@ -521,3 +521,170 @@ class Formation442 extends SoccerFormation {
     ];
   }
 }
+
+
+
+
+/// 4-4-2 Formation: 1 GK, 6 DEF, 2 MID, 3 HF, 3 ST
+class Formation33233GAA extends SoccerFormation {
+  @override
+  String get formationName => '3-3-2-3-3';
+
+  @override
+  String get formationCode => 'FORMATION_GAA_33233';
+
+  @override
+  int get playerCount => 15;
+
+  @override
+  Map<int, String> get positionNames => {
+    1: 'Goalkeeper',
+    2: 'Right Corner Back',
+    3: 'Full Back',
+    4: 'Left Corner Back',
+    5: 'Right Half Back',
+    6: 'Centre Back',
+    7: 'Left Half Back',
+    8: 'Midfield',
+    9: 'Midfield',
+    10: 'Right Half Forward',
+    11: 'Centre Half Forward',
+    12: 'Left Half Forward',
+    13: 'Right Corner Forward',
+    14: 'Full Forward',
+    15: 'Left Corner Forward',
+  };
+
+  @override
+  List<FormationPosition> getFormationPositions(double fieldWidth) {
+    final centerX = fieldWidth / 2 - 25.w;
+
+    return [
+      FormationPosition(
+        positionNumber: 1,
+        positionName: 'Goalkeeper',
+        positionCode: 'GK',
+        top: 20.h,
+        left: centerX,
+        description: 'Goalkeeper',
+      ),
+      FormationPosition(
+        positionNumber: 2,
+        positionName: 'Right Corner Back',
+        positionCode: 'FB',
+        top: 80.h,
+        left: centerX + 100.w,
+        description: 'Right Corner Back',
+      ),
+      FormationPosition(
+        positionNumber: 3,
+        positionName: 'Full Back',
+        positionCode: 'FB',
+        top: 80.h,
+        left: centerX,
+        description: 'Full Back',
+      ),
+      FormationPosition(
+        positionNumber: 4,
+        positionName: 'Left Corner Back',
+        positionCode: 'FB',
+        top: 80.h,
+        left: centerX - 100.w,
+        description: 'Left Corner Back',
+      ),
+
+      FormationPosition(
+        positionNumber: 5,
+        positionName: 'Right Half Back',
+        positionCode: 'HB',
+        top: 150.h,
+        left: centerX + 100.w,
+        description: 'Right Half Back',
+      ),
+      FormationPosition(
+        positionNumber: 6,
+        positionName: 'Centre Back',
+        positionCode: 'HB',
+        top: 150.h,
+        left: centerX,
+        description: 'Centre Back',
+      ),
+      FormationPosition(
+        positionNumber: 7,
+        positionName: 'Left Half Back',
+        positionCode: 'HB',
+        top: 150.h,
+        left: centerX - 100.w,
+        description: 'Left Half Back',
+      ),
+
+      FormationPosition(
+        positionNumber: 8,
+        positionName: 'Midfield',
+        positionCode: 'MID',
+        top: 225.h,
+        left: centerX - 60.w,
+        description: 'Midfield',
+      ),
+      FormationPosition(
+        positionNumber: 9,
+        positionName: 'Midfield',
+        positionCode: 'MID',
+        top: 225.h,
+        left: centerX + 60.w,
+        description: 'Midfield',
+      ),
+
+      FormationPosition(
+        positionNumber: 10,
+        positionName: 'Right Half Forward',
+        positionCode: 'HF',
+        top: 300.h,
+        left: centerX + 100.w,
+        description: 'Right Half Forward',
+      ),
+      FormationPosition(
+        positionNumber: 11,
+        positionName: 'Centre Half Forward',
+        positionCode: 'HF',
+        top: 310.h,
+        left: centerX,
+        description: 'Centre Half Forward',
+      ),
+      FormationPosition(
+        positionNumber: 12,
+        positionName: 'Left Half Forward',
+        positionCode: 'HF',
+        top: 300.h,
+        left: centerX - 100.w,
+        description: 'Left Half Forward',
+      ),
+
+      FormationPosition(
+        positionNumber: 13,
+        positionName: 'Right Corner Forward',
+        positionCode: 'FF',
+        top: 360.h,
+        left: centerX + 100.w,
+        description: 'Right Corner Forward',
+      ),
+      FormationPosition(
+        positionNumber: 14,
+        positionName: 'Full Forward',
+        positionCode: 'FF',
+        top: 370.h,
+        left: centerX,
+        description: 'Full Forward',
+      ),
+      FormationPosition(
+        positionNumber: 15,
+        positionName: 'Left Corner Forward',
+        positionCode: 'FF',
+        top: 360.h,
+        left: centerX - 100.w,
+        description: 'Left Corner Forward',
+      ),
+    ];
+  }
+}
+

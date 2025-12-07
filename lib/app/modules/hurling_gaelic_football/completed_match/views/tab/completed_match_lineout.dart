@@ -224,7 +224,7 @@ class CompletedMatchLineout extends StatelessWidget {
 Widget _buildFieldLines() {
   return Center(
     child: Image.asset(
-      'assets/game_pitch/hurling.png', // Replace with your image path
+      'assets/game_pitch/soccer.png', // Replace with your image path
       fit: BoxFit.contain,
       height: 480.h,
     ),
