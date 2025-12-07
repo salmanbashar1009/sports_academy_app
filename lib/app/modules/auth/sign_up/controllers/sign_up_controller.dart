@@ -320,7 +320,6 @@ class SignUpController extends GetxController {
       return 0;
     }
   }
-
   /// Clear all fields
   void _clearFields() {
     firstNameController.clear();
@@ -336,7 +335,6 @@ class SignUpController extends GetxController {
     selectedSport.value = 'Select Sport';
     selectGender.value = 'Select Gender';
   }
-
   @override
   void onClose() {
     roleController.dispose();

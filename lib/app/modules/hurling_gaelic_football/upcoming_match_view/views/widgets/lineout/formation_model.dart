@@ -75,6 +75,12 @@ class FormationFactory {
         return Formation442();
       case 'FORMATION_GAA_33233':
         return Formation33233GAA();
+      case 'FORMATION_GAA_42233':
+        return Formation42233GAA();
+      case 'FORMATION_GAA_34232':
+        return Formation34232GAA();
+      case 'FORMATION_RUGBY_STANDARD':  // ADDED: Rugby case
+        return FormationRugby();
       default:
         return Formation433(); // Default formation
     }
@@ -87,6 +93,8 @@ class FormationFactory {
       'FORMATION_352',
       'FORMATION_442',
       'FORMATION_GAA_33233',
+      'FORMATION_GAA_42233',
+      'FORMATION_GAA_34232',
     ];
   }
 
@@ -97,6 +105,8 @@ class FormationFactory {
       '3-5-2',
       '4-4-2',
       '3-3-2-3-3',
+      '4-2-2-3-3',
+      '3-4-2-3-2',
     ];
   }
 }

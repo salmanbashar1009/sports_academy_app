@@ -197,6 +197,12 @@ class _LineoutTabState extends State<LineoutTab> {
         return 'FORMATION_442';
       case '3-3-2-3-3': // ADDED: This case was missing
         return 'FORMATION_GAA_33233';
+      case '4-2-2-3-3':
+        return 'FORMATION_GAA_42233';
+      case '3-4-2-3-2':
+        return 'FORMATION_GAA_34232';
+      case 'rugby':
+        return 'FORMATION_RUGBY_STANDARD';
       default:
         return '';
     }
