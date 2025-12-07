@@ -70,18 +70,6 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   maxLine: 2,
                 ),
                 SizedBox(height: 10.h),
-                // Obx(
-                //   () => Utils.customDropdownContainer(
-                //     selectedColor: AppColors.textColor,
-                //     context: context,
-                //     title: 'Formation',
-                //     // width: MediaQuery.of(context).size.width - 80,
-                //     hintText: 'select Formation',
-                //     value: controller.selectedFormationType.value,
-                //     items: controller.formationOptions,
-                //     onChanged: controller.changeFormation,
-                //   ),
-                // ),
                 // Formation Selector Dropdown from Controller
                 Obx(
                   () => Utils.customDropdownContainer(
@@ -90,7 +78,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                     title: 'Formation',
                     hintText: 'Select Formation',
                     value: lineoutController.selectedFormationType.value,
-                    items: lineoutController.formationOptions,
+                    items: lineoutController.soccerFormationOptions,
                     onChanged: (value) {
                       lineoutController.changeFormation(value);
                     },
@@ -124,7 +112,6 @@ class _InstructionsTabState extends State<InstructionsTab> {
                 Row(
                   children: List.generate(3, (index) {
                     final key = 'matchups${index + 1}';
-
                     return Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: index < 2 ? 5.w : 0),

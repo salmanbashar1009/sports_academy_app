@@ -25,7 +25,7 @@ class UpcomingMatchviewView extends GetView<UpcomingMatchViewController> {
         category: 'Soccer',
         matchType: 'League Match',
         status: 'upcoming',
-        dateTime: DateTime(2024, 10, 15, 02, 30),
+        dateTime: DateTime(2024, 11, 19, 02, 30),
         location: 'Pearse Stadium',
       ),
       body: SingleChildScrollView(

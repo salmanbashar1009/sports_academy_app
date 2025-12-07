@@ -73,6 +73,8 @@ class FormationFactory {
         return Formation352();
       case 'FORMATION_442':
         return Formation442();
+      case 'FORMATION_GAA_33233':
+        return Formation33233GAA();
       default:
         return Formation433(); // Default formation
     }
@@ -84,6 +86,7 @@ class FormationFactory {
       'FORMATION_4231',
       'FORMATION_352',
       'FORMATION_442',
+      'FORMATION_GAA_33233',
     ];
   }
 
@@ -92,7 +95,8 @@ class FormationFactory {
       '4-3-3',
       '4-2-3-1',
       '3-5-2',
-      '4-4-2'
+      '4-4-2',
+      '3-3-2-3-3',
     ];
   }
 }
