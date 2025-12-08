@@ -32,7 +32,8 @@ class FormationPosition {
   }
 
   @override
-  String toString() => 'Position $positionNumber: $positionName ($positionCode)';
+  String toString() =>
+      'Position $positionNumber: $positionName ($positionCode)';
 }
 
 /// Base formation class
@@ -51,14 +52,13 @@ abstract class SoccerFormation {
 
   /// Get PositionConfig positions for SportFieldWidget
   List<PositionConfig> getPositions(double fieldWidth) {
-    return getFormationPositions(fieldWidth)
-        .map((pos) => pos.toPositionConfig())
-        .toList();
+    return getFormationPositions(
+      fieldWidth,
+    ).map((pos) => pos.toPositionConfig()).toList();
   }
 
   /// Position names map for this formation
   Map<int, String> get positionNames;
-
 }
 
 /// Factory class to get formations
@@ -79,8 +79,10 @@ class FormationFactory {
         return Formation42233GAA();
       case 'FORMATION_GAA_34232':
         return Formation34232GAA();
-      case 'FORMATION_RUGBY_STANDARD':  // ADDED: Rugby case
+      case 'FORMATION_RUGBY_STANDARD':
         return FormationRugby();
+      case 'FORMATION_AFL': // ADDED: AFL case
+        return FormationAFL();
       default:
         return Formation433(); // Default formation
     }
@@ -95,6 +97,8 @@ class FormationFactory {
       'FORMATION_GAA_33233',
       'FORMATION_GAA_42233',
       'FORMATION_GAA_34232',
+      'FORMATION_RUGBY_STANDARD',
+      'FORMATION_AFL',
     ];
   }
 
@@ -107,6 +111,8 @@ class FormationFactory {
       '3-3-2-3-3',
       '4-2-2-3-3',
       '3-4-2-3-2',
+      'rugby',
+      'AFL',
     ];
   }
 }
