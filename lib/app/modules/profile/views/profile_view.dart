@@ -28,6 +28,7 @@ class ProfileView extends GetView<ProfileController> {
             backgroundColor: AppColors.secondaryColor,
             iconPath: AppIcons.profileHeaderIcon,
             elevation: 0,
+            showBackButton: false,
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -35,6 +36,7 @@ class ProfileView extends GetView<ProfileController> {
               child: Column(
                 children: [
                   Container(
+                    
                     width: double.infinity,
                     height: 160.h,
                     decoration: BoxDecoration(

@@ -71,7 +71,7 @@ class _LineoutTabState extends State<LineoutTab> {
     'soccer': 'assets/game_pitch/soccer.png',
   };
 
-  String selectedSport = 'gaa_football'; // Temporary selected sport
+  String selectedSport = 'australian_football'; // Temporary selected sport
 
   void _initializeLineupManager() {
     final positionCount = currentFormation.playerCount;
@@ -203,6 +203,8 @@ class _LineoutTabState extends State<LineoutTab> {
         return 'FORMATION_GAA_34232';
       case 'rugby':
         return 'FORMATION_RUGBY_STANDARD';
+      case 'AFL':
+        return 'FORMATION_AFL';
       default:
         return '';
     }
