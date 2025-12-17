@@ -1242,7 +1242,7 @@ class FormationAFL extends SoccerFormation {
         positionNumber: 5,
         positionName: 'CHB',
         positionCode: 'DEF',
-        top: 140.h,
+        top: 130.h,
         left: centerX,
         description: 'Centre Half Back',
       ),
