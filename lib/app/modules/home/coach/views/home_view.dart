@@ -49,7 +49,7 @@ class HomeView extends StatelessWidget {
                 UpcomingSessionSectionPlayer(controller: controller),  //
                 SizedBox(height: 30.h),
 
-                ///
+                /// Team
                 TeamRosterSection(controller: controller),
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
