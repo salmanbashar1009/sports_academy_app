@@ -29,15 +29,14 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
   Widget build(BuildContext context) {
     return Obx(() {
       final selectedRole = widget.controller.selectedRole.value;
-      final isAdmin = selectedRole == 'Admin' ;
-      final isCoach = selectedRole == 'Coach';
+      final isAdmin = selectedRole == 'Admin/Coach';
       final isPlayer = selectedRole == 'Player';
       final isParents = selectedRole == 'Parents';
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Role dropdown container
+          /// role dropdown container
           RoleDropDownContainer(controller: widget.controller),
           SizedBox(height: 20.h),
 
@@ -45,7 +44,7 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
           NameAndEmailInputFields(controller: widget.controller),
 
           /// Admin/Coach specific fields
-          if (isAdmin || isCoach) ...[
+          if (isAdmin) ...[
             TeamNameDropDownContainer(controller: widget.controller),
             SizedBox(height: 8.h),
             Text(
