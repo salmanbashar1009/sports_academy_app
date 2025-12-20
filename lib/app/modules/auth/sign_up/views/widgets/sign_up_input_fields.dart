@@ -37,7 +37,7 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// role dropdown container
+          /// Role dropdown container
           RoleDropDownContainer(controller: widget.controller),
           SizedBox(height: 20.h),
 
