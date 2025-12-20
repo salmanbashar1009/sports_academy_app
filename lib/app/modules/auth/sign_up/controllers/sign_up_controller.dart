@@ -275,6 +275,16 @@ class SignUpController extends GetxController {
 
         Get.offAllNamed(Routes.signIn);
 
+      }else{
+        debugPrint("Failed to create user");
+        final message = response['message'] ?? 'Something went wrong';
+        Get.snackbar(
+          "Failed!",
+          message,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
       }
 
 
