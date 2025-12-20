@@ -197,7 +197,9 @@ class Utils {
     );
   }
 
-  /// custom app bar with title
+
+  
+
   static Widget buildAppBarTitle({
     required BuildContext context,
     String? title,
@@ -210,9 +212,12 @@ class Utils {
     String? subTitle,
     Color? iconColor,
     VoidCallback? onTap,
+    bool showBackButton = true,
   }) {
     return AppBar(
-      leading: Utils.backButton(context: context, onTap: onTap),
+      leading: showBackButton
+          ? Utils.backButton(context: context, onTap: onTap)
+          : SizedBox.shrink(),
       backgroundColor: backgroundColor ?? AppColors.primaryColor,
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
@@ -226,25 +231,24 @@ class Utils {
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
               : Container(
-                  width: 40.w,
-                  height: 40.h,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFF2F7FA6).withAlpha(26),
-                        Color(0xFF2F7FA6),
-                      ],
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
-                  ),
-                  child:
-                      child ??
-                      Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
-                ),
+            width: 40.w,
+            height: 40.h,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF2F7FA6).withAlpha(26),
+                  Color(0xFF2F7FA6),
+                ],
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(color: Color(0xFF1E546E), width: 2.w),
+            ),
+            child:
+            child ?? Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
+          ),
 
           Spacer(),
           Column(
@@ -253,12 +257,12 @@ class Utils {
               Text(title ?? ''),
               subTitle != null
                   ? Text(
-                      subTitle,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.secondaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    )
+                subTitle,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.secondaryColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              )
                   : SizedBox.shrink(),
             ],
           ),
@@ -273,6 +277,8 @@ class Utils {
       ),
     );
   }
+
+
 
   /// custom drop down container
   static Widget customDropdownContainer({

@@ -64,6 +64,15 @@ class _LineoutTabState extends State<LineoutTab> {
     });
   }
 
+  final Map<String, String> pitchImages = {
+    'australian_football': 'assets/game_pitch/austraillian_football.png',
+    'gaa_football': 'assets/game_pitch/gaa_football.png',
+    'rugby': 'assets/game_pitch/rugby.png',
+    'soccer': 'assets/game_pitch/soccer.png',
+  };
+
+  String selectedSport = 'australian_football'; // Temporary selected sport
+
   void _initializeLineupManager() {
     final positionCount = currentFormation.playerCount;
 
@@ -127,19 +136,24 @@ class _LineoutTabState extends State<LineoutTab> {
           imageUrl: 'https://i.pravatar.cc/150?img=10',
         ),
         LineupPlayer(
-          name: 'Alexi',
+          name: 'Alexa',
           number: 23,
           imageUrl: 'https://i.pravatar.cc/150?img=19',
         ),
         LineupPlayer(
-          name: 'Alex',
+          name: 'Lima',
           number: 20,
           imageUrl: 'https://i.pravatar.cc/150?img=20',
         ),
         LineupPlayer(
-          name: 'Alex',
+          name: 'Rose',
           number: 19,
           imageUrl: 'https://i.pravatar.cc/150?img=21',
+        ),
+        LineupPlayer(
+          name: 'Misa',
+          number: 25,
+          imageUrl: 'https://i.pravatar.cc/150?img=24',
         ),
       ],
       positionNames: currentFormation.positionNames,
@@ -181,6 +195,16 @@ class _LineoutTabState extends State<LineoutTab> {
         return 'FORMATION_352';
       case '4-4-2':
         return 'FORMATION_442';
+      case '3-3-2-3-3': // ADDED: This case was missing
+        return 'FORMATION_GAA_33233';
+      case '4-2-2-3-3':
+        return 'FORMATION_GAA_42233';
+      case '3-4-2-3-2':
+        return 'FORMATION_GAA_34232';
+      case 'rugby':
+        return 'FORMATION_RUGBY_STANDARD';
+      case 'AFL':
+        return 'FORMATION_AFL';
       default:
         return '';
     }
@@ -238,8 +262,9 @@ class _LineoutTabState extends State<LineoutTab> {
               final positions = currentFormation.getPositions(
                 constraints.maxWidth,
               );
+
               return SportFieldWidget(
-                backgroundImagePath: 'assets/game_pitch/soccer.png',
+                backgroundImagePath: pitchImages[selectedSport]!,
                 positions: positions,
                 assignedPlayers: lineupManager.assignedPlayers,
                 onPlayerAssigned: lineupManager.assignPlayerToPosition,

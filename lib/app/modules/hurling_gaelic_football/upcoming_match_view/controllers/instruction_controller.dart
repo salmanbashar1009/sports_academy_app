@@ -14,7 +14,7 @@ class ChecklistItem {
 class InstructionsController extends GetxController {
   final selectedFormationType = Rx<String?>('Select Formation');
 
-  final formationOptions = const ['Select Formation', '4-3-3', '4-3-2-1', 'Other'];
+  // final formationOptions = const ['Select Formation', '4-3-3', '4-3-2-1', 'Other'];
 
   void changeFormation(String? newValue) {
     selectedFormationType.value = newValue;

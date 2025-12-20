@@ -81,7 +81,7 @@ improvement areas.''';
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppColors.primaryColor ?? Colors.blue,
+          color: AppColors.primaryColor,
           width: 2.w,
         ),
       ),
@@ -115,7 +115,7 @@ improvement areas.''';
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
-              color: AppColors.textColor.withOpacity(0.7) ?? Colors.grey[600],
+              color: AppColors.textColor.withOpacity(0.7),
             ),
           ),
         ],

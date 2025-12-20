@@ -4,12 +4,17 @@ import 'package:get/get.dart';
 
 class LineoutController extends GetxController {
   // Formation related
-  final formationOptions = const [
+  final soccerFormationOptions = const [
     'Select Formation',
     '4-3-3',
     '4-2-3-1',
     '3-5-2',
     '4-4-2',
+    '3-3-2-3-3',
+    '4-2-2-3-3',
+    '3-4-2-3-2',
+    'rugby',
+    'AFL', // ADDED: AFL formation
   ];
   final selectedFormationType = RxString('Select Formation');
 
@@ -27,6 +32,23 @@ class LineoutController extends GetxController {
   void onInit() {
     super.onInit();
     // Initialize with default formation
-    selectedFormationType.value = formationOptions[1]; // '4-3-3'
+    selectedFormationType.value = soccerFormationOptions[1]; // '4-3-3'
   }
 }
+
+
+
+/*
+List<String> getFormationOptions(String sportName) {
+  switch(sportName){
+  case 'soccer':
+   return soccerFormationOptions;
+  case 'australianfootball':
+   return australianFootballFormationOptions;
+  case 'gaafootball':
+   return gaaFootballFormationOptions;
+  case 'rugby':
+   return rugbyFormationOptions;
+  }
+}
+*/
