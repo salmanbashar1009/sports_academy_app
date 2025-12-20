@@ -1,4 +1,4 @@
-
-class Urls{
+class Urls {
   static const String baseUrl = 'http://206.162.244.131:5100/api/v1';
+  static const String createAccount = '$baseUrl/user';
 }
