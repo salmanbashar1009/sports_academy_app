@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../routes/app_pages.dart';
 
 class SignUpController extends GetxController {
   final ApiService _api = ApiService();
@@ -62,7 +63,7 @@ class SignUpController extends GetxController {
   final hasSpecialChar = false.obs;
 
   void validatePassword(String password) {
-    hasMinLength.value = password.length >= 8 && password.length <= 10;
+    hasMinLength.value = password.length >= 8 ;
     hasUppercase.value = password.contains(RegExp(r'[A-Z]'));
     hasLowercase.value = password.contains(RegExp(r'[a-z]'));
     hasNumber.value = password.contains(RegExp(r'[0-9]'));
@@ -194,7 +195,7 @@ class SignUpController extends GetxController {
         "lastName": lastNameController.text.trim(),
         "role": _mapRoleToApiValue(selectedRole.value),
         "teamName": teamNameController.text,
-        "sport": selectedSport.value
+        "sport": selectedSport.value.toLowerCase()
       };
 
       final Map<String, dynamic> playerBody = {
@@ -222,7 +223,7 @@ class SignUpController extends GetxController {
 
       Map<String, dynamic> selectedBody(){
       switch(selectedRole.value){
-        case 'Admin/Coach':
+        case 'Admin':
           return adminCoachBody;
         case 'Player':
           return playerBody;
@@ -262,13 +263,21 @@ class SignUpController extends GetxController {
 
       debugPrint("Response: $response"); // Debug log
 
-      Get.snackbar(
-        "Success",
-        response?["message"] ?? "Account created successfully",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
+      if(response!['success'] == true){
+        debugPrint("User created successfully");
+        Get.snackbar(
+          "Success",
+          response["message"] ?? "Account created successfully",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        Get.offAllNamed(Routes.signIn);
+
+      }
+
+
 
       // Clear fields after success
       _clearFields();
