@@ -13,7 +13,8 @@ class SignUpController extends GetxController {
   final RxString  selectedRole = 'Select Role'.obs;
   final List<String> roles = [
     'Select Role',
-    'Admin/Coach',
+    'Admin',
+    'Coach',
     'Player',
     'Parents'
   ];
@@ -291,7 +292,8 @@ class SignUpController extends GetxController {
 
   /// Convert UI role to API role
   String _mapRoleToApiValue(String role) {
-    if (role == "Admin/Coach") return "admin";
+    if (role == "Admin") return "admin";
+    if (role == "Coach") return "coach";
     if (role == "Player") return "player";
     if (role == "Parents") return "parent";
     return "user";

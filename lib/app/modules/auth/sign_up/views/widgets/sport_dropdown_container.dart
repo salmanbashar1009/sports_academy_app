@@ -15,6 +15,7 @@ class SportDropDownContainer extends StatelessWidget {
       () => Utils.customDropdownContainer(
         context: context,
         title: "Sport (Admin only)",
+        popupWidth: MediaQuery.of(context).size.width * 0.7,
         value:controller.selectedSport.value,
         items: controller.sports,
         onChanged: (value) => controller.selectedSport.value = value!,
