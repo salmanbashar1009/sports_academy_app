@@ -12,44 +12,36 @@ import 'widgets/profile_avatar.dart';
 import '../controllers/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
-   const ProfileView({super.key});
-
-  // final ProfileController controller = Get.put(ProfileController());
+  const ProfileView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
+      backgroundColor: AppColors.secondaryColor,
+      body: Stack(
         children: [
-          Utils.buildAppBarTitle(
-            context: context,
-            title: 'Profile',
-            textColor: AppColors.primaryColor,
-            backgroundColor: AppColors.secondaryColor,
-            iconPath: AppIcons.profileHeaderIcon,
-            elevation: 0,
-            showBackButton: false,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: [
-                  Container(
-                    
-                    width: double.infinity,
-                    height: 160.h,
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryColor,
-                      image: DecorationImage(
-                        image: AssetImage(AppImages.bgCircle),
-                        fit: BoxFit.cover,
-                      ),
+          // Scrollable content (everything except the app bar title)
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                // Background header image
+                Container(
+                  width: double.infinity,
+                  height: 235.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryColor,
+                    image: DecorationImage(
+                      image: AssetImage(AppImages.bgCircle),
+                      fit: BoxFit.cover,
                     ),
                   ),
+                ),
 
-                  Transform.translate(
-                    offset: Offset(0, -55.h), // Pull card up into image
+                // The overlapping card
+                Container(
+                  color: Colors.white,
+                  child: Transform.translate(
+                    offset: Offset(0, -55.h), // Pull card up over the header
                     child: Container(
                       margin: EdgeInsets.symmetric(horizontal: 20.w),
                       child: Card(
@@ -60,9 +52,7 @@ class ProfileView extends GetView<ProfileController> {
                         shadowColor: const Color(0xFF000000).withAlpha(50),
                         color: AppColors.primaryColor,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16.w,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Column(
                             children: [
                               /// Avatar + Name
@@ -78,8 +68,8 @@ class ProfileView extends GetView<ProfileController> {
                                           .textTheme
                                           .titleMedium
                                           ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                     Text(
                                       'John Lee',
@@ -87,9 +77,9 @@ class ProfileView extends GetView<ProfileController> {
                                           .textTheme
                                           .bodyLarge
                                           ?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColors.greyColor,
-                                          ),
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.greyColor,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -99,19 +89,42 @@ class ProfileView extends GetView<ProfileController> {
                                 child: Column(
                                   children: [
                                     InfoTileColumn(),
-                                    SizedBox(height: 32.h,),
+                                    SizedBox(height: 32.h),
                                     ProfileButtonColumn(),
                                   ],
                                 ),
-                              )
+                              ),
+                              // Add extra bottom padding if needed for more content below the card
+                              SizedBox(height: 32.h),
                             ],
                           ),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(height: 32.h.h),
-                ],
+                ),
+
+                // Additional content below the card (if any) will go here
+                SizedBox(height: 100.h), // Example extra space for future content
+              ],
+            ),
+          ),
+
+          // Custom AppBar title overlaid on top
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SizedBox(
+              height: 100.h, // Matches the height in your original app bar area
+              child: Utils.buildAppBarTitle(
+                context: context,
+                title: 'Profile',
+                spacing: 50,
+                textColor: AppColors.primaryColor,
+                backgroundColor: AppColors.secondaryColor.withAlpha(50),
+                iconPath: AppIcons.profileHeaderIcon,
+                elevation: 0,
               ),
             ),
           ),
@@ -119,6 +132,4 @@ class ProfileView extends GetView<ProfileController> {
       ),
     );
   }
-
-
 }

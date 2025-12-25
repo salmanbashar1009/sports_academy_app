@@ -32,6 +32,7 @@ class CalenderView extends GetView<CalenderController> {
         child: Utils.buildAppBarTitle(
           context: context,
           title: "Team Calendar",
+          spacing: 20,
           iconPath: 'assets/icons/calendericon.png',
         ),
       ),
