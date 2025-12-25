@@ -29,7 +29,9 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
   Widget build(BuildContext context) {
     return Obx(() {
       final selectedRole = widget.controller.selectedRole.value;
-      final isAdmin = selectedRole == 'Admin/Coach';
+      // final isAdmin = selectedRole == 'Admin/Coach';
+      final isAdmin = selectedRole == 'Admin' ;
+      final isCoach = selectedRole == 'Coach';
       final isPlayer = selectedRole == 'Player';
       final isParents = selectedRole == 'Parents';
 
