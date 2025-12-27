@@ -7,8 +7,8 @@ class VerifyAccountController extends GetxController {
   var countdown = 60.obs;
   Timer? _timer;
 
-  final email = ''.obs;    // Email from previous screen
-  final otp = ''.obs;      // User entered OTP
+  final email = ''.obs; // Email from previous screen
+  final otp = ''.obs; // User entered OTP
   final isLoading = false.obs;
 
   @override
@@ -39,23 +39,19 @@ class VerifyAccountController extends GetxController {
 
       final response = await ApiService().post(
         path: "/auth/verify-otp",
-        data: {
-          "email": email.value,
-          "otp": otp.value,
-        },
+        data: {"email": email.value, "otp": otp.value},
       );
 
       print("✅ OTP Verified → $response");
 
-      Get.snackbar(
-        "Success",
-        "OTP verified successfully",
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
-      );
+      // Get.snackbar(
+      //   "Success",
+      //   "OTP verified successfully",
+      //   snackPosition: SnackPosition.BOTTOM,
+      //   duration: const Duration(seconds: 2),
+      // );
 
-      return true;  // ✅ Success
-
+      return true; // ✅ Success
     } catch (e) {
       print("❌ Verify OTP Error → $e");
 
@@ -68,7 +64,6 @@ class VerifyAccountController extends GetxController {
       );
 
       return false; // ❌ Failed
-
     } finally {
       isLoading.value = false;
     }
@@ -97,7 +92,6 @@ class VerifyAccountController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 2),
       );
-
     } catch (e) {
       print("❌ Resend OTP Error → $e");
       Get.snackbar(
