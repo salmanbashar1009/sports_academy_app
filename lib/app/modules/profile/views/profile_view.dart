@@ -1,5 +1,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/modules/auth/sign_in/controllers/sign_in_controller.dart';
+import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/models/login_response.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/info_tile_column.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_button_column.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import '../controllers/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
+
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,7 @@ class ProfileView extends GetView<ProfileController> {
                       image: AssetImage(AppImages.bgCircle),
                       fit: BoxFit.cover,
                     ),
+
                   ),
                 ),
 
@@ -53,51 +57,58 @@ class ProfileView extends GetView<ProfileController> {
                         color: AppColors.primaryColor,
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          child: Column(
-                            children: [
-                              /// Avatar + Name
-                              Transform.translate(
-                                offset: Offset(0, -50.h),
-                                child: Column(
-                                  children: [
-                                    const ProfileAvatar(),
-                                    SizedBox(height: 8.h),
-                                    Text(
-                                      'Coach',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                          child: GetBuilder<SignInController>(
+                            builder: (signInController){
+
+                              final user = signInController.userData!;
+
+                              return Column(
+                                children: [
+                                  /// Avatar + Name
+                                  Transform.translate(
+                                    offset: Offset(0, -50.h),
+                                    child: Column(
+                                      children: [
+                                        const ProfileAvatar(),
+                                        SizedBox(height: 8.h),
+                                        Text(
+                                          user.role ,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          '${user.firstName} ${user.lastName}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.greyColor,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      'John Lee',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.greyColor,
-                                      ),
+                                  ),
+                                  Transform.translate(
+                                    offset: Offset(0, -16.h),
+                                    child: Column(
+                                      children: [
+                                        InfoTileColumn(),
+                                        SizedBox(height: 32.h),
+                                        ProfileButtonColumn(),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Transform.translate(
-                                offset: Offset(0, -16.h),
-                                child: Column(
-                                  children: [
-                                    InfoTileColumn(),
-                                    SizedBox(height: 32.h),
-                                    ProfileButtonColumn(),
-                                  ],
-                                ),
-                              ),
-                              // Add extra bottom padding if needed for more content below the card
-                              SizedBox(height: 32.h),
-                            ],
-                          ),
+                                  ),
+                                  // Add extra bottom padding if needed for more content below the card
+                                  SizedBox(height: 32.h),
+                                ],
+                              );
+                            },
+                          )
                         ),
                       ),
                     ),
@@ -124,6 +135,7 @@ class ProfileView extends GetView<ProfileController> {
                 textColor: AppColors.primaryColor,
                 backgroundColor: AppColors.secondaryColor.withAlpha(50),
                 iconPath: AppIcons.profileHeaderIcon,
+                showBackButton: false,
                 elevation: 0,
               ),
             ),

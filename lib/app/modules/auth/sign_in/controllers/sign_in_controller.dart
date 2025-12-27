@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/models/login_response.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
@@ -18,13 +19,15 @@ class SignInController extends GetxController {
 
   var isLoading = false.obs;
 
+  UserData? userData ;
+
   // Email validation method
   bool isValidEmail(String email) {
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     return emailRegex.hasMatch(email);
   }
 
-  Future<void> login() async {
+  Future<void> login() async  {
     // Clear previous errors
     emailError.value = '';
     passwordError.value = '';
@@ -59,6 +62,8 @@ class SignInController extends GetxController {
       );
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
+      userData = loginRes.data.user;
+      debugPrint('\n\n======= >>Available user data: $userData');
 
       Get.snackbar(
         "Success",
