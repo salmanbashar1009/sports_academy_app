@@ -15,7 +15,7 @@ class ResetPasswordController extends GetxController {
 
   /// Email from verification screen
   final email = ''.obs;
-  
+
   /// Loading state
   final isLoading = false.obs;
 
@@ -106,25 +106,21 @@ class ResetPasswordController extends GetxController {
 
       final response = await ApiService().post(
         path: "/auth/reset-password",
-        data: {
-          "email": email.value,
-          "newPassword": passwordController.text,
-        },
+        data: {"email": email.value, "newPassword": passwordController.text},
       );
 
       print("✅ Reset Password Success → $response");
 
-      Get.snackbar(
-        "Success",
-        "Password reset successfully! Please login with your new password.",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 3),
-      );
+      // Get.snackbar(
+      //   "Success",
+      //   "Password reset successfully! Please login with your new password.",
+      //   snackPosition: SnackPosition.BOTTOM,
+      //   backgroundColor: Colors.green,
+      //   colorText: Colors.white,
+      //   duration: const Duration(seconds: 3),
+      // );
 
       return true; // ✅ Success
-
     } catch (e) {
       print("❌ Reset Password Error → $e");
 
@@ -137,7 +133,6 @@ class ResetPasswordController extends GetxController {
       );
 
       return false; // ❌ Failed
-
     } finally {
       isLoading.value = false;
       print("🔵 ===== RESET PASSWORD ENDED =====\n");
