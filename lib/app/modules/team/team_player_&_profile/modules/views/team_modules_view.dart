@@ -29,6 +29,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
         preferredSize: Size.fromHeight(70.h),
         child: Utils.buildAppBarTitle(
           context: context,
+          spacing: 20,
           title: "Team (all Players)",
           iconPath: 'assets/icons/calendericon.png',
         ),

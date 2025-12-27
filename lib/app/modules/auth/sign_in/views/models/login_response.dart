@@ -16,6 +16,11 @@ class LoginResponse {
       data: LoginData.fromJson(json['data']),
     );
   }
+
+  @override
+  String toString() {
+    return 'LoginResponse(success: $success, message: $message, data: $data)';
+  }
 }
 
 class LoginData {
@@ -35,6 +40,11 @@ class LoginData {
       refreshToken: json['refreshToken'],
       user: UserData.fromJson(json['user']),
     );
+  }
+
+  @override
+  String toString() {
+    return 'LoginData(accessToken: ${accessToken.substring(0, 10)}..., refreshToken: ${refreshToken.substring(0, 10)}..., user: $user)';
   }
 }
 
@@ -61,5 +71,10 @@ class UserData {
       lastName: json['lastName'],
       role: json['role'],
     );
+  }
+
+  @override
+  String toString() {
+    return 'UserData(id: $id, email: $email, firstName: $firstName, lastName: $lastName, role: $role)';
   }
 }

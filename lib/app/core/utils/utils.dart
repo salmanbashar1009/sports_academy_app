@@ -212,6 +212,7 @@ class Utils {
     String? subTitle,
     Color? iconColor,
     VoidCallback? onTap,
+    double? spacing,
     bool showBackButton = true,
   }) {
     return AppBar(
@@ -222,11 +223,11 @@ class Utils {
       surfaceTintColor: Colors.transparent,
       elevation: elevation ?? 4,
       toolbarHeight: 70.h,
-      leadingWidth: 32.w,
+      leadingWidth: 40.w,
       centerTitle: false,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
         children: [
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
@@ -249,8 +250,8 @@ class Utils {
             child:
             child ?? Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
           ),
-
-          Spacer(),
+          spacing!.horizontalSpace,
+          // Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -266,9 +267,7 @@ class Utils {
                   : SizedBox.shrink(),
             ],
           ),
-          Spacer(),
-          Spacer(),
-          Spacer(),
+
         ],
       ),
       titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(

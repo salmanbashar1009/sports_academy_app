@@ -6,12 +6,19 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_in_controller.dart';
 
-class LoginInputFields extends StatelessWidget {
+class LoginInputFields extends StatefulWidget {
   const LoginInputFields({
     super.key, required this.controller,
   });
 
   final SignInController controller;
+
+  @override
+  State<LoginInputFields> createState() => _LoginInputFieldsState();
+}
+
+class _LoginInputFieldsState extends State<LoginInputFields> {
+  bool _isPasswordVisible = false;
 
   @override
   Widget build(BuildContext context) {
@@ -29,18 +36,18 @@ class LoginInputFields extends StatelessWidget {
           icon: Icons.email_outlined,
           hintText: 'roy@roy.com',
           onChanged: (value) {
-            controller.email.value = value;
-            controller.emailError.value = ''; // Clear error on typing
+            widget.controller.email.value = value;
+            widget.controller.emailError.value = ''; // Clear error on typing
           },
         ),
         Obx(() {
-          if (controller.emailError.value.isEmpty) {
+          if (widget.controller.emailError.value.isEmpty) {
             return SizedBox.shrink();
           }
           return Padding(
             padding: EdgeInsets.only(top: 4.h),
             child: Text(
-              controller.emailError.value,
+              widget.controller.emailError.value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.red,
               ),
@@ -59,19 +66,27 @@ class LoginInputFields extends StatelessWidget {
           icon: Icons.lock_outline,
           hintText: '********',
           onChanged: (value) {
-            controller.password.value = value;
-            controller.passwordError.value = ''; // Clear error on typing
+            widget.controller.password.value = value;
+            widget.controller.passwordError.value = ''; // Clear error on typing
           },
-          obscureText: true,
+          obscureText: !_isPasswordVisible,
+          suffixIcon: GestureDetector(
+            onTap: (){
+              setState(() {
+                _isPasswordVisible = !_isPasswordVisible;
+              });
+            },
+            child: Icon(_isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,color: AppColors.greyColor.withAlpha(100),size: 16.r),
+          ),
         ),
         Obx(() {
-          if (controller.passwordError.value.isEmpty) {
+          if (widget.controller.passwordError.value.isEmpty) {
             return SizedBox.shrink();
           }
           return Padding(
             padding: EdgeInsets.only(top: 4.h),
             child: Text(
-              controller.passwordError.value,
+              widget.controller.passwordError.value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.red,
               ),
@@ -80,7 +95,7 @@ class LoginInputFields extends StatelessWidget {
         }),
         SizedBox(height: 16.h,),
         /// remember me and forgot password row
-        RememberAndForgotPassRow(controller: controller),
+        RememberAndForgotPassRow(controller: widget.controller),
         SizedBox(height: 24.h),
         DecoratedBox(
           position: DecorationPosition.foreground,
@@ -94,7 +109,7 @@ class LoginInputFields extends StatelessWidget {
           child: Obx(() {
             return Utils.customElevatedButton(
               context: context,
-              child: controller.isLoading.value
+              child: widget.controller.isLoading.value
                   ? SizedBox(
                       height: 20.h,
                       width: 20.w,
@@ -106,11 +121,11 @@ class LoginInputFields extends StatelessWidget {
                       ),
                     )
                   : null,
-              title: controller.isLoading.value ? null : 'Log in',
-              onPressed: controller.isLoading.value
+              title: widget.controller.isLoading.value ? null : 'Log in',
+              onPressed: widget.controller.isLoading.value
                   ? null
                   : () async {
-                await controller.login();
+                await widget.controller.login();
               },
             );
           }),
@@ -119,3 +134,5 @@ class LoginInputFields extends StatelessWidget {
     );
   }
 }
+
+

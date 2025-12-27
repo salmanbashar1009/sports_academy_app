@@ -23,23 +23,28 @@ class HomeAppBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           /// avatar
-          Container(
-            height: 40.h,
-            width: 40.h,
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.primaryColor, width: 2.w),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(25),
-                  spreadRadius: 0.5,
-                  blurRadius: 3,
-                  offset: Offset(1, 2),
+          GestureDetector(
+            onTap: (){
+              // Get.toNamed(Routes.profile);
+            },
+            child: Container(
+              height: 40.h,
+              width: 40.h,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primaryColor, width: 2.w),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(25),
+                    spreadRadius: 0.5,
+                    blurRadius: 3,
+                    offset: Offset(1, 2),
+                  ),
+                ],
+                image: DecorationImage(
+                  image: AssetImage(AppImages.onboardingFourth),
+                  fit: BoxFit.fill,
                 ),
-              ],
-              image: DecorationImage(
-                image: AssetImage(AppImages.onboardingFourth),
-                fit: BoxFit.fill,
               ),
             ),
           ),
