@@ -31,7 +31,6 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
       final selectedRole = widget.controller.selectedRole.value;
       // final isAdmin = selectedRole == 'Admin/Coach';
       final isAdmin = selectedRole == 'Admin' ;
-      final isCoach = selectedRole == 'Coach';
       final isPlayer = selectedRole == 'Player';
       final isParents = selectedRole == 'Parents';
 

@@ -1,8 +1,9 @@
-import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/models/login_response.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/utils/utils.dart';
 import '../repository/repository.dart';
 
 class SignInController extends GetxController {
@@ -19,7 +20,6 @@ class SignInController extends GetxController {
 
   var isLoading = false.obs;
 
-  UserData? userData ;
 
   // Email validation method
   bool isValidEmail(String email) {
@@ -62,25 +62,17 @@ class SignInController extends GetxController {
       );
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
-      userData = loginRes.data.user;
-      debugPrint('\n\n======= >>Available user data: $userData');
 
-      Get.snackbar(
-        "Success",
-        loginRes.message,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+
+
+      Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
 
       // Navigate to dashboard
-      Get.offAllNamed('/team-management-dashboard');
+      Get.offAllNamed(Routes.teamManagementDashboard);
     } catch (e) {
       // Show user-friendly error message
       passwordError.value = 'Invalid credentials, please try again';
-      Get.snackbar(
-        "Login Failed",
-        "Invalid email or password. Please try again.",
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Utils.showErrorMsg(msg: 'Login Failed!  Please try again.');
     } finally {
       isLoading.value = false;
     }

@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 
 import '../constants/app_colors.dart';
@@ -162,21 +162,20 @@ class Utils {
         ),
         child: isLoading != null && isLoading.value
             ? const CircularProgressIndicator(
-          color: Colors.white,
-          strokeWidth: 2,
-        )
+                color: Colors.white,
+                strokeWidth: 2,
+              )
             : child ??
-            Text(
-              title ?? ' ',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: textColor ?? AppColors.primaryColor,
-                fontSize: fontSize ?? 18.sp,
-              ),
-            ),
+                  Text(
+                    title ?? ' ',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: textColor ?? AppColors.primaryColor,
+                      fontSize: fontSize ?? 18.sp,
+                    ),
+                  ),
       ),
     );
   }
-
 
   /// back button
   static Widget backButton({
@@ -196,9 +195,6 @@ class Utils {
       ),
     );
   }
-
-
-  
 
   static Widget buildAppBarTitle({
     required BuildContext context,
@@ -227,29 +223,29 @@ class Utils {
       centerTitle: false,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
-
         children: [
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
               : Container(
-            width: 40.w,
-            height: 40.h,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF2F7FA6).withAlpha(26),
-                  Color(0xFF2F7FA6),
-                ],
-              ),
-              shape: BoxShape.circle,
-              border: Border.all(color: Color(0xFF1E546E), width: 2.w),
-            ),
-            child:
-            child ?? Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
-          ),
+                  width: 40.w,
+                  height: 40.h,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFF2F7FA6).withAlpha(26),
+                        Color(0xFF2F7FA6),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
+                  ),
+                  child:
+                      child ??
+                      Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
+                ),
           spacing!.horizontalSpace,
           // Spacer(),
           Column(
@@ -258,16 +254,15 @@ class Utils {
               Text(title ?? ''),
               subTitle != null
                   ? Text(
-                subTitle,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondaryColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              )
+                      subTitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.secondaryColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
                   : SizedBox.shrink(),
             ],
           ),
-
         ],
       ),
       titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -276,8 +271,6 @@ class Utils {
       ),
     );
   }
-
-
 
   /// custom drop down container
   static Widget customDropdownContainer({
@@ -398,7 +391,7 @@ class Utils {
     Color? valueAndIconColor,
     VoidCallback? onTap,
     bool? isViewButtonVisible = false,
-    String? imagePath
+    String? imagePath,
   }) {
     return Container(
       margin: margin,
@@ -410,9 +403,9 @@ class Utils {
           BoxShadow(
             blurRadius: 4.r,
             color: Colors.black.withAlpha(20),
-            offset: Offset(0.w, 4.h)
-          )
-        ]
+            offset: Offset(0.w, 4.h),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -448,9 +441,11 @@ class Utils {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white.withAlpha(153),
-                  gradient: circleGradient
+                  gradient: circleGradient,
                 ),
-                child: imagePath !=null ? Image.asset(imagePath) : Icon(icon, color: valueAndIconColor, size: 16.r),
+                child: imagePath != null
+                    ? Image.asset(imagePath)
+                    : Icon(icon, color: valueAndIconColor, size: 16.r),
               ),
             ],
           ),
@@ -469,6 +464,30 @@ class Utils {
               : SizedBox.shrink(),
         ],
       ),
+    );
+  }
+
+  static Future<bool?> showSuccessMsg({required String msg,}) {
+    return Fluttertoast.showToast(
+      msg: msg,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.TOP,
+      timeInSecForIosWeb: 2,
+      backgroundColor: Colors.green,
+      textColor: Colors.white,
+      fontSize: 16.0,
+    );
+  }
+
+  static Future<bool?> showErrorMsg({required String msg, }) {
+    return Fluttertoast.showToast(
+      msg: msg,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.TOP,
+      timeInSecForIosWeb: 2,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+      fontSize: 16.0,
     );
   }
 }

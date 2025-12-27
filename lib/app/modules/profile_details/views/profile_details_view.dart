@@ -8,6 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../core/utils/utils.dart';
+import '../../profile/views/widgets/profile_avatar.dart';
 import '../controllers/profile_details_controller.dart';
 
 class ProfileDetailsView extends GetView<ProfileDetailsController> {
@@ -32,7 +33,8 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
               ),
               child: Utils.buildAppBarTitle(
                 context: context,
-                title: 'Profile',
+                spacing: 24,
+                title: 'Profile Details',
                 textColor: AppColors.primaryColor,
                 backgroundColor: Colors.transparent,
                 iconPath: AppIcons.profileHeaderIcon,
@@ -60,26 +62,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                           offset: Offset(0, -50.h),
                           child: Column(
                             children: [
-                              Container(
-                                width: 100.w,
-                                height: 100.h,
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color:AppColors.primaryColor,
-                                      width: 1.1.w,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black.withAlpha(28),
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                          spreadRadius: -1
-                                      ),
-                                    ],
-                                    image: DecorationImage(image: AssetImage(AppImages.onboardingThird),fit: BoxFit.cover)
-                                ),
-                              ),
+                            const  ProfileAvatar(),
                               SizedBox(height: 8.h),
                               Text(
                                 'Coach',
@@ -173,3 +156,5 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
     return Divider(height: 1, thickness: 1, color: Color(0xFFBFBFBF));
   }
 }
+
+
