@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/sports_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
 import '../../../profile_parts/chat/modules/views/chat_modules_view.dart';
@@ -8,21 +9,23 @@ import '../../../profile_parts/player_request/views/player_request_view.dart';
 import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../../../setting/modules/views/setting_modules_view.dart';
+import '../../controllers/profile_controller.dart';
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-   const InfoTileColumn({super.key, });
+   const InfoTileColumn({super.key, required this.controller, });
 
-  // final ProfileController controller;
+  final ProfileController controller;
 
   @override
   Widget build(BuildContext context) {
+    final user = controller.userResponse.value;
     return Column(
       children: [
         buildInfoTile(
           context: context,
           title: 'Email',
-          valueText: 'johnlee@example.com',
+          valueText: user?.data?.email ??  'johnlee@example.com',
         ),
         SportsDropdown(),
         SizedBox(height: 16.h),
@@ -50,7 +53,7 @@ class InfoTileColumn extends StatelessWidget {
         buildInfoTile(
           context: context,
           title: 'Subscription',
-          valueText: 'Active',
+          valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
         ),
         buildInfoTile(context: context, title: 'Change Password'),
         buildInfoTile(

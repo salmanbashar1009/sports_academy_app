@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/edit_profile_avatar.dart';
 import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/phone_number_input_field.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class EditProfileView extends GetView<EditProfileController> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(height: 44.h),
-              ProfileAvatar(),
+              EditProfileAvatar(),
               SizedBox(height: 10.h),
               Text(
                 'Change Profile Picture',
