@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,10 +13,13 @@ import '../../profile/views/widgets/profile_avatar.dart';
 import '../controllers/profile_details_controller.dart';
 
 class ProfileDetailsView extends GetView<ProfileDetailsController> {
-  const ProfileDetailsView({super.key});
+   ProfileDetailsView({super.key});
+
+  final userController = Get.find<ProfileController>();
 
   @override
   Widget build(BuildContext context) {
+    final user = userController.userResponse.value;
     return Scaffold(
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -65,12 +69,12 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                             const  ProfileAvatar(),
                               SizedBox(height: 8.h),
                               Text(
-                                'Coach',
+                                user?.data?.role ??  '',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                'John Lee',
+                                '${user?.data?.firstName} ${user?.data?.lastName}' ,
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.w500,
@@ -96,20 +100,20 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                         _buildInfoTile(
                           context: context,
                           icon: Icons.person,
-                          text: 'John Lee',
+                          text:  '${user?.data?.firstName} ${user?.data?.lastName}' // 'John Lee',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.email,
-                          text: 'johnlee@example.com',
+                          text: user?.data?.email ??  'johnlee@example.com',
                         ),
-                        _buildDivider(),
-                        _buildInfoTile(
-                          context: context,
-                          icon: Icons.phone,
-                          text: '01964654652',
-                        ),
+                        // _buildDivider(),
+                        // _buildInfoTile(
+                        //   context: context,
+                        //   icon: Icons.phone,
+                        //   text: user?.data?.role  ??  '' '01964654652',
+                        // ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
