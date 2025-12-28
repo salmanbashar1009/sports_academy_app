@@ -2,7 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/edit_profile_avatar.dart';
 import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/phone_number_input_field.dart';
-import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_avatar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

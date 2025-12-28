@@ -33,7 +33,7 @@ class ProfileController extends GetxController {
 
   @override
   void onInit() {
-    // TODO: implement onInit
+    //implement onInit
     super.onInit();
     getUserById();
   }
@@ -118,7 +118,7 @@ class ProfileController extends GetxController {
       // Handle known API errors (e.g., 401, 500 with message)
       return ApiResponse<UserResponseByID>(
         success: false,
-        message: e.message ?? 'API request failed',
+        message: e.message,
         data: null,
       );
     } catch (e) {
