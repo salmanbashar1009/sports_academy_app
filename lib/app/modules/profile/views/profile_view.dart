@@ -2,7 +2,6 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
-import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/edit_profile_avatar.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/info_tile_column.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_avatar.dart';
@@ -116,7 +115,7 @@ class ProfileView extends GetView<ProfileController> {
 
   // Success: Display real user profile
   Widget _buildUserProfile(UserResponseByID user, BuildContext context) {
-    final fullName = '${user.firstName} ${user.lastName?.trim().isNotEmpty == true ? user.lastName : ''}'.trim();
+    // final fullName = '${user.firstName} ${user.lastName?.trim().isNotEmpty == true ? user.lastName : ''}'.trim();
 
     return Column(
       children: [
