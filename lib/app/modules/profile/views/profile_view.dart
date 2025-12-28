@@ -64,20 +64,71 @@ class ProfileView extends GetView<ProfileController> {
                             final userResponse = controller.userResponse.value;
                             final user = userResponse?.data;
 
-                            // Loading State → Skeletonizer
-                            if (controller.isLoading.value) {
-                              return _buildSkeletonLoading();
-                            }
+                            // // Loading State → Skeletonizer
+                            // if (controller.isLoading.value) {
+                            //   return _buildSkeletonLoading();
+                            // }
 
                             // Error or No Data
-                            if (userResponse == null ||
-                                !userResponse.success ||
-                                user == null) {
-                              return _buildErrorState(userResponse?.message);
-                            }
+                            // if (userResponse == null ||
+                            //     !userResponse.success ||
+                            //     user == null) {
+                            //   return _buildErrorState(userResponse?.message);
+                            // }
 
                             // Success → Real User Data
-                            return _buildUserProfile(user, context);
+                            return Skeletonizer(
+                              justifyMultiLineText: true,
+                              enabled: controller.isLoading.value,
+                              // containersColor: AppColors.borderColor,
+                              effect: ShimmerEffect(
+                                baseColor: AppColors.greyColor.withAlpha(100), // Matches typical app theme
+                                highlightColor: AppColors.greyColor,
+                                duration: const Duration(seconds: 1),
+                              ),
+                              ignorePointers: true,
+                              child: Column(
+                                children: [
+                                  // Avatar + Name + Role + Email
+                                  Transform.translate(
+                                    offset: Offset(0, -50.h),
+                                    child: Column(
+                                      children: [
+                                        const ProfileAvatar(), // You can pass user image URL later
+                                        SizedBox(height: 12.h),
+                                        Text(
+                                          user?.role.capitalizeFirst ?? 'User',
+                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        SizedBox(height: 6.h),
+                                        Text(
+                                          '${user?.firstName} ${user?.lastName}',
+                                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.greyColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              
+                                  // Info tiles + Buttons
+                                  Transform.translate(
+                                    offset: Offset(0, -16.h),
+                                    child: Column(
+                                      children: [
+                                        InfoTileColumn(controller: controller,), // You can pass user data here if needed
+                                        SizedBox(height: 32.h),
+                                        const ProfileButtonColumn(),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: 32.h),
+                                ],
+                              ),
+                            );
                           }),
                         ),
                       ),
@@ -115,141 +166,141 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // Success: Display real user profile
-  Widget _buildUserProfile(UserResponseByID user, BuildContext context) {
-    final fullName = '${user.firstName} ${user.lastName?.trim().isNotEmpty == true ? user.lastName : ''}'.trim();
+  // Widget _buildUserProfile(UserResponseByID user, BuildContext context) {
+  //   final fullName = '${user.firstName} ${user.lastName?.trim().isNotEmpty == true ? user.lastName : ''}'.trim();
+  //
+  //   return Column(
+  //     children: [
+  //       // Avatar + Name + Role + Email
+  //       Transform.translate(
+  //         offset: Offset(0, -50.h),
+  //         child: Column(
+  //           children: [
+  //             const ProfileAvatar(), // You can pass user image URL later
+  //             SizedBox(height: 12.h),
+  //             Text(
+  //               user.role.capitalizeFirst ?? 'User',
+  //               style: Theme.of(context).textTheme.titleMedium?.copyWith(
+  //                 fontWeight: FontWeight.w600,
+  //               ),
+  //             ),
+  //             SizedBox(height: 6.h),
+  //             Text(
+  //               '${user.firstName} ${user.lastName}',
+  //               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+  //                 fontWeight: FontWeight.w500,
+  //                 color: AppColors.greyColor,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //
+  //       // Info tiles + Buttons
+  //       Transform.translate(
+  //         offset: Offset(0, -16.h),
+  //         child: Column(
+  //           children: [
+  //              InfoTileColumn(controller: controller,), // You can pass user data here if needed
+  //             SizedBox(height: 32.h),
+  //             const ProfileButtonColumn(),
+  //           ],
+  //         ),
+  //       ),
+  //       SizedBox(height: 32.h),
+  //     ],
+  //   );
+  // }
 
-    return Column(
-      children: [
-        // Avatar + Name + Role + Email
-        Transform.translate(
-          offset: Offset(0, -50.h),
-          child: Column(
-            children: [
-              const ProfileAvatar(), // You can pass user image URL later
-              SizedBox(height: 12.h),
-              Text(
-                user.role.capitalizeFirst ?? 'User',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Text(
-                '${user.firstName} ${user.lastName}',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.greyColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Info tiles + Buttons
-        Transform.translate(
-          offset: Offset(0, -16.h),
-          child: Column(
-            children: [
-               InfoTileColumn(controller: controller,), // You can pass user data here if needed
-              SizedBox(height: 32.h),
-              const ProfileButtonColumn(),
-            ],
-          ),
-        ),
-        SizedBox(height: 32.h),
-      ],
-    );
-  }
-
-  // Loading State with Skeletonizer
-  Widget _buildSkeletonLoading() {
-    return Skeletonizer(
-      enabled: true,
-      effect: ShimmerEffect(
-        baseColor: Colors.grey[800]!,
-        highlightColor: Colors.grey[700]!,
-        duration: const Duration(milliseconds: 1300),
-      ),
-      child: Column(
-        children: [
-          Transform.translate(
-            offset: Offset(0, -50.h),
-            child: Column(
-              children: [
-                // Avatar skeleton
-                Container(
-                  width: 100.w,
-                  height: 100.w,
-                  decoration: const BoxDecoration(
-                    color: Colors.grey,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(height: 12.h),
-                // Role
-                Container(width: 100.w, height: 20.h, color: Colors.grey),
-                SizedBox(height: 8.h),
-                // Name
-                Container(width: 180.w, height: 28.h, color: Colors.grey),
-                SizedBox(height: 8.h),
-                // Email
-                Container(width: 220.w, height: 18.h, color: Colors.grey),
-              ],
-            ),
-          ),
-
-          Transform.translate(
-            offset: Offset(0, -16.h),
-            child: Column(
-              children: [
-                // InfoTileColumn skeleton (assuming 4 tiles)
-                ...List.generate(
-                  4,
-                      (_) => Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    child: Row(
-                      children: [
-                        Container(width: 50.w, height: 50.w, color: Colors.grey),
-                        SizedBox(width: 16.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(width: 80.w, height: 16.h, color: Colors.grey),
-                              SizedBox(height: 6.h),
-                              Container(width: 140.w, height: 20.h, color: Colors.grey),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 32.h),
-
-                // Button column skeleton (assuming 3 buttons)
-                ...List.generate(
-                  3,
-                      (_) => Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.h),
-                    child: Container(
-                      width: double.infinity,
-                      height: 52.h,
-                      decoration: BoxDecoration(
-                        color: Colors.grey,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 32.h),
-        ],
-      ),
-    );
-  }
+  // // Loading State with Skeletonizer
+  // Widget _buildSkeletonLoading() {
+  //   return Skeletonizer(
+  //     enabled: true,
+  //     effect: ShimmerEffect(
+  //       baseColor: Colors.grey[100]!,
+  //       highlightColor: Colors.grey[100]!,
+  //       duration: const Duration(milliseconds: 1000),
+  //     ),
+  //     child: Column(
+  //       children: [
+  //         Transform.translate(
+  //           offset: Offset(0, -50.h),
+  //           child: Column(
+  //             children: [
+  //               // Avatar skeleton
+  //               Container(
+  //                 width: 100.w,
+  //                 height: 100.w,
+  //                 decoration: const BoxDecoration(
+  //                   color: Colors.grey,
+  //                   shape: BoxShape.circle,
+  //                 ),
+  //               ),
+  //               SizedBox(height: 12.h),
+  //               // Role
+  //               Container(width: 100.w, height: 20.h, color: Colors.grey),
+  //               SizedBox(height: 8.h),
+  //               // Name
+  //               Container(width: 180.w, height: 28.h, color: Colors.grey),
+  //               SizedBox(height: 8.h),
+  //               // Email
+  //               Container(width: 220.w, height: 18.h, color: Colors.grey),
+  //             ],
+  //           ),
+  //         ),
+  //
+  //         Transform.translate(
+  //           offset: Offset(0, -16.h),
+  //           child: Column(
+  //             children: [
+  //               // InfoTileColumn skeleton (assuming 4 tiles)
+  //               ...List.generate(
+  //                 4,
+  //                     (_) => Padding(
+  //                   padding: EdgeInsets.symmetric(vertical: 12.h),
+  //                   child: Row(
+  //                     children: [
+  //                       Container(width: 50.w, height: 50.w, color: Colors.grey),
+  //                       SizedBox(width: 16.w),
+  //                       Expanded(
+  //                         child: Column(
+  //                           crossAxisAlignment: CrossAxisAlignment.start,
+  //                           children: [
+  //                             Container(width: 80.w, height: 16.h, color: Colors.grey),
+  //                             SizedBox(height: 6.h),
+  //                             Container(width: 140.w, height: 20.h, color: Colors.grey),
+  //                           ],
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ),
+  //               SizedBox(height: 32.h),
+  //
+  //               // Button column skeleton (assuming 3 buttons)
+  //               ...List.generate(
+  //                 3,
+  //                     (_) => Padding(
+  //                   padding: EdgeInsets.symmetric(vertical: 8.h),
+  //                   child: Container(
+  //                     width: double.infinity,
+  //                     height: 52.h,
+  //                     decoration: BoxDecoration(
+  //                       color: Colors.grey,
+  //                       borderRadius: BorderRadius.circular(12.r),
+  //                     ),
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //         SizedBox(height: 32.h),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   // Error State
   Widget _buildErrorState(String? message) {
