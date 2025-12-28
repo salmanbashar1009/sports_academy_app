@@ -1,5 +1,5 @@
 import '../../../../core/services/api_services/api_service.dart';
-import '../views/models/login_response.dart';
+import '../views/models/login_response_model.dart';
 
 class LoginAuthRepository {
   final ApiService _api = ApiService();

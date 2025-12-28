@@ -33,7 +33,7 @@ class ProfileController extends GetxController {
 
   @override
   void onInit() {
-    // TODO: implement onInit
+    //implement onInit
     super.onInit();
     getUserById();
   }
