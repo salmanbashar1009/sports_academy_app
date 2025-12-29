@@ -159,7 +159,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.profileDetails,
-      page: () =>  ProfileDetailsView(),
+      page: () => ProfileDetailsView(),
       binding: ProfileDetailsBinding(),
       transition: Transition.rightToLeft,
     ),

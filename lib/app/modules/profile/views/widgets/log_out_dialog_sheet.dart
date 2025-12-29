@@ -30,7 +30,7 @@ class LogOutDialogSheet extends StatelessWidget {
           ),
 
           Padding(
-            padding:  EdgeInsets.only(left: 20.w, right: 20.w, bottom: 12.h),
+            padding: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 12.h),
             child: Column(
               children: [
                 Container(
@@ -95,7 +95,7 @@ class LogOutDialogSheet extends StatelessWidget {
                       child: Utils.primaryButton(
                         context: context,
                         title: 'No',
-                       backgroundColor: AppColors.secondaryColor,
+                        backgroundColor: AppColors.secondaryColor,
                         radius: 8.r,
                       ),
                     ),

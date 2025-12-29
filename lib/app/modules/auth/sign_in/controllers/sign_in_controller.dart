@@ -5,7 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/utils/utils.dart';
-import '../../../../core/services/storage_service/storage_service.dart';
 import '../repository/repository.dart';
 
 class SignInController extends GetxController {

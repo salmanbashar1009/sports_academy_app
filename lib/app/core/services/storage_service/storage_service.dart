@@ -3,7 +3,7 @@
 import 'package:get_storage/get_storage.dart';
 
 class StorageService {
-    Future<void> removeAuthToken() async => await _box.remove(_authTokenKey);
+  Future<void> removeAuthToken() async => await _box.remove(_authTokenKey);
   static final StorageService _instance = StorageService._internal();
   factory StorageService() => _instance;
   StorageService._internal();

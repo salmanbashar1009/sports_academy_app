@@ -56,7 +56,7 @@ abstract class _Paths {
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const onboardingFinalPage = '/onboardingFinalPage';
-  static const signIn = '/sigin';
+  static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const forgetPassword = '/forget-password';
   static const verifyAccount = '/verify-account';
@@ -96,5 +96,4 @@ abstract class _Paths {
 
   static const CHAT_MODULES = '/chat';
   static const SETTING_MODULES = '/setting';
-
 }

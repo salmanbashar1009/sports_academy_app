@@ -1,5 +1,4 @@
 
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approval_tile.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_member_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

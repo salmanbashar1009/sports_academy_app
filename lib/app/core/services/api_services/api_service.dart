@@ -2,10 +2,9 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:dio/dio.dart';
-import 'package:http/http.dart' as http; // ← ADDED: Required for MultipartFile
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import '../../urls/urls.dart';
@@ -82,7 +81,7 @@ class ApiService {
           ];
 
           final isPublic = publicPaths.any(
-                (path) => options.path.contains(path),
+            (path) => options.path.contains(path),
           );
 
           if (isPublic) {
@@ -171,28 +170,21 @@ class ApiService {
   // LOGOUT
   // --------------------------------------------------------------
   Future<void> logout() async {
+    Get.offAllNamed(Routes.signIn);
     await _storage.delete(key: _tokenKey);
-    // Also clear persistent token from GetStorage
     try {
       final storageService = StorageService();
       await storageService.removeAuthToken();
     } catch (_) {}
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.currentRoute != '/login') {
-        if (Get.context != null) {
-          Get.offAllNamed('/login');
-        }
-      }
-    });
   }
 
   void _handleUnauthorized() async {
     await logout();
 
-    if (Get.currentRoute != '/login') {
+    if (Get.currentRoute != '/sign-in') {
       Get.snackbar(
-        'Session Expired',
         'Please login again.',
+        '',
         duration: const Duration(seconds: 3),
       );
     }
