@@ -1,5 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
 
+// Hide the 'json' constant from dart:convert to avoid naming conflicts
+// (prevents errors like "JsonCodec can't be assigned to Location")
+import 'dart:convert';
+
 part 'user_response_by_id.g.dart';
 
 @JsonSerializable()
@@ -36,6 +40,12 @@ class UserResponseByID {
   @JsonKey(name: '__v')
   final int? v;
 
+  // Newly added optional fields from the API response
+  final String? imageUrl;
+  final String? phone;
+  final String? position;
+  final Location? location;
+
   UserResponseByID({
     required this.isPremium,
     required this.coachPermissions,
@@ -60,6 +70,10 @@ class UserResponseByID {
     required this.createdAt,
     required this.updatedAt,
     this.v,
+    this.imageUrl,
+    this.phone,
+    this.position,
+    this.location,
   });
 
   factory UserResponseByID.fromJson(Map<String, dynamic> json) =>
@@ -67,7 +81,6 @@ class UserResponseByID {
 
   Map<String, dynamic> toJson() => _$UserResponseByIDToJson(this);
 
-  // ADD THIS OVERRIDE
   @override
   String toString() {
     return 'UserResponseByID(\n'
@@ -78,8 +91,35 @@ class UserResponseByID {
         '  role: $role,\n'
         '  sport: $sport,\n'
         '  teamName: $teamName,\n'
+        '  position: $position,\n'
+        '  phone: $phone,\n'
+        '  imageUrl: $imageUrl,\n'
+        '  location: $location,\n'
         '  isPremium: $isPremium,\n'
-        '  createdAt: $createdAt\n'
+        '  createdAt: $createdAt,\n'
+        '  updatedAt: $updatedAt\n'
         ')';
+  }
+}
+
+/// Nested class for the location object in the API
+@JsonSerializable()
+class Location {
+  final double lat;
+  final double lng;
+
+  Location({
+    required this.lat,
+    required this.lng,
+  });
+
+  factory Location.fromJson(Map<String, dynamic> json) =>
+      _$LocationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$LocationToJson(json as Location);
+
+  @override
+  String toString() {
+    return 'Location(lat: $lat, lng: $lng)';
   }
 }
