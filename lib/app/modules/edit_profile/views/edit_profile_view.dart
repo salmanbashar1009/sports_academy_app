@@ -44,7 +44,15 @@ class EditProfileView extends GetView<EditProfileController> {
               SizedBox(height: 30.h),
               Utils.customTextFieldWithLabel(
                 context: context,
-                title: 'Name',
+                title: 'First Name',
+                textColor: Color(0xFF333333),
+                radius: 4.r,
+                controller: controller.nameController,
+              ),
+              SizedBox(height: 12.h),
+              Utils.customTextFieldWithLabel(
+                context: context,
+                title: 'Last Name',
                 textColor: Color(0xFF333333),
                 radius: 4.r,
                 controller: controller.nameController,

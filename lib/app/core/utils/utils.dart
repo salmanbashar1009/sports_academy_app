@@ -246,7 +246,7 @@ class Utils {
                       child ??
                       Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
                 ),
-          spacing!.horizontalSpace,
+          spacing?.horizontalSpace ?? 0.horizontalSpace,
           // Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

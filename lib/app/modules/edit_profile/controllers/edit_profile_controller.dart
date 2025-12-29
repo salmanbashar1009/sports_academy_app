@@ -1,30 +1,184 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http; // Required for MultipartFile
+
+import '../../../core/services/api_services/api_exception.dart';
+import '../../../core/services/api_services/api_response/api_response.dart';
+import '../../../core/services/api_services/api_service.dart'; // Your ApiService
+import '../../../core/urls/urls.dart';
+import '../../profile/models/user_response_by_id.dart';
 
 class EditProfileController extends GetxController {
-  // Existing controllers
+  final userController = Get.find<ProfileController>();
+
+  // Inject ApiService (GetX dependency injection)
+  final ApiService apiService = Get.find<ApiService>();
+
+  // Text controllers
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
 
-  // New: For phone number
+  // Phone number observables
   RxString initialPhoneNumber = ''.obs;
-  RxString initialCountryDialCode = '+1'.obs; // Default to US
+  RxString initialCountryDialCode = '+1'.obs;
   RxString initialCountryCode = 'US'.obs;
+
+  final storage = const FlutterSecureStorage();
+  final isLoading = false.obs;
 
   @override
   void onInit() {
     super.onInit();
 
-    // Prefill other fields
+    // Prefill fields (replace with real user data in production)
     nameController.text = 'John Lee';
     emailController.text = 'johnlee@example.com';
     locationController.text = 'London';
 
-    // Prefill phone number (example: +1 123 456 78 90)
-    initialPhoneNumber.value = '1234567890'; // Only digits
+    initialPhoneNumber.value = '1234567890';
     initialCountryDialCode.value = '+88';
     initialCountryCode.value = 'BD';
+  }
+
+  Future<ApiResponse<UserResponseByID>> editProfile({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required double lat,
+    required double lng,
+    required String position,
+    required int age,
+    String? imageUrl,
+    File? profileImageFile,
+  }) async {
+    if (isLoading.value) {
+      return ApiResponse<UserResponseByID>(
+        success: false,
+        message: 'Request already in progress',
+        data: null,
+      );
+    }
+
+    isLoading.value = true;
+
+    try {
+      final String? userId = await storage.read(key: 'userId');
+
+      if (userId == null || userId.isEmpty) {
+        return ApiResponse<UserResponseByID>(
+          success: false,
+          message: 'User not logged in',
+          data: null,
+        );
+      }
+
+      debugPrint('Editing profile for user ID: $userId');
+
+      // Prepare form fields
+      final Map<String, String> fields = {
+        'firstName': firstName,
+        'lastName': lastName,
+        'phone': phone,
+        'position': position,
+        'age': age.toString(),
+        'location': jsonEncode({'lat': lat, 'lng': lng}),
+      };
+
+      // Add imageUrl only if no file is being uploaded
+      if (imageUrl != null && imageUrl.isNotEmpty && profileImageFile == null) {
+        fields['imageUrl'] = imageUrl;
+      }
+
+      // Prepare file list
+      List<http.MultipartFile>? files;
+      if (profileImageFile != null) {
+        final multipartFile = await http.MultipartFile.fromPath(
+          'image', // Backend field name — change if your API expects something else
+          profileImageFile.path,
+          contentType: http.MediaType('image', 'jpeg'), // Adjust for png/webp if needed
+        );
+        files = [multipartFile];
+        debugPrint('Attached profile image: ${profileImageFile.path}');
+      }
+
+      // Call ApiService multipart method
+      final dynamic rawResponse = await apiService.multipart<Map<String, dynamic>>(
+        path: Urls.editProfile(userId),
+        fields: fields,
+        files: files,
+        method: 'PUT', // or 'PATCH' if your backend uses PATCH
+      );
+
+      debugPrint('=== EDIT PROFILE RAW RESPONSE: ${jsonEncode(rawResponse)}');
+
+      if (rawResponse == null) {
+        return ApiResponse<UserResponseByID>(
+          success: false,
+          message: 'No response from server',
+          data: null,
+        );
+      }
+
+      if (rawResponse is! Map<String, dynamic>) {
+        return ApiResponse<UserResponseByID>(
+          success: false,
+          message: 'Invalid response format',
+          data: null,
+        );
+      }
+
+      // Deserialize response
+      final apiResponse = ApiResponse<UserResponseByID>.fromJson(
+        rawResponse,
+            (json) {
+          // if (json == null) return null;
+          if (json is Map<String, dynamic>) {
+            return UserResponseByID.fromJson(json);
+          }
+          throw FormatException('Invalid data format');
+        },
+      );
+
+      debugPrint('EDIT PROFILE Success: ${apiResponse.success}');
+      debugPrint('Message: ${apiResponse.message}');
+
+      // Update shared user state
+      userController.userResponse.value = apiResponse;
+      if (apiResponse.success && apiResponse.data != null) {
+        userController.currentUser.value = apiResponse.data;
+        debugPrint(
+            'currentUser updated: ${userController.currentUser.value?.firstName} ${userController.currentUser.value?.lastName}');
+      }
+
+      return apiResponse;
+    } on ApiException catch (e) {
+      debugPrint('ApiException: ${e.message}');
+      final errorResponse = ApiResponse<UserResponseByID>(
+        success: false,
+        message: e.message,
+        data: null,
+      );
+      userController.userResponse.value = errorResponse;
+      return errorResponse;
+    } catch (e, stackTrace) {
+      debugPrint('Unexpected error in editProfile: $e');
+      debugPrint('Stack trace: $stackTrace');
+      final errorResponse = ApiResponse<UserResponseByID>(
+        success: false,
+        message: 'An unexpected error occurred',
+        data: null,
+      );
+      userController.userResponse.value = errorResponse;
+      return errorResponse;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override
