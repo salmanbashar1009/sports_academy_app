@@ -2,7 +2,6 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
-import 'package:bikelog_strive_app/app/modules/edit_profile/views/widgets/edit_profile_avatar.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/info_tile_column.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_avatar.dart';
@@ -10,8 +9,6 @@ import 'package:bikelog_strive_app/app/modules/profile/views/widgets/profile_but
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../models/user_response_by_id.dart';
 import 'package:skeletonizer/skeletonizer.dart'; // ← THIS LINE WAS MISSING
 
 
@@ -160,7 +157,7 @@ class ProfileView extends GetView<ProfileController> {
       ),
     );
   }
-
+  //
   // Widget _buildErrorState(String? message) {
   //   return SizedBox(
   //     height: 350.h,
@@ -190,4 +187,5 @@ class ProfileView extends GetView<ProfileController> {
   //     ),
   //   );
   // }
+
 }
