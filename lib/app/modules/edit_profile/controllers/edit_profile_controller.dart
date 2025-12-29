@@ -5,11 +5,11 @@ import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_contr
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http; // Required for MultipartFile
+import 'package:http/http.dart' as http;
 
 import '../../../core/services/api_services/api_exception.dart';
 import '../../../core/services/api_services/api_response/api_response.dart';
-import '../../../core/services/api_services/api_service.dart'; // Your ApiService
+// import '../../../core/services/api_services/api_service.dart'; // Your ApiService
 import '../../../core/urls/urls.dart';
 import '../../profile/models/user_response_by_id.dart';
 
@@ -101,19 +101,23 @@ class EditProfileController extends GetxController {
         final multipartFile = await http.MultipartFile.fromPath(
           'image', // Backend field name — change if your API expects something else
           profileImageFile.path,
-          contentType: http.MediaType('image', 'jpeg'), // Adjust for png/webp if needed
+          contentType: http.MediaType(
+            'image',
+            'jpeg',
+          ), // Adjust for png/webp if needed
         );
         files = [multipartFile];
         debugPrint('Attached profile image: ${profileImageFile.path}');
       }
 
       // Call ApiService multipart method
-      final dynamic rawResponse = await apiService.multipart<Map<String, dynamic>>(
-        path: Urls.editProfile(userId),
-        fields: fields,
-        files: files,
-        method: 'PUT', // or 'PATCH' if your backend uses PATCH
-      );
+      final dynamic rawResponse = await apiService
+          .multipart<Map<String, dynamic>>(
+            path: Urls.editProfile(userId),
+            fields: fields,
+            files: files,
+            method: 'PUT', // or 'PATCH' if your backend uses PATCH
+          );
 
       debugPrint('=== EDIT PROFILE RAW RESPONSE: ${jsonEncode(rawResponse)}');
 
@@ -134,16 +138,15 @@ class EditProfileController extends GetxController {
       }
 
       // Deserialize response
-      final apiResponse = ApiResponse<UserResponseByID>.fromJson(
-        rawResponse,
-            (json) {
-          // if (json == null) return null;
-          if (json is Map<String, dynamic>) {
-            return UserResponseByID.fromJson(json);
-          }
-          throw FormatException('Invalid data format');
-        },
-      );
+      final apiResponse = ApiResponse<UserResponseByID>.fromJson(rawResponse, (
+        json,
+      ) {
+        // if (json == null) return null;
+        if (json is Map<String, dynamic>) {
+          return UserResponseByID.fromJson(json);
+        }
+        throw FormatException('Invalid data format');
+      });
 
       debugPrint('EDIT PROFILE Success: ${apiResponse.success}');
       debugPrint('Message: ${apiResponse.message}');
@@ -153,7 +156,8 @@ class EditProfileController extends GetxController {
       if (apiResponse.success && apiResponse.data != null) {
         userController.currentUser.value = apiResponse.data;
         debugPrint(
-            'currentUser updated: ${userController.currentUser.value?.firstName} ${userController.currentUser.value?.lastName}');
+          'currentUser updated: ${userController.currentUser.value?.firstName} ${userController.currentUser.value?.lastName}',
+        );
       }
 
       return apiResponse;
@@ -188,4 +192,37 @@ class EditProfileController extends GetxController {
     locationController.dispose();
     super.onClose();
   }
+}
+
+class ApiService {
+  // ...existing code...
+
+  Future<dynamic> multipart<T>({
+    required String path,
+    required Map<String, String> fields,
+    List<http.MultipartFile>? files,
+    String method = 'POST',
+  }) async {
+    final uri = Uri.parse(path);
+    final request = http.MultipartRequest(method, uri);
+
+    request.fields.addAll(fields);
+    if (files != null) {
+      request.files.addAll(files);
+    }
+
+    // Add headers if needed
+    // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed with status: ${response.statusCode}');
+    }
+  }
+
+  // ...existing code...
 }

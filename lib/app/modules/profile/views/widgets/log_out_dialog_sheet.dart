@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -83,6 +84,10 @@ class LogOutDialogSheet extends StatelessWidget {
                         textColor: AppColors.secondaryColor,
                         borderColor: AppColors.secondaryColor,
                         radius: 8.r,
+                        onTap: () async {
+                          await ApiService().logout();
+                          Get.back();
+                        },
                       ),
                     ),
                     const SizedBox(width: 16),

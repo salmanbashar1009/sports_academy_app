@@ -2,7 +2,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 // Hide the 'json' constant from dart:convert to avoid naming conflicts
 // (prevents errors like "JsonCodec can't be assigned to Location")
-import 'dart:convert';
 
 part 'user_response_by_id.g.dart';
 

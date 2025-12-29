@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import '../../urls/urls.dart';
 import 'api_exception.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -171,7 +172,11 @@ class ApiService {
   // --------------------------------------------------------------
   Future<void> logout() async {
     await _storage.delete(key: _tokenKey);
-
+    // Also clear persistent token from GetStorage
+    try {
+      final storageService = StorageService();
+      await storageService.removeAuthToken();
+    } catch (_) {}
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.currentRoute != '/login') {
         if (Get.context != null) {

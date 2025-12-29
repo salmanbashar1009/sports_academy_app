@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,7 +27,7 @@ class OnboardingController extends GetxController {
     ),
   ];
 
-  void nextPage() {
+  void nextPage() async {
     if (currentPage.value < pages.length - 1) {
       currentPage.value++;
       pageController.animateToPage(
@@ -35,12 +36,17 @@ class OnboardingController extends GetxController {
         curve: Curves.easeInOut,
       );
     } else {
+      // Mark onboarding as seen
+      final storageService = Get.put(StorageService());
+      await storageService.markOnboardingSeen();
       // Navigate to coach or login screen
       Get.toNamed(Routes.onboardingFinalPage);
     }
   }
 
-  void skipOnboarding() {
+  void skipOnboarding() async {
+    final storageService = Get.put(StorageService());
+    await storageService.markOnboardingSeen();
     Get.toNamed(Routes.onboardingFinalPage);
   }
 

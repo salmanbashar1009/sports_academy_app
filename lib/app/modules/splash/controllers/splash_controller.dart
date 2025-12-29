@@ -10,16 +10,20 @@ class SplashController extends GetxController {
       final api = ApiService();
       final storage = StorageService();
       final token = await api.getValidToken();
-
+      final persistentToken = storage.authToken;
       final seenOnboarding = storage.isOnboardingSeen;
 
       if (!seenOnboarding) {
         Get.offAllNamed(Routes.onboarding);
       } else {
-        if (token != null) {
+        if (token != null ||
+            (persistentToken != null && persistentToken.isNotEmpty)) {
+          // If persistent token exists, set it in ApiService for auto-login
+          if (token == null && persistentToken != null) {
+            await api.saveToken(persistentToken);
+          }
           Get.offAllNamed(Routes.teamManagementDashboard);
         } else {
-          // await api.logout(); // Clear any stale token
           Get.offAllNamed(Routes.signIn);
         }
       }

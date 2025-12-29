@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -38,7 +39,10 @@ class OnboardingFinalPage extends StatelessWidget {
                     context: context,
                     title: 'login',
                     iconPath: AppIcons.loginIcon,
-                    onTap: () {
+                    onTap: () async {
+                      // Mark onboarding as seen if not already
+                      final storageService = Get.put(StorageService());
+                      await storageService.markOnboardingSeen();
                       Get.offAllNamed(Routes.signIn);
                     },
                   ),
@@ -49,7 +53,9 @@ class OnboardingFinalPage extends StatelessWidget {
                     context: context,
                     title: 'Sing Up',
                     iconPath: AppIcons.loginIcon,
-                    onTap: () {
+                    onTap: () async {
+                      final storageService = Get.put(StorageService());
+                      await storageService.markOnboardingSeen();
                       Get.toNamed(Routes.signUp);
                     },
                   ),

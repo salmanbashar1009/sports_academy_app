@@ -45,14 +45,12 @@ class DatePickerField extends StatelessWidget {
               firstDate: DateTime(2000),
               lastDate: DateTime(2100),
             );
-            if (pickedDate != null) {
-              String formattedDate =
-                  '${pickedDate.month.toString().padLeft(2, '0')}/${pickedDate.day.toString().padLeft(2, '0')}/${pickedDate.year}';
-              setState(() {
-                controller.text = formattedDate;
-              });
-            }
-          },
+            String formattedDate =
+                '${pickedDate?.month.toString().padLeft(2, '0')}/${pickedDate?.day.toString().padLeft(2, '0')}/${pickedDate?.year}';
+            setState(() {
+              controller.text = formattedDate;
+            });
+                    },
         ),
       ],
     );

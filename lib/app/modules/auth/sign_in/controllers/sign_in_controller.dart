@@ -1,9 +1,11 @@
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/utils/utils.dart';
+import '../../../../core/services/storage_service/storage_service.dart';
 import '../repository/repository.dart';
 
 class SignInController extends GetxController {
@@ -20,14 +22,13 @@ class SignInController extends GetxController {
 
   var isLoading = false.obs;
 
-
   // Email validation method
   bool isValidEmail(String email) {
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     return emailRegex.hasMatch(email);
   }
 
-  Future<void> login() async  {
+  Future<void> login() async {
     // Clear previous errors
     emailError.value = '';
     passwordError.value = '';
@@ -53,7 +54,7 @@ class SignInController extends GetxController {
       isLoading.value = true;
 
       final loginRes = await _repository.login(email.value, password.value);
-      debugPrint('Login Response: ${loginRes.toString()}');
+      debugPrint('Login Response: \\${loginRes.toString()}');
       // Save tokens & user data
       await storage.write(key: "accessToken", value: loginRes.data.accessToken);
       await storage.write(
@@ -63,9 +64,14 @@ class SignInController extends GetxController {
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
 
+      // Persist token for auto-login if rememberMe is checked
+      if (rememberMe.value) {
+        // Save to StorageService for persistent auto-login
+        final storageService = Get.put(StorageService());
+        await storageService.saveAuthToken(loginRes.data.accessToken);
+      }
 
-
-      Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
+      Utils.showSuccessMsg(msg: 'Success! \\${loginRes.message}');
 
       // Navigate to dashboard
       Get.offAllNamed(Routes.teamManagementDashboard);
