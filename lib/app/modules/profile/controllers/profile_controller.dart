@@ -1,13 +1,15 @@
+import 'dart:convert';
+
 import 'package:bikelog_strive_app/app/core/services/api_services/api_exception.dart';
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 import 'package:bikelog_strive_app/app/modules/profile/models/user_response_by_id.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-
 import '../../../core/services/api_services/api_response/api_response.dart';
 import '../../../core/urls/urls.dart';
 import '../../../routes/app_pages.dart';
+
 
 class ProfileController extends GetxController {
   //Implement ProfileController
@@ -41,8 +43,11 @@ class ProfileController extends GetxController {
   /// get user controller
   final ApiService apiService = ApiService();
 
-  // Observable for the API response
-  final Rx<ApiResponse<UserResponseByID>?> userResponse = Rx<ApiResponse<UserResponseByID>?>(null);
+// Full API response (useful for success/message handling)
+  final userResponse = Rx<ApiResponse<UserResponseByID>?>(null);
+
+  // Separated observable just for the user data (easier UI binding)
+  final currentUser = Rx<UserResponseByID?>(null);
 
   final isLoading = false.obs;
   final errorMsg = ''.obs;
@@ -61,7 +66,7 @@ class ProfileController extends GetxController {
     isLoading.value = true;
 
     try {
-      // Read userId from storage
+      // Read userId and token from storage
       final String? userId = await storage.read(key: 'userId');
       final String? accessToken = await storage.read(key: 'accessToken');
 
@@ -73,13 +78,20 @@ class ProfileController extends GetxController {
         );
       }
 
-      debugPrint('user Id : $userId');
+      debugPrint('Fetching user with ID: $userId');
 
       // Make API call
-      final dynamic rawResponse = await apiService.get(path:  Urls.getUserById(userId),token: accessToken,);
+      final dynamic rawResponse = await apiService.get(
+        path: Urls.getUserById(userId),
+        token: accessToken,
+      );
 
-      // Check if response is null
+      // === DEBUG: Check raw response ===
+      debugPrint('=== RAW RESPONSE TYPE: ${rawResponse.runtimeType}');
+      debugPrint('=== RAW RESPONSE BODY: ${jsonEncode(rawResponse)}'); // Safe pretty print
+
       if (rawResponse == null) {
+        debugPrint('ERROR: rawResponse is null');
         return ApiResponse<UserResponseByID>(
           success: false,
           message: 'No response from server',
@@ -87,49 +99,72 @@ class ProfileController extends GetxController {
         );
       }
 
-      // Ensure response is a Map<String, dynamic>
       if (rawResponse is! Map<String, dynamic>) {
+        debugPrint('ERROR: Expected Map<String, dynamic>, got ${rawResponse.runtimeType}');
         return ApiResponse<UserResponseByID>(
           success: false,
-          message: 'Invalid response format: expected JSON object',
+          message: 'Invalid response format: not a JSON object',
           data: null,
         );
       }
 
-      // Deserialize using the generic ApiResponse
+      debugPrint('Raw response is valid Map - proceeding to deserialize...');
+
+      // Deserialize the generic ApiResponse
       final apiResponse = ApiResponse<UserResponseByID>.fromJson(
         rawResponse,
             (json) {
+          debugPrint('Inner "data" field type: ${json.runtimeType}');
+          debugPrint('Inner "data" value: ${jsonEncode(json)}');
+
           if (json is Map<String, dynamic>) {
             return UserResponseByID.fromJson(json);
           }
-          throw FormatException('Invalid data format in response');
+
+          throw FormatException('Expected data to be a Map or null, got ${json.runtimeType}');
         },
       );
 
-      debugPrint('\n ==========>> Received user data: ${apiResponse.data}');
+      // === SUCCESS: Data parsed correctly ===
+      debugPrint('==========>> API Response Success: ${apiResponse.success}');
+      debugPrint('==========>> Message: ${apiResponse.message}');
+      debugPrint('==========>> Received user data: ${apiResponse.data}');
 
+      // Update observables - THIS TRIGGERS UI UPDATE
       userResponse.value = apiResponse;
-      userResponse.refresh(); // ← THIS IS THE KEY FIX
-      debugPrint('UserResponse observable refreshed');
+
+      // Also update direct user observable (highly recommended for clean UI)
+      if (apiResponse.success && apiResponse.data != null) {
+        currentUser.value = apiResponse.data;
+        debugPrint('currentUser updated with: ${currentUser.value?.firstName}');
+      } else {
+        currentUser.value = null;
+      }
 
       return apiResponse;
     } on ApiException catch (e) {
-      // Handle known API errors (e.g., 401, 500 with message)
-      return ApiResponse<UserResponseByID>(
+      debugPrint('ApiException: ${e.message}');
+      final errorResponse = ApiResponse<UserResponseByID>(
         success: false,
         message: e.message,
         data: null,
       );
-    } catch (e) {
-      // Handle unexpected errors (network, parsing, etc.)
-      return ApiResponse<UserResponseByID>(
+      userResponse.value = errorResponse;
+      currentUser.value = null;
+      return errorResponse;
+    } catch (e, stackTrace) {
+      debugPrint('Unexpected error: $e');
+      debugPrint('Stack trace: $stackTrace');
+
+      final errorResponse = ApiResponse<UserResponseByID>(
         success: false,
-        message: 'An error occurred: $e',
+        message: 'An unexpected error occurred: $e',
         data: null,
       );
+      userResponse.value = errorResponse;
+      currentUser.value = null;
+      return errorResponse;
     } finally {
-      // Always reset loading state
       isLoading.value = false;
     }
   }

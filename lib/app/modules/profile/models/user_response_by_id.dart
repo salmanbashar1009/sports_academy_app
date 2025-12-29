@@ -9,16 +9,21 @@ part 'user_response_by_id.g.dart';
 @JsonSerializable()
 class UserResponseByID {
   final bool isPremium;
-  final String coachPermissions;
-  final String strengthCoachPermissions;
-  final String statsPermissions;
-  final String selectorPermissions;
-  final String kitManPermissions;
+
+  // These are often "000000000" or null → make nullable
+  final String? coachPermissions;
+  final String? strengthCoachPermissions;
+  final String? statsPermissions;
+  final String? selectorPermissions;
+  final String? kitManPermissions;
 
   @JsonKey(name: '_id')
   final String id;
   final String email;
-  final String password;
+
+  // Password should NEVER be returned in getUser → MUST be nullable
+  final String? password;
+
   final String signInMethod;
   final String firstName;
   final String? lastName;
@@ -32,15 +37,15 @@ class UserResponseByID {
   final List<dynamic> injuries;
 
   @JsonKey(name: 'createdAt')
-  final DateTime createdAt;
+  final DateTime? createdAt;  // Also make these nullable if API might omit
 
   @JsonKey(name: 'updatedAt')
-  final DateTime updatedAt;
+  final DateTime? updatedAt;
 
   @JsonKey(name: '__v')
   final int? v;
 
-  // Newly added optional fields from the API response
+  // Optional fields
   final String? imageUrl;
   final String? phone;
   final String? position;
@@ -48,14 +53,14 @@ class UserResponseByID {
 
   UserResponseByID({
     required this.isPremium,
-    required this.coachPermissions,
-    required this.strengthCoachPermissions,
-    required this.statsPermissions,
-    required this.selectorPermissions,
-    required this.kitManPermissions,
+    this.coachPermissions,
+    this.strengthCoachPermissions,
+    this.statsPermissions,
+    this.selectorPermissions,
+    this.kitManPermissions,
     required this.id,
     required this.email,
-    required this.password,
+    this.password,
     required this.signInMethod,
     required this.firstName,
     this.lastName,
@@ -67,8 +72,8 @@ class UserResponseByID {
     this.teamName,
     required this.fitnessTestResults,
     required this.injuries,
-    required this.createdAt,
-    required this.updatedAt,
+    this.createdAt,
+    this.updatedAt,
     this.v,
     this.imageUrl,
     this.phone,
@@ -116,7 +121,7 @@ class Location {
   factory Location.fromJson(Map<String, dynamic> json) =>
       _$LocationFromJson(json);
 
-  Map<String, dynamic> toJson() => _$LocationToJson(json as Location);
+  Map<String, dynamic> toJson() => _$LocationToJson(this);
 
   @override
   String toString() {
