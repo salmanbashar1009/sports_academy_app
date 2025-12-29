@@ -49,7 +49,7 @@ class UserResponseByID {
   final String? imageUrl;
   final String? phone;
   final String? position;
-  final Location? location;
+  final String? location;
 
   UserResponseByID({
     required this.isPremium,
@@ -107,24 +107,3 @@ class UserResponseByID {
   }
 }
 
-/// Nested class for the location object in the API
-@JsonSerializable()
-class Location {
-  final double lat;
-  final double lng;
-
-  Location({
-    required this.lat,
-    required this.lng,
-  });
-
-  factory Location.fromJson(Map<String, dynamic> json) =>
-      _$LocationFromJson(json);
-
-  Map<String, dynamic> toJson() => _$LocationToJson(this);
-
-  @override
-  String toString() {
-    return 'Location(lat: $lat, lng: $lng)';
-  }
-}

@@ -40,9 +40,7 @@ UserResponseByID _$UserResponseByIDFromJson(Map<String, dynamic> json) =>
       imageUrl: json['imageUrl'] as String?,
       phone: json['phone'] as String?,
       position: json['position'] as String?,
-      location: json['location'] == null
-          ? null
-          : Location.fromJson(json['location'] as Map<String, dynamic>),
+      location: json['location'] as String?,
     );
 
 Map<String, dynamic> _$UserResponseByIDToJson(UserResponseByID instance) =>
@@ -75,13 +73,3 @@ Map<String, dynamic> _$UserResponseByIDToJson(UserResponseByID instance) =>
       'position': instance.position,
       'location': instance.location,
     };
-
-Location _$LocationFromJson(Map<String, dynamic> json) => Location(
-  lat: (json['lat'] as num).toDouble(),
-  lng: (json['lng'] as num).toDouble(),
-);
-
-Map<String, dynamic> _$LocationToJson(Location instance) => <String, dynamic>{
-  'lat': instance.lat,
-  'lng': instance.lng,
-};

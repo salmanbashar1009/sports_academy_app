@@ -3,10 +3,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http; // ← ADDED: Required for MultipartFile
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import '../../urls/urls.dart';
 import 'api_exception.dart';
 
@@ -120,50 +121,6 @@ class ApiService {
     }
   }
 
-  // void _setupInterceptors() {
-  //   _dio.interceptors.add(
-  //     InterceptorsWrapper(
-  //       onRequest: (options, handler) async {
-  //         // LOGIN & REGISTER skip token
-  //         if (options.path.contains("login") ||
-  //             options.path.contains("register")) {
-  //           return handler.next(options);
-  //         }
-  //
-  //         // RESET-PASSWORD: Do NOT auto attach token (Flutter will add manually)
-  //         if (options.path.contains("reset-password")) {
-  //           debugPrint("⚠️ Skipping Interceptor Token for reset-password");
-  //           return handler.next(options);
-  //         }
-  //
-  //         final token = await getValidToken();
-  //
-  //         if (token != null) {
-  //           options.headers['Authorization'] = 'Bearer $token';
-  //         }
-  //
-  //         handler.next(options);
-  //       },
-  //       onError: (error, handler) {
-  //         if (error.response?.statusCode == 401) {
-  //           _handleUnauthorized();
-  //         }
-  //         handler.next(error);
-  //       },
-  //     ),
-  //   );
-  //
-  //   if (kDebugMode) {
-  //     _dio.interceptors.add(
-  //       LogInterceptor(
-  //         requestBody: true,
-  //         responseBody: true,
-  //         logPrint: (obj) => debugPrint(obj.toString()),
-  //       ),
-  //     );
-  //   }
-  // }
-
   /// --------------------------------------------------------------
   /// TOKEN FUNCTIONS
   /// --------------------------------------------------------------
@@ -238,22 +195,18 @@ class ApiService {
 
   // --------------------------------------------------------------
   // GET Method (UPDATED)
-  // Supports raw token, bearer token, or no token
   // --------------------------------------------------------------
-  Future<T?> get<T>(
-       {
-        required String path,
-        Map<String, dynamic>? query,
-        String? token,
-        bool rawToken = false,
-      }) async {
+  Future<T?> get<T>({
+    required String path,
+    Map<String, dynamic>? query,
+    String? token,
+    bool rawToken = false,
+  }) async {
     try {
       Options options = Options(headers: {});
 
-      // Manual token override
       if (token != null) {
         options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
-
         debugPrint(
           "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
         );
@@ -271,7 +224,6 @@ class ApiService {
 
   // --------------------------------------------------------------
   // POST Method (UPDATED)
-  // Supports raw token, bearer token, or no token
   // --------------------------------------------------------------
   Future<T?> post<T>({
     required String path,
@@ -282,16 +234,59 @@ class ApiService {
     try {
       Options options = Options(headers: {});
 
-      // Manual token override (reset-password case)
       if (token != null) {
         options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
-
         debugPrint(
           "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
         );
       }
 
       return (await _dio.post<T>(path, data: data, options: options)).data;
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  // --------------------------------------------------------------
+  // NEW: MULTIPART REQUEST (For file uploads like profile image)
+  // --------------------------------------------------------------
+  Future<T?> multipart<T>({
+    required String path,
+    required Map<String, String> fields,
+    List<http.MultipartFile>? files,
+    String method = 'POST', // Can be 'POST', 'PUT', or 'PATCH'
+    String? token,
+    bool rawToken = false,
+  }) async {
+    try {
+      // Create FormData from fields
+      FormData formData = FormData.fromMap(fields);
+
+      // Add files if provided
+      if (files != null && files.isNotEmpty) {
+        for (var file in files) {
+          formData.files.add(MapEntry(file.field, file as MultipartFile));
+        }
+      }
+
+      // Prepare options
+      Options options = Options(
+        method: method,
+        headers: {},
+      );
+
+      if (token != null) {
+        options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
+      }
+
+      // Send request
+      final response = await _dio.request<T>(
+        path,
+        data: formData,
+        options: options,
+      );
+
+      return response.data;
     } on DioException catch (e) {
       throw _handleError(e);
     }
