@@ -248,45 +248,25 @@ class ApiService {
   }
 
   // --------------------------------------------------------------
-  // NEW: MULTIPART REQUEST (For file uploads like profile image)
+  // PATCH Method
   // --------------------------------------------------------------
-  Future<T?> multipart<T>({
+  Future<T?> patch<T>({
     required String path,
-    required Map<String, String> fields,
-    List<http.MultipartFile>? files,
-    String method = 'POST', // Can be 'POST', 'PUT', or 'PATCH'
+    dynamic data,
     String? token,
     bool rawToken = false,
   }) async {
     try {
-      // Create FormData from fields
-      FormData formData = FormData.fromMap(fields);
-
-      // Add files if provided
-      if (files != null && files.isNotEmpty) {
-        for (var file in files) {
-          formData.files.add(MapEntry(file.field, file as MultipartFile));
-        }
-      }
-
-      // Prepare options
-      Options options = Options(
-        method: method,
-        headers: {},
-      );
+      Options options = Options(headers: {});
 
       if (token != null) {
         options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
+        debugPrint(
+          "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
+        );
       }
 
-      // Send request
-      final response = await _dio.request<T>(
-        path,
-        data: formData,
-        options: options,
-      );
-
-      return response.data;
+      return (await _dio.patch<T>(path, data: data, options: options)).data;
     } on DioException catch (e) {
       throw _handleError(e);
     }

@@ -1,16 +1,16 @@
 
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approval_tile.dart';
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approvals_header.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_member_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../../core/constants/app_colors.dart';
-import '../../../controllers/home_controller.dart';
+import '../../../../../team/team_player_&_profile/modules/controllers/team_modules_controller.dart';
 
 class PendingApprovalsPendingSection extends StatelessWidget {
    PendingApprovalsPendingSection({super.key,} );
 
-  final controller = Get.put(HomeController());
+  final TeamModulesController teamController = Get.put(TeamModulesController());
 
 
   @override
@@ -22,10 +22,33 @@ class PendingApprovalsPendingSection extends StatelessWidget {
         padding: EdgeInsets.only(top: 12.h),
         child: Column(
           children: [
-            PendingApprovalsHeader(controller: controller),
+            // Using same header for UI consistency
+            Padding(
+               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+               child: Row(
+                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                 children: [
+                   Text(
+                     "Pending Approvals",
+                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                       fontWeight: FontWeight.w600,
+                     ),
+                   ),
+                   // Optional: Add "See All" or similar if needed, keeping simple for now
+                 ],
+               ),
+            ),
             SizedBox(height: 8.h),
             Obx(() {
-              final approvals = controller.approvals;
+              
+              if (teamController.isLoading.value) {
+                 return const Padding(
+                   padding: EdgeInsets.all(20.0),
+                   child: Center(child: CircularProgressIndicator(color: Colors.black)),
+                 );
+              }
+
+              final approvals = teamController.pendingMembers;
               if (approvals.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.all(16.w),
@@ -38,11 +61,21 @@ class PendingApprovalsPendingSection extends StatelessWidget {
               return ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.approvals.length,
+                itemCount: approvals.length,
                 itemBuilder: (context, index) {
-                  final approval = controller.approvals[index];
+                  final member = approvals[index];
 
-                  return PendingApprovalTile(controller: controller, approval: approval,index: index,);
+                  return PendingMemberTile(
+                    member: member,
+                    onApprove: () {
+                      debugPrint("Approve clicked for ${member.firstName}");
+                      teamController.updateMemberAction(member.id, "approve", member.role);
+                    },
+                    onReject: () {
+                      debugPrint("Reject clicked for ${member.firstName}");
+                      teamController.updateMemberAction(member.id, "reject", member.role);
+                    },
+                  );
                 },
               );
             }),
