@@ -61,10 +61,6 @@ class ProfileView extends GetView<ProfileController> {
                             final userResponse = controller.userResponse.value;
                             final user = userResponse?.data;
 
-                            // // Loading State → Skeletonizer
-                            // if (controller.isLoading.value) {
-                            //   return _buildSkeletonLoading();
-                            // }
 
                             // Error or No Data
                             // if (userResponse == null ||
@@ -161,171 +157,35 @@ class ProfileView extends GetView<ProfileController> {
       ),
     );
   }
-
-  // Success: Display real user profile
-  // Widget _buildUserProfile(UserResponseByID user, BuildContext context) {
-  //   final fullName = '${user.firstName} ${user.lastName?.trim().isNotEmpty == true ? user.lastName : ''}'.trim();
   //
-  //   return Column(
-  //     children: [
-  //       // Avatar + Name + Role + Email
-  //       Transform.translate(
-  //         offset: Offset(0, -50.h),
-  //         child: Column(
-  //           children: [
-  //             const ProfileAvatar(), // You can pass user image URL later
-  //             SizedBox(height: 12.h),
-  //             Text(
-  //               user.role.capitalizeFirst ?? 'User',
-  //               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-  //                 fontWeight: FontWeight.w600,
-  //               ),
-  //             ),
-  //             SizedBox(height: 6.h),
-  //             Text(
-  //               '${user.firstName} ${user.lastName}',
-  //               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-  //                 fontWeight: FontWeight.w500,
-  //                 color: AppColors.greyColor,
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //
-  //       // Info tiles + Buttons
-  //       Transform.translate(
-  //         offset: Offset(0, -16.h),
-  //         child: Column(
-  //           children: [
-  //              InfoTileColumn(controller: controller,), // You can pass user data here if needed
-  //             SizedBox(height: 32.h),
-  //             const ProfileButtonColumn(),
-  //           ],
-  //         ),
-  //       ),
-  //       SizedBox(height: 32.h),
-  //     ],
-  //   );
-  // }
-  // // Loading State with Skeletonizer
-  // Widget _buildSkeletonLoading() {
-  //   return Skeletonizer(
-  //     enabled: true,
-  //     effect: ShimmerEffect(
-  //       baseColor: Colors.grey[100]!,
-  //       highlightColor: Colors.grey[100]!,
-  //       duration: const Duration(milliseconds: 1000),
-  //     ),
-  //     child: Column(
-  //       children: [
-  //         Transform.translate(
-  //           offset: Offset(0, -50.h),
-  //           child: Column(
-  //             children: [
-  //               // Avatar skeleton
-  //               Container(
-  //                 width: 100.w,
-  //                 height: 100.w,
-  //                 decoration: const BoxDecoration(
-  //                   color: Colors.grey,
-  //                   shape: BoxShape.circle,
-  //                 ),
-  //               ),
-  //               SizedBox(height: 12.h),
-  //               // Role
-  //               Container(width: 100.w, height: 20.h, color: Colors.grey),
-  //               SizedBox(height: 8.h),
-  //               // Name
-  //               Container(width: 180.w, height: 28.h, color: Colors.grey),
-  //               SizedBox(height: 8.h),
-  //               // Email
-  //               Container(width: 220.w, height: 18.h, color: Colors.grey),
-  //             ],
+  // Widget _buildErrorState(String? message) {
+  //   return SizedBox(
+  //     height: 350.h,
+  //     child: Center(
+  //       child: Column(
+  //         mainAxisAlignment: MainAxisAlignment.center,
+  //         children: [
+  //           Icon(Icons.error_outline, size: 60.sp, color: Colors.redAccent),
+  //           SizedBox(height: 20.h),
+  //           Text(
+  //             message ?? 'Failed to load profile',
+  //             textAlign: TextAlign.center,
+  //             style: TextStyle(fontSize: 16.sp, color: AppColors.greyColor),
   //           ),
-  //         ),
-  //
-  //         Transform.translate(
-  //           offset: Offset(0, -16.h),
-  //           child: Column(
-  //             children: [
-  //               // InfoTileColumn skeleton (assuming 4 tiles)
-  //               ...List.generate(
-  //                 4,
-  //                     (_) => Padding(
-  //                   padding: EdgeInsets.symmetric(vertical: 12.h),
-  //                   child: Row(
-  //                     children: [
-  //                       Container(width: 50.w, height: 50.w, color: Colors.grey),
-  //                       SizedBox(width: 16.w),
-  //                       Expanded(
-  //                         child: Column(
-  //                           crossAxisAlignment: CrossAxisAlignment.start,
-  //                           children: [
-  //                             Container(width: 80.w, height: 16.h, color: Colors.grey),
-  //                             SizedBox(height: 6.h),
-  //                             Container(width: 140.w, height: 20.h, color: Colors.grey),
-  //                           ],
-  //                         ),
-  //                       ),
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ),
-  //               SizedBox(height: 32.h),
-  //
-  //               // Button column skeleton (assuming 3 buttons)
-  //               ...List.generate(
-  //                 3,
-  //                     (_) => Padding(
-  //                   padding: EdgeInsets.symmetric(vertical: 8.h),
-  //                   child: Container(
-  //                     width: double.infinity,
-  //                     height: 52.h,
-  //                     decoration: BoxDecoration(
-  //                       color: Colors.grey,
-  //                       borderRadius: BorderRadius.circular(12.r),
-  //                     ),
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
+  //           SizedBox(height: 20.h),
+  //           ElevatedButton.icon(
+  //             onPressed: () => controller.getUserById(),
+  //             icon: const Icon(Icons.refresh),
+  //             label: const Text('Retry'),
+  //             style: ElevatedButton.styleFrom(
+  //               backgroundColor: AppColors.primaryColor,
+  //               foregroundColor: Colors.white,
+  //             ),
   //           ),
-  //         ),
-  //         SizedBox(height: 32.h),
-  //       ],
+  //         ],
+  //       ),
   //     ),
   //   );
   // }
-  // Error State
 
-  Widget _buildErrorState(String? message) {
-    return SizedBox(
-      height: 350.h,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, size: 60.sp, color: Colors.redAccent),
-            SizedBox(height: 20.h),
-            Text(
-              message ?? 'Failed to load profile',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16.sp, color: AppColors.greyColor),
-            ),
-            SizedBox(height: 20.h),
-            ElevatedButton.icon(
-              onPressed: () => controller.getUserById(),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryColor,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
