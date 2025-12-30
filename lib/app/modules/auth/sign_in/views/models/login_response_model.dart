@@ -58,7 +58,7 @@ class User {
   final String? dateOfBirth;
   final String? gender;
   final String phone;
-  final Location location;
+  final String? location;
   final String? otp;
   final String? otpExpiresIn;
   final String role;
@@ -104,7 +104,7 @@ class User {
     this.dateOfBirth,
     this.gender,
     required this.phone,
-    required this.location,
+    this.location,
     this.otp,
     this.otpExpiresIn,
     required this.role,
@@ -149,23 +149,4 @@ class User {
   @override
   String toString() =>
       'User(id: $id, email: $email, role: $role, firstName: $firstName, lastName: $lastName, teamName: $teamName)';
-}
-
-@JsonSerializable()
-class Location {
-  final double lat;
-  final double lng;
-
-  Location({
-    required this.lat,
-    required this.lng,
-  });
-
-  factory Location.fromJson(Map<String, dynamic> json) =>
-      _$LocationFromJson(json);
-
-  Map<String, dynamic> toJson() => _$LocationToJson(this);
-
-  @override
-  String toString() => 'Location(lat: $lat, lng: $lng)';
 }
