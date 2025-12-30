@@ -27,6 +27,7 @@ class CommonInputSection extends StatelessWidget {
           items: controller.members,
           onChanged: (value) {
             controller.selectedMember.value = value!;
+            debugPrint('Selected member: $value');
           },
         ),
         SizedBox(height: 20.h),
@@ -34,12 +35,13 @@ class CommonInputSection extends StatelessWidget {
         /// session type dropdown
         Utils.customDropdownContainer(
           context: context,
-          width: MediaQuery.of(context).size.width * 0.6,
+          width: MediaQuery.of(context).size.width * 0.9,
           title: 'Session Type',
           value: controller.selectedMember.value == 'Strength & Conditioning coach' ? controller.strengthSessionType.value : controller.selectedSessionType.value,
           items: controller.selectedMember.value == 'Strength & Conditioning coach' ? controller.gymCategories : controller.sessionTypes,
           onChanged: (value) {
             controller.selectedSessionType.value = value!;
+            debugPrint('Selected session type: $value');
           },
         ),
         SizedBox(height: 20.h),
@@ -59,6 +61,10 @@ class CommonInputSection extends StatelessWidget {
                 context: context,
                 title: 'Location',
                 hintText: 'Enter Location',
+                onChanged: (value) {
+                  controller.locationController.value.text = value;
+                  debugPrint('Location: $value');
+                },
               ),
             ),
             DottedBorder(
@@ -97,7 +103,7 @@ class CommonInputSection extends StatelessWidget {
         ),
         SizedBox(height: 8.h),
         Text(
-          'No location captured',
+          '*No location captured*',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             fontSize: 10.sp,
             color: AppColors.greyColor,

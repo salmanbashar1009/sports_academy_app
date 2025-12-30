@@ -21,7 +21,7 @@ class ProfileView extends GetView<ProfileController> {
     // controller.getUserById();
 
     return Scaffold(
-      backgroundColor: AppColors.secondaryColor,
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
           // Main scrollable content
@@ -118,7 +118,6 @@ class ProfileView extends GetView<ProfileController> {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(height: 32.h),
                                 ],
                               ),
                             );
@@ -128,8 +127,7 @@ class ProfileView extends GetView<ProfileController> {
                     ),
                   ),
                 ),
-
-                SizedBox(height: 100.h), // Extra space at bottom
+                SizedBox(height: 40.h),
               ],
             ),
           ),
