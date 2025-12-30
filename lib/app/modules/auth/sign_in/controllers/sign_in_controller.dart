@@ -53,7 +53,7 @@ class SignInController extends GetxController {
       isLoading.value = true;
 
       final loginRes = await _repository.login(email.value, password.value);
-      debugPrint('Login Response: \\${loginRes.toString()}');
+      debugPrint('Login Response: \${loginRes.toString()}');
       // Save tokens & user data
       await storage.write(key: "accessToken", value: loginRes.data.accessToken);
       await storage.write(
@@ -70,7 +70,7 @@ class SignInController extends GetxController {
         await storageService.saveAuthToken(loginRes.data.accessToken);
       }
 
-      Utils.showSuccessMsg(msg: 'Success! \\${loginRes.message}');
+      Utils.showSuccessMsg(msg: 'Success! \${loginRes.message}');
 
       // Navigate to dashboard
       Get.offAllNamed(Routes.teamManagementDashboard);
