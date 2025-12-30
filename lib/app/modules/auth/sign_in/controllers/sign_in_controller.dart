@@ -63,6 +63,17 @@ class SignInController extends GetxController {
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
 
+      final userRole = loginRes.data.user.role;
+      if (userRole == 'admin' &&
+          loginRes.data.user.myCreatedTeams.isNotEmpty) {
+        await storage.write(
+          key: "teamId",
+          value: loginRes.data.user.myCreatedTeams[0],
+        );
+      } else {
+        await storage.write(key: "teamId", value: loginRes.data.user.teamId);
+      }
+
       // Persist token for auto-login if rememberMe is checked
       if (rememberMe.value) {
         // Save to StorageService for persistent auto-login

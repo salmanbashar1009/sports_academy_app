@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../../../data/models/session_form/session_form_model.dart';
 
 class SessionFormController extends GetxController {
+    /// repeat session checkbox
+    RxBool repeatSession = false.obs;
   // Add these for date and time selection
   Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
-  //TODO: Implement SessionFormController
+  // Implement SessionFormController
 
   final form = SessionFormModel().obs;
 
