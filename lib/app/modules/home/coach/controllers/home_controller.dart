@@ -3,6 +3,10 @@ import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/services/api_services/api_service.dart';
+import '../../../team/team_player_&_profile/modules/data/models/team_response_model.dart';
 import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../../../routes/app_pages.dart';
@@ -12,12 +16,59 @@ import '../../../../routes/app_pages.dart';
 class HomeController extends GetxController {
   //TODO: Implement HomeController
   var sessions = <Session>[].obs;
+  var teamMembers = <TeamMember>[].obs;
+  final storage = const FlutterSecureStorage();
+  final ApiService _api = ApiService();
 
   @override
   void onInit() {
     super.onInit();
     _loadDummyData();
     _loadDummyApprovals();
+    fetchTeamMembers();
+  }
+
+  Future<void> fetchTeamMembers() async {
+    try {
+      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+
+      if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+        List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+
+        if (teamIds.isNotEmpty) {
+          String teamId = teamIds[0];
+          
+          final response = await _api.get<Map<String, dynamic>>(
+            path: "/team/$teamId",
+          );
+
+          if (response != null) {
+              Map<String, dynamic> responseData = response;
+               if (response.containsKey('data') && response['data'] is Map<String, dynamic>) {
+                 responseData = response['data'];
+               }
+             final teamResponse = TeamResponse.fromJson(responseData);
+             teamMembers.assignAll(teamResponse.teamMembers);
+             
+             // Map TeamMember to Player model for UI compatibility if needed, 
+             // OR update UI to use TeamMember directly. 
+             // For now, let's map it to the existing 'players' list which the UI uses.
+             
+             final mappedPlayers = teamMembers.map((member) => Player(
+               name: member.firstName + (member.lastName.isNotEmpty ? " ${member.lastName}" : ""), 
+               position: "Player", // Default as position missing in API response sample
+               attendance: member.attendance.toDouble(),
+             )).toList();
+
+             debugPrint("Mapped ${mappedPlayers.length} players from API");
+
+             players.assignAll(mappedPlayers);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching team members: $e");
+    }
   }
 
   void _loadDummyData() {
