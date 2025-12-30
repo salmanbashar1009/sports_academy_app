@@ -1,17 +1,19 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../../../data/models/session_form/session_form_model.dart';
 
 class SessionFormController extends GetxController {
+  // Add these for date and time selection
+  Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
+  Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
   //TODO: Implement SessionFormController
 
   final form = SessionFormModel().obs;
 
   final locationController = TextEditingController().obs;
   final notesController = TextEditingController().obs;
-
 
   /// session type controller
   var selectedSessionType = 'Training'.obs;
@@ -72,8 +74,6 @@ class SessionFormController extends GetxController {
   void removePlayer(String name) {
     players.remove(name);
   }
-
-  
 
   // 🕒 Function to pick date & time
   Future<void> pickDateTime(BuildContext context) async {
