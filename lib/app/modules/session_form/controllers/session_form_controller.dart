@@ -12,13 +12,10 @@ class SessionFormController extends GetxController {
   final locationController = TextEditingController().obs;
   final notesController = TextEditingController().obs;
 
- /// session type controller
+
+  /// session type controller
   var selectedSessionType = 'Training'.obs;
-  final List<String> sessionTypes = [
-    'Training',
-    'Match',
-    'Recovery',
-  ];
+  final List<String> sessionTypes = ['Training', 'Match', 'Recovery'];
 
   var strengthSessionType = 'GYM'.obs;
   final List<String> gymCategories = [
@@ -34,7 +31,12 @@ class SessionFormController extends GetxController {
   ];
 
   var selectedIntensity = 'Selected Intensity (optional)'.obs;
-  final List<String> intensity = ['Selected Intensity (optional)','Light','Medium','Hard'];
+  final List<String> intensity = [
+    'Selected Intensity (optional)',
+    'Light',
+    'Medium',
+    'Hard',
+  ];
 
   /// member type controller
   var selectedMember = 'Coach'.obs;
@@ -55,10 +57,10 @@ class SessionFormController extends GetxController {
     'Cup',
   ];
 
-
   /// players selection controller
   final RxList<String> players = <String>[].obs;
-  final TextEditingController playerSelectionTextController = TextEditingController();
+  final TextEditingController playerSelectionTextController =
+      TextEditingController();
 
   void addPlayer(String name) {
     if (name.trim().isNotEmpty && !players.contains(name.trim())) {
@@ -71,7 +73,7 @@ class SessionFormController extends GetxController {
     players.remove(name);
   }
 
-
+  
 
   // 🕒 Function to pick date & time
   Future<void> pickDateTime(BuildContext context) async {
@@ -132,8 +134,6 @@ class SessionFormController extends GetxController {
     }
   }
 
-
-
   @override
   void onClose() {
     locationController.value.dispose();
@@ -141,7 +141,4 @@ class SessionFormController extends GetxController {
     playerSelectionTextController.dispose();
     super.onClose();
   }
-
-
-
 }

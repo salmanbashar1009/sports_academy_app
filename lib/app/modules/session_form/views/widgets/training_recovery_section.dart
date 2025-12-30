@@ -18,11 +18,12 @@ class TrainingRecoverySection extends StatelessWidget {
         Utils.customDropdownContainer(
           context: context,
           title: 'Intensity',
-          width: MediaQuery.of(context).size.width * 0.8,
+          width: MediaQuery.of(context).size.width * 0.9,
           value: controller.selectedIntensity.value,
           items: controller.intensity,
           onChanged: (value) {
             controller.selectedIntensity.value = value!;
+            debugPrint('Selected intensity: $value');
           },
         ),
         SizedBox(height: 8.h),
@@ -36,7 +37,7 @@ class TrainingRecoverySection extends StatelessWidget {
         ),
         SizedBox(height: 16.h),
         controller.selectedSessionType.value == 'Training' ?   Row(
-          spacing: 10.w,
+          spacing: 2.w,
           children: [
             Icon(
               Icons.check_box_outline_blank_rounded,
