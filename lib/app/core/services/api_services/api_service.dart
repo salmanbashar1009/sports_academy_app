@@ -298,6 +298,31 @@ class ApiService {
   }
 
   // --------------------------------------------------------------
+  // PATCH Method
+  // --------------------------------------------------------------
+  Future<T?> patch<T>({
+    required String path,
+    dynamic data,
+    String? token,
+    bool rawToken = false,
+  }) async {
+    try {
+      Options options = Options(headers: {});
+
+      if (token != null) {
+        options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
+        debugPrint(
+          "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
+        );
+      }
+
+      return (await _dio.patch<T>(path, data: data, options: options)).data;
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  // --------------------------------------------------------------
   // ERROR HANDLER
   // --------------------------------------------------------------
   ApiException _handleError(DioException e) {
