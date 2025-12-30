@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
+
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -54,19 +56,39 @@ class SignInController extends GetxController {
 
       final loginRes = await _repository.login(email.value, password.value);
       debugPrint('Login Response: \${loginRes.toString()}');
+      const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+      debugPrint('Login Response: ${encoder.convert(loginRes.toJson())}');
+
       // Save tokens & user data
       await storage.write(key: "accessToken", value: loginRes.data.accessToken);
+      // Save to 'auth_token' so ApiService interceptor can pick it up
+      await storage.write(key: "auth_token", value: loginRes.data.accessToken);
       await storage.write(
         key: "refreshToken",
         value: loginRes.data.refreshToken,
       );
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
+      
+      final myCreatedTeams = loginRes.data.user.myCreatedTeams;
+      debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
+      await storage.write(key: "myCreatedTeams", value: jsonEncode(myCreatedTeams));
+
+      final userRole = loginRes.data.user.role;
+      if (userRole == 'admin' &&
+          loginRes.data.user.myCreatedTeams.isNotEmpty) {
+        await storage.write(
+          key: "teamId",
+          value: loginRes.data.user.myCreatedTeams[0],
+        );
+      } else {
+        await storage.write(key: "teamId", value: loginRes.data.user.teamId);
+      }
 
       // Persist token for auto-login if rememberMe is checked
       if (rememberMe.value) {
         // Save to StorageService for persistent auto-login
-        final storageService = Get.put(StorageService());
+        final storageService = StorageService();
         await storageService.saveAuthToken(loginRes.data.accessToken);
       }
 

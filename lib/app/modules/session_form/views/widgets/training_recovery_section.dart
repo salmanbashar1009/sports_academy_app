@@ -18,40 +18,46 @@ class TrainingRecoverySection extends StatelessWidget {
         Utils.customDropdownContainer(
           context: context,
           title: 'Intensity',
-          width: MediaQuery.of(context).size.width * 0.8,
+          width: MediaQuery.of(context).size.width * 0.9,
           value: controller.selectedIntensity.value,
           items: controller.intensity,
           onChanged: (value) {
             controller.selectedIntensity.value = value!;
+            debugPrint('Selected intensity: $value');
           },
         ),
         SizedBox(height: 8.h),
         Text(
           'Intensity applies to Training only. For Matches leave blank.',
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
             fontSize: 10.sp,
             color: AppColors.greyColor,
           ),
         ),
         SizedBox(height: 16.h),
-        controller.selectedSessionType.value == 'Training' ?   Row(
-          spacing: 10.w,
-          children: [
-            Icon(
-              Icons.check_box_outline_blank_rounded,
-              color: AppColors.greyColor,
-              size: 15.r,
-            ),
-            Text(
-              'Repeat session',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColors.greyColor,
-              ),
-            ),
-          ],
-        ) : SizedBox.shrink(),
+        controller.selectedSessionType.value == 'Training'
+            ? Obx(
+                () => Row(
+                  children: [
+                    Checkbox(
+                      value: controller.repeatSession.value,
+                      onChanged: (val) {
+                        controller.repeatSession.value = val ?? false;
+                      },
+                      activeColor: AppColors.secondaryColor,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    Text(
+                      'Repeat session',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.greyColor,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : SizedBox.shrink(),
         SizedBox(height: 20.h),
       ],
     );
