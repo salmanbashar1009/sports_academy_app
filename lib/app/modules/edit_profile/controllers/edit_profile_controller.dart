@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import '../../../core/services/api_services/api_exception.dart';
 import '../../../core/services/api_services/api_response/api_response.dart';
 import '../../../core/services/api_services/api_service.dart';
@@ -16,6 +17,32 @@ class EditProfileController extends GetxController {
 
   // Inject ApiService (GetX dependency injection)
   final ApiService apiService = ApiService();
+
+  // update profile image controller
+  Rx<File?> selectedProfileImage = Rx<File?>(null);
+
+// Add this method
+  Future<void> pickProfileImage({ImageSource source = ImageSource.gallery}) async {
+    try {
+      final XFile? pickedFile = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1800,
+        maxHeight: 1800,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        selectedProfileImage.value = File(pickedFile.path);
+        debugPrint('Profile image selected: ${pickedFile.path}');
+      } else {
+        selectedProfileImage.value = null;
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+      selectedProfileImage.value = null;
+      Get.snackbar('Error', 'Could not select image');
+    }
+  }
 
   // Text controllers
   final TextEditingController firstNameController = TextEditingController();
@@ -45,7 +72,7 @@ class EditProfileController extends GetxController {
 
     initialPhoneNumber.value =user.phone!;
     initialCountryDialCode.value = '+44';
-    initialCountryCode.value = 'UK';
+    initialCountryCode.value = 'GB';
   }
 
   Future<ApiResponse<UserResponseByID>> editProfile(

@@ -76,6 +76,7 @@ dependencies:
   json_annotation: ^4.9.0
   skeletonizer: ^2.1.2
   http: ^1.6.0
+  image_picker: ^1.2.1
 
 
 
