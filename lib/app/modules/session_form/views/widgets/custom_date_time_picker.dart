@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
+import 'package:get/get.dart';
+import '../../controllers/session_form_controller.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class CustomDateTimePicker extends StatelessWidget {
@@ -9,6 +11,8 @@ class CustomDateTimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Access the controller to get/set selected date and time
+    final controller = Get.find<SessionFormController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -20,16 +24,15 @@ class CustomDateTimePicker extends StatelessWidget {
         ),
         InkWell(
           onTap: () async {
-            final date = await _selectDate(
-                context
-            );
-
-            // Check if the widget is still in the tree
+            final date = await _selectDate(context);
             if (!context.mounted) return;
             if (date != null) {
-              await _selectTime(context);
+              controller.selectedDate.value = date;
+              final time = await _selectTime(context);
+              if (time != null) {
+                controller.selectedTime.value = time;
+              }
             }
-
           },
           child: Container(
             height: 46.h,
@@ -41,12 +44,27 @@ class CustomDateTimePicker extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  DateFormat('MM/dd/yyyy HH:mm').format(DateTime.now()),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textColor.withAlpha(125),
-                  ),
-                ),
+                Obx(() {
+                  final date = controller.selectedDate.value;
+                  final time = controller.selectedTime.value;
+                  String display = 'Select Date & Time';
+                  if (date != null && time != null) {
+                    final dt = DateTime(
+                      date.year,
+                      date.month,
+                      date.day,
+                      time.hour,
+                      time.minute,
+                    );
+                    display = DateFormat('MM/dd/yyyy HH:mm').format(dt);
+                  }
+                  return Text(
+                    display,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textColor.withAlpha(125),
+                    ),
+                  );
+                }),
                 const Icon(
                   Icons.calendar_today_outlined,
                   color: AppColors.greyColor,
@@ -58,6 +76,7 @@ class CustomDateTimePicker extends StatelessWidget {
       ],
     );
   }
+
   Future<DateTime?> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -71,7 +90,8 @@ class CustomDateTimePicker extends StatelessWidget {
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
               primary: AppColors.primaryColor, // <-- selected date color
-              onPrimary: AppColors.secondaryColor, // <-- text color on selected date
+              onPrimary:
+                  AppColors.secondaryColor, // <-- text color on selected date
               onSurface: AppColors.textColor, // <-- default text color
             ),
             textButtonTheme: TextButtonThemeData(
@@ -94,53 +114,50 @@ class CustomDateTimePicker extends StatelessWidget {
 
     return picked;
   }
-  Future<void> _selectTime(BuildContext context) async {
+
+  Future<TimeOfDay?> _selectTime(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
-
-      // 👇 Customization area
       builder: (BuildContext context, Widget? child) {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryColor, // dial hand, selected number color
-              onPrimary: AppColors.primaryColor, // text on selected number
-              onSurface: AppColors.textColor, // default text color
+              primary: AppColors.primaryColor,
+              onPrimary: AppColors.primaryColor,
+              onSurface: AppColors.textColor,
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.secondaryColor, // button text color
+                foregroundColor: AppColors.secondaryColor,
                 textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.secondaryColor,
                 ),
               ),
             ),
-
             timePickerTheme: TimePickerThemeData(
               dialHandColor: AppColors.secondaryColor,
               dialBackgroundColor: AppColors.secondaryColor.withAlpha(12),
               hourMinuteTextColor: AppColors.primaryColor,
               hourMinuteColor: AppColors.secondaryColor,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.r), // smaller corner radius
+                borderRadius: BorderRadius.circular(8.r),
               ),
-              // 🔹 AM/PM selector customization
               dayPeriodBorderSide: BorderSide(
                 color: AppColors.greyColor.withAlpha(100),
                 width: 1.5,
               ),
               dayPeriodColor: WidgetStateColor.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return AppColors.secondaryColor; // <-- selected AM/PM background
+                  return AppColors.secondaryColor;
                 }
-                return AppColors.primaryColor; // <-- unselected background
+                return AppColors.primaryColor;
               }),
               dayPeriodTextColor: WidgetStateColor.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return AppColors.primaryColor; // <-- text color when selected
+                  return AppColors.primaryColor;
                 }
-                return AppColors.textColor; // <-- text color when not selected
+                return AppColors.textColor;
               }),
             ),
           ),
@@ -148,16 +165,7 @@ class CustomDateTimePicker extends StatelessWidget {
         );
       },
     );
-
-    // ✅ Check if the widget is still in the tree before using context
-    if (!context.mounted) return ;
-
-    if (picked != null) {
-      debugPrint("Selected time: ${picked.format(context)}");
-    }
-
+    if (!context.mounted) return null;
+    return picked;
   }
-
-
-
 }

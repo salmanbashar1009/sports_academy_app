@@ -9,6 +9,7 @@ class MatchSection extends StatelessWidget {
    MatchSection({super.key});
 
   final controller = Get.find<SessionFormController>();
+  final opponentController = TextEditingController();
 
 
   @override
@@ -16,10 +17,11 @@ class MatchSection extends StatelessWidget {
     return Column(
       children: [
         Utils.customTextFieldWithLabel(
-            context: context,
-            title: 'Opponent',
-            hintText: 'Tiger',
-            readOnly: true
+          controller: opponentController,
+          context: context,
+          title: 'Opponent',
+          hintText: 'Opponent'
+          // readOnly: true
         ),
         SizedBox(height: 20.h),
         Utils.customDropdownContainer(
@@ -27,8 +29,9 @@ class MatchSection extends StatelessWidget {
           title: "Competition",
           value: controller.selectedCompetition.value,
           items: controller.competitions,
-          width: 200.w,
-          onChanged: (value) {},
+          onChanged: (value) {
+            controller.selectedCompetition.value = value!;
+          },
         ),
       ],
     );

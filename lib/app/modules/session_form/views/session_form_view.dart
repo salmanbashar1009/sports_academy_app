@@ -30,10 +30,10 @@ class SessionFormView extends StatelessWidget {
                 CommonInputSection(),
                 controller.selectedSessionType.value == 'Match'
                     ? MatchSection()
-                    : controller.selectedMember.value == 'Strength & Conditioning coach'
+                    : controller.selectedMember.value ==
+                          'Strength & Conditioning coach'
                     ? GymSection()
                     : TrainingRecoverySection(),
-
                 NotesAndAttchMediaSection(),
               ],
             ),

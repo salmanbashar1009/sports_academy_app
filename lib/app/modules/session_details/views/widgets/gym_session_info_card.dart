@@ -3,7 +3,7 @@ import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/att
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/exercise_multi_select_container.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_location_card.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/media_section.dart';
-import 'package:bikelog_strive_app/app/shared_widgets/button_row.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
