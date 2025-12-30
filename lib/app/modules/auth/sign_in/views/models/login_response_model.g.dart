@@ -42,7 +42,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   dateOfBirth: json['dateOfBirth'] as String?,
   gender: json['gender'] as String?,
   phone: json['phone'] as String,
-  location: Location.fromJson(json['location'] as Map<String, dynamic>),
+  location: json['location'] as String?,
   otp: json['otp'] as String?,
   otpExpiresIn: json['otpExpiresIn'] as String?,
   role: json['role'] as String,
@@ -128,12 +128,4 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'updatedAt': instance.updatedAt,
 };
 
-Location _$LocationFromJson(Map<String, dynamic> json) => Location(
-  lat: (json['lat'] as num).toDouble(),
-  lng: (json['lng'] as num).toDouble(),
-);
 
-Map<String, dynamic> _$LocationToJson(Location instance) => <String, dynamic>{
-  'lat': instance.lat,
-  'lng': instance.lng,
-};

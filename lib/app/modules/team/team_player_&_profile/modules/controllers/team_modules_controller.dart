@@ -26,14 +26,21 @@ class TeamModulesController extends GetxController {
     try {
       isLoading.value = true;
       // Get the team ID stored during login
-      String? teamId = await storage.read(key: "myCreatedTeams");
-      
-      debugPrint("Fetching team details for ID: $teamId");
+      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
 
-      if (teamId != null && teamId.isNotEmpty) {
-        final response = await _api.get<Map<String, dynamic>>(
-           path: "/team/$teamId", 
-        );
+      debugPrint("Stored myCreatedTeams: $myCreatedTeamsString");
+
+      if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+        // Parse the stored JSON string (expected to be a list of IDs)
+        List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+
+        if (teamIds.isNotEmpty) {
+          String teamId = teamIds[0]; // Use the first team ID
+          debugPrint("Fetching team details for ID: $teamId");
+
+          final response = await _api.get<Map<String, dynamic>>(
+            path: "/team/$teamId",
+          );
         
         // Print full response
         if (response != null) {
@@ -57,9 +64,10 @@ class TeamModulesController extends GetxController {
            }
             if (pendingMembers.isEmpty) {
              debugPrint("Pending members list is empty after parsing.");
-           } else {
-             debugPrint("Successfully parsed ${pendingMembers.length} pending members.");
-           }
+            } else {
+              debugPrint("Successfully parsed ${pendingMembers
+                  .length} pending members.");
+            }}
 
         } else {
            debugPrint("Team Details Response is null");
@@ -76,11 +84,14 @@ class TeamModulesController extends GetxController {
 
   Future<void> updateMemberAction(String memberId, String action, String role) async {
     try {
-      String? teamId = await storage.read(key: "myCreatedTeams");
-       if (teamId == null || teamId.isEmpty) {
+      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+       if (myCreatedTeamsString == null || myCreatedTeamsString.isEmpty) {
         debugPrint("Team ID not found");
         return;
        }
+       List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+       if (teamIds.isEmpty) return;
+       String teamId = teamIds[0];
 
       final url = "/team/$teamId/$memberId";
       final body = {
