@@ -7,10 +7,11 @@ import '../core/utils/utils.dart';
 
 class FilePickerContainer extends StatelessWidget {
   const FilePickerContainer({
-    super.key, required this.onTap,
+    super.key, required this.onTap, this.fileName,
   });
 
   final VoidCallback onTap;
+  final String? fileName;
 
 
   @override
@@ -43,10 +44,10 @@ class FilePickerContainer extends StatelessWidget {
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 decoration: InputDecoration(
-                  hintText:
+                  hintText: fileName ??
                   'Upload images, documents, or other files',
                   hintStyle: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: Color(0xFF717182)),
+                      ?.copyWith(color: fileName != null ? Colors.black : Color(0xFF717182)),
                 ),
               ),
               Utils.primaryButton(

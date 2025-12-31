@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:file_picker/file_picker.dart';
 
+import 'package:dio/dio.dart';
+
+import '../../../core/services/api_services/api_service.dart';
 import '../../../data/models/session_form/session_form_model.dart';
 
 class SessionFormController extends GetxController {
@@ -119,6 +122,9 @@ class SessionFormController extends GetxController {
     notesController.value.text = data.notes ?? '';
   }
 
+  // File variable to store selected media
+  PlatformFile? selectedMediaFile;
+
   /// file picker method
   Future<void> pickFiles() async {
     final result = await FilePicker.platform.pickFiles(
@@ -128,12 +134,80 @@ class SessionFormController extends GetxController {
     );
 
     if (result != null) {
-      final files = result.files;
-      for (var file in files) {
-        debugPrint('Picked: ${file.name} (${file.path})');
-      }
+      selectedMediaFile = result.files.first;
+      debugPrint('Picked: ${selectedMediaFile!.name} (${selectedMediaFile!.path})');
+      update(); // Trigger UI update if necessary
     } else {
       debugPrint('User canceled');
+    }
+  }
+  
+  Future<void> createTrainingSession() async {
+    try {
+      final storage = const FlutterSecureStorage();
+      final teamId = await storage.read(key: 'teamId');
+      final coachId = await storage.read(key: 'userId');
+
+      final dateTime = form.value.dateTime;
+      final note = notesController.value.text;
+      final locationName = locationController.value.text;
+      final intensity = selectedIntensity.value == 'Selected Intensity (optional)' 
+          ? 'light' // Default or handle optional
+          : selectedIntensity.value.toLowerCase();
+
+      if (teamId == null || coachId == null) {
+        Get.snackbar('Error', 'Team or Coach ID missing. Please login again.');
+        return;
+      }
+      
+      if (dateTime == null) {
+        Get.snackbar('Error', 'Please select a date and time.');
+        return;
+      }
+
+      debugPrint('Creating session: teamId=$teamId, coachId=$coachId, date=$dateTime');
+
+      final ApiService _api = ApiService();
+      
+      // Prepare form data
+      final formData = FormData.fromMap({
+        'teamId': teamId,
+        'coachId': coachId,
+        'dateTime': dateTime.toIso8601String(),
+        'note': note,
+        'locationName': locationName,
+        'intensity': intensity,
+        // 'location': null, // Optional
+      });
+
+      if (selectedMediaFile != null && selectedMediaFile!.path != null) {
+        formData.files.add(MapEntry(
+          'media',
+          await MultipartFile.fromFile(
+            selectedMediaFile!.path!,
+            filename: selectedMediaFile!.name,
+          ),
+        ));
+      }
+
+      final response = await _api.post<Map<String, dynamic>>(
+        path: '/trainingSession/',
+        data: formData,
+      );
+
+      debugPrint('Create Session Response: $response');
+
+      if (response != null && (response['success'] == true || response['success'] == 'true')) {
+        Get.snackbar('Success', 'Training session created successfully');
+        // Clear form or navigate back
+         Get.back();
+      } else {
+         Get.snackbar('Error', response?['message'] ?? 'Failed to create session');
+      }
+
+    } catch (e) {
+      debugPrint('Error creating session: $e');
+      Get.snackbar('Error', 'An error occurred: $e');
     }
   }
 
