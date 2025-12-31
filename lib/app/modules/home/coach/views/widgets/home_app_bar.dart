@@ -105,22 +105,27 @@ class HomeAppBar extends StatelessWidget {
           ),
           SizedBox(width: 6.w),
           Flexible(
-            child: Container(
-              width: 36.w,
-              height: 36.w,
-              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-              decoration: BoxDecoration(
-                color: Color(0xFFBBBBBC),
-                borderRadius: BorderRadius.circular(10.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(25),
-                    blurRadius: 4.r,
-                    offset: const Offset(1, 2),
-                  ),
-                ],
+            child: GestureDetector(
+              onTap: () {
+                Get.toNamed(Routes.NOTICE_BOARD_MODULES);
+              },
+              child: Container(
+                width: 40.w,
+                height: 40.w,
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: Color(0xFFBBBBBC),
+                  borderRadius: BorderRadius.circular(10.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(25),
+                      blurRadius: 4.r,
+                      offset: const Offset(1, 2),
+                    ),
+                  ],
+                ),
+                child: Image.asset(AppIcons.notice), // notice icon for coach & notification icon for player
               ),
-              child: Image.asset(AppIcons.notice), // notice icon for coach & notification icon for player
             ),
           ),
         ],

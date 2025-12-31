@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
 import '../modules/analytics/bindings/analytics_binding.dart';
@@ -85,7 +84,10 @@ class AppPages {
       binding: HomeBinding(),
       transition: Transition.rightToLeft,
     ),
-    GetPage(name: _Paths.splash, page: () => const SplashView()),
+    GetPage(
+      name: _Paths.splash, 
+      page: () => const SplashView()
+    ),
     GetPage(
       name: _Paths.onboarding,
       page: () => const OnboardingView(),
