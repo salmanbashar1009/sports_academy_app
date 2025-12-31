@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
+import 'package:http/http.dart' as http;
 import '../../urls/urls.dart';
 import 'api_exception.dart';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
@@ -306,4 +307,33 @@ class ApiService {
       data: data,
     );
   }
+
+
+  Future<dynamic> multipart<T>({
+    required String path,
+    required Map<String, String> fields,
+    List<http.MultipartFile>? files,
+    String method = 'POST',
+  }) async {
+    final uri = Uri.parse(path);
+    final request = http.MultipartRequest(method, uri);
+
+    request.fields.addAll(fields);
+    if (files != null) {
+      request.files.addAll(files);
+    }
+
+    // Add headers if needed
+    // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed with status: ${response.statusCode}');
+    }
+  }
+
 }

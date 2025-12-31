@@ -1,15 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:image_picker/image_picker.dart';
 import '../../../core/services/api_services/api_exception.dart';
 import '../../../core/services/api_services/api_response/api_response.dart';
-// import '../../../core/services/api_services/api_service.dart'; // Your ApiService
+import '../../../core/services/api_services/api_service.dart';
 import '../../../core/urls/urls.dart';
 import '../../profile/models/user_response_by_id.dart';
 
@@ -17,10 +16,37 @@ class EditProfileController extends GetxController {
   final userController = Get.find<ProfileController>();
 
   // Inject ApiService (GetX dependency injection)
-  final ApiService apiService = Get.find<ApiService>();
+  final ApiService apiService = ApiService();
+
+  // update profile image controller
+  Rx<File?> selectedProfileImage = Rx<File?>(null);
+
+// Add this method
+  Future<void> pickProfileImage({ImageSource source = ImageSource.gallery}) async {
+    try {
+      final XFile? pickedFile = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1800,
+        maxHeight: 1800,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        selectedProfileImage.value = File(pickedFile.path);
+        debugPrint('Profile image selected: ${pickedFile.path}');
+      } else {
+        selectedProfileImage.value = null;
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+      selectedProfileImage.value = null;
+      Get.snackbar('Error', 'Could not select image');
+    }
+  }
 
   // Text controllers
-  final TextEditingController nameController = TextEditingController();
+  final TextEditingController firstNameController = TextEditingController();
+  final TextEditingController lastNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
 
@@ -37,16 +63,20 @@ class EditProfileController extends GetxController {
     super.onInit();
 
     // Prefill fields (replace with real user data in production)
-    nameController.text = 'John Lee';
-    emailController.text = 'johnlee@example.com';
-    locationController.text = 'London';
+    final user = userController.currentUser.value;
 
-    initialPhoneNumber.value = '1234567890';
-    initialCountryDialCode.value = '+88';
-    initialCountryCode.value = 'BD';
+    firstNameController.text = user!.firstName;
+    lastNameController.text = user.lastName!;
+    emailController.text = user.email;
+    locationController.text = user.location!;
+
+    initialPhoneNumber.value =user.phone!;
+    initialCountryDialCode.value = '+44';
+    initialCountryCode.value = 'GB';
   }
 
-  Future<ApiResponse<UserResponseByID>> editProfile({
+  Future<ApiResponse<UserResponseByID>> editProfile(
+      {
     required String firstName,
     required String lastName,
     required String phone,
@@ -56,7 +86,8 @@ class EditProfileController extends GetxController {
     required int age,
     String? imageUrl,
     File? profileImageFile,
-  }) async {
+  }
+  ) async {
     if (isLoading.value) {
       return ApiResponse<UserResponseByID>(
         success: false,
@@ -82,12 +113,12 @@ class EditProfileController extends GetxController {
 
       // Prepare form fields
       final Map<String, String> fields = {
-        'firstName': firstName,
-        'lastName': lastName,
-        'phone': phone,
-        'position': position,
-        'age': age.toString(),
-        'location': jsonEncode({'lat': lat, 'lng': lng}),
+        'firstName': firstNameController.text,
+        'lastName': lastNameController.text,
+        'phone': initialPhoneNumber.value,
+        // 'position': position,
+        // 'age': age.toString(),
+        'location': locationController.text,
       };
 
       // Add imageUrl only if no file is being uploaded
@@ -187,42 +218,45 @@ class EditProfileController extends GetxController {
 
   @override
   void onClose() {
-    nameController.dispose();
+    firstNameController.dispose();
     emailController.dispose();
     locationController.dispose();
     super.onClose();
   }
 }
 
-class ApiService {
-  // ...existing code...
 
-  Future<dynamic> multipart<T>({
-    required String path,
-    required Map<String, String> fields,
-    List<http.MultipartFile>? files,
-    String method = 'POST',
-  }) async {
-    final uri = Uri.parse(path);
-    final request = http.MultipartRequest(method, uri);
+///   Don't remove this : will use later if needed
 
-    request.fields.addAll(fields);
-    if (files != null) {
-      request.files.addAll(files);
-    }
-
-    // Add headers if needed
-    // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
-
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Failed with status: ${response.statusCode}');
-    }
-  }
-
-  // ...existing code...
-}
+// class ApiService {
+//   // ...existing code...
+//
+//   Future<dynamic> multipart<T>({
+//     required String path,
+//     required Map<String, String> fields,
+//     List<http.MultipartFile>? files,
+//     String method = 'POST',
+//   }) async {
+//     final uri = Uri.parse(path);
+//     final request = http.MultipartRequest(method, uri);
+//
+//     request.fields.addAll(fields);
+//     if (files != null) {
+//       request.files.addAll(files);
+//     }
+//
+//     // Add headers if needed
+//     // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
+//
+//     final streamedResponse = await request.send();
+//     final response = await http.Response.fromStream(streamedResponse);
+//
+//     if (response.statusCode >= 200 && response.statusCode < 300) {
+//       return jsonDecode(response.body);
+//     } else {
+//       throw Exception('Failed with status: ${response.statusCode}');
+//     }
+//   }
+//
+//   // ...existing code...
+// }
