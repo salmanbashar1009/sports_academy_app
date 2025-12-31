@@ -60,11 +60,7 @@ class ButtonRow extends StatelessWidget {
               title: firstButtonTitle ?? 'Cancel',
               fontSize: fontSize ?? 16.sp,
               textColor: firstTitleColor ?? Color(0xFFE62644),
-              onTap:
-                  firstButtonOnTap ??
-                  () {
-                    // Get.offAllNamed(Routes.signIn);
-                  },
+              onTap: firstButtonOnTap ?? () {},
             ),
           ),
         ),
@@ -90,42 +86,11 @@ class ButtonRow extends StatelessWidget {
               onTap:
                   lastButtonOnTap ??
                   () {
-                    // Print all form values from the controller
                     final controller = Get.find<SessionFormController>();
-                    debugPrint('Save Changes pressed');
                     debugPrint(
-                      'Selected Member: \\${controller.selectedMember.value}',
+                      'Save Changes pressed — calling submitTrainingSession()',
                     );
-                    debugPrint(
-                      'Selected Session Type: \\${controller.selectedSessionType.value}',
-                    );
-                    debugPrint(
-                      'Strength Session Type: \\${controller.strengthSessionType.value}',
-                    );
-                    debugPrint(
-                      'Location: \\${controller.locationController.value.text}',
-                    );
-                    debugPrint(
-                      'Notes: \\${controller.notesController.value.text}',
-                    );
-                    debugPrint(
-                      'Selected Competition: \\${controller.selectedCompetition.value}',
-                    );
-                    // Print selected date and time together
-                    final date = controller.selectedDate.value;
-                    final time = controller.selectedTime.value;
-                    if (date != null && time != null) {
-                      final dt = DateTime(
-                        date.year,
-                        date.month,
-                        date.day,
-                        time.hour,
-                        time.minute,
-                      );
-                      debugPrint('Selected Date & Time: \\${dt.toString()}');
-                    } else {
-                      debugPrint('Selected Date & Time: Not set');
-                    }
+                    controller.submitTrainingSession();
                   },
             ),
           ),

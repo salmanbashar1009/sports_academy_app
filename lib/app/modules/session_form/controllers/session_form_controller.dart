@@ -1,27 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' hide MultipartFile, FormData;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:file_picker/file_picker.dart';
-
 import 'package:dio/dio.dart';
+import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 
-import '../../../core/services/api_services/api_service.dart';
 import '../../../data/models/session_form/session_form_model.dart';
 
 class SessionFormController extends GetxController {
-    /// repeat session checkbox
-    RxBool repeatSession = false.obs;
-  // Add these for date and time selection
+  /// =====================
+  /// BASIC STATES
+  /// =====================
+  RxBool repeatSession = false.obs;
+
   Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
-  // Implement SessionFormController
 
   final form = SessionFormModel().obs;
 
-  final locationController = TextEditingController().obs;
-  final notesController = TextEditingController().obs;
+  final locationController = TextEditingController();
+  final notesController = TextEditingController();
+  final playerSelectionTextController = TextEditingController();
 
-  /// session type controller
+  /// =====================
+  /// SESSION TYPE
+  /// =====================
   var selectedSessionType = 'Training'.obs;
   final List<String> sessionTypes = ['Training', 'Match', 'Recovery'];
 
@@ -38,6 +42,9 @@ class SessionFormController extends GetxController {
     'Others',
   ];
 
+  /// =====================
+  /// INTENSITY
+  /// =====================
   var selectedIntensity = 'Selected Intensity (optional)'.obs;
   final List<String> intensity = [
     'Selected Intensity (optional)',
@@ -46,7 +53,9 @@ class SessionFormController extends GetxController {
     'Hard',
   ];
 
-  /// member type controller
+  /// =====================
+  /// MEMBER & COMPETITION
+  /// =====================
   var selectedMember = 'Coach'.obs;
   final List<String> members = [
     'Coach',
@@ -56,7 +65,6 @@ class SessionFormController extends GetxController {
     'Kit Manager',
   ];
 
-  /// competition type controller
   var selectedCompetition = 'League'.obs;
   final List<String> competitions = [
     'League',
@@ -65,14 +73,15 @@ class SessionFormController extends GetxController {
     'Cup',
   ];
 
-  /// players selection controller
+  /// =====================
+  /// PLAYERS
+  /// =====================
   final RxList<String> players = <String>[].obs;
-  final TextEditingController playerSelectionTextController =
-      TextEditingController();
 
   void addPlayer(String name) {
-    if (name.trim().isNotEmpty && !players.contains(name.trim())) {
-      players.add(name.trim());
+    final trimmed = name.trim();
+    if (trimmed.isNotEmpty && !players.contains(trimmed)) {
+      players.add(trimmed);
       playerSelectionTextController.clear();
     }
   }
@@ -81,30 +90,29 @@ class SessionFormController extends GetxController {
     players.remove(name);
   }
 
-  // 🕒 Function to pick date & time
+  /// =====================
+  /// DATE & TIME PICKER
+  /// =====================
   Future<void> pickDateTime(BuildContext context) async {
-    final initialDate = form.value.dateTime ?? DateTime.now();
+    final now = DateTime.now();
 
-    // Pick date
     final date = await showDatePicker(
       context: context,
-      initialDate: initialDate,
+      initialDate: form.value.dateTime ?? now,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
+      lastDate: DateTime(2035),
     );
     if (date == null) return;
 
     if (!context.mounted) return;
 
-    // Pick time
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDate),
+      initialTime: TimeOfDay.fromDateTime(form.value.dateTime ?? now),
     );
     if (time == null) return;
 
-    // Combine date + time
-    final selected = DateTime(
+    final combined = DateTime(
       date.year,
       date.month,
       date.day,
@@ -112,15 +120,24 @@ class SessionFormController extends GetxController {
       time.minute,
     );
 
-    form.update((f) => f?.dateTime = selected);
+    form.update((f) => f?.dateTime = combined);
   }
 
+  /// =====================
+  /// LOAD EXISTING DATA
+  /// =====================
   void loadData(SessionFormModel? data) {
     if (data == null) return;
+
     form.value = data;
-    locationController.value.text = data.location ?? '';
-    notesController.value.text = data.notes ?? '';
+    locationController.text = data.location ?? '';
+    notesController.text = data.notes ?? '';
   }
+
+  /// =====================
+  /// FILE PICKER
+  /// =====================
+  String? _pickedFilePath;
 
   // File variable to store selected media
   PlatformFile? selectedMediaFile;
@@ -130,18 +147,20 @@ class SessionFormController extends GetxController {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: false,
       type: FileType.custom,
-      allowedExtensions: ['jpg', 'mp4', 'mp3', 'pdf', 'docx'],
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'mp4', 'mp3', 'pdf', 'docx'],
     );
 
-    if (result != null) {
+    if (result != null && result.files.single.path != null) {
+      _pickedFilePath = result.files.single.path!;
+      debugPrint('Picked file: $_pickedFilePath');
       selectedMediaFile = result.files.first;
-      debugPrint('Picked: ${selectedMediaFile!.name} (${selectedMediaFile!.path})');
+      debugPrint(
+        'Picked: ${selectedMediaFile!.name} (${selectedMediaFile!.path})',
+      );
       update(); // Trigger UI update if necessary
-    } else {
-      debugPrint('User canceled');
     }
   }
-  
+
   Future<void> createTrainingSession() async {
     try {
       final storage = const FlutterSecureStorage();
@@ -151,7 +170,8 @@ class SessionFormController extends GetxController {
       final dateTime = form.value.dateTime;
       final note = notesController.value.text;
       final locationName = locationController.value.text;
-      final intensity = selectedIntensity.value == 'Selected Intensity (optional)' 
+      final intensity =
+          selectedIntensity.value == 'Selected Intensity (optional)'
           ? 'light' // Default or handle optional
           : selectedIntensity.value.toLowerCase();
 
@@ -159,16 +179,18 @@ class SessionFormController extends GetxController {
         Get.snackbar('Error', 'Team or Coach ID missing. Please login again.');
         return;
       }
-      
+
       if (dateTime == null) {
         Get.snackbar('Error', 'Please select a date and time.');
         return;
       }
 
-      debugPrint('Creating session: teamId=$teamId, coachId=$coachId, date=$dateTime');
+      debugPrint(
+        'Creating session: teamId=$teamId, coachId=$coachId, date=$dateTime',
+      );
 
       final ApiService _api = ApiService();
-      
+
       // Prepare form data
       final formData = FormData.fromMap({
         'teamId': teamId,
@@ -181,13 +203,15 @@ class SessionFormController extends GetxController {
       });
 
       if (selectedMediaFile != null && selectedMediaFile!.path != null) {
-        formData.files.add(MapEntry(
-          'media',
-          await MultipartFile.fromFile(
-            selectedMediaFile!.path!,
-            filename: selectedMediaFile!.name,
+        formData.files.add(
+          MapEntry(
+            'media',
+            await MultipartFile.fromFile(
+              selectedMediaFile!.path!,
+              filename: selectedMediaFile!.name,
+            ),
           ),
-        ));
+        );
       }
 
       final response = await _api.post<Map<String, dynamic>>(
@@ -197,24 +221,105 @@ class SessionFormController extends GetxController {
 
       debugPrint('Create Session Response: $response');
 
-      if (response != null && (response['success'] == true || response['success'] == 'true')) {
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
         Get.snackbar('Success', 'Training session created successfully');
         // Clear form or navigate back
-         Get.back();
+        Get.back();
       } else {
-         Get.snackbar('Error', response?['message'] ?? 'Failed to create session');
+        Get.snackbar(
+          'Error',
+          response?['message'] ?? 'Failed to create session',
+        );
       }
-
     } catch (e) {
       debugPrint('Error creating session: $e');
       Get.snackbar('Error', 'An error occurred: $e');
     }
   }
 
+  /// =====================
+  /// SUBMIT SESSION
+  /// =====================
+  Future<void> submitTrainingSession() async {
+    try {
+      final storage = const FlutterSecureStorage();
+      final token = await storage.read(key: 'accessToken');
+      final teamId = await storage.read(key: 'teamId');
+      final coachId = await storage.read(key: 'userId');
+
+      if (token == null || teamId == null || coachId == null) {
+        debugPrint('Missing auth data');
+        return;
+      }
+
+      final dt = form.value.dateTime;
+      if (dt == null) {
+        debugPrint('Date/time not selected');
+        return;
+      }
+
+      String intensityValue = selectedIntensity.value.trim();
+      if (intensityValue == 'Selected Intensity (optional)') {
+        intensityValue = '';
+      }
+      intensityValue = intensityValue.toLowerCase();
+
+      const allowed = ['light', 'medium', 'hard', ''];
+      if (!allowed.contains(intensityValue)) {
+        debugPrint('Invalid intensity');
+        return;
+      }
+
+      final note = notesController.text.trim();
+      if (note.length < 10) {
+        debugPrint('Note must be at least 10 characters');
+        return;
+      }
+
+      final formData = FormData();
+
+      if (_pickedFilePath != null) {
+        formData.files.add(
+          MapEntry(
+            'files',
+            await MultipartFile.fromFile(
+              _pickedFilePath!,
+              filename: _pickedFilePath!.split('/').last,
+            ),
+          ),
+        );
+      }
+
+      formData.fields
+        ..add(MapEntry('teamId', teamId))
+        ..add(MapEntry('coachId', coachId))
+        ..add(MapEntry('dateTime', dt.toUtc().toIso8601String()))
+        ..add(MapEntry('note', note))
+        ..add(MapEntry('locationName', locationController.text))
+        ..add(MapEntry('intensity', intensityValue))
+        ..add(MapEntry('isRepeatSession', repeatSession.value.toString()));
+
+      final response = await ApiService().createTrainingSession(
+        path: '/trainingSession/',
+        formData: formData,
+        token: token,
+        rawToken: true,
+      );
+
+      debugPrint('Training session response: $response');
+    } catch (e) {
+      debugPrint('Submit error: $e');
+    }
+  }
+
+  /// =====================
+  /// CLEANUP
+  /// =====================
   @override
   void onClose() {
-    locationController.value.dispose();
-    notesController.value.dispose();
+    locationController.dispose();
+    notesController.dispose();
     playerSelectionTextController.dispose();
     super.onClose();
   }
