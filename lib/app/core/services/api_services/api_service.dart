@@ -239,6 +239,11 @@ class ApiService {
         );
       }
 
+      if (data is FormData) {
+        options.contentType = Headers.multipartFormDataContentType;
+        options.headers?.remove(Headers.contentTypeHeader); 
+      }
+
       return (await _dio.post<T>(path, data: data, options: options)).data;
     } on DioException catch (e) {
       throw _handleError(e);
@@ -262,6 +267,11 @@ class ApiService {
         debugPrint(
           "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
         );
+      }
+
+      if (data is FormData) {
+        options.contentType = Headers.multipartFormDataContentType;
+        options.headers?.remove(Headers.contentTypeHeader); 
       }
 
       return (await _dio.patch<T>(path, data: data, options: options)).data;

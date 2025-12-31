@@ -27,7 +27,10 @@ class NotesAndAttchMediaSection extends StatelessWidget {
             maxLine: 3,
           ),
           SizedBox(height: 20.h),
-          FilePickerContainer(onTap: () {}),
+          FilePickerContainer(
+            onTap: () => controller.pickFiles(),
+            fileName: controller.selectedMediaFile?.name,
+          ),
           SizedBox(height: 20.h),
           Column(
             spacing: 5.h,
@@ -58,7 +61,9 @@ class NotesAndAttchMediaSection extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          ButtonRow(),
+          ButtonRow(
+            lastButtonOnTap: () => controller.createTrainingSession(),
+          ),
           SizedBox(height: 12.h),
         ],
       ),
