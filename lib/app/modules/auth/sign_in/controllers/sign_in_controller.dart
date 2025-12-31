@@ -55,8 +55,10 @@ class SignInController extends GetxController {
       isLoading.value = true;
 
       final loginRes = await _repository.login(email.value, password.value);
+      debugPrint('Login Response: \${loginRes.toString()}');
       const JsonEncoder encoder = JsonEncoder.withIndent('  ');
       debugPrint('Login Response: ${encoder.convert(loginRes.toJson())}');
+
       // Save tokens & user data
       await storage.write(key: "accessToken", value: loginRes.data.accessToken);
       // Save to 'auth_token' so ApiService interceptor can pick it up
@@ -86,11 +88,11 @@ class SignInController extends GetxController {
       // Persist token for auto-login if rememberMe is checked
       if (rememberMe.value) {
         // Save to StorageService for persistent auto-login
-        final storageService = Get.put(StorageService());
+        final storageService = StorageService();
         await storageService.saveAuthToken(loginRes.data.accessToken);
       }
 
-      Utils.showSuccessMsg(msg: 'Success! \\${loginRes.message}');
+      Utils.showSuccessMsg(msg: 'Success! \${loginRes.message}');
 
       // Navigate to dashboard
       Get.offAllNamed(Routes.teamManagementDashboard);
