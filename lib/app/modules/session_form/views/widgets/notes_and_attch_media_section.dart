@@ -15,53 +15,52 @@ class NotesAndAttchMediaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => Column(
-        children: [
-          SizedBox(height: 20.h),
-          Utils.customTextFieldWithLabel(
-            controller: controller.notesController.value,
-            context: context,
-            title: 'Notes / Instructions',
-            hintText: 'Add any additional notes...',
-            maxLine: 3,
-          ),
-          SizedBox(height: 20.h),
-          FilePickerContainer(onTap: () {}),
-          SizedBox(height: 20.h),
-          Column(
-            spacing: 5.h,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.check_box_outline_blank_rounded,
-                    color: AppColors.greyColor,
-                    size: 15.r,
-                  ),
-                  Text(
-                    'Reschedule Notice',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.greyColor,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'Turn on to auto-post reschedule notice on the noticeboard when saving.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 10.sp,
+    return Column(
+      children: [
+        SizedBox(height: 20.h),
+        Utils.customTextFieldWithLabel(
+          controller: controller.notesController,
+          context: context,
+          title: 'Notes / Instructions',
+          hintText: 'Add any additional notes...',
+          maxLine: 3,
+        ),
+        SizedBox(height: 20.h),
+        FilePickerContainer(onTap: controller.pickFiles),
+        SizedBox(height: 20.h),
+        Column(
+          spacing: 5.h,
+          children: [
+            Row(
+              spacing: 3.w,
+              children: [
+                Icon(
+                  Icons.check_box_outline_blank_rounded,
                   color: AppColors.greyColor,
+                  size: 15.r,
                 ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          ButtonRow(),
-          SizedBox(height: 12.h),
-        ],
-      ),
+                Text(
+                  'Reschedule Notice',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.greyColor,
+                      ),
+                ),
+              ],
+            ),
+            Text(
+              'Turn on to auto-post reschedule notice on the noticeboard when saving.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 10.sp,
+                    color: AppColors.greyColor,
+                  ),
+            ),
+          ],
+        ),
+        SizedBox(height: 12.h),
+        ButtonRow(),
+        SizedBox(height: 12.h),
+      ],
     );
   }
 }
