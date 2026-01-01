@@ -197,6 +197,34 @@ class NoticeBoardModulesController extends GetxController {
     }
   }
 
+  /// Post a comment to a post
+  Future<bool> postComment(String postId, String commentText) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId/comment';
+      print('💬 Posting comment to: $url');
+
+      final response = await _dio.post(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+        data: {'commentText': commentText},
+      );
+
+      print('📋 Comment response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ Comment posted successfully');
+        return true;
+      }
+      print('❌ Comment failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error posting comment: $e');
+      return false;
+    }
+  }
+
   // Search functionality (to be implemented)
   void searchPosts(String query) {
     // Implement search logic
