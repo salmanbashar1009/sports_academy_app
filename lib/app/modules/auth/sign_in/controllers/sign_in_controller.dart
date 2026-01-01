@@ -85,36 +85,54 @@ class SignInController extends GetxController {
       );
 
       final userRole = loginRes.data.user.role;
-      if (userRole == 'admin' &&
-          (loginRes.data.user.myCreatedTeams?.isNotEmpty ?? false)) {
-        await storage.write(
-          key: "teamId",
-          value: loginRes.data.user.myCreatedTeams![0],
-        );
+      final userTeamId = loginRes.data.user.teamId;
+      final userMyCreatedTeams = loginRes.data.user.myCreatedTeams;
+
+      debugPrint('🔍 User Details:');
+      debugPrint('   Role: $userRole');
+      debugPrint('   TeamId: $userTeamId');
+      debugPrint('   MyCreatedTeams: $userMyCreatedTeams');
+      debugPrint(
+        '   MyCreatedTeams is empty?: ${userMyCreatedTeams?.isEmpty ?? true}',
+      );
+
+      String? teamIdToSave;
+
+      if (userRole == 'admin' && (userMyCreatedTeams?.isNotEmpty ?? false)) {
+        teamIdToSave = userMyCreatedTeams![0];
+        storage.write(key: "teamId", value: teamIdToSave);
+        debugPrint('✅ Admin user with myCreatedTeams: $teamIdToSave');
+      } else if (userTeamId != null && userTeamId.isNotEmpty) {
+        teamIdToSave = userTeamId;
+        storage.write(key: "teamId", value: teamIdToSave);
+        debugPrint('✅ User with direct teamId: $teamIdToSave');
       } else {
-        await storage.write(
-          key: "teamId",
-          value: loginRes.data.user.teamId ?? '',
-        );
+        debugPrint('⚠️ WARNING: No teamId found for user!');
+        debugPrint('   Checked admin+myCreatedTeams: false');
+        debugPrint('   Checked direct teamId: false');
       }
+
+      debugPrint('📝 Final teamIdToSave: $teamIdToSave');
+
 
       // Always save auth token and teamId to StorageService (needed for current session)
       final storageService = StorageService();
       await storageService.saveAuthToken(loginRes.data.accessToken);
+      debugPrint('✅ Saved authToken to StorageService');
 
-      final teamId =
-          userRole == 'admin' &&
-              (loginRes.data.user.myCreatedTeams?.isNotEmpty ?? false)
-          ? loginRes.data.user.myCreatedTeams![0]
-          : loginRes.data.user.teamId;
+      if (teamIdToSave != null && teamIdToSave.isNotEmpty) {
+        await storageService.saveTeamId(teamIdToSave);
+        debugPrint('✅ Saved teamId to StorageService: $teamIdToSave');
 
-      if (teamId != null && teamId.isNotEmpty) {
-        await storageService.saveTeamId(teamId);
-      }
-
-      // Persist for auto-login on app restart if rememberMe is checked
-      if (rememberMe.value) {
-        // Already saved above, this is for future app restarts
+        // Verify it was saved
+        final savedTeamId = storageService.teamId;
+        debugPrint(
+          '🔍 Verification - Retrieved teamId from StorageService: $savedTeamId',
+        );
+      } else {
+        debugPrint(
+          '❌ Failed to save teamId to StorageService - teamIdToSave is null or empty!',
+        );
       }
 
       Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
