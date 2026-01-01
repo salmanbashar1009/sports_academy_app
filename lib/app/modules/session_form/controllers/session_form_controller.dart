@@ -189,7 +189,7 @@ class SessionFormController extends GetxController {
         'Creating session: teamId=$teamId, coachId=$coachId, date=$dateTime',
       );
 
-      final ApiService _api = ApiService();
+      final ApiService api = ApiService();
 
       // Prepare form data
       final formData = FormData.fromMap({
@@ -214,7 +214,7 @@ class SessionFormController extends GetxController {
         );
       }
 
-      final response = await _api.post<Map<String, dynamic>>(
+      final response = await api.post<Map<String, dynamic>>(
         path: '/trainingSession/',
         data: formData,
       );

@@ -1,25 +1,32 @@
 // ignore_for_file: unused_local_variable
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
+import 'edit_post_dialog.dart';
 
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback onLike;
   final VoidCallback onComment;
+  final VoidCallback? onTap;
+  final NoticeBoardModulesController controller;
 
   const PostCard({
     super.key,
     required this.post,
     required this.onLike,
     required this.onComment,
+    this.onTap,
+    required this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final String avatarLetter =
-    (post.author.isNotEmpty) ? post.author[0].toUpperCase() : '?';
+    final String avatarLetter = (post.author.isNotEmpty)
+        ? post.author[0].toUpperCase()
+        : '?';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -27,142 +34,210 @@ class PostCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0x0ff5d94d), // Keep your original background
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFD6A780),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFFD6A780), width: 1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 2,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: CircleAvatar(
+                    backgroundColor: Colors.grey[300],
+                    radius: 20,
+                    backgroundImage: post.authorImageUrl != null
+                        ? NetworkImage(post.authorImageUrl!)
+                        : null,
+                    child: post.authorImageUrl == null
+                        ? Icon(Icons.person, color: Colors.grey[700], size: 20)
+                        : null,
                   ),
                 ),
-                child: CircleAvatar(
-                  backgroundColor: Colors.transparent,
-                  radius: 20,
-                  backgroundImage: const AssetImage(
-                      'assets/images/profile/Playerreq.jpg'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          post.author,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: post.role == 'Admin'
-                                ? Colors.blue[50]
-                                : Colors.grey[100],
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            post.role,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: post.role == 'Admin'
-                                  ? Colors.blue[700]
-                                  : Colors.grey[700],
-                              fontWeight: FontWeight.w500,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            post.author,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '• ${post.time}',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 13,
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: post.role == 'Admin'
+                                  ? Colors.blue[50]
+                                  : Colors.grey[100],
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              post.role,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: post.role == 'Admin'
+                                    ? Colors.blue[700]
+                                    : Colors.grey[700],
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 8),
+                          Text(
+                            '• ${post.time}',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          // Edit button - only show if user is the owner
+                          FutureBuilder<String?>(
+                            future: _getUserId(),
+                            builder: (context, snapshot) {
+                              // Check if current user is the post creator
+                              final isOwner =
+                                  snapshot.hasData &&
+                                  snapshot.data == post.creatorId;
+
+                              if (!isOwner) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return GestureDetector(
+                                onTap: () => _showEditPostDialog(context),
+                                child: const Icon(Icons.edit, size: 20),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Title
+            if (post.title.isNotEmpty)
+              Text(
+                post.title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
+            if (post.title.isNotEmpty) const SizedBox(height: 8),
 
-          // Content
-          Text(
-            post.content,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[800],
-              height: 1.4,
-            ),
-          ),
-
-          // Image if available
-          if (post.imageUrl != null) ...[
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                post.imageUrl!,
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
+            // Content
+            Text(
+              post.content,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[800],
+                height: 1.4,
               ),
+            ),
+
+            // Images if available
+            if (post.media.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              if (post.media.length == 1)
+                // Single image - show full width
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    post.media[0],
+                    width: double.infinity,
+                    height: 250,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else
+                // Multiple images - show horizontal scrollable list
+                SizedBox(
+                  height: 200,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: post.media.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: index == post.media.length - 1 ? 0 : 8,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            post.media[index],
+                            width: 200,
+                            height: 200,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+
+            const SizedBox(height: 12),
+
+            // Actions
+            Row(
+              children: [
+                _ActionButton(
+                  icon: Icons.favorite,
+                  label: post.likes.toString(),
+                  color: Colors.red,
+                  onTap: onLike,
+                ),
+                const SizedBox(width: 16),
+                _ActionButton(
+                  icon: Icons.chat_bubble_outline,
+                  label: post.comments.toString(),
+                  color: Colors.grey,
+                  onTap: onComment,
+                ),
+              ],
             ),
           ],
+        ),
+      ),
+    );
+  }
 
-          const SizedBox(height: 12),
+  Future<String?> _getUserId() async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: 'userId');
+  }
 
-          // Actions
-          Row(
-            children: [
-              _ActionButton(
-                icon: Icons.favorite,
-                label: post.likes.toString(),
-                color: Colors.red,
-                onTap: onLike,
-              ),
-              const SizedBox(width: 16),
-              _ActionButton(
-                icon: Icons.chat_bubble_outline,
-                label: post.comments.toString(),
-                color: Colors.grey,
-                onTap: onComment,
-              ),
-              const Spacer(),
-              _ShareButton(
-                icon: Icons.share,
-                label: 'Share',
-              ),
-              const SizedBox(width: 8),
-              _ShareButton(
-                icon: Icons.delete_outline,
-                label: 'Delete',
-                isDelete: true,
-              ),
-            ],
-          ),
-        ],
+  void _showEditPostDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EditPostDialog(
+        post: post,
+        controller: controller,
+        onPostUpdated: () {
+          // Post has been updated, trigger refresh
+          // The dialog will have called controller.fetchPosts()
+        },
       ),
     );
   }
@@ -189,56 +264,47 @@ class _ActionButton extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 18),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.grey[700],
-              fontSize: 14,
-            ),
-          ),
+          Text(label, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
         ],
       ),
     );
   }
 }
 
-class _ShareButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isDelete;
-
-  const _ShareButton({
-    required this.icon,
-    required this.label,
-    this.isDelete = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final Color backgroundColor = isDelete
-        ? const Color(0xFFD73956) // Semi-transparent red
-        : const Color(0xFF2F7FA6); // Solid turquoise
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white, size: 16),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// class _ShareButton extends StatelessWidget {
+//   final IconData icon;
+//   final String label;
+//   final bool isDelete;
+//   const _ShareButton({
+//     required this.icon,
+//     required this.label,
+//     this.isDelete = false,
+//   });
+//   @override
+//   Widget build(BuildContext context) {
+//     final Color backgroundColor = isDelete
+//         ? const Color(0xFFD73956) // Semi-transparent red
+//         : const Color(0xFF2F7FA6); // Solid turquoise
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+//       decoration: BoxDecoration(
+//         color: backgroundColor,
+//         borderRadius: BorderRadius.circular(6),
+//       ),
+//       child: Row(
+//         children: [
+//           Icon(icon, color: Colors.white, size: 16),
+//           const SizedBox(width: 6),
+//           Text(
+//             label,
+//             style: const TextStyle(
+//               color: Colors.white,
+//               fontSize: 13,
+//               fontWeight: FontWeight.w500,
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

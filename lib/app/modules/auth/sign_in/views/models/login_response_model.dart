@@ -52,12 +52,12 @@ class User {
   final String id;
   final String email;
   final String signInMethod;
-  final String imageUrl;
+  final String? imageUrl;
   final String firstName;
-  final String lastName;
+  final String? lastName;
   final String? dateOfBirth;
   final String? gender;
-  final String phone;
+  final String? phone;
   final String? location;
   final String? otp;
   final String? otpExpiresIn;
@@ -73,37 +73,37 @@ class User {
   final String? kitManPermissions;
   final String? kitManInvitationToken;
   final String? teamId;
-  final List<dynamic> childOf;
+  final List<dynamic>? childOf;
   final String? playerInvitationToken;
-  final String position;
+  final String? position;
   final String? matchAttendance;
   final String? trainingAttendance;
   final String? gymAttendance;
   final String? recoveryAttendance;
   final String? personalSessions;
-  final List<dynamic> fitnessTestResults;
-  final List<dynamic> injuries;
+  final List<dynamic>? fitnessTestResults;
+  final List<dynamic>? injuries;
   final String? parentInvitationToken;
-  final List<dynamic> parentOf;
-  final List<String> myCreatedTeams;
-  final String sport;
-  final String teamName;
+  final List<dynamic>? parentOf;
+  final List<String>? myCreatedTeams;
+  final String? sport;
+  final String? teamName;
   final String? stripeCustomerId;
   final bool? isPremium;
   final String? premiumExpiresAt;
-  final String createdAt;
-  final String updatedAt;
+  final String? createdAt;
+  final String? updatedAt;
 
   User({
     required this.id,
     required this.email,
     required this.signInMethod,
-    required this.imageUrl,
+    this.imageUrl,
     required this.firstName,
-    required this.lastName,
+    this.lastName,
     this.dateOfBirth,
     this.gender,
-    required this.phone,
+    this.phone,
     this.location,
     this.otp,
     this.otpExpiresIn,
@@ -119,30 +119,29 @@ class User {
     this.kitManPermissions,
     this.kitManInvitationToken,
     this.teamId,
-    required this.childOf,
+    this.childOf,
     this.playerInvitationToken,
-    required this.position,
+    this.position,
     this.matchAttendance,
     this.trainingAttendance,
     this.gymAttendance,
     this.recoveryAttendance,
     this.personalSessions,
-    required this.fitnessTestResults,
-    required this.injuries,
+    this.fitnessTestResults,
+    this.injuries,
     this.parentInvitationToken,
-    required this.parentOf,
-    required this.myCreatedTeams,
-    required this.sport,
-    required this.teamName,
+    this.parentOf,
+    this.myCreatedTeams,
+    this.sport,
+    this.teamName,
     this.stripeCustomerId,
     this.isPremium,
     this.premiumExpiresAt,
-    required this.createdAt,
-    required this.updatedAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) =>
-      _$UserFromJson(json);
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
