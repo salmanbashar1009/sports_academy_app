@@ -203,11 +203,22 @@ class PostCard extends StatelessWidget {
             // Actions
             Row(
               children: [
-                _ActionButton(
-                  icon: Icons.favorite,
-                  label: post.likes.toString(),
-                  color: Colors.red,
-                  onTap: onLike,
+                FutureBuilder<String?>(
+                  future: _getUserId(),
+                  builder: (context, snapshot) {
+                    final currentUserId = snapshot.data;
+                    final hasLiked =
+                        currentUserId != null &&
+                        post.likedBy.contains(currentUserId);
+
+                    return _ActionButton(
+                      icon: hasLiked ? Icons.favorite : Icons.favorite_border,
+                      label: post.likes.toString(),
+                      color: hasLiked ? Colors.red : Colors.grey,
+                      onTap: hasLiked ? null : onLike,
+                      enabled: !hasLiked,
+                    );
+                  },
                 ),
                 const SizedBox(width: 16),
                 _ActionButton(
@@ -215,6 +226,7 @@ class PostCard extends StatelessWidget {
                   label: post.comments.toString(),
                   color: Colors.grey,
                   onTap: onComment,
+                  enabled: true,
                 ),
                 const Spacer(),
                 GestureDetector(
@@ -334,25 +346,33 @@ class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final bool enabled;
 
   const _ActionButton({
     required this.icon,
     required this.label,
     required this.color,
-    required this.onTap,
+    this.onTap,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
-        ],
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.5,
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(color: Colors.grey[700], fontSize: 14),
+            ),
+          ],
+        ),
       ),
     );
   }
