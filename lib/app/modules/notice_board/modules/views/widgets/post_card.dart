@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
 import 'edit_post_dialog.dart';
@@ -106,7 +107,7 @@ class PostCard extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          // Edit button - only show if user is the owner
+                          // Edit and Delete buttons - only show if user is the owner
                           FutureBuilder<String?>(
                             future: _getUserId(),
                             builder: (context, snapshot) {
@@ -216,17 +217,21 @@ class PostCard extends StatelessWidget {
                   onTap: onComment,
                 ),
                 const Spacer(),
-                _ShareButton(
-                  icon: Icons.share,
-                  label: 'Share',
-                  ),
-                const SizedBox(width: 8),
-                _ShareButton(
-                  icon: Icons.delete,
-                  label: 'Delete',
-                  isDelete: true,
+                GestureDetector(
+                  onTap: () => _sharePost(context),
+                  child: _ShareButton(icon: Icons.share, label: 'Share'),
                 ),
-              
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    _showDeleteConfirmation(context);
+                  },
+                  child: _ShareButton(
+                    icon: Icons.delete,
+                    label: 'Delete',
+                    isDelete: true,
+                  ),
+                ),
               ],
             ),
           ],
@@ -250,6 +255,76 @@ class PostCard extends StatelessWidget {
           // Post has been updated, trigger refresh
           // The dialog will have called controller.fetchPosts()
         },
+      ),
+    );
+  }
+
+  Future<void> _sharePost(BuildContext context) async {
+    final success = await controller.sharePost(post.id);
+    if (success) {
+      Fluttertoast.showToast(
+        msg: 'Post shared successfully',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else {
+      Fluttertoast.showToast(
+        msg: 'Failed to share post',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    }
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Post'),
+        content: const Text(
+          'Are you sure you want to delete this post? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+
+              // Call delete API
+              final success = await controller.deletePost(post.id);
+
+              if (success) {
+                Fluttertoast.showToast(
+                  msg: 'Post deleted successfully',
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  backgroundColor: Colors.green,
+                  textColor: Colors.white,
+                  fontSize: 16.0,
+                );
+              } else {
+                Fluttertoast.showToast(
+                  msg: 'Failed to delete post',
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  backgroundColor: Colors.red,
+                  textColor: Colors.white,
+                  fontSize: 16.0,
+                );
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

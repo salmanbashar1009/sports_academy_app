@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
@@ -226,7 +226,7 @@ class NoticeBoardModulesController extends GetxController {
         }
       }
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error fetching posts: $e');
     }
   }
@@ -281,7 +281,7 @@ class NoticeBoardModulesController extends GetxController {
         }
       }
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error fetching post details: $e');
     }
 
@@ -333,8 +333,64 @@ class NoticeBoardModulesController extends GetxController {
       }
       return false;
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error updating post: $e');
+      return false;
+    }
+  }
+
+  /// Delete an existing post (only owner can delete)
+  Future<bool> deletePost(String postId) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId';
+      print('🗑️ Deleting post: $postId from $url');
+
+      final response = await _dio.delete(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      print('📋 Delete response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        print('✅ Post deleted successfully');
+        // Refresh posts after successful deletion
+        await fetchPosts(forceRefresh: true);
+        return true;
+      }
+      print('❌ Delete failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error deleting post: $e');
+      return false;
+    }
+  }
+
+  /// Share a post
+  Future<bool> sharePost(String postId) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId/share';
+      print('📤 Sharing post: $postId to $url');
+
+      final response = await _dio.post(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      print('📋 Share response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ Post shared successfully');
+        return true;
+      }
+      print('❌ Share failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error sharing post: $e');
       return false;
     }
   }
