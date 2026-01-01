@@ -69,14 +69,16 @@ class SignInController extends GetxController {
       );
       await storage.write(key: "userId", value: loginRes.data.user.id);
       await storage.write(key: "role", value: loginRes.data.user.role);
-      
+
       final myCreatedTeams = loginRes.data.user.myCreatedTeams;
       debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
-      await storage.write(key: "myCreatedTeams", value: jsonEncode(myCreatedTeams));
+      await storage.write(
+        key: "myCreatedTeams",
+        value: jsonEncode(myCreatedTeams),
+      );
 
       final userRole = loginRes.data.user.role;
-      if (userRole == 'admin' &&
-          loginRes.data.user.myCreatedTeams.isNotEmpty) {
+      if (userRole == 'admin' && loginRes.data.user.myCreatedTeams.isNotEmpty) {
         await storage.write(
           key: "teamId",
           value: loginRes.data.user.myCreatedTeams[0],
@@ -85,11 +87,22 @@ class SignInController extends GetxController {
         await storage.write(key: "teamId", value: loginRes.data.user.teamId);
       }
 
-      // Persist token for auto-login if rememberMe is checked
+      // Always save auth token and teamId to StorageService (needed for current session)
+      final storageService = StorageService();
+      await storageService.saveAuthToken(loginRes.data.accessToken);
+
+      final teamId =
+          userRole == 'admin' && loginRes.data.user.myCreatedTeams.isNotEmpty
+          ? loginRes.data.user.myCreatedTeams[0]
+          : loginRes.data.user.teamId;
+
+      if (teamId != null && teamId.isNotEmpty) {
+        await storageService.saveTeamId(teamId);
+      }
+
+      // Persist for auto-login on app restart if rememberMe is checked
       if (rememberMe.value) {
-        // Save to StorageService for persistent auto-login
-        final storageService = StorageService();
-        await storageService.saveAuthToken(loginRes.data.accessToken);
+        // Already saved above, this is for future app restarts
       }
 
       Utils.showSuccessMsg(msg: 'Success! \${loginRes.message}');

@@ -9,6 +9,7 @@ class PostCard extends StatelessWidget {
   final VoidCallback onLike;
   final VoidCallback onComment;
   final VoidCallback? onTap;
+  final NoticeBoardModulesController controller;
 
   const PostCard({
     super.key,
@@ -16,6 +17,7 @@ class PostCard extends StatelessWidget {
     required this.onLike,
     required this.onComment,
     this.onTap,
+    required this.controller,
   });
 
   @override
@@ -24,16 +26,16 @@ class PostCard extends StatelessWidget {
         ? post.author[0].toUpperCase()
         : '?';
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0x0ff5d94d), // Keep your original background
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD6A780), width: 1),
-        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0x0ff5d94d), // Keep your original background
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD6A780), width: 1),
+      ),
+      child: GestureDetector(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -46,14 +48,14 @@ class PostCard extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: 2),
                   ),
                   child: CircleAvatar(
+                    backgroundColor: Colors.grey[300],
                     radius: 20,
-                    backgroundColor: Colors.grey.shade200,
-                    child: post.author.isNotEmpty
-                        ? Image.asset(
-                            'assets/avatars/.png',
-                            fit: BoxFit.cover,
-                          )
-                        : Icon(Icons.person, color: Colors.grey),
+                    backgroundImage: post.authorImageUrl != null
+                        ? NetworkImage(post.authorImageUrl!)
+                        : null,
+                    child: post.authorImageUrl == null
+                        ? Icon(Icons.person, color: Colors.grey[700], size: 20)
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -110,6 +112,18 @@ class PostCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
+            // Title
+            if (post.title.isNotEmpty)
+              Text(
+                post.title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+              ),
+            if (post.title.isNotEmpty) const SizedBox(height: 8),
+
             // Content
             Text(
               post.content,
@@ -120,18 +134,45 @@ class PostCard extends StatelessWidget {
               ),
             ),
 
-            // Image if available
-            if (post.imageUrl != null) ...[
+            // Images if available
+            if (post.media.isNotEmpty) ...[
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  post.imageUrl!,
+              if (post.media.length == 1)
+                // Single image - show full width
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    post.media[0],
+                    width: double.infinity,
+                    height: 250,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else
+                // Multiple images - show horizontal scrollable list
+                SizedBox(
                   height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: post.media.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: index == post.media.length - 1 ? 0 : 8,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            post.media[index],
+                            width: 200,
+                            height: 200,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
             ],
 
             const SizedBox(height: 12),
@@ -152,17 +193,6 @@ class PostCard extends StatelessWidget {
                   color: Colors.grey,
                   onTap: onComment,
                 ),
-                // const Spacer(),
-                // _ShareButton(
-                //   icon: Icons.share,
-                //   label: 'Share'
-                //   ),
-                // const SizedBox(width: 8),
-                // _ShareButton(
-                //   icon: Icons.delete_outline,
-                //   label: 'Delete',
-                //   isDelete: true,
-                // ),
               ],
             ),
           ],

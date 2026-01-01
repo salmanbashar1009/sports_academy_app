@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_interpolation_to_compose_strings
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 
@@ -41,6 +42,7 @@ class Post {
   final List<String> media;
   final bool isPinned;
   final String? imageUrl; // convenience: first media item or null
+  final String? authorImageUrl; // creator's profile image URL
 
   Post({
     required this.id,
@@ -56,6 +58,7 @@ class Post {
     this.media = const [],
     this.isPinned = false,
     this.imageUrl,
+    this.authorImageUrl,
   });
 
   factory Post.fromJson(Map<String, dynamic> json) {
@@ -82,6 +85,7 @@ class Post {
       media: mediaList.map((e) => e.toString()).toList(),
       isPinned: json['isPinned'] == true,
       imageUrl: mediaList.isNotEmpty ? mediaList.first.toString() : null,
+      authorImageUrl: creator['imageUrl'],
     );
   }
 
@@ -103,6 +107,7 @@ class Post {
 class NoticeBoardModulesController extends GetxController {
   // Observable list of posts
   final RxList<Post> posts = <Post>[].obs;
+  final RxBool hasNewPosts = false.obs;
 
   /// Set this token before calling `fetchPosts()` or replace with your
   /// app's auth mechanism. If empty, fetch will be skipped.
@@ -127,57 +132,12 @@ class NoticeBoardModulesController extends GetxController {
   Future<void> _loadInitialPosts() async {
     // Try to fetch from API (will no-op if authToken is empty)
     await fetchPosts();
-
-    // If fetchPosts didn't populate anything (e.g. no token or network error), show sample posts
-    if (posts.isEmpty) {
-      posts.value = [
-        Post(
-          id: '1',
-          author: 'Fergus (Coach)',
-          role: 'Admin',
-          time: '1h ago',
-          content:
-              'Lineup published for Saturday vs Rivals. Check positions and arrive 45 mins early.',
-          likes: 12,
-          comments: 0,
-        ),
-        Post(
-          id: '2',
-          author: 'Sarah O',
-          role: 'Player',
-          time: '24m ago',
-          content: 'Heads up – training kit pick-up tomorrow!',
-          likes: 12,
-          comments: 0,
-        ),
-        Post(
-          id: '3',
-          author: 'Sarah O',
-          role: 'Player',
-          time: '3h ago',
-          content:
-              'Great work today – thanks everyone! Shared some drills in the photos.',
-          likes: 12,
-          comments: 0,
-          imageUrl:
-              'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400',
-        ),
-      ];
-    }
   }
 
   // Create a new post
-  void createPost(String title, String content) {
-    final newPost = Post(
-      id: DateTime.now().toString(),
-      author: 'Coach Liam',
-      role: 'Admin',
-      time: 'Just now',
-      content: '$title\n\n$content',
-      likes: 0,
-      comments: 0,
-    );
-    posts.insert(0, newPost);
+  Future<void> createPost(String title, String content) async {
+    // Refresh posts from API to show the newly created post
+    await fetchPosts();
   }
 
   // Increment likes for a post
@@ -203,9 +163,11 @@ class NoticeBoardModulesController extends GetxController {
   }
 
   // Refresh posts
-  void refreshPosts() {
+  Future<void> refreshPosts() async {
     // Fetch new posts from API
-    fetchPosts();
+    await fetchPosts();
+    // Clear the new posts flag after refresh
+    hasNewPosts.value = false;
   }
 
   /// Fetch posts for the team from the API and map them into `Post` objects.
@@ -216,8 +178,16 @@ class NoticeBoardModulesController extends GetxController {
     }
 
     try {
-      const String url =
-          'http://206.162.244.131:5100/api/v1/post/team/6950c926376d8c8ed189b562';
+      final storageService = StorageService();
+      final teamId = storageService.teamId;
+
+      if (teamId == null || teamId.isEmpty) {
+        // No team ID available; skip fetch
+        print('Error: teamId not found in StorageService');
+        return;
+      }
+
+      final String url = '${Urls.baseUrl}/post/team/$teamId';
       final response = await _dio.get(
         url,
         options: Options(headers: {'Authorization': authToken}),
@@ -230,7 +200,18 @@ class NoticeBoardModulesController extends GetxController {
           final fetched = data
               .map((e) => Post.fromJson(Map<String, dynamic>.from(e)))
               .toList();
+
+          // Check if there are new posts
+          if (posts.isNotEmpty && fetched.isNotEmpty) {
+            // If the first post in the new fetch is different from current first post, show banner
+            if (fetched.first.id != posts.first.id) {
+              hasNewPosts.value = true;
+              return; // Don't update posts yet, wait for user to tap refresh
+            }
+          }
+
           posts.value = fetched;
+          hasNewPosts.value = false;
         }
       }
     } catch (e) {
@@ -245,7 +226,7 @@ class NoticeBoardModulesController extends GetxController {
     if (authToken.isEmpty) return null;
 
     try {
-      final String url = 'http://206.162.244.131:5100/api/v1/post/$postId';
+      final String url = '${Urls.baseUrl}/post/$postId';
       final response = await _dio.get(
         url,
         options: Options(headers: {'Authorization': authToken}),
