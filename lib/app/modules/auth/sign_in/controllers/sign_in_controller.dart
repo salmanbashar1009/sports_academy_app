@@ -92,7 +92,7 @@ class SignInController extends GetxController {
         await storageService.saveAuthToken(loginRes.data.accessToken);
       }
 
-      Utils.showSuccessMsg(msg: 'Success! \${loginRes.message}');
+      Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
 
       // Navigate to dashboard
       Get.offAllNamed(Routes.teamManagementDashboard);

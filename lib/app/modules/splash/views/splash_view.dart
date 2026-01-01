@@ -19,7 +19,7 @@ class _SplashViewState extends State<SplashView> {
     // TODO: implement initState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final controller = Get.find<SplashController>();
+      final controller = Get.put(SplashController());
       debugPrint('Navigate to coach');
       controller.checkAndNavigate();
     });
