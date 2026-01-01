@@ -180,6 +180,7 @@ class NoticeBoardModulesController extends GetxController {
   Future<void> fetchPosts({bool forceRefresh = false}) async {
     if (authToken.isEmpty) {
       // No token configured; skip remote fetch.
+      print('❌ Error: authToken is empty');
       return;
     }
 
@@ -187,13 +188,16 @@ class NoticeBoardModulesController extends GetxController {
       final storageService = StorageService();
       final teamId = storageService.teamId;
 
+      print('🔍 fetchPosts called - teamId from StorageService: $teamId');
+
       if (teamId == null || teamId.isEmpty) {
         // No team ID available; skip fetch
-        print('Error: teamId not found in StorageService');
+        print('❌ Error: teamId not found in StorageService');
         return;
       }
 
       final String url = '${Urls.baseUrl}/post/team/$teamId';
+      print('📡 Fetching posts from: $url');
       final response = await _dio.get(
         url,
         options: Options(headers: {'Authorization': authToken}),
@@ -203,6 +207,7 @@ class NoticeBoardModulesController extends GetxController {
         final body = response.data;
         if (body is Map && (body['success'] == true || body['data'] != null)) {
           final data = body['data'] as List<dynamic>;
+          print('✅ Fetched ${data.length} posts');
           final fetched = data
               .map((e) => Post.fromJson(Map<String, dynamic>.from(e)))
               .toList();

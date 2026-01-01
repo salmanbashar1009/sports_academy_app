@@ -83,6 +83,8 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
 
                             // Bottom padding for breathing room
                             SizedBox(height: 20.h),
+
+
                           ],
                         ),
                       ),
@@ -476,4 +478,6 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
   //     ),
   //   );
   // }
+
+
 }
