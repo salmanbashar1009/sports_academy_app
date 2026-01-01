@@ -1,14 +1,17 @@
 // ignore_for_file: unused_local_variable
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
+import 'edit_post_dialog.dart';
 
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback onLike;
   final VoidCallback onComment;
   final VoidCallback? onTap;
+  final NoticeBoardModulesController controller;
 
   const PostCard({
     super.key,
@@ -16,6 +19,7 @@ class PostCard extends StatelessWidget {
     required this.onLike,
     required this.onComment,
     this.onTap,
+    required this.controller,
   });
 
   @override
@@ -24,16 +28,16 @@ class PostCard extends StatelessWidget {
         ? post.author[0].toUpperCase()
         : '?';
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0x0ff5d94d), // Keep your original background
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD6A780), width: 1),
-        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0x0ff5d94d), // Keep your original background
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD6A780), width: 1),
+      ),
+      child: GestureDetector(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -46,11 +50,14 @@ class PostCard extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: 2),
                   ),
                   child: CircleAvatar(
-                    backgroundColor: Colors.transparent,
+                    backgroundColor: Colors.grey[300],
                     radius: 20,
-                    backgroundImage: const AssetImage(
-                      'assets/images/profile/Playerreq.jpg',
-                    ),
+                    backgroundImage: post.authorImageUrl != null
+                        ? NetworkImage(post.authorImageUrl!)
+                        : null,
+                    child: post.authorImageUrl == null
+                        ? Icon(Icons.person, color: Colors.grey[700], size: 20)
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -98,6 +105,26 @@ class PostCard extends StatelessWidget {
                               fontSize: 13,
                             ),
                           ),
+                          const Spacer(),
+                          // Edit button - only show if user is the owner
+                          FutureBuilder<String?>(
+                            future: _getUserId(),
+                            builder: (context, snapshot) {
+                              // Check if current user is the post creator
+                              final isOwner =
+                                  snapshot.hasData &&
+                                  snapshot.data == post.creatorId;
+
+                              if (!isOwner) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return GestureDetector(
+                                onTap: () => _showEditPostDialog(context),
+                                child: const Icon(Icons.edit, size: 20),
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ],
@@ -106,6 +133,18 @@ class PostCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
+
+            // Title
+            if (post.title.isNotEmpty)
+              Text(
+                post.title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+              ),
+            if (post.title.isNotEmpty) const SizedBox(height: 8),
 
             // Content
             Text(
@@ -117,18 +156,45 @@ class PostCard extends StatelessWidget {
               ),
             ),
 
-            // Image if available
-            if (post.imageUrl != null) ...[
+            // Images if available
+            if (post.media.isNotEmpty) ...[
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  post.imageUrl!,
+              if (post.media.length == 1)
+                // Single image - show full width
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    post.media[0],
+                    width: double.infinity,
+                    height: 250,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else
+                // Multiple images - show horizontal scrollable list
+                SizedBox(
                   height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: post.media.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: index == post.media.length - 1 ? 0 : 8,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            post.media[index],
+                            width: 200,
+                            height: 200,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
             ],
 
             const SizedBox(height: 12),
@@ -149,18 +215,29 @@ class PostCard extends StatelessWidget {
                   color: Colors.grey,
                   onTap: onComment,
                 ),
-                const Spacer(),
-                _ShareButton(icon: Icons.share, label: 'Share'),
-                const SizedBox(width: 8),
-                _ShareButton(
-                  icon: Icons.delete_outline,
-                  label: 'Delete',
-                  isDelete: true,
-                ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<String?> _getUserId() async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: 'userId');
+  }
+
+  void _showEditPostDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EditPostDialog(
+        post: post,
+        controller: controller,
+        onPostUpdated: () {
+          // Post has been updated, trigger refresh
+          // The dialog will have called controller.fetchPosts()
+        },
       ),
     );
   }
@@ -194,43 +271,40 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-class _ShareButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isDelete;
-
-  const _ShareButton({
-    required this.icon,
-    required this.label,
-    this.isDelete = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final Color backgroundColor = isDelete
-        ? const Color(0xFFD73956) // Semi-transparent red
-        : const Color(0xFF2F7FA6); // Solid turquoise
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white, size: 16),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// class _ShareButton extends StatelessWidget {
+//   final IconData icon;
+//   final String label;
+//   final bool isDelete;
+//   const _ShareButton({
+//     required this.icon,
+//     required this.label,
+//     this.isDelete = false,
+//   });
+//   @override
+//   Widget build(BuildContext context) {
+//     final Color backgroundColor = isDelete
+//         ? const Color(0xFFD73956) // Semi-transparent red
+//         : const Color(0xFF2F7FA6); // Solid turquoise
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+//       decoration: BoxDecoration(
+//         color: backgroundColor,
+//         borderRadius: BorderRadius.circular(6),
+//       ),
+//       child: Row(
+//         children: [
+//           Icon(icon, color: Colors.white, size: 16),
+//           const SizedBox(width: 6),
+//           Text(
+//             label,
+//             style: const TextStyle(
+//               color: Colors.white,
+//               fontSize: 13,
+//               fontWeight: FontWeight.w500,
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
