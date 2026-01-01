@@ -1,8 +1,10 @@
 // ignore_for_file: unused_local_variable
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
+import 'edit_post_dialog.dart';
 
 class PostCard extends StatelessWidget {
   final Post post;
@@ -103,6 +105,26 @@ class PostCard extends StatelessWidget {
                               fontSize: 13,
                             ),
                           ),
+                          const Spacer(),
+                          // Edit button - only show if user is the owner
+                          FutureBuilder<String?>(
+                            future: _getUserId(),
+                            builder: (context, snapshot) {
+                              // Check if current user is the post creator
+                              final isOwner =
+                                  snapshot.hasData &&
+                                  snapshot.data == post.creatorId;
+
+                              if (!isOwner) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return GestureDetector(
+                                onTap: () => _showEditPostDialog(context),
+                                child: const Icon(Icons.edit, size: 20),
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ],
@@ -197,6 +219,25 @@ class PostCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<String?> _getUserId() async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: 'userId');
+  }
+
+  void _showEditPostDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EditPostDialog(
+        post: post,
+        controller: controller,
+        onPostUpdated: () {
+          // Post has been updated, trigger refresh
+          // The dialog will have called controller.fetchPosts()
+        },
       ),
     );
   }

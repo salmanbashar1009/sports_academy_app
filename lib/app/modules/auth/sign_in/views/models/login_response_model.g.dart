@@ -36,12 +36,12 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   id: json['_id'] as String,
   email: json['email'] as String,
   signInMethod: json['signInMethod'] as String,
-  imageUrl: json['imageUrl'] as String,
+  imageUrl: json['imageUrl'] as String?,
   firstName: json['firstName'] as String,
-  lastName: json['lastName'] as String,
+  lastName: json['lastName'] as String?,
   dateOfBirth: json['dateOfBirth'] as String?,
   gender: json['gender'] as String?,
-  phone: json['phone'] as String,
+  phone: json['phone'] as String?,
   location: json['location'] as String?,
   otp: json['otp'] as String?,
   otpExpiresIn: json['otpExpiresIn'] as String?,
@@ -57,28 +57,28 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   kitManPermissions: json['kitManPermissions'] as String?,
   kitManInvitationToken: json['kitManInvitationToken'] as String?,
   teamId: json['teamId'] as String?,
-  childOf: json['childOf'] as List<dynamic>,
+  childOf: json['childOf'] as List<dynamic>?,
   playerInvitationToken: json['playerInvitationToken'] as String?,
-  position: json['position'] as String,
+  position: json['position'] as String?,
   matchAttendance: json['matchAttendance'] as String?,
   trainingAttendance: json['trainingAttendance'] as String?,
   gymAttendance: json['gymAttendance'] as String?,
   recoveryAttendance: json['recoveryAttendance'] as String?,
   personalSessions: json['personalSessions'] as String?,
-  fitnessTestResults: json['fitnessTestResults'] as List<dynamic>,
-  injuries: json['injuries'] as List<dynamic>,
+  fitnessTestResults: json['fitnessTestResults'] as List<dynamic>?,
+  injuries: json['injuries'] as List<dynamic>?,
   parentInvitationToken: json['parentInvitationToken'] as String?,
-  parentOf: json['parentOf'] as List<dynamic>,
-  myCreatedTeams: (json['myCreatedTeams'] as List<dynamic>)
-      .map((e) => e as String)
+  parentOf: json['parentOf'] as List<dynamic>?,
+  myCreatedTeams: (json['myCreatedTeams'] as List<dynamic>?)
+      ?.map((e) => e as String)
       .toList(),
-  sport: json['sport'] as String,
-  teamName: json['teamName'] as String,
+  sport: json['sport'] as String?,
+  teamName: json['teamName'] as String?,
   stripeCustomerId: json['stripeCustomerId'] as String?,
   isPremium: json['isPremium'] as bool?,
   premiumExpiresAt: json['premiumExpiresAt'] as String?,
-  createdAt: json['createdAt'] as String,
-  updatedAt: json['updatedAt'] as String,
+  createdAt: json['createdAt'] as String?,
+  updatedAt: json['updatedAt'] as String?,
 );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -127,5 +127,3 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'createdAt': instance.createdAt,
   'updatedAt': instance.updatedAt,
 };
-
-

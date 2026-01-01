@@ -55,9 +55,16 @@ class SignInController extends GetxController {
       isLoading.value = true;
 
       final loginRes = await _repository.login(email.value, password.value);
-      debugPrint('Login Response: \${loginRes.toString()}');
+      debugPrint('✅ Login Response: ${loginRes.toString()}');
       const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-      debugPrint('Login Response: ${encoder.convert(loginRes.toJson())}');
+      debugPrint('📋 Full Response: ${encoder.convert(loginRes.toJson())}');
+
+      // Check if login was successful
+      if (!loginRes.success) {
+        debugPrint('❌ Login failed: ${loginRes.message}');
+        passwordError.value = loginRes.message;
+        return;
+      }
 
       // Save tokens & user data
       await storage.write(key: "accessToken", value: loginRes.data.accessToken);
@@ -74,17 +81,21 @@ class SignInController extends GetxController {
       debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
       await storage.write(
         key: "myCreatedTeams",
-        value: jsonEncode(myCreatedTeams),
+        value: jsonEncode(myCreatedTeams ?? []),
       );
 
       final userRole = loginRes.data.user.role;
-      if (userRole == 'admin' && loginRes.data.user.myCreatedTeams.isNotEmpty) {
+      if (userRole == 'admin' &&
+          (loginRes.data.user.myCreatedTeams?.isNotEmpty ?? false)) {
         await storage.write(
           key: "teamId",
-          value: loginRes.data.user.myCreatedTeams[0],
+          value: loginRes.data.user.myCreatedTeams![0],
         );
       } else {
-        await storage.write(key: "teamId", value: loginRes.data.user.teamId);
+        await storage.write(
+          key: "teamId",
+          value: loginRes.data.user.teamId ?? '',
+        );
       }
 
       // Always save auth token and teamId to StorageService (needed for current session)
@@ -92,8 +103,9 @@ class SignInController extends GetxController {
       await storageService.saveAuthToken(loginRes.data.accessToken);
 
       final teamId =
-          userRole == 'admin' && loginRes.data.user.myCreatedTeams.isNotEmpty
-          ? loginRes.data.user.myCreatedTeams[0]
+          userRole == 'admin' &&
+              (loginRes.data.user.myCreatedTeams?.isNotEmpty ?? false)
+          ? loginRes.data.user.myCreatedTeams![0]
           : loginRes.data.user.teamId;
 
       if (teamId != null && teamId.isNotEmpty) {
@@ -111,8 +123,10 @@ class SignInController extends GetxController {
       Get.offAllNamed(Routes.teamManagementDashboard);
     } catch (e) {
       // Show user-friendly error message
-      passwordError.value = 'Invalid credentials, please try again';
-      Utils.showErrorMsg(msg: 'Login Failed!  Please try again.');
+      debugPrint('❌ EXCEPTION in login: $e');
+      debugPrint('❌ Stack trace: ${StackTrace.current}');
+      passwordError.value = 'Error: ${e.toString()}';
+      Utils.showErrorMsg(msg: 'Login Error: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }

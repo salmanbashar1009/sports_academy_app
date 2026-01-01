@@ -2,7 +2,7 @@
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:dio/dio.dart';
 
 class Comment {
@@ -31,6 +31,7 @@ class PostDetail {
 class Post {
   final String id;
   final String? teamId;
+  final String creatorId; // Creator's user ID
   final String author;
   final String role;
   final DateTime? dateTime;
@@ -47,6 +48,7 @@ class Post {
   Post({
     required this.id,
     this.teamId,
+    required this.creatorId,
     required this.author,
     this.role = 'Player',
     this.dateTime,
@@ -65,6 +67,7 @@ class Post {
     final creator = json['creatorId'] ?? {};
     final firstName = creator['firstName'] ?? '';
     final lastName = creator['lastName'] ?? '';
+    final creatorId = creator['_id'] ?? '';
     final List mediaList = (json['media'] is List) ? json['media'] : [];
     final List lovedBy = (json['lovedBy'] is List) ? json['lovedBy'] : [];
     final List commentsList = (json['comments'] is List)
@@ -74,6 +77,7 @@ class Post {
     return Post(
       id: json['_id'] ?? '',
       teamId: json['teamId'],
+      creatorId: creatorId,
       author: (firstName + (lastName.isNotEmpty ? ' ' + lastName : '')).trim(),
       role: creator['role'] ?? 'Player',
       dateTime: DateTime.tryParse(json['dateTime'] ?? ''),
@@ -171,7 +175,9 @@ class NoticeBoardModulesController extends GetxController {
   }
 
   /// Fetch posts for the team from the API and map them into `Post` objects.
-  Future<void> fetchPosts() async {
+  /// Set [forceRefresh] to true to bypass the "new posts" banner and update immediately
+  /// (used after creating or updating a post).
+  Future<void> fetchPosts({bool forceRefresh = false}) async {
     if (authToken.isEmpty) {
       // No token configured; skip remote fetch.
       return;
@@ -201,8 +207,8 @@ class NoticeBoardModulesController extends GetxController {
               .map((e) => Post.fromJson(Map<String, dynamic>.from(e)))
               .toList();
 
-          // Check if there are new posts
-          if (posts.isNotEmpty && fetched.isNotEmpty) {
+          // Check if there are new posts (only if not forcing refresh)
+          if (!forceRefresh && posts.isNotEmpty && fetched.isNotEmpty) {
             // If the first post in the new fetch is different from current first post, show banner
             if (fetched.first.id != posts.first.id) {
               hasNewPosts.value = true;
@@ -275,6 +281,57 @@ class NoticeBoardModulesController extends GetxController {
     }
 
     return null;
+  }
+
+  /// Update an existing post (only owner can update)
+  Future<bool> updatePost(
+    String postId,
+    String title,
+    String content,
+    List<String> mediaFiles,
+  ) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final formData = FormData();
+
+      // Add media files if provided
+      if (mediaFiles.isNotEmpty) {
+        for (int i = 0; i < mediaFiles.length; i++) {
+          final multipartFile = await MultipartFile.fromFile(
+            mediaFiles[i],
+            filename: 'file$i',
+          );
+          formData.files.add(MapEntry('files', multipartFile));
+        }
+      }
+
+      // Add other fields
+      formData.fields.addAll([
+        MapEntry('title', title),
+        MapEntry('textContent', content),
+        MapEntry('dateTime', DateTime.now().toIso8601String()),
+      ]);
+
+      final String url = '${Urls.baseUrl}/post/$postId';
+      final response = await _dio.patch(
+        url,
+        data: formData,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      if (response.statusCode == 200) {
+        // Refresh posts after successful update with forceRefresh=true
+        // to bypass the "new posts" banner and update immediately
+        await fetchPosts(forceRefresh: true);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      // ignore: avoid_print
+      print('Error updating post: $e');
+      return false;
+    }
   }
 }
 
