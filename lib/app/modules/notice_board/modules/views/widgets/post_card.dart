@@ -215,6 +215,18 @@ class PostCard extends StatelessWidget {
                   color: Colors.grey,
                   onTap: onComment,
                 ),
+                const Spacer(),
+                _ShareButton(
+                  icon: Icons.share,
+                  label: 'Share',
+                  ),
+                const SizedBox(width: 8),
+                _ShareButton(
+                  icon: Icons.delete,
+                  label: 'Delete',
+                  isDelete: true,
+                ),
+              
               ],
             ),
           ],
@@ -271,40 +283,40 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-// class _ShareButton extends StatelessWidget {
-//   final IconData icon;
-//   final String label;
-//   final bool isDelete;
-//   const _ShareButton({
-//     required this.icon,
-//     required this.label,
-//     this.isDelete = false,
-//   });
-//   @override
-//   Widget build(BuildContext context) {
-//     final Color backgroundColor = isDelete
-//         ? const Color(0xFFD73956) // Semi-transparent red
-//         : const Color(0xFF2F7FA6); // Solid turquoise
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-//       decoration: BoxDecoration(
-//         color: backgroundColor,
-//         borderRadius: BorderRadius.circular(6),
-//       ),
-//       child: Row(
-//         children: [
-//           Icon(icon, color: Colors.white, size: 16),
-//           const SizedBox(width: 6),
-//           Text(
-//             label,
-//             style: const TextStyle(
-//               color: Colors.white,
-//               fontSize: 13,
-//               fontWeight: FontWeight.w500,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
+class _ShareButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isDelete;
+  const _ShareButton({
+    required this.icon,
+    required this.label,
+    this.isDelete = false,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final Color backgroundColor = isDelete
+        ? const Color(0xFFD73956) // Semi-transparent red
+        : const Color(0xFF2F7FA6); // Solid turquoise
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white, size: 16),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
