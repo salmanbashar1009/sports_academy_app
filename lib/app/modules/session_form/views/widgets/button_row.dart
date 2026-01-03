@@ -76,23 +76,38 @@ class ButtonRow extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Utils.primaryButton(
-              context: context,
-              backgroundColor: lastBgColor ?? AppColors.secondaryColor,
-              radius: radius ?? 8.r,
-              title: lastButtonTitle ?? 'Save Changes',
-              textColor: lastTitleColor,
-              fontSize: fontSize ?? 16.sp,
-              onTap:
-                  lastButtonOnTap ??
-                  () {
-                    final controller = Get.find<SessionFormController>();
-                    debugPrint(
-                      'Save Changes pressed — calling submitTrainingSession()',
+            child: Obx(() {
+              final controller = Get.find<SessionFormController>();
+              return controller.isLoading.value
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(12.r),
+                        child: SizedBox(
+                          height: 20.r,
+                          width: 20.r,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.secondaryColor,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Utils.primaryButton(
+                      context: context,
+                      backgroundColor: lastBgColor ?? AppColors.secondaryColor,
+                      radius: radius ?? 8.r,
+                      title: lastButtonTitle ?? 'Save Changes',
+                      textColor: lastTitleColor,
+                      fontSize: fontSize ?? 16.sp,
+                      onTap: lastButtonOnTap ??
+                          () {
+                            debugPrint(
+                              'Save Changes pressed — calling submitTrainingSession()',
+                            );
+                            controller.submitTrainingSession();
+                          },
                     );
-                    controller.submitTrainingSession();
-                  },
-            ),
+            }),
           ),
         ),
       ],

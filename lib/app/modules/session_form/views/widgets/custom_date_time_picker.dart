@@ -31,6 +31,16 @@ class CustomDateTimePicker extends StatelessWidget {
               final time = await _selectTime(context);
               if (time != null) {
                 controller.selectedTime.value = time;
+                
+                // CRITICAL FIX: Update the form model so controller sees it!
+                final combined = DateTime(
+                  date.year, 
+                  date.month, 
+                  date.day, 
+                  time.hour, 
+                  time.minute
+                );
+                controller.form.update((f) => f?.dateTime = combined); 
               }
             }
           },
