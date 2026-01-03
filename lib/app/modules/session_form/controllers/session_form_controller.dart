@@ -27,7 +27,7 @@ class SessionFormController extends GetxController {
   /// SESSION TYPE
   /// =====================
   var selectedSessionType = 'Training'.obs;
-  final List<String> sessionTypes = ['Training', 'Match', 'Recovery'];
+  final List<String> sessionTypes = ['Training', 'Match', 'Recovery', 'GYM'];
 
   var strengthSessionType = 'GYM'.obs;
   final List<String> gymCategories = [
@@ -88,6 +88,117 @@ class SessionFormController extends GetxController {
 
   void removePlayer(String name) {
     players.remove(name);
+  }
+
+  /// =====================
+  /// MOCK PLAYERS DATA
+  /// =====================
+  /// =====================
+  /// API PLAYERS DATA
+  /// =====================
+  // We'll store the API result here. Each item is a Map.
+  final RxList<Map<String, dynamic>> allMockPlayers = <Map<String, dynamic>>[].obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Fetch players when controller initializes
+    fetchTeamMembers();
+  }
+
+  Future<void> fetchTeamMembers() async {
+    try {
+      final storage = const FlutterSecureStorage();
+      final teamId = await storage.read(key: 'teamId'); 
+      // If teamId is missing in storage, you might want a fallback or return.
+      // For this specific request, the user gave a specific ID: 6950c926376d8c8ed189b562
+      // But let's try to use the dynamic teamId from storage if available, 
+      // ensuring we match the app's logic. If the user insists on that specific one,
+      // I can hardcode it, but dynamic is better. 
+      // However, seeing the previous conversation, I should probably stick to `teamId`
+      // from storage which is used in createTrainingSession.
+      
+      final usedTeamId = teamId ?? '6950c926376d8c8ed189b562'; // Fallback to provided ID if null
+
+      debugPrint('Fetching members for team: $usedTeamId');
+
+      final response = await ApiService().get<Map<String, dynamic>>(
+        path: '/team/$usedTeamId',
+      );
+
+      if (response != null && response['data'] != null) {
+        final teamData = response['data'];
+        if (teamData['teamMembers'] != null) {
+          final List<dynamic> members = teamData['teamMembers'];
+          allMockPlayers.clear();
+          final Set<String> addedIds = {};
+
+          for (var item in members) {
+             final id = item['_id'] ?? '';
+             if (addedIds.contains(id)) continue;
+             addedIds.add(id);
+
+             final firstName = item['firstName'] ?? '';
+             final lastName = item['lastName'] ?? '';
+             final name = '$firstName $lastName'.trim().isEmpty 
+                 ? 'Unknown' 
+                 : '$firstName $lastName';
+                 
+             final image = item['imageUrl'] ?? 'https://i.pravatar.cc/150';
+             final position = item['position'] ?? 'Player';
+
+             allMockPlayers.add({
+               'name': name,
+               'image': image,
+               'position': position,
+               'id': id,
+               'email': item['email'],
+               'raw': item
+             });
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching team members: $e');
+    }
+  }
+
+
+  void togglePlayerSelection(String name) {
+    if (players.contains(name)) {
+      players.remove(name);
+    } else {
+      players.add(name);
+      
+      // Find the player object to print ID
+      final player = allMockPlayers.firstWhere(
+        (element) => element['name'] == name,
+        orElse: () => {},
+      );
+      
+      if (player.isNotEmpty) {
+        debugPrint('Selected Player User ID: ${player['id']}');
+      }
+    }
+  }
+
+  /// =====================
+  /// EXERCISES
+  /// =====================
+  final RxList<String> selectedExercises = <String>[].obs;
+  final List<String> exercisesList = [
+    'Squat',
+    'Bench Press',
+    'Deadlift',
+    'Sumo Squat',
+  ];
+
+  void toggleExercise(String exercise) {
+    if (selectedExercises.contains(exercise)) {
+      selectedExercises.remove(exercise);
+    } else {
+      selectedExercises.add(exercise);
+    }
   }
 
   /// =====================

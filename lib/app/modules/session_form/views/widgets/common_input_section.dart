@@ -61,53 +61,7 @@ class CommonInputSection extends StatelessWidget {
 
         SizedBox(height: 20.h),
 
-        /// LOCATION FIELD (no Obx needed)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Utils.customTextFieldWithLabel(
-                controller: controller.locationController,
-                context: context,
-                title: 'Location',
-                hintText: 'Enter Location',
-              ),
-            ),
-            SizedBox(width: 10.w),
-            _gpsButton(context),
-          ],
-        ),
-
-        SizedBox(height: 8.h),
-        Text(
-          '*No location captured*',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 10.sp,
-                color: AppColors.greyColor,
-              ),
-        ),
-        SizedBox(height: 20.h),
       ],
-    );
-  }
-
-  Widget _gpsButton(BuildContext context) {
-    return DottedBorder(
-      options: RoundedRectDottedBorderOptions(
-        dashPattern: [2, 2],
-        strokeWidth: 2,
-        color: AppColors.strokeColor,
-        radius: Radius.circular(8.r),
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 11.5.h),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.location_on_outlined,
-              size: 20.r, color: Colors.black.withAlpha(128)),
-          SizedBox(width: 6),
-          Text('GPS'),
-        ],
-      ),
     );
   }
 }

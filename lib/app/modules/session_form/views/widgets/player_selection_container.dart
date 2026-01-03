@@ -3,6 +3,7 @@ import 'package:bikelog_strive_app/app/modules/session_form/controllers/session_
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'player_selection_dialog.dart';
 
 class PlayerSelectionContainer extends StatelessWidget {
   PlayerSelectionContainer({super.key});
@@ -30,34 +31,70 @@ class PlayerSelectionContainer extends StatelessWidget {
             border: Border.all(color: AppColors.strokeColor),
           ),
           child: Obx(
-            () => Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ...controller.players.map(
-                  (player) => PlayerTag(
-                    name: player,
-                    onDelete: () => controller.removePlayer(player),
-                  ),
-                ),
-                SizedBox(
-                  width: 150.w,
-                  child: TextField(
-                    controller: controller.playerSelectionTextController,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Type name...',
-                      hintStyle: Theme.of(context).textTheme.bodySmall,
-                      isDense: true,
+            () {
+              final isGym = controller.selectedSessionType.value == 'GYM' ||
+                  controller.selectedMember.value ==
+                      'Strength & Conditioning coach';
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...controller.players.map(
+                    (player) => PlayerTag(
+                      name: player,
+                      onDelete: () => controller.removePlayer(player),
                     ),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    onSubmitted: (value) {
-                      controller.addPlayer(value);
-                    },
                   ),
-                ),
-              ],
-            ),
+                  if (isGym)
+                    GestureDetector(
+                      onTap: () {
+                         Get.dialog(PlayerSelectionDialog());
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20.r),
+                          border: Border.all(color: AppColors.secondaryColor),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add, size: 18.r, color: AppColors.secondaryColor),
+                            SizedBox(width: 4.w),
+                            Text(
+                              'Select Players',
+                              style: TextStyle(
+                                color: AppColors.secondaryColor,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 12.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      width: 150.w,
+                      child: TextField(
+                        controller: controller.playerSelectionTextController,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: 'Type name...',
+                          hintStyle: Theme.of(context).textTheme.bodySmall,
+                          isDense: true,
+                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        onSubmitted: (value) {
+                          controller.addPlayer(value);
+                        },
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],
