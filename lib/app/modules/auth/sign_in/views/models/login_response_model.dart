@@ -57,8 +57,8 @@ class User {
   final String? lastName;
   final String? dateOfBirth;
   final String? gender;
-  final String? phone;
-  final String? location;
+  final dynamic phone;
+  final dynamic location;
   final String? otp;
   final String? otpExpiresIn;
   final String role;

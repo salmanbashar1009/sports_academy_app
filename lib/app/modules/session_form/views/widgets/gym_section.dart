@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
+import 'exercises_selection_container.dart';
 
 class GymSection extends StatelessWidget {
    GymSection({super.key});
@@ -15,7 +16,7 @@ class GymSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: 20.h,
+      spacing: 20.h,  // Using spacing property for cleaner code if supported, else SizedBox
       children: [
         Utils.customTextFieldWithLabel(
           context: context,
@@ -25,10 +26,11 @@ class GymSection extends StatelessWidget {
         ),
         Utils.customTextFieldWithLabel(
           context: context,
-          title: 'Tag Players (Tag someone with you)',
-          hintText: 'Enter...',
+          title: 'Tag Player (Tag someone with you)',
+          hintText: 'Enter ...',
         ),
-        PlayerSelectionContainer()
+        PlayerSelectionContainer(),
+        ExercisesSelectionContainer(),
 
       ],);
   }

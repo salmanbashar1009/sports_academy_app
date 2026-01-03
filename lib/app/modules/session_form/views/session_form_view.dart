@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/common_input_section.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/gym_section.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/location_section.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/match_section.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/notes_and_attch_media_section.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/training_recovery_section.dart';
@@ -30,10 +31,12 @@ class SessionFormView extends StatelessWidget {
                 CommonInputSection(),
                 controller.selectedSessionType.value == 'Match'
                     ? MatchSection()
-                    : controller.selectedMember.value ==
-                          'Strength & Conditioning coach'
-                    ? GymSection()
-                    : TrainingRecoverySection(),
+                    : (controller.selectedSessionType.value == 'GYM' ||
+                            controller.selectedMember.value ==
+                                'Strength & Conditioning coach')
+                        ? GymSection()
+                        : TrainingRecoverySection(),
+                LocationSection(),
                 NotesAndAttchMediaSection(),
               ],
             ),
