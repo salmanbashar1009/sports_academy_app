@@ -18,6 +18,7 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
 
   @override
   Widget build(BuildContext context) {
+    Get.put(AttendeesDetailsController());
     return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

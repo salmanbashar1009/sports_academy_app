@@ -1,8 +1,6 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/controllers/session_form_controller.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/custom_date_time_picker.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
