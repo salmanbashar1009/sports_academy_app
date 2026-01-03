@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
 import 'edit_post_dialog.dart';
@@ -106,7 +107,7 @@ class PostCard extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          // Edit button - only show if user is the owner
+                          // Edit and Delete buttons - only show if user is the owner
                           FutureBuilder<String?>(
                             future: _getUserId(),
                             builder: (context, snapshot) {
@@ -202,11 +203,22 @@ class PostCard extends StatelessWidget {
             // Actions
             Row(
               children: [
-                _ActionButton(
-                  icon: Icons.favorite,
-                  label: post.likes.toString(),
-                  color: Colors.red,
-                  onTap: onLike,
+                FutureBuilder<String?>(
+                  future: _getUserId(),
+                  builder: (context, snapshot) {
+                    final currentUserId = snapshot.data;
+                    final hasLiked =
+                        currentUserId != null &&
+                        post.likedBy.contains(currentUserId);
+
+                    return _ActionButton(
+                      icon: hasLiked ? Icons.favorite : Icons.favorite_border,
+                      label: post.likes.toString(),
+                      color: hasLiked ? Colors.red : Colors.grey,
+                      onTap: hasLiked ? null : onLike,
+                      enabled: !hasLiked,
+                    );
+                  },
                 ),
                 const SizedBox(width: 16),
                 _ActionButton(
@@ -214,19 +226,24 @@ class PostCard extends StatelessWidget {
                   label: post.comments.toString(),
                   color: Colors.grey,
                   onTap: onComment,
+                  enabled: true,
                 ),
                 const Spacer(),
-                _ShareButton(
-                  icon: Icons.share,
-                  label: 'Share',
-                  ),
-                const SizedBox(width: 8),
-                _ShareButton(
-                  icon: Icons.delete,
-                  label: 'Delete',
-                  isDelete: true,
+                GestureDetector(
+                  onTap: () => _sharePost(context),
+                  child: _ShareButton(icon: Icons.share, label: 'Share'),
                 ),
-              
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    _showDeleteConfirmation(context);
+                  },
+                  child: _ShareButton(
+                    icon: Icons.delete,
+                    label: 'Delete',
+                    isDelete: true,
+                  ),
+                ),
               ],
             ),
           ],
@@ -253,31 +270,109 @@ class PostCard extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _sharePost(BuildContext context) async {
+    final success = await controller.sharePost(post.id);
+    if (success) {
+      Fluttertoast.showToast(
+        msg: 'Post shared successfully',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else {
+      Fluttertoast.showToast(
+        msg: 'Failed to share post',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    }
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Post'),
+        content: const Text(
+          'Are you sure you want to delete this post? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+
+              // Call delete API
+              final success = await controller.deletePost(post.id);
+
+              if (success) {
+                Fluttertoast.showToast(
+                  msg: 'Post deleted successfully',
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  backgroundColor: Colors.green,
+                  textColor: Colors.white,
+                  fontSize: 16.0,
+                );
+              } else {
+                Fluttertoast.showToast(
+                  msg: 'Failed to delete post',
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  backgroundColor: Colors.red,
+                  textColor: Colors.white,
+                  fontSize: 16.0,
+                );
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final bool enabled;
 
   const _ActionButton({
     required this.icon,
     required this.label,
     required this.color,
-    required this.onTap,
+    this.onTap,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
-        ],
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.5,
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(color: Colors.grey[700], fontSize: 14),
+            ),
+          ],
+        ),
       ),
     );
   }
