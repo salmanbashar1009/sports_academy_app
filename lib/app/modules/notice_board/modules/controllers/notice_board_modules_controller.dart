@@ -1,7 +1,8 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:dio/dio.dart';
 
@@ -44,6 +45,7 @@ class Post {
   final bool isPinned;
   final String? imageUrl; // convenience: first media item or null
   final String? authorImageUrl; // creator's profile image URL
+  final List<String> likedBy; // List of user IDs who liked this post
 
   Post({
     required this.id,
@@ -61,6 +63,7 @@ class Post {
     this.isPinned = false,
     this.imageUrl,
     this.authorImageUrl,
+    this.likedBy = const [],
   });
 
   factory Post.fromJson(Map<String, dynamic> json) {
@@ -73,6 +76,10 @@ class Post {
     final List commentsList = (json['comments'] is List)
         ? json['comments']
         : [];
+
+    final List<String> likedByUserIds = lovedBy
+        .map((user) => (user is Map ? user['_id'] : user).toString())
+        .toList();
 
     return Post(
       id: json['_id'] ?? '',
@@ -90,6 +97,7 @@ class Post {
       isPinned: json['isPinned'] == true,
       imageUrl: mediaList.isNotEmpty ? mediaList.first.toString() : null,
       authorImageUrl: creator['imageUrl'],
+      likedBy: likedByUserIds,
     );
   }
 
@@ -145,10 +153,39 @@ class NoticeBoardModulesController extends GetxController {
   }
 
   // Increment likes for a post
-  void likePost(int index) {
+  Future<void> likePost(int index) async {
     if (index >= 0 && index < posts.length) {
-      posts[index].likes++;
+      final userId = await _getUserId();
+      if (userId == null) return;
+
+      final post = posts[index];
+      final alreadyLiked = post.likedBy.contains(userId);
+
+      if (alreadyLiked) {
+        // Unlike: remove user from likedBy list
+        post.likedBy.remove(userId);
+        post.likes--;
+      } else {
+        // Like: add user to likedBy list
+        post.likedBy.add(userId);
+        post.likes++;
+      }
       posts.refresh();
+
+      // Make API call in background
+      final success = await lovePost(post.id);
+
+      if (!success) {
+        // Revert if API call fails
+        if (alreadyLiked) {
+          post.likedBy.add(userId);
+          post.likes++;
+        } else {
+          post.likedBy.remove(userId);
+          post.likes--;
+        }
+        posts.refresh();
+      }
     }
   }
 
@@ -157,6 +194,34 @@ class NoticeBoardModulesController extends GetxController {
     if (index >= 0 && index < posts.length) {
       posts[index].comments++;
       posts.refresh();
+    }
+  }
+
+  /// Post a comment to a post
+  Future<bool> postComment(String postId, String commentText) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId/comment';
+      print('💬 Posting comment to: $url');
+
+      final response = await _dio.post(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+        data: {'commentText': commentText},
+      );
+
+      print('📋 Comment response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ Comment posted successfully');
+        return true;
+      }
+      print('❌ Comment failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error posting comment: $e');
+      return false;
     }
   }
 
@@ -226,7 +291,7 @@ class NoticeBoardModulesController extends GetxController {
         }
       }
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error fetching posts: $e');
     }
   }
@@ -281,7 +346,7 @@ class NoticeBoardModulesController extends GetxController {
         }
       }
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error fetching post details: $e');
     }
 
@@ -333,10 +398,99 @@ class NoticeBoardModulesController extends GetxController {
       }
       return false;
     } catch (e) {
-      // ignore: avoid_print
+      // avoid_print
       print('Error updating post: $e');
       return false;
     }
+  }
+
+  /// Delete an existing post (only owner can delete)
+  Future<bool> deletePost(String postId) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId';
+      print('🗑️ Deleting post: $postId from $url');
+
+      final response = await _dio.delete(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      print('📋 Delete response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        print('✅ Post deleted successfully');
+        // Refresh posts after successful deletion
+        await fetchPosts(forceRefresh: true);
+        return true;
+      }
+      print('❌ Delete failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error deleting post: $e');
+      return false;
+    }
+  }
+
+  /// Share a post
+  Future<bool> sharePost(String postId) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId/share';
+      print('📤 Sharing post: $postId to $url');
+
+      final response = await _dio.post(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      print('📋 Share response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ Post shared successfully');
+        return true;
+      }
+      print('❌ Share failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error sharing post: $e');
+      return false;
+    }
+  }
+
+  /// Like/Love a post
+  Future<bool> lovePost(String postId) async {
+    if (authToken.isEmpty) return false;
+
+    try {
+      final String url = '${Urls.baseUrl}/post/$postId/love';
+      print('❤️ Loving post: $postId to $url');
+
+      final response = await _dio.post(
+        url,
+        options: Options(headers: {'Authorization': authToken}),
+      );
+
+      print('📋 Love response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ Post loved successfully');
+        return true;
+      }
+      print('❌ Love failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      print('❌ Error loving post: $e');
+      return false;
+    }
+  }
+
+  /// Get current user ID from secure storage
+  Future<String?> _getUserId() async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: 'userId');
   }
 }
 

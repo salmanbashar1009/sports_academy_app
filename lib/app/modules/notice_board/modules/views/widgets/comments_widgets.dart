@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 
@@ -52,7 +53,11 @@ class _CommentDialogState extends State<CommentDialog> {
                       ),
                     ),
                     SizedBox(width: 4),
-                    Icon(Icons.chat_bubble_outline, size: 22, color: Colors.grey),
+                    Icon(
+                      Icons.chat_bubble_outline,
+                      size: 22,
+                      color: Colors.grey,
+                    ),
                   ],
                 ),
                 InkWell(
@@ -84,7 +89,10 @@ class _CommentDialogState extends State<CommentDialog> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.secondaryColor, width: 1.5),
+                  borderSide: BorderSide(
+                    color: AppColors.secondaryColor,
+                    width: 1.5,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.all(16),
               ),
@@ -93,20 +101,28 @@ class _CommentDialogState extends State<CommentDialog> {
             Align(
               alignment: Alignment.centerRight,
               child: Utils.primaryButton(
-                  context: context,
-                  title: 'Send',
-                  backgroundColor: AppColors.secondaryColor,
-                  height: 48.h,
-                  width: 110.w,
-                  radius: 12.r,
-                  onTap: () {
-                    if (commentController.text.isNotEmpty) {
-                      widget.onCommentPosted(commentController.text);
-                      Get.back();
-                    }
+                context: context,
+                title: 'Send',
+                backgroundColor: AppColors.secondaryColor,
+                height: 48.h,
+                width: 110.w,
+                radius: 12.r,
+                onTap: () {
+                  if (commentController.text.isNotEmpty) {
+                    widget.onCommentPosted(commentController.text);
+                    Fluttertoast.showToast(
+                      msg: 'Comment posted successfully',
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                      backgroundColor: Colors.green,
+                      textColor: Colors.white,
+                      fontSize: 16.0,
+                    );
+                    Get.back();
                   }
+                },
               ),
-            )
+            ),
           ],
         ),
       ),

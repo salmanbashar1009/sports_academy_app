@@ -83,8 +83,6 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
 
                             // Bottom padding for breathing room
                             SizedBox(height: 20.h),
-
-
                           ],
                         ),
                       ),
@@ -227,8 +225,15 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
   void _showCommentDialog(int index) {
     Get.dialog(
       CommentDialog(
-        onCommentPosted: (comment) {
-          controller.addComment(index);
+        onCommentPosted: (comment) async {
+          // Post comment to API
+          final postId = controller.posts[index].id;
+          final success = await controller.postComment(postId, comment);
+
+          if (success) {
+            // Update local comment count
+            controller.addComment(index);
+          }
         },
       ),
     );
@@ -478,6 +483,4 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
   //     ),
   //   );
   // }
-
-
 }
