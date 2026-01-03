@@ -135,7 +135,7 @@ class SignInController extends GetxController {
         );
       }
 
-      Utils.showSuccessMsg(msg: 'Success! \${loginRes.message}');
+      Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
 
       // Navigate to dashboard
       Get.offAllNamed(Routes.teamManagementDashboard);

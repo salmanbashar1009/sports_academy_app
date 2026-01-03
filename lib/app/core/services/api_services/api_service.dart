@@ -171,18 +171,19 @@ class ApiService {
   // LOGOUT
   // --------------------------------------------------------------
   Future<void> logout() async {
-    Get.offAllNamed(Routes.signIn);
+    Get.offAllNamed(Routes.splash);
     await _storage.delete(key: _tokenKey);
     try {
       final storageService = StorageService();
       await storageService.removeAuthToken();
+
     } catch (_) {}
   }
 
   void _handleUnauthorized() async {
     await logout();
 
-    if (Get.currentRoute != '/sign-in') {
+    if (Get.currentRoute != Routes.signIn) {
       Get.snackbar(
         'Please login again.',
         '',

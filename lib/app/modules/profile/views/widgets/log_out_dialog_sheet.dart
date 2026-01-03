@@ -97,6 +97,9 @@ class LogOutDialogSheet extends StatelessWidget {
                         title: 'No',
                         backgroundColor: AppColors.secondaryColor,
                         radius: 8.r,
+                        onTap: (){
+                          Get.back();
+                        }
                       ),
                     ),
                   ],
