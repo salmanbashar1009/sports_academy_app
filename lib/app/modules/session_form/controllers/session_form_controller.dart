@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide MultipartFile, FormData;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -22,6 +23,8 @@ class SessionFormController extends GetxController {
   final locationController = TextEditingController();
   final notesController = TextEditingController();
   final playerSelectionTextController = TextEditingController();
+
+  RxBool isLoading = false.obs;
 
   /// =====================
   /// SESSION TYPE
@@ -352,21 +355,58 @@ class SessionFormController extends GetxController {
   /// =====================
   /// SUBMIT SESSION
   /// =====================
+  /// =====================
+  /// SUBMIT SESSION
+  /// =====================
   Future<void> submitTrainingSession() async {
+    isLoading.value = true;
+    update(); // Notify UI if needed (though RxBool handles Obx)
+    
+    // Check if it is a GYM session
+    if (selectedSessionType.value == 'GYM' ||
+        selectedMember.value == 'Strength & Conditioning coach') {
+      await createGymSession();
+      // createGymSession handles its own isLoading = false? No, better consistent here.
+      // But createGymSession is a separate method. 
+      // Actually, I should probably handle isLoading in createGymSession itself too, 
+      // OR handle it here if createGymSession is only called from here. 
+      // But createGymSession might be called independently later? 
+      // Let's delegate loading management to each method to be safe, or just ensure consistency.
+      // I will remove isLoading set here if createGymSession sets it, BUT wait, 
+      // createGymSession is await-ed. 
+      // Let's modify BOTH methods to manage their own specific loading flow 
+      // OR better: Wrapper pattern.
+      // For now, let's keep it simple: submitTrainingSession sets it to true, call logic, finally false.
+      // But if I call createGymSession, I should await it.
+      // However, createGymSession should ALSO have try/catch/finally for safety?
+      // I will update createGymSession to NOT manage isLoading if termed a "helper", 
+      // or make it standalone.
+      // Let's make both standalone-capable.
+      return; 
+    }
+
+    // Default Training Session Logic
     try {
+      debugPrint('🚀 Starting Training Session Submission...');
+      
       final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
       final teamId = await storage.read(key: 'teamId');
       final coachId = await storage.read(key: 'userId');
 
+      debugPrint('🔑 Auth Data: TeamID: $teamId, CoachID: $coachId, Token Available: ${token != null}');
+
       if (token == null || teamId == null || coachId == null) {
-        debugPrint('Missing auth data');
+        debugPrint('❌ Error: Missing auth data');
+        Get.snackbar('Error', 'Missing authentication details. Please log in again.');
         return;
       }
 
       final dt = form.value.dateTime;
+      debugPrint('📅 Selected DateTime: $dt');
+      
       if (dt == null) {
-        debugPrint('Date/time not selected');
+        Get.snackbar('Error', 'Date/time not selected');
         return;
       }
 
@@ -375,22 +415,15 @@ class SessionFormController extends GetxController {
         intensityValue = '';
       }
       intensityValue = intensityValue.toLowerCase();
-
-      const allowed = ['light', 'medium', 'hard', ''];
-      if (!allowed.contains(intensityValue)) {
-        debugPrint('Invalid intensity');
-        return;
-      }
+      debugPrint('💪 Intensity: $intensityValue');
 
       final note = notesController.text.trim();
-      if (note.length < 10) {
-        debugPrint('Note must be at least 10 characters');
-        return;
-      }
+      debugPrint('📝 Note: $note');
 
       final formData = FormData();
 
       if (_pickedFilePath != null) {
+        debugPrint('📂 Attaching file: $_pickedFilePath');
         formData.files.add(
           MapEntry(
             'files',
@@ -410,6 +443,8 @@ class SessionFormController extends GetxController {
         ..add(MapEntry('locationName', locationController.text))
         ..add(MapEntry('intensity', intensityValue))
         ..add(MapEntry('isRepeatSession', repeatSession.value.toString()));
+      
+      debugPrint('📡 Sending POST request to /trainingSession/ ...');
 
       final response = await ApiService().createTrainingSession(
         path: '/trainingSession/',
@@ -418,9 +453,193 @@ class SessionFormController extends GetxController {
         rawToken: true,
       );
 
-      debugPrint('Training session response: $response');
+      debugPrint('📥 API Response: $response');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ Success: Training session created.');
+        Get.snackbar('Success', 'Training session created successfully');
+        Get.back();
+      } else {
+        debugPrint('❌ API Error Message: ${response?['message']}');
+        Get.snackbar(
+            'Error', response?['message'] ?? 'Failed to create training session');
+      }
     } catch (e) {
-      debugPrint('Submit error: $e');
+      debugPrint('❌ Exception in submitTrainingSession: $e');
+      Get.snackbar('Error', 'Submit error: $e');
+    } finally {
+      isLoading.value = false;
+      debugPrint('🏁 Submit process finished. isLoading: ${isLoading.value}');
+    }
+  }
+
+  /// =====================
+  /// CREATE GYM SESSION
+  /// =====================
+  /// =====================
+  /// CREATE GYM SESSION
+  /// =====================
+  Future<void> createGymSession() async {
+    isLoading.value = true;
+    update(); // Force UI update
+    
+    debugPrint('\n🚀 STARTING GYM SESSION CREATION 🚀');
+    
+    try {
+      final storage = const FlutterSecureStorage();
+      final token = await storage.read(key: 'accessToken');
+      final teamId = await storage.read(key: 'teamId');
+
+      debugPrint('🔑 Token: ${token != null ? 'Found' : 'Missing'}');
+      debugPrint('🔑 TeamID: $teamId');
+
+      if (token == null || teamId == null) {
+        debugPrint('❌ Error: Missing auth data');
+        if (Get.context != null) {
+           ScaffoldMessenger.of(Get.context!).showSnackBar(
+             const SnackBar(content: Text('Missing auth data or team ID'), backgroundColor: Colors.red),
+           );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      final dt = form.value.dateTime;
+      debugPrint('📅 DateTime: $dt');
+      
+      if (dt == null) {
+        debugPrint('❌ Error: Date/Time is null');
+        if (Get.context != null) {
+           ScaffoldMessenger.of(Get.context!).showSnackBar(
+             const SnackBar(content: Text('Please select a Date & Time'), backgroundColor: Colors.red),
+           );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      // 1. Prepare Players
+      final List<String> assignedPlayerIds = [];
+      for (final name in players) {
+        final playerObj = allMockPlayers.firstWhere(
+          (element) => element['name'] == name,
+          orElse: () => {},
+        );
+        if (playerObj.isNotEmpty && playerObj['id'] != null) {
+          assignedPlayerIds.add(playerObj['id']);
+        }
+      }
+
+      // 2. Prepare Data
+      final note = notesController.text.trim();
+      final locationName = locationController.text.trim();
+      // Use toIso8601String by default, but user curl showed simple time "15:30". 
+      // If the API allows "Date" object string, ISO is best.
+      final dateTimeStr = dt.toUtc().toIso8601String(); 
+
+      final formData = FormData();
+
+      // 3. Add Fields strictly as per curl
+      // teamId
+      formData.fields.add(MapEntry('teamId', teamId));
+      
+      // dateTime
+      formData.fields.add(MapEntry('dateTime', dateTimeStr)); // or custom format if needed
+      
+      // assignedPlayers (Stringified JSON Array)
+      formData.fields.add(MapEntry('assignedPlayers', jsonEncode(assignedPlayerIds)));
+      
+      // exercises (Stringified JSON Array)
+      formData.fields.add(MapEntry('exercises', jsonEncode(selectedExercises)));
+      
+      // location (Stringified JSON Object) - Hardcoded for now as per request
+      formData.fields.add(MapEntry('location', jsonEncode({'lat': 10, 'lng': 11})));
+      
+      // note
+      formData.fields.add(MapEntry('note', note));
+      
+      // locationName
+      formData.fields.add(MapEntry('locationName', locationName));
+
+      // media
+      if (_pickedFilePath != null) {
+        debugPrint('📂 Adding media file: $_pickedFilePath');
+        formData.files.add(
+          MapEntry(
+            'media',
+            await MultipartFile.fromFile(
+              _pickedFilePath!,
+              filename: _pickedFilePath!.split('/').last,
+            ),
+          ),
+        );
+      }
+
+      // 4. Debug Print Request Payload
+      debugPrint('📦 --- REQUEST PAYLOAD ---');
+      for (var f in formData.fields) {
+        debugPrint('   [${f.key}]: ${f.value}');
+      }
+      debugPrint('📦 FormData Files:');
+      if (formData.files.isEmpty) {
+         debugPrint('   (No files attached)');
+      } else {
+         for (var f in formData.files) {
+           debugPrint('   [${f.key}]: FILENAME=${f.value.filename}, PATH=${_pickedFilePath}');
+         }
+      }
+      debugPrint('---------------------------');
+
+      // 5. API Call
+      debugPrint('📡 Sending POST to /gymSession/');
+      final response = await ApiService().createTrainingSession(
+        path: '/gymSession/',
+        formData: formData,
+        token: token,
+        rawToken: true,
+      );
+
+      // 6. Handle Response
+      debugPrint('📥 --- API RESPONSE ---');
+      debugPrint('$response');
+      debugPrint('-----------------------');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ GYM SESSION CREATED SUCCESSFULLY');
+        
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Gym session created successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        Get.back(); 
+      } else {
+        debugPrint('❌ FAILED: ${response?['message']}');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            SnackBar(
+              content: Text(response?['message'] ?? 'Failed to create session'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+
+    } catch (e) {
+      debugPrint('❌ EXCEPTION: $e');
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      isLoading.value = false;
+      debugPrint('🏁 END OF PROCESS');
     }
   }
 
