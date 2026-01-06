@@ -6,21 +6,19 @@ import 'package:get/get.dart';
 import '../../../../core/utils/utils.dart';
 
 class MatchSection extends StatelessWidget {
-   MatchSection({super.key});
+  MatchSection({super.key});
 
   final controller = Get.find<SessionFormController>();
-  final opponentController = TextEditingController();
-
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Utils.customTextFieldWithLabel(
-          controller: opponentController,
+          controller: controller.opponentTeamController,
           context: context,
           title: 'Opponent',
-          hintText: 'Opponent'
+          hintText: 'Enter opponent team name',
           // readOnly: true
         ),
         SizedBox(height: 20.h),

@@ -23,6 +23,7 @@ class SessionFormController extends GetxController {
   final locationController = TextEditingController();
   final notesController = TextEditingController();
   final playerSelectionTextController = TextEditingController();
+  final opponentTeamController = TextEditingController();
 
   RxBool isLoading = false.obs;
 
@@ -100,7 +101,8 @@ class SessionFormController extends GetxController {
   /// API PLAYERS DATA
   /// =====================
   // We'll store the API result here. Each item is a Map.
-  final RxList<Map<String, dynamic>> allMockPlayers = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> allMockPlayers =
+      <Map<String, dynamic>>[].obs;
 
   @override
   void onInit() {
@@ -112,16 +114,18 @@ class SessionFormController extends GetxController {
   Future<void> fetchTeamMembers() async {
     try {
       final storage = const FlutterSecureStorage();
-      final teamId = await storage.read(key: 'teamId'); 
+      final teamId = await storage.read(key: 'teamId');
       // If teamId is missing in storage, you might want a fallback or return.
       // For this specific request, the user gave a specific ID: 6950c926376d8c8ed189b562
-      // But let's try to use the dynamic teamId from storage if available, 
+      // But let's try to use the dynamic teamId from storage if available,
       // ensuring we match the app's logic. If the user insists on that specific one,
-      // I can hardcode it, but dynamic is better. 
+      // I can hardcode it, but dynamic is better.
       // However, seeing the previous conversation, I should probably stick to `teamId`
       // from storage which is used in createTrainingSession.
-      
-      final usedTeamId = teamId ?? '6950c926376d8c8ed189b562'; // Fallback to provided ID if null
+
+      final usedTeamId =
+          teamId ??
+          '6950c926376d8c8ed189b562'; // Fallback to provided ID if null
 
       debugPrint('Fetching members for team: $usedTeamId');
 
@@ -137,27 +141,27 @@ class SessionFormController extends GetxController {
           final Set<String> addedIds = {};
 
           for (var item in members) {
-             final id = item['_id'] ?? '';
-             if (addedIds.contains(id)) continue;
-             addedIds.add(id);
+            final id = item['_id'] ?? '';
+            if (addedIds.contains(id)) continue;
+            addedIds.add(id);
 
-             final firstName = item['firstName'] ?? '';
-             final lastName = item['lastName'] ?? '';
-             final name = '$firstName $lastName'.trim().isEmpty 
-                 ? 'Unknown' 
-                 : '$firstName $lastName';
-                 
-             final image = item['imageUrl'] ?? 'https://i.pravatar.cc/150';
-             final position = item['position'] ?? 'Player';
+            final firstName = item['firstName'] ?? '';
+            final lastName = item['lastName'] ?? '';
+            final name = '$firstName $lastName'.trim().isEmpty
+                ? 'Unknown'
+                : '$firstName $lastName';
 
-             allMockPlayers.add({
-               'name': name,
-               'image': image,
-               'position': position,
-               'id': id,
-               'email': item['email'],
-               'raw': item
-             });
+            final image = item['imageUrl'] ?? 'https://i.pravatar.cc/150';
+            final position = item['position'] ?? 'Player';
+
+            allMockPlayers.add({
+              'name': name,
+              'image': image,
+              'position': position,
+              'id': id,
+              'email': item['email'],
+              'raw': item,
+            });
           }
         }
       }
@@ -166,19 +170,18 @@ class SessionFormController extends GetxController {
     }
   }
 
-
   void togglePlayerSelection(String name) {
     if (players.contains(name)) {
       players.remove(name);
     } else {
       players.add(name);
-      
+
       // Find the player object to print ID
       final player = allMockPlayers.firstWhere(
         (element) => element['name'] == name,
         orElse: () => {},
       );
-      
+
       if (player.isNotEmpty) {
         debugPrint('Selected Player User ID: ${player['id']}');
       }
@@ -355,56 +358,48 @@ class SessionFormController extends GetxController {
   /// =====================
   /// SUBMIT SESSION
   /// =====================
-  /// =====================
-  /// SUBMIT SESSION
-  /// =====================
   Future<void> submitTrainingSession() async {
     isLoading.value = true;
     update(); // Notify UI if needed (though RxBool handles Obx)
-    
+
+    // Check if it is a Match session
+    if (selectedSessionType.value == 'Match') {
+      await createMatchSession();
+      return;
+    }
+
     // Check if it is a GYM session
     if (selectedSessionType.value == 'GYM' ||
         selectedMember.value == 'Strength & Conditioning coach') {
       await createGymSession();
-      // createGymSession handles its own isLoading = false? No, better consistent here.
-      // But createGymSession is a separate method. 
-      // Actually, I should probably handle isLoading in createGymSession itself too, 
-      // OR handle it here if createGymSession is only called from here. 
-      // But createGymSession might be called independently later? 
-      // Let's delegate loading management to each method to be safe, or just ensure consistency.
-      // I will remove isLoading set here if createGymSession sets it, BUT wait, 
-      // createGymSession is await-ed. 
-      // Let's modify BOTH methods to manage their own specific loading flow 
-      // OR better: Wrapper pattern.
-      // For now, let's keep it simple: submitTrainingSession sets it to true, call logic, finally false.
-      // But if I call createGymSession, I should await it.
-      // However, createGymSession should ALSO have try/catch/finally for safety?
-      // I will update createGymSession to NOT manage isLoading if termed a "helper", 
-      // or make it standalone.
-      // Let's make both standalone-capable.
-      return; 
+      return;
     }
 
     // Default Training Session Logic
     try {
       debugPrint('🚀 Starting Training Session Submission...');
-      
+
       final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
       final teamId = await storage.read(key: 'teamId');
       final coachId = await storage.read(key: 'userId');
 
-      debugPrint('🔑 Auth Data: TeamID: $teamId, CoachID: $coachId, Token Available: ${token != null}');
+      debugPrint(
+        '🔑 Auth Data: TeamID: $teamId, CoachID: $coachId, Token Available: ${token != null}',
+      );
 
       if (token == null || teamId == null || coachId == null) {
         debugPrint('❌ Error: Missing auth data');
-        Get.snackbar('Error', 'Missing authentication details. Please log in again.');
+        Get.snackbar(
+          'Error',
+          'Missing authentication details. Please log in again.',
+        );
         return;
       }
 
       final dt = form.value.dateTime;
       debugPrint('📅 Selected DateTime: $dt');
-      
+
       if (dt == null) {
         Get.snackbar('Error', 'Date/time not selected');
         return;
@@ -443,7 +438,7 @@ class SessionFormController extends GetxController {
         ..add(MapEntry('locationName', locationController.text))
         ..add(MapEntry('intensity', intensityValue))
         ..add(MapEntry('isRepeatSession', repeatSession.value.toString()));
-      
+
       debugPrint('📡 Sending POST request to /trainingSession/ ...');
 
       final response = await ApiService().createTrainingSession(
@@ -463,7 +458,9 @@ class SessionFormController extends GetxController {
       } else {
         debugPrint('❌ API Error Message: ${response?['message']}');
         Get.snackbar(
-            'Error', response?['message'] ?? 'Failed to create training session');
+          'Error',
+          response?['message'] ?? 'Failed to create training session',
+        );
       }
     } catch (e) {
       debugPrint('❌ Exception in submitTrainingSession: $e');
@@ -483,9 +480,9 @@ class SessionFormController extends GetxController {
   Future<void> createGymSession() async {
     isLoading.value = true;
     update(); // Force UI update
-    
+
     debugPrint('\n🚀 STARTING GYM SESSION CREATION 🚀');
-    
+
     try {
       final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
@@ -497,9 +494,12 @@ class SessionFormController extends GetxController {
       if (token == null || teamId == null) {
         debugPrint('❌ Error: Missing auth data');
         if (Get.context != null) {
-           ScaffoldMessenger.of(Get.context!).showSnackBar(
-             const SnackBar(content: Text('Missing auth data or team ID'), backgroundColor: Colors.red),
-           );
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Missing auth data or team ID'),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
         isLoading.value = false;
         return;
@@ -507,13 +507,16 @@ class SessionFormController extends GetxController {
 
       final dt = form.value.dateTime;
       debugPrint('📅 DateTime: $dt');
-      
+
       if (dt == null) {
         debugPrint('❌ Error: Date/Time is null');
         if (Get.context != null) {
-           ScaffoldMessenger.of(Get.context!).showSnackBar(
-             const SnackBar(content: Text('Please select a Date & Time'), backgroundColor: Colors.red),
-           );
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Please select a Date & Time'),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
         isLoading.value = false;
         return;
@@ -534,31 +537,37 @@ class SessionFormController extends GetxController {
       // 2. Prepare Data
       final note = notesController.text.trim();
       final locationName = locationController.text.trim();
-      // Use toIso8601String by default, but user curl showed simple time "15:30". 
+      // Use toIso8601String by default, but user curl showed simple time "15:30".
       // If the API allows "Date" object string, ISO is best.
-      final dateTimeStr = dt.toUtc().toIso8601String(); 
+      final dateTimeStr = dt.toUtc().toIso8601String();
 
       final formData = FormData();
 
       // 3. Add Fields strictly as per curl
       // teamId
       formData.fields.add(MapEntry('teamId', teamId));
-      
+
       // dateTime
-      formData.fields.add(MapEntry('dateTime', dateTimeStr)); // or custom format if needed
-      
+      formData.fields.add(
+        MapEntry('dateTime', dateTimeStr),
+      ); // or custom format if needed
+
       // assignedPlayers (Stringified JSON Array)
-      formData.fields.add(MapEntry('assignedPlayers', jsonEncode(assignedPlayerIds)));
-      
+      formData.fields.add(
+        MapEntry('assignedPlayers', jsonEncode(assignedPlayerIds)),
+      );
+
       // exercises (Stringified JSON Array)
       formData.fields.add(MapEntry('exercises', jsonEncode(selectedExercises)));
-      
+
       // location (Stringified JSON Object) - Hardcoded for now as per request
-      formData.fields.add(MapEntry('location', jsonEncode({'lat': 10, 'lng': 11})));
-      
+      formData.fields.add(
+        MapEntry('location', jsonEncode({'lat': 10, 'lng': 11})),
+      );
+
       // note
       formData.fields.add(MapEntry('note', note));
-      
+
       // locationName
       formData.fields.add(MapEntry('locationName', locationName));
 
@@ -583,11 +592,13 @@ class SessionFormController extends GetxController {
       }
       debugPrint('📦 FormData Files:');
       if (formData.files.isEmpty) {
-         debugPrint('   (No files attached)');
+        debugPrint('   (No files attached)');
       } else {
-         for (var f in formData.files) {
-           debugPrint('   [${f.key}]: FILENAME=${f.value.filename}, PATH=${_pickedFilePath}');
-         }
+        for (var f in formData.files) {
+          debugPrint(
+            '   [${f.key}]: FILENAME=${f.value.filename}, PATH=$_pickedFilePath',
+          );
+        }
       }
       debugPrint('---------------------------');
 
@@ -608,7 +619,7 @@ class SessionFormController extends GetxController {
       if (response != null &&
           (response['success'] == true || response['success'] == 'true')) {
         debugPrint('✅ GYM SESSION CREATED SUCCESSFULLY');
-        
+
         if (Get.context != null) {
           ScaffoldMessenger.of(Get.context!).showSnackBar(
             const SnackBar(
@@ -617,7 +628,7 @@ class SessionFormController extends GetxController {
             ),
           );
         }
-        Get.back(); 
+        Get.back();
       } else {
         debugPrint('❌ FAILED: ${response?['message']}');
         if (Get.context != null) {
@@ -629,7 +640,6 @@ class SessionFormController extends GetxController {
           );
         }
       }
-
     } catch (e) {
       debugPrint('❌ EXCEPTION: $e');
       if (Get.context != null) {
@@ -644,6 +654,188 @@ class SessionFormController extends GetxController {
   }
 
   /// =====================
+  /// CREATE MATCH SESSION
+  /// =====================
+  Future<void> createMatchSession() async {
+    isLoading.value = true;
+    update(); // Force UI update
+
+    debugPrint('\n🚀 STARTING MATCH SESSION CREATION 🚀');
+
+    try {
+      final storage = const FlutterSecureStorage();
+      final token = await storage.read(key: 'accessToken');
+      final teamId = await storage.read(key: 'teamId');
+
+      debugPrint('🔑 Token: ${token != null ? 'Found' : 'Missing'}');
+      debugPrint('🔑 TeamID: $teamId');
+
+      if (token == null || teamId == null) {
+        debugPrint('❌ Error: Missing auth data');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Missing auth data or team ID'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      final dt = form.value.dateTime;
+      debugPrint('📅 DateTime: $dt');
+
+      if (dt == null) {
+        debugPrint('❌ Error: Date/Time is null');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Please select a Date & Time'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      // Get opponent team name
+      final opponentTeamName = opponentTeamController.text.trim();
+      if (opponentTeamName.isEmpty) {
+        debugPrint('❌ Error: Opponent team name is empty');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Please enter opponent team name'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      // Convert competition value to API format
+      final competition = _mapCompetitionValue(selectedCompetition.value);
+      debugPrint('🏆 Competition: $competition');
+
+      // Prepare Data
+      final note = notesController.text.trim();
+      final locationName = locationController.text.trim();
+      final dateTimeStr = dt.toUtc().toIso8601String();
+
+      final formData = FormData();
+
+      // Add Fields as per API spec
+      formData.fields.add(MapEntry('teamId', teamId));
+      formData.fields.add(MapEntry('dateTime', dateTimeStr));
+      formData.fields.add(
+        MapEntry('location', jsonEncode({'lat': 10, 'lng': 11})),
+      );
+      formData.fields.add(MapEntry('locationName', locationName));
+      formData.fields.add(MapEntry('opponentTeamName', opponentTeamName));
+      formData.fields.add(MapEntry('competition', competition));
+      formData.fields.add(MapEntry('note', note));
+      formData.fields.add(MapEntry('sport', 'soccer')); // Sport field
+
+      // Add media file if present
+      if (_pickedFilePath != null) {
+        debugPrint('📂 Adding media file: $_pickedFilePath');
+        formData.files.add(
+          MapEntry(
+            'files',
+            await MultipartFile.fromFile(
+              _pickedFilePath!,
+              filename: _pickedFilePath!.split('/').last,
+            ),
+          ),
+        );
+      }
+
+      // Debug Print Request Payload
+      debugPrint('📦 --- REQUEST PAYLOAD ---');
+      for (var f in formData.fields) {
+        debugPrint('   [${f.key}]: ${f.value}');
+      }
+      debugPrint('📦 FormData Files:');
+      if (formData.files.isEmpty) {
+        debugPrint('   (No files attached)');
+      } else {
+        for (var f in formData.files) {
+          debugPrint('   [${f.key}]: FILENAME=${f.value.filename}');
+        }
+      }
+      debugPrint('---------------------------');
+
+      // API Call
+      debugPrint('📡 Sending POST to /matchSession/');
+      final response = await ApiService().createTrainingSession(
+        path: '/matchSession/',
+        formData: formData,
+        token: token,
+        rawToken: true,
+      );
+
+      // Handle Response
+      debugPrint('📥 --- API RESPONSE ---');
+      debugPrint('$response');
+      debugPrint('-----------------------');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ MATCH SESSION CREATED SUCCESSFULLY');
+
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Match session created successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        Get.back();
+      } else {
+        debugPrint('❌ FAILED: ${response?['message']}');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            SnackBar(
+              content: Text(
+                response?['message'] ?? 'Failed to create match session',
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ EXCEPTION: $e');
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      isLoading.value = false;
+      debugPrint('🏁 END OF PROCESS');
+    }
+  }
+
+  /// =====================
+  /// HELPER: Map Competition Value
+  /// =====================
+  String _mapCompetitionValue(String competition) {
+    final map = {
+      'League': 'league',
+      'Challenge game': 'challengeGame',
+      'Championship': 'championship',
+      'Cup': 'cup',
+    };
+    return map[competition] ?? competition.toLowerCase();
+  }
+
+  /// =====================
   /// CLEANUP
   /// =====================
   @override
@@ -651,6 +843,7 @@ class SessionFormController extends GetxController {
     locationController.dispose();
     notesController.dispose();
     playerSelectionTextController.dispose();
+    opponentTeamController.dispose();
     super.onClose();
   }
 }
