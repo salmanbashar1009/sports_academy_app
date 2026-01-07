@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
+import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -11,11 +12,12 @@ import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../../../routes/app_pages.dart';
 
-
-
 class HomeController extends GetxController {
   //TODO: Implement HomeController
   var sessions = <Session>[].obs;
+  var upcomingSessions = <UpcomingSession>[].obs;
+  var gymSessions = <UpcomingSession>[].obs;
+  var recoverySessions = <UpcomingSession>[].obs;
   var teamMembers = <TeamMember>[].obs;
   final storage = const FlutterSecureStorage();
   final ApiService _api = ApiService();
@@ -26,6 +28,9 @@ class HomeController extends GetxController {
     _loadDummyData();
     _loadDummyApprovals();
     fetchTeamMembers();
+    fetchMatchSessions();
+    fetchGymSessions();
+    fetchRecoverySessions();
   }
 
   Future<void> fetchTeamMembers() async {
@@ -37,32 +42,42 @@ class HomeController extends GetxController {
 
         if (teamIds.isNotEmpty) {
           String teamId = teamIds[0];
-          
+
           final response = await _api.get<Map<String, dynamic>>(
             path: "/team/$teamId",
           );
 
           if (response != null) {
-              Map<String, dynamic> responseData = response;
-               if (response.containsKey('data') && response['data'] is Map<String, dynamic>) {
-                 responseData = response['data'];
-               }
-             final teamResponse = TeamResponse.fromJson(responseData);
-             teamMembers.assignAll(teamResponse.teamMembers);
-             
-             // Map TeamMember to Player model for UI compatibility if needed, 
-             // OR update UI to use TeamMember directly. 
-             // For now, let's map it to the existing 'players' list which the UI uses.
-             
-             final mappedPlayers = teamMembers.map((member) => Player(
-               name: member.firstName + (member.lastName.isNotEmpty ? " ${member.lastName}" : ""), 
-               position: "Player", // Default as position missing in API response sample
-               attendance: member.attendance.toDouble(),
-             )).toList();
+            Map<String, dynamic> responseData = response;
+            if (response.containsKey('data') &&
+                response['data'] is Map<String, dynamic>) {
+              responseData = response['data'];
+            }
+            final teamResponse = TeamResponse.fromJson(responseData);
+            teamMembers.assignAll(teamResponse.teamMembers);
 
-             debugPrint("Mapped ${mappedPlayers.length} players from API");
+            // Map TeamMember to Player model for UI compatibility if needed,
+            // OR update UI to use TeamMember directly.
+            // For now, let's map it to the existing 'players' list which the UI uses.
 
-             players.assignAll(mappedPlayers);
+            final mappedPlayers = teamMembers
+                .map(
+                  (member) => Player(
+                    name:
+                        member.firstName +
+                        (member.lastName.isNotEmpty
+                            ? " ${member.lastName}"
+                            : ""),
+                    position:
+                        "Player", // Default as position missing in API response sample
+                    attendance: member.attendance.toDouble(),
+                  ),
+                )
+                .toList();
+
+            debugPrint("Mapped ${mappedPlayers.length} players from API");
+
+            players.assignAll(mappedPlayers);
           }
         }
       }
@@ -150,15 +165,21 @@ class HomeController extends GetxController {
   void approveItem(int index) {
     approvals.removeAt(index);
     pendingCount.value = approvals.length;
-    Get.snackbar('Success', 'Approval granted',
-        snackPosition: SnackPosition.BOTTOM);
+    Get.snackbar(
+      'Success',
+      'Approval granted',
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   void rejectItem(int index) {
     approvals.removeAt(index);
     pendingCount.value = approvals.length;
-    Get.snackbar('Success', 'Approval rejected',
-        snackPosition: SnackPosition.BOTTOM);
+    Get.snackbar(
+      'Success',
+      'Approval rejected',
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   /// Position dropdown controller
@@ -200,17 +221,10 @@ class HomeController extends GetxController {
     Get.snackbar("View", "Viewing ${players[index]} at index $index");
   }
 
-
-
-
   /// player session controller
-
-
 
   final isLoading = false.obs;
   final selectedAttendance = 'Mark as Attendance'.obs;
-
-
 
   void onViewPressed() {
     Get.snackbar(
@@ -278,6 +292,192 @@ class HomeController extends GetxController {
     );
   }
 
+  /// =====================
+  /// FETCH MATCH SESSIONS
+  /// =====================
+  Future<void> fetchMatchSessions() async {
+    try {
+      final teamId = await storage.read(key: 'teamId');
 
+      if (teamId == null) {
+        debugPrint('❌ Team ID not found');
+        return;
+      }
 
+      debugPrint('🏟️ Fetching match sessions for team: $teamId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/matchSession/team/$teamId',
+      );
+
+      debugPrint('📥 Match Session Response received');
+
+      if (response != null) {
+        // Handle different response structures
+        List<dynamic>? sessionsData;
+
+        if (response['data'] != null) {
+          sessionsData = response['data'] is List
+              ? response['data'] as List<dynamic>
+              : [response['data']];
+        } else if (response is List) {
+          sessionsData = response as List<dynamic>;
+        } else {
+          sessionsData = [response];
+        }
+
+        if (sessionsData.isNotEmpty) {
+          final loadedSessions = sessionsData.map((sessionData) {
+            return UpcomingSession(
+              id: sessionData['_id'] ?? sessionData['id'] ?? '',
+              type: 'Match',
+              dateTime: sessionData['dateTime'] != null
+                  ? DateTime.parse(sessionData['dateTime'])
+                  : DateTime.now(),
+              location: sessionData['locationName'] ?? 'TBD',
+              opponent: sessionData['opponentTeamName'] ?? 'Opponent',
+              competition: sessionData['competition'] ?? 'league',
+              description: sessionData['note'] ?? 'Match session',
+              typeColor: Colors.red,
+            );
+          }).toList();
+
+          upcomingSessions.assignAll(loadedSessions);
+          debugPrint('✅ Loaded ${loadedSessions.length} match sessions');
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching match sessions: $e');
+    }
+  }
+
+  /// =====================
+  /// FETCH GYM SESSIONS
+  /// =====================
+  Future<void> fetchGymSessions() async {
+    try {
+      final teamId = await storage.read(key: 'teamId');
+
+      if (teamId == null) {
+        debugPrint('❌ Team ID not found');
+        return;
+      }
+
+      debugPrint('🏋️ Fetching gym sessions for team: $teamId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/gymSession/byTeamId/$teamId',
+      );
+
+      debugPrint('📥 Gym Session Response received');
+
+      if (response != null) {
+        // Handle different response structures
+        List<dynamic>? sessionsData;
+
+        if (response['data'] != null) {
+          sessionsData = response['data'] is List
+              ? response['data'] as List<dynamic>
+              : [response['data']];
+        } else if (response is List) {
+          sessionsData = response as List<dynamic>;
+        } else {
+          sessionsData = [response];
+        }
+
+        if (sessionsData.isNotEmpty) {
+          final loadedSessions = sessionsData.map((sessionData) {
+            // Parse exercises array if available
+            List<String> exercises = [];
+            if (sessionData['exercises'] != null) {
+              if (sessionData['exercises'] is List) {
+                exercises = List<String>.from(
+                  sessionData['exercises'].map((e) => e.toString()),
+                );
+              }
+            }
+
+            return UpcomingSession(
+              id: sessionData['_id'] ?? sessionData['id'] ?? '',
+              type: 'GYM',
+              dateTime: sessionData['dateTime'] != null
+                  ? DateTime.parse(sessionData['dateTime'])
+                  : DateTime.now(),
+              location: sessionData['locationName'] ?? 'TBD',
+              opponent: exercises.isNotEmpty
+                  ? exercises.join(', ')
+                  : 'Gym session',
+              competition: 'gym',
+              description: sessionData['note'] ?? 'Gym session',
+              typeColor: Colors.blue,
+            );
+          }).toList();
+
+          gymSessions.assignAll(loadedSessions);
+          debugPrint('✅ Loaded ${loadedSessions.length} gym sessions');
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching gym sessions: $e');
+    }
+  }
+
+  /// =====================
+  /// FETCH RECOVERY SESSIONS
+  /// =====================
+  Future<void> fetchRecoverySessions() async {
+    try {
+      final teamId = await storage.read(key: 'teamId');
+
+      if (teamId == null) {
+        debugPrint('❌ Team ID not found');
+        return;
+      }
+
+      debugPrint('🏥 Fetching recovery sessions for team: $teamId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/recoverySession/team/$teamId',
+      );
+
+      debugPrint('📥 Recovery Session Response received');
+
+      if (response != null) {
+        // Handle different response structures
+        List<dynamic>? sessionsData;
+
+        if (response['data'] != null) {
+          sessionsData = response['data'] is List
+              ? response['data'] as List<dynamic>
+              : [response['data']];
+        } else if (response is List) {
+          sessionsData = response as List<dynamic>;
+        } else {
+          sessionsData = [response];
+        }
+
+        if (sessionsData.isNotEmpty) {
+          final loadedSessions = sessionsData.map((sessionData) {
+            return UpcomingSession(
+              id: sessionData['_id'] ?? sessionData['id'] ?? '',
+              type: 'Recovery',
+              dateTime: sessionData['dateTime'] != null
+                  ? DateTime.parse(sessionData['dateTime'])
+                  : DateTime.now(),
+              location: sessionData['locationName'] ?? 'TBD',
+              opponent: null,
+              competition: 'recovery',
+              description: sessionData['note'] ?? 'Recovery session',
+              typeColor: Colors.green,
+            );
+          }).toList();
+
+          recoverySessions.assignAll(loadedSessions);
+          debugPrint('✅ Loaded ${loadedSessions.length} recovery sessions');
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching recovery sessions: $e');
+    }
+  }
 }

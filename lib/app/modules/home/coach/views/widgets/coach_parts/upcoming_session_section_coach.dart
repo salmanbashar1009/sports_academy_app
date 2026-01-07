@@ -1,4 +1,3 @@
-
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_card_coach.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
 import 'package:flutter/material.dart';
@@ -9,10 +8,7 @@ import '../../../../../../core/constants/app_colors.dart';
 import '../../../controllers/home_controller.dart';
 
 class UpcomingSessionSection extends StatelessWidget {
-  const UpcomingSessionSection({
-    super.key,
-    required this.controller,
-  });
+  const UpcomingSessionSection({super.key, required this.controller});
 
   final HomeController controller;
 
@@ -27,24 +23,33 @@ class UpcomingSessionSection extends StatelessWidget {
           children: [
             SessionCardHeader(),
             SizedBox(height: 8.h),
-            Obx(() => ListView.builder(
+            Obx(() {
+              // Combine match, gym, and recovery sessions
+              final allSessions = [
+                ...controller.upcomingSessions,
+                ...controller.gymSessions,
+                ...controller.recoverySessions,
+              ];
+
+              // Sort by date (newest first)
+              allSessions.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+
+              return ListView.builder(
                 shrinkWrap: true,
                 // ✅ makes it take only the space it needs
                 physics: const NeverScrollableScrollPhysics(),
                 // ✅ disable inner scroll
-                itemCount: controller.sessions.length,
+                itemCount: allSessions.length,
                 itemBuilder: (context, index) {
-                  final session = controller.sessions[index];
-                  return FittedBox(
-                    child: SessionCard(
-                      session: session,
-                      index: index,
-                      controller: controller,
-                    ),
+                  final session = allSessions[index];
+                  return SessionCard(
+                    session: session,
+                    index: index,
+                    controller: controller,
                   );
                 },
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),
