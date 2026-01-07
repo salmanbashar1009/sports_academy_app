@@ -33,44 +33,89 @@ class AddNewSessionController extends SessionFormController {
 
       debugPrint('🚀 Fetching sessions for team: $teamId');
 
-      final response = await ApiService().get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+      // Fetch only match sessions (other endpoints return 404)
+      final matchSessions = await _fetchMatchSessions(teamId);
+
+      // Combine lists
+      final allSessions = [...matchSessions];
+
+      // Sort by date (newest first)
+      allSessions.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+
+      sessions.assignAll(allSessions);
+      debugPrint(
+        '✅ Loaded ${allSessions.length} sessions (${matchSessions.length} match)',
       );
-
-      if (response != null && response['data'] != null) {
-        final List<dynamic> sessionsData = response['data'] is List
-            ? response['data'] as List<dynamic>
-            : [response['data']];
-
-        final loadedSessions = sessionsData.map((sessionData) {
-          return UpcomingSession(
-            id: sessionData['_id'] ?? sessionData['id'] ?? '',
-            type: _getSessionType(
-              sessionData['sport'],
-              sessionData['competition'],
-            ),
-            repeatInfo: null,
-            dateTime: _parseDateTime(sessionData['dateTime']),
-            location: sessionData['locationName'] ?? 'Unknown Location',
-            intensity: null,
-            opponent: sessionData['opponentTeamName'],
-            competition: sessionData['competition'],
-            description: sessionData['note'] ?? 'No description',
-            typeColor: _getTypeColor(
-              sessionData['sport'],
-              sessionData['competition'],
-            ),
-          );
-        }).toList();
-
-        sessions.assignAll(loadedSessions);
-        debugPrint('✅ Loaded ${loadedSessions.length} sessions');
-      }
     } catch (e) {
       debugPrint('❌ Error loading sessions: $e');
       sessions.value = [];
     } finally {
       isLoadingSessions.value = false;
+    }
+  }
+
+  Future<List<UpcomingSession>> _fetchMatchSessions(String teamId) async {
+    try {
+      debugPrint('🏟️ Fetching match sessions for team: $teamId');
+
+      final response = await ApiService().get<Map<String, dynamic>>(
+        path: '/matchSession/team/$teamId',
+      );
+
+      debugPrint('📥 Match Session Response: $response');
+
+      if (response != null) {
+        // Handle different response structures
+        List<dynamic>? sessionsData;
+
+        if (response['data'] != null) {
+          // If response has 'data' field
+          sessionsData = response['data'] is List
+              ? response['data'] as List<dynamic>
+              : [response['data']];
+        } else if (response is List) {
+          // If response itself is a list
+          sessionsData = response as List<dynamic>;
+        } else {
+          // Fallback: try to treat response as a single item
+          sessionsData = [response];
+        }
+
+        if (sessionsData.isNotEmpty) {
+          final loadedSessions = sessionsData.map((sessionData) {
+            debugPrint(
+              '🔍 Processing match session: ${sessionData['_id'] ?? sessionData['id']}',
+            );
+
+            return UpcomingSession(
+              id: sessionData['_id'] ?? sessionData['id'] ?? '',
+              type: _getSessionType(
+                sessionData['sport'],
+                sessionData['competition'],
+              ),
+              repeatInfo: null,
+              dateTime: _parseDateTime(sessionData['dateTime']),
+              location: sessionData['locationName'] ?? 'Unknown Location',
+              intensity: null,
+              opponent: sessionData['opponentTeamName'],
+              competition: sessionData['competition'],
+              description: sessionData['note'] ?? 'No description',
+              typeColor: _getTypeColor(
+                sessionData['sport'],
+                sessionData['competition'],
+              ),
+            );
+          }).toList();
+
+          debugPrint('✅ Loaded ${loadedSessions.length} match sessions');
+          return loadedSessions;
+        }
+      }
+      debugPrint('⚠️ No match sessions data received');
+      return [];
+    } catch (e) {
+      debugPrint('❌ Error loading match sessions: $e');
+      return [];
     }
   }
 

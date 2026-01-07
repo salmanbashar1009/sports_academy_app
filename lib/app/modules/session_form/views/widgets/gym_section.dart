@@ -24,11 +24,11 @@ class GymSection extends StatelessWidget {
           hintText: 'Enter Duration in minute',
           suffixIcon: Icon(Icons.access_time_outlined,color: AppColors.greyColor,size: 16.r,),
         ),
-        Utils.customTextFieldWithLabel(
-          context: context,
-          title: 'Tag Player (Tag someone with you)',
-          hintText: 'Enter ...',
-        ),
+        // Utils.customTextFieldWithLabel(
+        //   context: context,
+        //   title: 'Tag Player (Tag someone with you)',
+        //   hintText: 'Enter ...',
+        // ),
         PlayerSelectionContainer(),
         ExercisesSelectionContainer(),
 

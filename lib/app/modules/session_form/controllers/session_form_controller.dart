@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 
 import '../../../data/models/session_form/session_form_model.dart';
+import '../../add_new_session/controllers/add_new_session_controller.dart';
 
 class SessionFormController extends GetxController {
   /// =====================
@@ -341,7 +342,11 @@ class SessionFormController extends GetxController {
       if (response != null &&
           (response['success'] == true || response['success'] == 'true')) {
         Get.snackbar('Success', 'Training session created successfully');
-        // Clear form or navigate back
+        // Reload sessions list before returning
+        if (Get.isRegistered<AddNewSessionController>()) {
+          final addNewSessionController = Get.find<AddNewSessionController>();
+          await addNewSessionController.loadSessions();
+        }
         Get.back();
       } else {
         Get.snackbar(
@@ -365,6 +370,12 @@ class SessionFormController extends GetxController {
     // Check if it is a Match session
     if (selectedSessionType.value == 'Match') {
       await createMatchSession();
+      return;
+    }
+
+    // Check if it is a Recovery session
+    if (selectedSessionType.value == 'Recovery') {
+      await createRecoverySession();
       return;
     }
 
@@ -415,6 +426,13 @@ class SessionFormController extends GetxController {
       final note = notesController.text.trim();
       debugPrint('📝 Note: $note');
 
+      // Validate Note - must be at least 10 characters
+      if (note.isEmpty || note.length < 10) {
+        Get.snackbar('Error', 'Note must be at least 10 characters');
+        isLoading.value = false;
+        return;
+      }
+
       final formData = FormData();
 
       if (_pickedFilePath != null) {
@@ -436,6 +454,7 @@ class SessionFormController extends GetxController {
         ..add(MapEntry('dateTime', dt.toUtc().toIso8601String()))
         ..add(MapEntry('note', note))
         ..add(MapEntry('locationName', locationController.text))
+        ..add(MapEntry('location', jsonEncode({'lat': 20, 'lng': 11})))
         ..add(MapEntry('intensity', intensityValue))
         ..add(MapEntry('isRepeatSession', repeatSession.value.toString()));
 
@@ -454,6 +473,11 @@ class SessionFormController extends GetxController {
           (response['success'] == true || response['success'] == 'true')) {
         debugPrint('✅ Success: Training session created.');
         Get.snackbar('Success', 'Training session created successfully');
+        // Reload sessions list before returning
+        if (Get.isRegistered<AddNewSessionController>()) {
+          final addNewSessionController = Get.find<AddNewSessionController>();
+          await addNewSessionController.loadSessions();
+        }
         Get.back();
       } else {
         debugPrint('❌ API Error Message: ${response?['message']}');
@@ -628,6 +652,11 @@ class SessionFormController extends GetxController {
             ),
           );
         }
+        // Reload sessions list before returning
+        if (Get.isRegistered<AddNewSessionController>()) {
+          final addNewSessionController = Get.find<AddNewSessionController>();
+          await addNewSessionController.loadSessions();
+        }
         Get.back();
       } else {
         debugPrint('❌ FAILED: ${response?['message']}');
@@ -795,6 +824,11 @@ class SessionFormController extends GetxController {
             ),
           );
         }
+        // Reload sessions list before returning
+        if (Get.isRegistered<AddNewSessionController>()) {
+          final addNewSessionController = Get.find<AddNewSessionController>();
+          await addNewSessionController.loadSessions();
+        }
         Get.back();
       } else {
         debugPrint('❌ FAILED: ${response?['message']}');
@@ -804,6 +838,191 @@ class SessionFormController extends GetxController {
               content: Text(
                 response?['message'] ?? 'Failed to create match session',
               ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ EXCEPTION: $e');
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      isLoading.value = false;
+      debugPrint('🏁 END OF PROCESS');
+    }
+  }
+
+  /// =====================
+  /// CREATE RECOVERY SESSION
+  /// =====================
+  Future<void> createRecoverySession() async {
+    isLoading.value = true;
+    update();
+
+    debugPrint('\n🚀 STARTING RECOVERY SESSION CREATION 🚀');
+
+    try {
+      final storage = const FlutterSecureStorage();
+      final token = await storage.read(key: 'accessToken');
+      final teamId = await storage.read(key: 'teamId');
+      final coachId = await storage.read(key: 'userId');
+
+      debugPrint('🔑 Token: ${token != null ? 'Found' : 'Missing'}');
+      debugPrint('🔑 TeamID: $teamId');
+      debugPrint('🔑 CoachID: $coachId');
+
+      if (token == null || teamId == null || coachId == null) {
+        debugPrint('❌ Error: Missing auth data');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Missing auth data or team ID'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      final dt = form.value.dateTime;
+      debugPrint('📅 DateTime: $dt');
+
+      if (dt == null) {
+        debugPrint('❌ Error: Date/Time is null');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Please select a Date & Time'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      // Prepare Data
+      final note = notesController.text.trim();
+      final locationName = locationController.text.trim();
+
+      // Validate Location Name
+      if (locationName.isEmpty || locationName.length < 6) {
+        debugPrint('❌ Error: Location name must be at least 6 characters');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Location name must be at least 6 characters'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      // Validate Note - must be at least 10 characters
+      if (note.isEmpty || note.length < 10) {
+        debugPrint('❌ Error: Note must be at least 10 characters');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Note must be at least 10 characters'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        isLoading.value = false;
+        return;
+      }
+
+      final dateTimeStr = dt.toUtc().toIso8601String();
+
+      String intensityValue = selectedIntensity.value.trim();
+      if (intensityValue == 'Selected Intensity (optional)') {
+        intensityValue = '';
+      }
+      intensityValue = intensityValue.toLowerCase();
+
+      final formData = FormData();
+
+      // Add Fields
+      formData.fields.add(MapEntry('teamId', teamId));
+      formData.fields.add(MapEntry('coachId', coachId));
+      formData.fields.add(MapEntry('dateTime', dateTimeStr));
+      formData.fields.add(
+        MapEntry('location', jsonEncode({'lat': 20, 'lng': 11})),
+      );
+      formData.fields.add(MapEntry('locationName', locationName));
+      formData.fields.add(MapEntry('note', note));
+      formData.fields.add(MapEntry('intensity', intensityValue));
+      formData.fields.add(
+        MapEntry('isRepeatSession', repeatSession.value.toString()),
+      );
+
+      // Add Media
+      if (_pickedFilePath != null) {
+        debugPrint('📂 Adding media file: $_pickedFilePath');
+        formData.files.add(
+          MapEntry(
+            'files',
+            await MultipartFile.fromFile(
+              _pickedFilePath!,
+              filename: _pickedFilePath!.split('/').last,
+            ),
+          ),
+        );
+      }
+
+      // Debug Print Request Payload
+      debugPrint('📦 --- REQUEST PAYLOAD ---');
+      for (var f in formData.fields) {
+        debugPrint('   [${f.key}]: ${f.value}');
+      }
+      debugPrint('---------------------------');
+
+      // API Call
+      debugPrint('📡 Sending POST to /recoverySession/');
+      final response = await ApiService().createTrainingSession(
+        path: '/recoverySession/',
+        formData: formData,
+        token: token,
+        rawToken: true,
+      );
+
+      // Handle Response
+      debugPrint('📥 --- API RESPONSE ---');
+      debugPrint('$response');
+      debugPrint('-----------------------');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ RECOVERY SESSION CREATED SUCCESSFULLY');
+
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            const SnackBar(
+              content: Text('Recovery session created successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        // Reload sessions list before returning
+        if (Get.isRegistered<AddNewSessionController>()) {
+          final addNewSessionController = Get.find<AddNewSessionController>();
+          await addNewSessionController.loadSessions();
+        }
+        Get.back();
+      } else {
+        debugPrint('❌ FAILED: ${response?['message']}');
+        if (Get.context != null) {
+          ScaffoldMessenger.of(Get.context!).showSnackBar(
+            SnackBar(
+              content: Text(response?['message'] ?? 'Failed to create session'),
               backgroundColor: Colors.red,
             ),
           );

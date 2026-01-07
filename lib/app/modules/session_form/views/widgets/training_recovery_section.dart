@@ -15,16 +15,18 @@ class TrainingRecoverySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Utils.customDropdownContainer(
-          context: context,
-          title: 'Intensity',
-          width: MediaQuery.of(context).size.width * 0.9,
-          value: controller.selectedIntensity.value,
-          items: controller.intensity,
-          onChanged: (value) {
-            controller.selectedIntensity.value = value!;
-            debugPrint('Selected intensity: $value');
-          },
+        Obx(
+          () => Utils.customDropdownContainer(
+            context: context,
+            title: 'Intensity',
+            width: MediaQuery.of(context).size.width * 0.9,
+            value: controller.selectedIntensity.value,
+            items: controller.intensity,
+            onChanged: (value) {
+              controller.selectedIntensity.value = value!;
+              debugPrint('Selected intensity: $value');
+            },
+          ),
         ),
         SizedBox(height: 8.h),
         Text(

@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/home_app_bar.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approvals_pending_section.dart';
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/player_parts/upcoming_session_section_player.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/team_roster_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/upcoming_session_section_coach.dart';
@@ -46,8 +45,8 @@ class HomeView extends StatelessWidget {
                 /// upcoming session block
                 UpcomingSessionSection(controller: controller),
                 SizedBox(height: 30.h),
-                UpcomingSessionSectionPlayer(controller: controller), 
-                SizedBox(height: 30.h),
+                // UpcomingSessionSectionPlayer(controller: controller), 
+                // SizedBox(height: 30.h),
 
                 /// Team
                 TeamRosterSection(controller: controller),
