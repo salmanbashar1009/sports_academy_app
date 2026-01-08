@@ -6,7 +6,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class CommonInputSection extends StatelessWidget {
-  CommonInputSection({super.key});
+  final bool isEditing;
+  
+  CommonInputSection({super.key, this.isEditing = false});
 
   final controller = Get.find<SessionFormController>();
 
@@ -15,21 +17,21 @@ class CommonInputSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// MEMBER DROPDOWN (Rx)
+        /// MEMBER DROPDOWN (Rx)  
         Obx(() => Utils.customDropdownContainer(
               context: context,
               width: MediaQuery.of(context).size.width * 0.9,
               title: 'Member',
               value: controller.selectedMember.value,
               items: controller.members,
-              onChanged: (value) {
+              onChanged: isEditing ? (_) {} : (value) {
                 controller.selectedMember.value = value!;
               },
             )),
 
         SizedBox(height: 20.h),
 
-        /// SESSION TYPE DROPDOWN (Rx depends on member)
+        /// SESSION TYPE DROPDOWN (Rx depends on member) - Disabled when editing
         Obx(() => Utils.customDropdownContainer(
               context: context,
               width: MediaQuery.of(context).size.width * 0.9,
@@ -42,7 +44,7 @@ class CommonInputSection extends StatelessWidget {
                       'Strength & Conditioning coach'
                   ? controller.gymCategories
                   : controller.sessionTypes,
-              onChanged: (value) {
+              onChanged: isEditing ? (_) {} : (value) {
                 if (controller.selectedMember.value ==
                     'Strength & Conditioning coach') {
                   controller.strengthSessionType.value = value!;

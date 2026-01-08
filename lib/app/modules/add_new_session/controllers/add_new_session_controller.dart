@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
@@ -155,12 +156,10 @@ class AddNewSessionController extends SessionFormController {
   }
 
   void editSession(String id) {
-    Get.snackbar(
-      'Edit Session',
-      'Editing session: $id',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.blue.shade100,
-      duration: const Duration(seconds: 2),
+    // Navigate to EditSessionView with session ID
+    Get.toNamed(
+      Routes.editSession,
+      arguments: {'sessionId': id},
     );
   }
 

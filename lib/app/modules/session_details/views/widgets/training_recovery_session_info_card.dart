@@ -41,14 +41,39 @@ class TrainingRecoverySessionInfoCard extends StatelessWidget {
           ),
         ),
         AttendeesSection(controller: controller),
-        Utils.customTextFieldWithLabel(
-            context: context,
-            title: 'Notes/Instruction',
-            textColor: AppColors.textColor,
-            maxLine: 4,
-            hintText: 'No Attachments yet...',
-            radius: 6.r
-        ),
+        // Notes Section - Read Only Display
+        Obx(() => Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(12.r),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.strokeColor),
+            borderRadius: BorderRadius.circular(6.r),
+            color: AppColors.primaryColor,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Notes/Instruction',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColor,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                controller.note.value.isEmpty 
+                    ? 'No notes available...' 
+                    : controller.note.value,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: controller.note.value.isEmpty 
+                      ? AppColors.greyColor 
+                      : AppColors.textColor,
+                ),
+              ),
+            ],
+          ),
+        )),
         MediaSection(),
 
         SessionDetailsButtonRow(),

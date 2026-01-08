@@ -206,9 +206,15 @@ class HomeController extends GetxController {
     Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
   }
 
-  void editSession(int index) {
-    Get.toNamed(Routes.editSession);
-    Get.snackbar("Edit", "Editing ${sessions[index]} at index $index");
+  void editSession(UpcomingSession session) {
+    // Navigate to edit session with session ID and type
+    Get.toNamed(
+      Routes.editSession,
+      arguments: {
+        'sessionId': session.id,
+        'sessionType': session.type, // Match, GYM, Recovery, Training
+      },
+    );
   }
 
   void cancelSession(int index) {
@@ -216,9 +222,15 @@ class HomeController extends GetxController {
     Get.snackbar("Cancel", "Canceling ${sessions[index]} at index $index");
   }
 
-  void viewSession(int index) {
-    Get.toNamed(Routes.sessionDetails);
-    Get.snackbar("View", "Viewing ${players[index]} at index $index");
+  void viewSession(UpcomingSession session) {
+    // Navigate to session details with session ID and type
+    Get.toNamed(
+      Routes.sessionDetails,
+      arguments: {
+        'sessionId': session.id,
+        'sessionType': session.type, // Match, GYM, Recovery, Training
+      },
+    );
   }
 
   /// player session controller

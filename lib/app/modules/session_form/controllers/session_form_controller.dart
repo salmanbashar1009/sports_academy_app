@@ -969,7 +969,7 @@ class SessionFormController extends GetxController {
         debugPrint('📂 Adding media file: $_pickedFilePath');
         formData.files.add(
           MapEntry(
-            'files',
+            'media',  // Changed from 'files' to 'media'
             await MultipartFile.fromFile(
               _pickedFilePath!,
               filename: _pickedFilePath!.split('/').last,
