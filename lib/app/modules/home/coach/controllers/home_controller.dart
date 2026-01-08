@@ -216,16 +216,13 @@ class HomeController extends GetxController {
     Get.snackbar("Cancel", "Canceling ${sessions[index]} at index $index");
   }
 
-  void viewSession(int index) {
-    // Get the session from upcomingSessions list
-    final session = upcomingSessions[index];
-    
+  void viewSession(UpcomingSession session) {
     // Navigate to session details with session ID and type
     Get.toNamed(
       Routes.sessionDetails,
       arguments: {
         'sessionId': session.id,
-        'sessionType': session.type, // Match, GYM, Recovery
+        'sessionType': session.type, // Match, GYM, Recovery, Training
       },
     );
   }

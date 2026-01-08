@@ -64,7 +64,11 @@ class SessionCard extends StatelessWidget {
             ],
           ),
           SizedBox(height:10.h),
-          SessionCardButtonRow(sessionIndex: index, controller: controller)
+          SessionCardButtonRow(
+            sessionIndex: index, 
+            controller: controller,
+            session: session,
+          )
         ],
       ),
     );

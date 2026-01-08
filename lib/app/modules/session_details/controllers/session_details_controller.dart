@@ -58,6 +58,8 @@ class SessionDetailsController extends GetxController {
         fetchGymSessionDetails();
       } else if (sessionType.value == 'Recovery') {
         fetchRecoverySessionDetails();
+      } else if (sessionType.value == 'Training') {
+        fetchTrainingSessionDetails();
       }
     } else {
       loadDummyData(); // Fallback to dummy data
@@ -181,18 +183,69 @@ class SessionDetailsController extends GetxController {
     try {
       isLoading.value = true;
       
-      debugPrint('🏋️ Fetching gym session details: ${sessionId.value}');
+      // Get teamId from secure storage
+      final teamId = await storage.read(key: 'teamId');
       
+      if (teamId == null) {
+        debugPrint('❌ Team ID not found');
+        isLoading.value = false;
+        return;
+      }
+      
+      debugPrint('🏋️ Fetching gym session details for team: $teamId');
+      
+      // GYM uses byTeamId endpoint, not session ID
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/gymSession/${sessionId.value}',
+        path: '/gymSession/byTeamId/$teamId',
       );
       
+      debugPrint('📥 GYM Session Details Response: $response');
+      
       if (response != null && response['success'] == true) {
-        // TODO: Parse gym session specific data
+        // Parse response - could be array or single object
+        final data = response['data'];
+        final sessionData = data is List && data.isNotEmpty 
+            ? data.firstWhere((s) => s['_id'] == sessionId.value, orElse: () => data[0])
+            : data;
+        
+        // Parse basic info
+        locationName.value = sessionData['locationName'] ?? '';
+        note.value = sessionData['note'] ?? '';
+        
+        // Parse location
+        if (sessionData['location'] != null) {
+          latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
+          longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
+        }
+        
+        // Parse dateTime
+        if (sessionData['dateTime'] != null) {
+          dateTime.value = DateTime.parse(sessionData['dateTime']);
+        }
+        
+        // Parse media
+        if (sessionData['media'] != null && sessionData['media'] is List) {
+          mediaItems.clear();
+          int index = 0;
+          for (var mediaUrl in sessionData['media']) {
+            mediaItems.add(MediaItem(
+              id: '${index++}',
+              imageUrl: mediaUrl.toString(),
+              title: 'GYM Media',
+              uploadedAt: DateTime.now(),
+            ));
+          }
+        }
+        
         debugPrint('✅ Gym session details loaded');
       }
     } catch (e) {
       debugPrint('❌ Error fetching gym session details: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load GYM session details',
+        backgroundColor: Colors.red.shade100,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -211,12 +264,124 @@ class SessionDetailsController extends GetxController {
         path: '/recoverySession/${sessionId.value}',
       );
       
+      debugPrint('📥 Recovery Session Details Response: $response');
+      
       if (response != null && response['success'] == true) {
-        // TODO: Parse recovery session specific data
+        final data = response['data'];
+        
+        // Parse basic info
+        locationName.value = data['locationName'] ?? '';
+        note.value = data['note'] ?? '';
+        
+        // Parse location
+        if (data['location'] != null) {
+          latitude.value = data['location']['lat']?.toDouble() ?? 0.0;
+          longitude.value = data['location']['lng']?.toDouble() ?? 0.0;
+        }
+        
+        // Parse dateTime
+        if (data['dateTime'] != null) {
+          dateTime.value = DateTime.parse(data['dateTime']);
+        }
+        
+        // Parse media
+        if (data['media'] != null && data['media'] is List) {
+          mediaItems.clear();
+          int index = 0;
+          for (var mediaUrl in data['media']) {
+            mediaItems.add(MediaItem(
+              id: '${index++}',
+              imageUrl: mediaUrl.toString(),
+              title: 'Recovery Media',
+              uploadedAt: DateTime.now(),
+            ));
+          }
+        }
+        
         debugPrint('✅ Recovery session details loaded');
       }
     } catch (e) {
       debugPrint('❌ Error fetching recovery session details: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load recovery session details',
+        backgroundColor: Colors.red.shade100,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+  
+  /// =====================
+  /// FETCH TRAINING SESSION DETAILS
+  /// =====================
+  Future<void> fetchTrainingSessionDetails() async {
+    try {
+      isLoading.value = true;
+      
+      // Get teamId from secure storage
+      final teamId = await storage.read(key: 'teamId');
+      
+      if (teamId == null) {
+        debugPrint('❌ Team ID not found');
+        isLoading.value = false;
+        return;
+      }
+      
+      debugPrint('🏃 Fetching training session details for team: $teamId');
+      
+      // Training uses /team/{teamId} endpoint
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/trainingSession/team/$teamId',
+      );
+      
+      debugPrint('📥 Training Session Details Response: $response');
+      
+      if (response != null && response['success'] == true) {
+        // Parse response - could be array or single object
+        final data = response['data'];
+        final sessionData = data is List && data.isNotEmpty 
+            ? data.firstWhere((s) => s['_id'] == sessionId.value, orElse: () => data[0])
+            : data;
+        
+        // Parse basic info
+        locationName.value = sessionData['locationName'] ?? '';
+        note.value = sessionData['note'] ?? '';
+        
+        // Parse location
+        if (sessionData['location'] != null) {
+          latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
+          longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
+        }
+        
+        // Parse dateTime
+        if (sessionData['dateTime'] != null) {
+          dateTime.value = DateTime.parse(sessionData['dateTime']);
+        }
+        
+        // Parse media
+        if (sessionData['media'] != null && sessionData['media'] is List) {
+          mediaItems.clear();
+          int index = 0;
+          for (var mediaUrl in sessionData['media']) {
+            mediaItems.add(MediaItem(
+              id: '${index++}',
+              imageUrl: mediaUrl.toString(),
+              title: 'Training Media',
+              uploadedAt: DateTime.now(),
+            ));
+          }
+        }
+        
+        debugPrint('✅ Training session details loaded');
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching training session details: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load training session details',
+        backgroundColor: Colors.red.shade100,
+      );
     } finally {
       isLoading.value = false;
     }
