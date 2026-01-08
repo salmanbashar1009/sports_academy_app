@@ -17,11 +17,11 @@ class MatchSessionInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Obx(() => Column(
       spacing: 30.h,
       children: [
         Container(
-          padding:  EdgeInsets.symmetric(horizontal: 10.w,vertical: 7.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6.r),
             border: Border.all(color: AppColors.strokeColor)
@@ -33,42 +33,143 @@ class MatchSessionInfoCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildTeam(context: context, logo: AppImages.onboardingThird,name:  'Blue Hawks'),
-                   Text(
-                    '0-0',
-                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  _buildTeam(
+                    context: context,
+                    logo: AppImages.onboardingThird,
+                    name: controller.teamName.value.isEmpty 
+                        ? 'Team' 
+                        : controller.teamName.value
+                  ),
+                  Text(
+                    controller.matchResult.value.isEmpty 
+                        ? '0-0' 
+                        : '0-0', // You can parse actual score from matchResult if needed
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textColor
+                    ),
                   ),
+                  _buildTeam(
+                    context: context,
+                    logo: AppImages.onboardingThird,
+                    name: controller.opponentTeamName.value.isEmpty 
+                        ? 'Opponent' 
+                        : controller.opponentTeamName.value
                   ),
-                  _buildTeam( context: context,logo: AppImages.onboardingThird,name:  'Red City'),
                 ],
               ),
-               SizedBox(height: 20.h),
-              const Divider(color: Color(0xFFE6EEF8),),
-               SizedBox(height: 16.h),
+              SizedBox(height: 20.h),
+              const Divider(color: Color(0xFFE6EEF8)),
+              SizedBox(height: 16.h),
               // Match Details
-              _buildDetail(context: context, label: 'Date:', value:  'Fri, May 10, 9:00 AM'),
-              _buildDetail(context: context, label: 'Coach:', value:  'Mike Roberts'),
-              _buildDetail(context: context, label: 'Location:', value: 'Field A, Stadium Complex'),
-              _buildDetail(context: context, label:  'Competition:',value:  'League'),
-              _buildDetail(context: context, label: 'Opponent:', value:  'Tiger'),
+              _buildDetail(
+                context: context,
+                label: 'Date:',
+                value: controller.dateTime.value != null
+                    ? _formatDateTime(controller.dateTime.value!)
+                    : 'Not set'
+              ),
+              _buildDetail(
+                context: context,
+                label: 'Coach:',
+                value: 'Coach' // TODO: Add coach field in API
+              ),
+              _buildDetail(
+                context: context,
+                label: 'Location:',
+                value: controller.locationName.value.isEmpty
+                    ? 'No location'
+                    : controller.locationName.value
+              ),
+              _buildDetail(
+                context: context,
+                label: 'Competition:',
+                value: controller.competition.value.isEmpty
+                    ? 'No competition'
+                    : _formatCompetition(controller.competition.value)
+              ),
+              _buildDetail(
+                context: context,
+                label: 'Opponent:',
+                value: controller.opponentTeamName.value.isEmpty
+                    ? 'TBD'
+                    : controller.opponentTeamName.value
+              ),
             ],
           ),
         ),
-        AttendeesSection(controller: controller,),
-        Utils.customTextFieldWithLabel(
-            context: context,
-            title: 'Notes/Instruction',
-            textColor: AppColors.textColor,
-            maxLine: 4,
-            hintText: 'No Attachments yet...',
-            radius: 6.r
+        AttendeesSection(controller: controller),
+        // Notes Section - Read Only Display
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(12.r),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.strokeColor),
+            borderRadius: BorderRadius.circular(6.r),
+            color: AppColors.primaryColor,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Notes / Instructions',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColor,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                controller.note.value.isEmpty
+                    ? 'No Attachments yet...'
+                    : controller.note.value,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: controller.note.value.isEmpty
+                      ? AppColors.greyColor
+                      : AppColors.textColor,
+                ),
+              ),
+            ],
+          ),
         ),
         MediaSection(),
         SessionDetailsButtonRow(),
       ],
-    );
+    ));
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    String day = days[dateTime.weekday - 1];
+    String month = months[dateTime.month - 1];
+    String hour = dateTime.hour > 12 
+        ? '${dateTime.hour - 12}' 
+        : '${dateTime.hour}';
+    String minute = dateTime.minute.toString().padLeft(2, '0');
+    String period = dateTime.hour >= 12 ? 'PM' : 'AM';
+
+    return '$day, $month ${dateTime.day}, $hour:$minute $period';
+  }
+
+  String _formatCompetition(String competition) {
+    // Convert API format to display format
+    switch (competition.toLowerCase()) {
+      case 'challengegame':
+        return 'Challenge Game';
+      case 'league':
+        return 'League';
+      case 'championship':
+        return 'Championship';
+      case 'cup':
+        return 'Cup';
+      default:
+        return competition;
+    }
   }
 
   Widget _buildTeam({required BuildContext context, required String logo, required String name}) {
@@ -76,14 +177,19 @@ class MatchSessionInfoCard extends StatelessWidget {
       children: [
         Container(
           width: 36.w,
-          height: 32.h,
-          decoration:BoxDecoration(
-              borderRadius: BorderRadius.circular(12.r),
-              image: DecorationImage(image: AssetImage(logo),fit: BoxFit.cover)
+          height: 36.h,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12.r),
+            color: AppColors.secondaryColor.withAlpha(30),
+          ),
+          child: Icon(
+            Icons.sports_soccer,
+            color: AppColors.secondaryColor,
+            size: 20.r,
           ),
         ),
 
-         SizedBox(height:8.h),
+        SizedBox(height: 8.h),
         Text(
           name,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(

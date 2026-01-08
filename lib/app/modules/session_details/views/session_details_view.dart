@@ -21,50 +21,69 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Utils.buildAppBarTitle(
+          Obx(() => Utils.buildAppBarTitle(
             context: context,
             title: 'Session Details',
-            subTitle: "Training/Recovery",
+            subTitle: controller.sessionType.value.isEmpty 
+                ? "Session" 
+                : controller.sessionType.value,
             icon: Icons.calendar_today_outlined,
-          ),
+          )),
           SizedBox(height: 16.h),
           Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Column(
-                  spacing: 30.h,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Text(
-                    //   '🤾‍♀️ Passing & Ball Control',
-                    //   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    //     fontWeight: FontWeight.w600,
-                    //   ),
-                    // ),
-                    Container(
-                      padding: EdgeInsets.all(16.r),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.strokeColor),
-                        borderRadius: BorderRadius.circular(16.r),
+            child: Obx(() {
+              // Show loading indicator
+              if (controller.isLoading.value) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.secondaryColor,
+                  ),
+                );
+              }
+              
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Column(
+                    spacing: 30.h,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(16.r),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.strokeColor),
+                          borderRadius: BorderRadius.circular(16.r),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 30.h,
+                          children: [
+                            // Show the appropriate card based on session type
+                            if (controller.sessionType.value == 'Match')
+                              MatchSessionInfoCard()
+                            else if (controller.sessionType.value == 'GYM')
+                              GymSessionInfoCard()
+                            else if (controller.sessionType.value == 'Recovery' || 
+                                     controller.sessionType.value == 'Training')
+                              TrainingRecoverySessionInfoCard()
+                            else
+                              // Fallback for unknown types
+                              Center(
+                                child: Text(
+                                  'Session type not supported',
+                                  style: TextStyle(color: AppColors.greyColor),
+                                ),
+                              ),
+                            SizedBox(height: 1.h,)
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 30.h,
-                        children: [
-                          TrainingRecoverySessionInfoCard(),
-                          MatchSessionInfoCard(),
-                          GymSessionInfoCard(),
-                          SizedBox(height: 1.h,)
-
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 32.h,)
-                  ],
+                      SizedBox(height: 32.h,)
+                    ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
         ],
       ),

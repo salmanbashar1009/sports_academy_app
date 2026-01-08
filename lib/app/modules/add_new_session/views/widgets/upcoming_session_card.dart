@@ -187,7 +187,6 @@ class UpcomingSessionCard extends StatelessWidget {
                   textColor: AppColors.textColor,
                   height: 40.h,
                   fontSize: 14.sp,
-
                 ),
               ),
               Expanded(

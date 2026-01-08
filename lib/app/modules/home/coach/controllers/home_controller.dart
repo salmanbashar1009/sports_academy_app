@@ -217,8 +217,17 @@ class HomeController extends GetxController {
   }
 
   void viewSession(int index) {
-    Get.toNamed(Routes.sessionDetails);
-    Get.snackbar("View", "Viewing ${players[index]} at index $index");
+    // Get the session from upcomingSessions list
+    final session = upcomingSessions[index];
+    
+    // Navigate to session details with session ID and type
+    Get.toNamed(
+      Routes.sessionDetails,
+      arguments: {
+        'sessionId': session.id,
+        'sessionType': session.type, // Match, GYM, Recovery
+      },
+    );
   }
 
   /// player session controller

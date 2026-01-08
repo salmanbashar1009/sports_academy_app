@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/attendees_details/bindings/attendees_details_binding.dart';
 import 'package:bikelog_strive_app/app/modules/attendees_details/views/attendees_details_view.dart';
-import 'package:bikelog_strive_app/app/modules/profile/views/widgets/sports_dropdown.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/bindings/match_binding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -16,7 +17,7 @@ import '../../controllers/profile_controller.dart';
 import 'log_out_dialog_sheet.dart';
 
 class InfoTileColumn extends StatelessWidget {
-   const InfoTileColumn({super.key, required this.controller, });
+  const InfoTileColumn({super.key, required this.controller});
 
   final ProfileController controller;
 
@@ -28,10 +29,19 @@ class InfoTileColumn extends StatelessWidget {
         buildInfoTile(
           context: context,
           title: 'Email',
-          valueText: user?.data?.email ??  'johnlee@example.com',
+          valueText: user?.data?.email ?? 'johnlee@example.com',
         ),
-        SportsDropdown(),
+        // SportsDropdown(),
         SizedBox(height: 16.h),
+        buildInfoTile(
+          context: context,
+          title: 'Sports',
+          onTap: () {
+            Get.to(() => const MatchView(), binding: MatchBinding());
+          },
+        ),
+
+        // controller.navigateToSportsPage(sport);
         //  Approval navigates to PlayerRequestView()
         buildInfoTile(
           context: context,
