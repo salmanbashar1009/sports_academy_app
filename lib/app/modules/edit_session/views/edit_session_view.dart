@@ -13,11 +13,13 @@ import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/notes_
 import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/training_recovery_section.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class EditSessionView extends GetView<EditSessionController> {
+class EditSessionView extends StatelessWidget {
   const EditSessionView({super.key});
   
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<EditSessionController>();
+
     return Scaffold(
       body: Column(
         children: [
@@ -27,40 +29,94 @@ class EditSessionView extends GetView<EditSessionController> {
             icon: Icons.edit_calendar_outlined,
           ),
           Expanded(
-            child: SingleChildScrollView(
-              child: Obx(
-                () => Padding(
+            child: Obx(() {
+              // Show loading indicator while fetching data
+              if (controller.isLoadingData.value) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.secondaryColor,
+                  ),
+                );
+              }
+
+              return SingleChildScrollView(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24.w),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 30.h),
-                      
-                      // Common inputs (Session Type, Date & Time)
-                      CommonInputSection(),
-                      
+
+                      // Common inputs (Session Type disabled, Date & Time)
+                      CommonInputSection(isEditing: true),
+
                       // Conditional sections based on session type
-                      controller.selectedSessionType.value == 'Match'
-                          ? MatchSection()
-                          : (controller.selectedSessionType.value == 'GYM' ||
-                                  controller.selectedMember.value ==
-                                      'Strength & Conditioning coach')
-                              ? GymSection()
-                              : TrainingRecoverySection(),
-                      
-                      // Location section
+                      if (controller.sessionType == 'Match')
+                        MatchSection()
+                      else if (controller.sessionType == 'GYM')
+                        GymSection()
+                      else if (controller.sessionType == 'Training' ||
+                          controller.sessionType == 'Recovery')
+                        TrainingRecoverySection(),
+
+                      // Location
                       LocationSection(),
-                      
-                      // Notes and Attach Media section
+
+                      // Notes and Media
                       NotesAndAttchMediaSection(),
-                      
+
                       SizedBox(height: 20.h),
 
+                      // Cancel session checkbox
+                      Row(
+                        children: [
+                          Obx(() => Checkbox(
+                                value: controller.cancelSession.value,
+                                onChanged: (value) {
+                                  controller.cancelSession.value = value ?? false;
+                                },
+                              )),
+                          Text(
+                            'Cancel this session',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+
+                      SizedBox(height: 30.h),
+
+                      // Action Buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Utils.primaryButton(
+                              context: context,
+                              title: 'Cancel',
+                              backgroundColor: Colors.red.shade100,
+                              textColor: Colors.red,
+                              borderColor: Colors.red,
+                              onTap: controller.cancelEditing,
+                            ),
+                          ),
+                          SizedBox(width: 16.w),
+                          Expanded(
+                            child: Utils.primaryButton(
+                              context: context,
+                              title: 'Save Changes',
+                              backgroundColor: AppColors.secondaryColor,
+                              textColor: Colors.white,
+                              onTap: controller.saveChanges,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      SizedBox(height: 40.h),
                     ],
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
         ],
       ),

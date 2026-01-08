@@ -319,21 +319,33 @@ class ApiService {
     );
   }
 
-  /// Create Training Session with multipart/form-data
+  /// Create/Update Training Session with multipart/form-data
   Future<Map<String, dynamic>?> createTrainingSession({
     required String path,
     required FormData formData,
     String? token,
     bool rawToken = false,
+    String method = 'POST', // Added method parameter
   }) async {
     try {
-      // Use existing post method but pass FormData directly
-      final res = await post<Map<String, dynamic>>(
-        path: path,
-        data: formData,
-        token: token,
-        rawToken: rawToken,
-      );
+      final Map<String, dynamic>? res;
+      
+      if (method == 'PATCH') {
+        res = await patch<Map<String, dynamic>>(
+          path: path,
+          data: formData,
+          token: token,
+          rawToken: rawToken,
+        );
+      } else {
+        res = await post<Map<String, dynamic>>(
+          path: path,
+          data: formData,
+          token: token,
+          rawToken: rawToken,
+        );
+      }
+      
       return res;
     } catch (e) {
       rethrow;

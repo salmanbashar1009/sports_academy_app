@@ -56,7 +56,7 @@ class SessionCardButtonRow extends StatelessWidget {
                    controller.cancelSession(sessionIndex);
                    break;
                  case 'Edit':
-                   controller.editSession(sessionIndex);
+                   controller.editSession(session); // Pass session object
                    break;
                }
               },

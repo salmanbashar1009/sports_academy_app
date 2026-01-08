@@ -206,9 +206,15 @@ class HomeController extends GetxController {
     Get.snackbar("Edit", "Editing ${players[index].name} at index $index");
   }
 
-  void editSession(int index) {
-    Get.toNamed(Routes.editSession);
-    Get.snackbar("Edit", "Editing ${sessions[index]} at index $index");
+  void editSession(UpcomingSession session) {
+    // Navigate to edit session with session ID and type
+    Get.toNamed(
+      Routes.editSession,
+      arguments: {
+        'sessionId': session.id,
+        'sessionType': session.type, // Match, GYM, Recovery, Training
+      },
+    );
   }
 
   void cancelSession(int index) {
