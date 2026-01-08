@@ -69,6 +69,4 @@ class SessionCard extends StatelessWidget {
       ),
     );
   }
-
 }
-
