@@ -1,8 +1,8 @@
-// lineout_tab_refactored.dart - Simplified version using Get.find()
 // ignore_for_file: unused_label
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart';
+import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/add_reserve_player.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/formation_model.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_manager.dart';
@@ -33,8 +33,9 @@ class _LineoutTabState extends State<LineoutTab> {
   void initState() {
     super.initState();
 
-    // Get the controller FIRST
+    // Get both controllers
     controller = Get.find<LineoutController>();
+    final matchController = Get.find<UpcomingMatchViewController>();
 
     // Initialize with controller's current formation value
     final initialFormationCode = _getFormationCodeFromDisplay(
@@ -46,10 +47,18 @@ class _LineoutTabState extends State<LineoutTab> {
 
     currentFormation = FormationFactory.getFormation(selectedFormationCode);
 
-    // Initialize lineup manager
-    _initializeLineupManager();
+    // Get sport from match data
+    selectedSport = _mapSportToKey(matchController.sport.value);
 
-    // Listen to changes - NOW the controller is initialized
+    // Get available players from attendance details (attending players only)
+    final availablePlayers = _getAvailablePlayersFromAttendance(
+      matchController.attendanceDetails,
+    );
+
+    // Initialize lineup manager with players from API
+    _initializeLineupManager(availablePlayers);
+
+    // Listen to changes
     lineupManager.addListener(() {
       setState(() {});
     });
@@ -64,6 +73,53 @@ class _LineoutTabState extends State<LineoutTab> {
     });
   }
 
+  /// Map sport type from API to pitch image key
+  String _mapSportToKey(String sport) {
+    switch (sport.toLowerCase().trim()) {
+      case 'soccer':
+      case 'football':
+        return 'soccer';
+      case 'rugby':
+        return 'rugby';
+      case 'afl':
+      case 'australian_football':
+        return 'australian_football';
+      case 'gaa':
+      case 'gaa_football':
+        return 'gaa_football';
+      default:
+        return 'soccer'; // Default fallback
+    }
+  }
+
+  /// Get available players from attendance details (only confirmed players)
+  List<LineupPlayer> _getAvailablePlayersFromAttendance(
+    List<Map<String, dynamic>> attendanceDetails,
+  ) {
+    // Filter to show ONLY attending players (isAttending == true)
+    final attendingPlayers = attendanceDetails
+        .where((attendance) => attendance['isAttending'] == true)
+        .toList();
+
+    debugPrint(
+      '👥 Lineup: Showing ${attendingPlayers.length} attending players out of ${attendanceDetails.length} total',
+    );
+
+    return attendingPlayers.map((attendance) {
+      final firstName = attendance['firstName'] ?? '';
+      final lastName = attendance['lastName'] ?? '';
+      final playerName = '$firstName ${lastName.isNotEmpty ? lastName : ''}'
+          .trim();
+
+      return LineupPlayer(
+        name: playerName.isNotEmpty ? playerName : 'Player',
+        number: 0, // Default number - can be updated
+        imageUrl:
+            'https://i.pravatar.cc/150?img=${attendance['playerId'].hashCode % 32}',
+      );
+    }).toList();
+  }
+
   final Map<String, String> pitchImages = {
     'australian_football': 'assets/game_pitch/austraillian_football.png',
     'gaa_football': 'assets/game_pitch/gaa_football.png',
@@ -71,91 +127,15 @@ class _LineoutTabState extends State<LineoutTab> {
     'soccer': 'assets/game_pitch/soccer.png',
   };
 
-  String selectedSport = 'australian_football'; // Temporary selected sport
+  late String selectedSport; // Will be set from match data in initState
 
-  void _initializeLineupManager() {
+  void _initializeLineupManager(List<LineupPlayer> availablePlayers) {
     final positionCount = currentFormation.playerCount;
 
     lineupManager = LineupManager(
       assignedPlayers: {for (int i = 1; i <= positionCount; i++) i: null},
       reservePlayers: [null, null, null],
-      availablePlayers: [
-        LineupPlayer(
-          name: 'Alex',
-          number: 9,
-          imageUrl: 'https://i.pravatar.cc/150? img=1',
-        ),
-        LineupPlayer(
-          name: 'Brian',
-          number: 10,
-          imageUrl: 'https://i.pravatar.cc/150?img=2',
-        ),
-        LineupPlayer(
-          name: 'Carlos',
-          number: 11,
-          imageUrl: 'https://i.pravatar.cc/150?img=3',
-        ),
-        LineupPlayer(
-          name: 'Diana',
-          number: 6,
-          imageUrl: 'https://i.pravatar.cc/150?img=4',
-        ),
-        LineupPlayer(
-          name: 'Ethan',
-          number: 7,
-          imageUrl: 'https://i.pravatar.cc/150?img=5',
-        ),
-        LineupPlayer(
-          name: 'Fatima',
-          number: 8,
-          imageUrl: 'https://i.pravatar.cc/150?img=6',
-        ),
-        LineupPlayer(
-          name: 'Gabriel',
-          number: 2,
-          imageUrl: 'https://i.pravatar.cc/150?img=7',
-        ),
-        LineupPlayer(
-          name: 'Hannah',
-          number: 3,
-          imageUrl: 'https://i.pravatar.cc/150?img=8',
-        ),
-        LineupPlayer(
-          name: 'Ivan',
-          number: 4,
-          imageUrl: 'https://i.pravatar.cc/150?img=9',
-        ),
-        LineupPlayer(
-          name: 'Ivan2',
-          number: 1,
-          imageUrl: 'https://i.pravatar.cc/150?img=12',
-        ),
-        LineupPlayer(
-          name: 'Jasmine',
-          number: 5,
-          imageUrl: 'https://i.pravatar.cc/150?img=10',
-        ),
-        LineupPlayer(
-          name: 'Alexa',
-          number: 23,
-          imageUrl: 'https://i.pravatar.cc/150?img=19',
-        ),
-        LineupPlayer(
-          name: 'Lima',
-          number: 20,
-          imageUrl: 'https://i.pravatar.cc/150?img=20',
-        ),
-        LineupPlayer(
-          name: 'Rose',
-          number: 19,
-          imageUrl: 'https://i.pravatar.cc/150?img=21',
-        ),
-        LineupPlayer(
-          name: 'Misa',
-          number: 25,
-          imageUrl: 'https://i.pravatar.cc/150?img=24',
-        ),
-      ],
+      availablePlayers: availablePlayers,
       positionNames: currentFormation.positionNames,
     );
   }
@@ -165,9 +145,15 @@ class _LineoutTabState extends State<LineoutTab> {
       selectedFormationCode = formationCode;
       currentFormation = FormationFactory.getFormation(formationCode);
 
+      // Get current available players
+      final matchController = Get.find<UpcomingMatchViewController>();
+      final availablePlayers = _getAvailablePlayersFromAttendance(
+        matchController.attendanceDetails,
+      );
+
       // Reinitialize lineup manager with new formation
       lineupManager.dispose();
-      _initializeLineupManager();
+      _initializeLineupManager(availablePlayers);
 
       lineupManager.addListener(() {
         setState(() {});

@@ -82,12 +82,18 @@ class UpcomingMatchContent extends StatelessWidget {
                         locationLabel: match.locationName,
                         categoryLabel: 'Soccer - League',
                         onEdit: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Edit tapped')),
+                          Get.toNamed(
+                            '/upcoming-match-view',
+                            arguments: {'matchId': match.id},
                           );
                         },
                         onView: () {
-                          Get.toNamed('/upcoming-match-view');
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.black45,
+                              content: Text('View tapped'),
+                            ),
+                          );
                         },
                         leadingIcon: Icons.sports_baseball,
                       ),
