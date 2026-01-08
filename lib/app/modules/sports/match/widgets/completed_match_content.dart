@@ -1,18 +1,20 @@
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+// ignore_for_file: deprecated_member_use
+
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/widgets/match_card.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/controllers/match_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import 'match_card.dart';
-
-
+import 'package:intl/intl.dart';
 
 class CompletedMatchContent extends StatelessWidget {
   const CompletedMatchContent({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<MatchController>();
+
     return Material(
       elevation: 2,
       borderRadius: BorderRadius.circular(15),
@@ -26,10 +28,9 @@ class CompletedMatchContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// TITLE
               Text(
-                "📅 Completed Matches",
+                "✅ Completed Matches",
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w700,
@@ -41,7 +42,7 @@ class CompletedMatchContent extends StatelessWidget {
 
               /// SUBTITLE
               Text(
-                "Scheduled matches for your team",
+                "Completed matches from your team",
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w400,
@@ -52,63 +53,49 @@ class CompletedMatchContent extends StatelessWidget {
               SizedBox(height: 12.h),
 
               /// MATCH LIST
-              ...[
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'Completed',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  resultLabel: "2-0",
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('View tapped')));
-                    Get.toNamed(Routes.COMPLETED_MATCH);
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'Completed',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  resultLabel: "1-2",
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('View tapped')));
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'Completed',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  resultLabel: "0-3",
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('View tapped')));
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-              ].expand((card) => [card, SizedBox(height: 10.h)]),
+              Obx(() {
+                if (controller.completedMatches.isEmpty) {
+                  return Padding(
+                    padding: EdgeInsets.all(20.r),
+                    child: Text(
+                      'No completed matches',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: AppColors.blackOpacity.withOpacity(0.5),
+                      ),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: controller.completedMatches.map((match) {
+                    final dateFormatter = DateFormat('EEE, MMM d \'at\' HH:mm');
+                    final formattedDate = dateFormatter.format(match.date);
+
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 10.h),
+                      child: MatchCard(
+                        clubName: match.teamB,
+                        statusLabel: 'completed',
+                        statusColor: AppColors.gradientEnd.withOpacity(0.2),
+                        dateLabel: formattedDate,
+                        locationLabel: match.locationName,
+                        categoryLabel: 'Soccer - League',
+                        resultLabel: match.result,
+                        onEdit: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Edit tapped')),
+                          );
+                        },
+                        onView: () {
+                          Get.toNamed('/completed-match-view');
+                        },
+                        leadingIcon: Icons.sports_baseball,
+                      ),
+                    );
+                  }).toList(),
+                );
+              }),
             ],
           ),
         ),

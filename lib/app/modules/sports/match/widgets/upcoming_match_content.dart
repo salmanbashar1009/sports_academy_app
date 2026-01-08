@@ -2,15 +2,19 @@
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/widgets/match_card.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/controllers/match_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class UpcomingMatchContent extends StatelessWidget {
   const UpcomingMatchContent({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<MatchController>();
+
     return Material(
       elevation: 2,
       borderRadius: BorderRadius.circular(15),
@@ -24,7 +28,6 @@ class UpcomingMatchContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// TITLE
               Text(
                 "📅 Upcoming Matches",
@@ -50,59 +53,48 @@ class UpcomingMatchContent extends StatelessWidget {
               SizedBox(height: 12.h),
 
               /// MATCH LIST
-              ...[
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'upcoming',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    Get.toNamed('/upcoming-match-view');
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'upcoming',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('View tapped')));
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-                MatchCard(
-                  clubName: 'Galway Hurling Club',
-                  statusLabel: 'upcoming',
-                  statusColor: AppColors.gradientStart.withOpacity(0.2),
-                  dateLabel: 'Wed, Oct 8 at 15:00',
-                  locationLabel: 'Old Trafford Stadium',
-                  categoryLabel: 'Hurling - League',
-                  // resultLabel: "1-0",
-                  onEdit: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Edit tapped')));
-                  },
-                  onView: () {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('View tapped')));
-                  },
-                  leadingIcon: Icons.sports_baseball,
-                ),
-              ].expand((card) => [card, SizedBox(height: 10.h)]),
+              Obx(() {
+                if (controller.upcomingMatches.isEmpty) {
+                  return Padding(
+                    padding: EdgeInsets.all(20.r),
+                    child: Text(
+                      'No upcoming matches',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: AppColors.blackOpacity.withOpacity(0.5),
+                      ),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: controller.upcomingMatches.map((match) {
+                    final dateFormatter = DateFormat('EEE, MMM d \'at\' HH:mm');
+                    final formattedDate = dateFormatter.format(match.date);
+
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 10.h),
+                      child: MatchCard(
+                        clubName: match.teamB,
+                        statusLabel: 'upcoming',
+                        statusColor: AppColors.gradientStart.withOpacity(0.2),
+                        dateLabel: formattedDate,
+                        locationLabel: match.locationName,
+                        categoryLabel: 'Soccer - League',
+                        onEdit: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Edit tapped')),
+                          );
+                        },
+                        onView: () {
+                          Get.toNamed('/upcoming-match-view');
+                        },
+                        leadingIcon: Icons.sports_baseball,
+                      ),
+                    );
+                  }).toList(),
+                );
+              }),
             ],
           ),
         ),
