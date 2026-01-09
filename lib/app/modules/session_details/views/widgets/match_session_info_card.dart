@@ -5,8 +5,6 @@ import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/ses
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../../../core/utils/utils.dart';
 import '../../controllers/session_details_controller.dart';
 import 'media_section.dart';
 
