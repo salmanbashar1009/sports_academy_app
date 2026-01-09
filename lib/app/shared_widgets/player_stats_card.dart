@@ -2,11 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Enum to define the confirmation status of a player
-enum PlayerStatus {
-  confirmed,
-  pending,
-  notConfirmed,
-}
+enum PlayerStatus { confirmed, pending, notConfirmed }
 
 /// A reusable widget that displays player information with confirmation status
 class PlayerStatusCard extends StatelessWidget {
@@ -79,9 +75,9 @@ class PlayerStatusCard extends StatelessWidget {
       case PlayerStatus.confirmed:
         return 'Confirmed';
       case PlayerStatus.pending:
-        return 'Confirmed';
+        return 'Pending';
       case PlayerStatus.notConfirmed:
-        return 'Confirmed';
+        return 'Denied';
     }
   }
 
@@ -92,23 +88,17 @@ class PlayerStatusCard extends StatelessWidget {
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-          color: customBackgroundColor ?? AppColors.primaryColor,
+            color: customBackgroundColor ?? AppColors.primaryColor,
           ),
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               // Left Icon
-              Icon(
-                _getStatusIcon(),
-                color: _getIconColor(),
-                size: 24,
-              ),
+              Icon(_getStatusIcon(), color: _getIconColor(), size: 24),
               const SizedBox(width: 16),
 
               // Center: Name and Role

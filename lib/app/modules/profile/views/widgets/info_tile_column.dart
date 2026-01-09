@@ -32,7 +32,6 @@ class InfoTileColumn extends StatelessWidget {
           valueText: user?.data?.email ?? 'johnlee@example.com',
         ),
         // SportsDropdown(),
-        SizedBox(height: 16.h),
         buildInfoTile(
           context: context,
           title: 'Sports',

@@ -115,10 +115,12 @@ class MatchView extends GetView<MatchController> {
 
 /// Function to show the Create Match Dialog
 void showCreateMatchDialog(BuildContext context) {
+  final matchController = Get.find<MatchController>();
   final opponentController = TextEditingController();
   final venueController = TextEditingController();
   final notesController = TextEditingController();
   final dateController = TextEditingController();
+  final timeController = TextEditingController();
   String? matchType;
   DateTime? dateTime;
 
@@ -151,16 +153,84 @@ void showCreateMatchDialog(BuildContext context) {
                 dateController.text =
                     "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
               });
+
+              // Show time picker after date is selected
+              if (context.mounted) {
+                final pickedTime = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.now(),
+                );
+                if (pickedTime != null) {
+                  setState(() {
+                    dateTime = DateTime(
+                      dateTime!.year,
+                      dateTime!.month,
+                      dateTime!.day,
+                      pickedTime.hour,
+                      pickedTime.minute,
+                    );
+                    timeController.text =
+                        "${pickedTime.hour.toString().padLeft(2, '0')}:${pickedTime.minute.toString().padLeft(2, '0')}";
+                  });
+                }
+              }
             }
           },
           onCancel: () => Navigator.pop(context),
-          onCreate: () {
-            print('Opponent: ${opponentController.text}');
-            print('Match Type: $matchType');
-            print('Date: ${dateController.text}');
-            print('Venue: ${venueController.text}');
-            print('Notes: ${notesController.text}');
-            Navigator.pop(context);
+          onCreate: () async {
+            // Validate inputs
+            if (opponentController.text.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Please enter opponent team name'),
+                ),
+              );
+              return;
+            }
+
+            if (venueController.text.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Please enter venue location')),
+              );
+              return;
+            }
+
+            if (notesController.text.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Please enter match notes')),
+              );
+              return;
+            }
+
+            if (dateTime == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Please select match date and time'),
+                ),
+              );
+              return;
+            }
+
+            if (matchType == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Please select match type')),
+              );
+              return;
+            }
+
+            // Call API to create match
+            await matchController.createMatch(
+              opponentTeamName: opponentController.text.trim(),
+              competition: matchType!,
+              locationName: venueController.text.trim(),
+              note: notesController.text.trim(),
+              dateTime: dateTime!,
+            );
+
+            // Close dialog after successful creation
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
           },
         );
       },

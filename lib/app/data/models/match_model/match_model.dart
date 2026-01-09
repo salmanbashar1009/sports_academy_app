@@ -4,6 +4,7 @@ class Match {
   final String teamB;
   final String result;
   final DateTime date;
+  final String locationName;
 
   Match({
     required this.id,
@@ -11,6 +12,6 @@ class Match {
     required this.teamB,
     required this.result,
     required this.date,
+    this.locationName = 'TBD',
   });
 }
-

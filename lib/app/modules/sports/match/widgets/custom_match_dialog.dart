@@ -48,7 +48,7 @@ class CustomMatchDialog extends StatelessWidget {
               const SizedBox(height: 4),
               const Text(
                 'Schedule a new match and select your roster.',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(fontSize: 14, color: AppColors.textColor),
               ),
               const SizedBox(height: 20),
 
@@ -58,17 +58,66 @@ class CustomMatchDialog extends StatelessWidget {
                 suffixIcon: const Icon(Icons.group_outlined),
                 hintText: 'Enter...',
                 context: context,
+                textColor: AppColors.textColor,
               ),
 
               const SizedBox(height: 15),
-              Utils.customDropdownContainer(
-                selectedColor: AppColors.textColor,
-                context: context,
-                title: 'Match Type',
-                width: MediaQuery.of(context).size.width - 50,
-                value: selectedMatchType,
-                items: ['League', 'Challenge game', 'Championship', 'Cup'],
-                onChanged: onMatchTypeChanged,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Match Type',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.textColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      underline: const SizedBox(),
+                      value: selectedMatchType,
+                      hint: const Text(
+                        'Select match type',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                      items:
+                          [
+                            'league',
+                            'challengeGame',
+                            'championship',
+                            'cup',
+                            'friendly',
+                          ].map((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(
+                                value,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 16,
+                                  color: AppColors.textColor,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                      onChanged: onMatchTypeChanged,
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 15),
@@ -78,6 +127,7 @@ class CustomMatchDialog extends StatelessWidget {
                 hintText: 'mm/dd/yyyy',
                 readOnly: true,
                 context: context,
+                textColor: AppColors.textColor,
                 suffixIcon: GestureDetector(
                   onTap: onDatePick,
                   child: const Icon(Icons.calendar_month_outlined),
@@ -90,6 +140,7 @@ class CustomMatchDialog extends StatelessWidget {
                 controller: venueController,
                 hintText: 'Enter location...',
                 context: context,
+                textColor: AppColors.textColor,
                 suffixIcon: const Icon(Icons.location_on_outlined),
               ),
 
@@ -99,6 +150,7 @@ class CustomMatchDialog extends StatelessWidget {
                 controller: notesController,
                 hintText: 'Add any specific instructions...',
                 context: context,
+                textColor: AppColors.textColor,
                 maxLine: 4,
               ),
               const SizedBox(height: 20),
@@ -114,11 +166,16 @@ class CustomMatchDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.whiteOpacity,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.whiteOpacityBorder),
+                          border: Border.all(
+                            color: AppColors.whiteOpacityBorder,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.0,
+                            vertical: 8.0,
+                          ),
                           child: Text(
                             'Cancel',
                             style: TextStyle(color: AppColors.textColor),
@@ -139,7 +196,10 @@ class CustomMatchDialog extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.0,
+                            vertical: 8.0,
+                          ),
                           child: Text(
                             'Create Match',
                             style: TextStyle(color: AppColors.primaryColor),
