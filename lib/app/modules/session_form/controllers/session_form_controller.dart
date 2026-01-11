@@ -498,9 +498,6 @@ class SessionFormController extends GetxController {
   /// =====================
   /// CREATE GYM SESSION
   /// =====================
-  /// =====================
-  /// CREATE GYM SESSION
-  /// =====================
   Future<void> createGymSession() async {
     isLoading.value = true;
     update(); // Force UI update
@@ -969,7 +966,7 @@ class SessionFormController extends GetxController {
         debugPrint('📂 Adding media file: $_pickedFilePath');
         formData.files.add(
           MapEntry(
-            'media',  // Changed from 'files' to 'media'
+            'media', // Changed from 'files' to 'media'
             await MultipartFile.fromFile(
               _pickedFilePath!,
               filename: _pickedFilePath!.split('/').last,
