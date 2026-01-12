@@ -39,7 +39,7 @@ class SessionCardButtonRow extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.only(right: index != buttons.length - 1 ? 14.w : 0),
             child: Utils.primaryButton(context: context,
-              width: 80.h,
+              width: 80.w,
               height: 35.h,
               radius: 8.r,
               borderColor:  color,

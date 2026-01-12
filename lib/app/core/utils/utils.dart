@@ -395,7 +395,7 @@ class Utils {
   }) {
     return Container(
       margin: margin,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(6.r),

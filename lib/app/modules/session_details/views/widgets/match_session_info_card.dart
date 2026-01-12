@@ -70,7 +70,7 @@ class MatchSessionInfoCard extends StatelessWidget {
               _buildDetail(
                 context: context,
                 label: 'Coach:',
-                value: 'Coach' // TODO: Add coach field in API
+                value: 'Coach' // Add coach field in API
               ),
               _buildDetail(
                 context: context,
