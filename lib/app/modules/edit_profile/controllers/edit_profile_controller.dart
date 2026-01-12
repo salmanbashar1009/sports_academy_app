@@ -70,9 +70,9 @@ class EditProfileController extends GetxController {
     emailController.text = user.email;
     locationController.text = user.location!;
 
-    initialPhoneNumber.value =user.phone!;
-    initialCountryDialCode.value = '+44';
-    initialCountryCode.value = 'GB';
+    initialPhoneNumber.value =user.phone!['number'];
+    initialCountryDialCode.value = user.phone!['code'];
+    initialCountryCode.value = user.phone!['flag'];
   }
 
   Future<ApiResponse<UserResponseByID>> editProfile(

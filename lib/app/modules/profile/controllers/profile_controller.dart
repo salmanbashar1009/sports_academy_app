@@ -10,10 +10,8 @@ import '../../../core/services/api_services/api_response/api_response.dart';
 import '../../../core/urls/urls.dart';
 import '../../../routes/app_pages.dart';
 
-
 class ProfileController extends GetxController {
   //Implement ProfileController
-
 
   /// Handles value changes from dropdown and performs navigation if needed
 

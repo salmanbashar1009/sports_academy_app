@@ -46,7 +46,7 @@ class UserResponseByID {
 
   // Optional fields
   final String? imageUrl;
-  final String? phone;
+  final Map<String, dynamic>? phone;
   final String? position;
   final String? location;
 
