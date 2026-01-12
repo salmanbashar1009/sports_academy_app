@@ -168,7 +168,7 @@ class EditProfileController extends GetxController {
         );
       }
 
-      // Deserialize response
+      // Deserialize response data
       final apiResponse = ApiResponse<UserResponseByID>.fromJson(rawResponse, (
         json,
       ) {
