@@ -1,71 +1,112 @@
+import 'dart:io';
+
+import 'package:bikelog_strive_app/app/modules/edit_profile/controllers/edit_profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_images.dart';
-import '../../../../routes/app_pages.dart';
+import '../../../profile/controllers/profile_controller.dart';
 
 class EditProfileAvatar extends StatelessWidget {
-  const EditProfileAvatar({
-    super.key,
-  });
+  const EditProfileAvatar({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final editProfileCtrl = Get.find<EditProfileController>();
+    final profileCtrl = Get.find<ProfileController>();
+
     return Stack(
       children: [
-        Container(
-          width: 100.w,
-          height: 100.h,
-          decoration: BoxDecoration(
+        // Avatar part
+        Obx(() {
+          final selectedFile = editProfileCtrl.selectedProfileImage.value;
+          final networkUrl = profileCtrl.currentUser.value?.imageUrl;
+
+          ImageProvider? imageProvider;
+
+          if (selectedFile != null) {
+            imageProvider = FileImage(selectedFile);
+          } else if (networkUrl != null && networkUrl.trim().isNotEmpty) {
+            imageProvider = NetworkImage(networkUrl);
+          }
+
+          return Container(
+            width: 100.w,
+            height: 100.h,
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color:AppColors.primaryColor,
+                color: AppColors.primaryColor,
                 width: 1.1.w,
               ),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withAlpha(28),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                    spreadRadius: -1
+                  color: Colors.black.withAlpha(28),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                  spreadRadius: -1,
                 ),
               ],
-              image: DecorationImage(image: AssetImage(AppImages.onboardingThird),fit: BoxFit.cover)
-          ),
-        ),
+            ),
+            child: CircleAvatar(
+              backgroundColor: Colors.grey.shade200,
+              foregroundImage: imageProvider,
+              // Important: Provide empty error handler to satisfy assertion
+              // when foregroundImage is null
+              onForegroundImageError: (_, __) {},
+              child: imageProvider == null
+                  ? Icon(
+                Icons.person,
+                size: 52.r,
+                color: AppColors.secondaryColor.withOpacity(0.7),
+              )
+                  : null,
+            ),
+          );
+        }),
+
+        // Edit button
         Positioned(
-          bottom: 3.h,
-          right: 3.w,
-          child: Container(
-            alignment: Alignment.center,
-            width: 32.w,
-            height: 32.h,
-            padding: EdgeInsets.all(2.r),
-            decoration: BoxDecoration(
+          bottom: 4.h,
+          right: 4.w,
+          child: Material(
+            elevation: 2,
+            shape: const CircleBorder(),
+            color: Colors.transparent,
+            child: Container(
+              width: 36.w,
+              height: 36.h,
+              padding: EdgeInsets.all(2.r),
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF2F7FA6),
-                      Color(0xFF1E546E),
-                    ]
-                )
-            ),
-            child: GestureDetector(
-              onTap: (){
-                Get.toNamed(Routes.profileDetails);
-              },
-              child: Container(
-                width: 30.w,
-                height: 30.h,
-                decoration: BoxDecoration(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF2F7FA6),
+                    Color(0xFF1E546E),
+                  ],
+                ),
+              ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  await editProfileCtrl.pickProfileImage();
+                },
+                child: Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primaryColor
+                  ),
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 18.r,
+                    color: Color(0xFF6C757D),
+                  ),
                 ),
-                child: Icon(Icons.edit_outlined,size: 16.r,color: Color(0xFF6C757D),),
               ),
             ),
           ),

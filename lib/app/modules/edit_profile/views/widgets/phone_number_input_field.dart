@@ -14,14 +14,15 @@ class PhoneNumberInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(()=>InternationalPhoneNumberInput(
       height: 42.h,
-      formatter: MaskedInputFormatter('### ### ## ##'),
+      formatter: MaskedInputFormatter('### ### ### ###'),
       initCountry: CountryCodeModel(
-        name: "Bangladesh",
+        name: 'Country',
         dial_code: controller.initialCountryDialCode.value,
         code: controller.initialCountryCode.value,
       ),
       betweenPadding: 16.w,
       onInputChanged: (phone) {
+
         controller.initialPhoneNumber.value = phone.number;
         controller.initialCountryDialCode.value = phone.dial_code;
         controller.initialCountryCode.value = phone.code;
@@ -66,7 +67,7 @@ class PhoneNumberInputField extends StatelessWidget {
       ),
       validator: (number) {
         if (number.number.isEmpty) {
-          return "The phone number cannot be left emptyssss";
+          return "The phone number cannot be left empty";
         }
         return null;
       },
@@ -84,8 +85,8 @@ class PhoneNumberInputField extends StatelessWidget {
         backgroundColor: Colors.transparent,
         decoration: null,
         popUpErrorText: true,
-        autoFocus: false,
-        showCursor: false,
+        autoFocus:false,
+        showCursor: true,
         textInputAction: TextInputAction.done,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         errorTextMaxLength: 2,
