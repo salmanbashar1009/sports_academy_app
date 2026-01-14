@@ -16,15 +16,6 @@ class TeamManagementDashboardView
     extends GetView<TeamManagementDashboardController> {
   TeamManagementDashboardView({super.key});
 
-  // Coach pages
-  final coachPages = [
-    HomeView(),
-    CalenderView(),
-    TeamModulesView(),
-    AnalyticsView(),
-    ProfileView(),
-  ];
-
   // Player pages
   final playerPages = [const PlayerView(), CalenderView(), ProfileView()];
 
@@ -33,8 +24,20 @@ class TeamManagementDashboardView
     final storage = StorageService();
     final userRole = storage.userRole.toLowerCase();
 
-    // Select pages based on user role
-    final pages = (userRole == 'player') ? playerPages : coachPages;
+    debugPrint(
+      '🎯 Dashboard userRole: "$userRole" (length: ${userRole.length})',
+    );
+
+    // Build pages list based on user role
+    final List<Widget> pages = (userRole == 'player')
+        ? [const PlayerView(), CalenderView(), ProfileView()]
+        : [
+            HomeView(),
+            CalenderView(),
+            TeamModulesView(),
+            AnalyticsView(),
+            ProfileView(),
+          ];
 
     return Scaffold(
       backgroundColor: AppColors.primaryColor,

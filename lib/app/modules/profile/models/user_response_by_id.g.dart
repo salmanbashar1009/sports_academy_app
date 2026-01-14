@@ -38,7 +38,7 @@ UserResponseByID _$UserResponseByIDFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['updatedAt'] as String),
       v: (json['__v'] as num?)?.toInt(),
       imageUrl: json['imageUrl'] as String?,
-      phone: json['phone'] as String?,
+      phone: json['phone'] as Map<String, dynamic>?,
       position: json['position'] as String?,
       location: json['location'] as String?,
     );
