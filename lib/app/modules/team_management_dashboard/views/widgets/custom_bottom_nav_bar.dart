@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import '../../controllers/team_management_dashboard_controller.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
-  CustomBottomNavBar({
+  const CustomBottomNavBar({
     super.key,
     required this.controller,
     this.userRole = 'coach',
