@@ -22,6 +22,7 @@ class SplashController extends GetxController {
           if (token == null && persistentToken != null) {
             await api.saveToken(persistentToken);
           }
+          // Navigate to dashboard (role-based routing handled in dashboard)
           Get.offAllNamed(Routes.teamManagementDashboard);
         } else {
           Get.offAllNamed(Routes.signIn);
@@ -29,19 +30,4 @@ class SplashController extends GetxController {
       }
     });
   }
-
-  // Future<void> _checkAuthAndNavigate() async {
-  //   // Wait 2 seconds for splash animation
-  //   await Future.delayed(const Duration(seconds: 2));
-  //   final api = Get.find<ApiService>();
-  //   final token = await api.getValidToken();
-  //
-  //   if (token != null) {
-  //     Get.offAllNamed('/coach');
-  //   } else {
-  //     await api.logout(); // Clear any stale token
-  //     Get.offAllNamed('/login');
-  //   }
-  //
-  // }
 }

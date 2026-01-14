@@ -7,21 +7,42 @@ import 'package:get/get.dart';
 import '../../controllers/team_management_dashboard_controller.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
-  CustomBottomNavBar({super.key, required this.controller});
+  CustomBottomNavBar({
+    super.key,
+    required this.controller,
+    this.userRole = 'coach',
+    this.pageCount = 5,
+  });
 
   final TeamManagementDashboardController controller;
+  final String userRole;
+  final int pageCount;
 
-  final List<Map<String, dynamic>> items = [
-    {'icon': AppIcons.home, 'label': 'Home'},
-    {'icon': AppIcons.calender, 'label': 'Session'},
-    {'icon': AppIcons.team, 'label': 'Team'},
-    {'icon': AppIcons.stat, 'label': 'Stats'},
-    {'icon': AppIcons.profile, 'label': 'Profile'},
-  ];
+  List<Map<String, dynamic>> get items {
+    if (userRole == 'player') {
+      // Player navigation (3 items)
+      return [
+        {'icon': AppIcons.home, 'label': 'Home'},
+        {'icon': AppIcons.calender, 'label': 'Session'},
+        {'icon': AppIcons.profile, 'label': 'Profile'},
+      ];
+    } else {
+      // Coach/Admin navigation (5 items)
+      return [
+        {'icon': AppIcons.home, 'label': 'Home'},
+        {'icon': AppIcons.calender, 'label': 'Session'},
+        {'icon': AppIcons.team, 'label': 'Team'},
+        {'icon': AppIcons.stat, 'label': 'Stats'},
+        {'icon': AppIcons.profile, 'label': 'Profile'},
+      ];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final navItems = items;
+
       return Container(
         margin: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 10.h),
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
@@ -40,14 +61,19 @@ class CustomBottomNavBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: List.generate(items.length, (index) {
-            final item = items[index];
+          children: List.generate(navItems.length, (index) {
+            final item = navItems[index];
             final isSelected = controller.selectedIndex.value == index;
 
             return SizedBox(
               width: 55.w,
               child: GestureDetector(
-                onTap: () => controller.changeTab(index),
+                onTap: () {
+                  // Prevent selecting tabs beyond available pages
+                  if (index < pageCount) {
+                    controller.changeTab(index);
+                  }
+                },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   padding: EdgeInsets.all(10.r),
@@ -56,24 +82,23 @@ class CustomBottomNavBar extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Column(
-                    // mainAxisSize: MainAxisSize.min,
                     children: [
                       ImageIcon(
-                        AssetImage(item['icon']), // Use AssetImage here
+                        AssetImage(item['icon']),
                         color: isSelected
                             ? const Color(0xFF989898)
                             : Colors.white,
                         size: 20.r,
                       ),
-
                       if (isSelected)
                         Text(
                           item['label'],
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontSize: 8.sp,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF989898),
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 8.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF989898),
+                              ),
                         ),
                     ],
                   ),

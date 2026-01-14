@@ -99,11 +99,31 @@ class ApiService {
             options.headers['Authorization'] = token;
           }
 
-          handler.next(options);
+          return handler.next(options);
         },
         onError: (error, handler) {
+          // Only logout if it's a true authentication failure (invalid/expired token)
+          // NOT for authorization failures (permission denied)
           if (error.response?.statusCode == 401) {
-            _handleUnauthorized();
+            final responseData = error.response?.data;
+
+            // Check if it's a token validation error vs permission error
+            bool isTokenError = false;
+            if (responseData is Map) {
+              final message =
+                  responseData['message']?.toString().toLowerCase() ?? '';
+              // Token-related errors
+              isTokenError =
+                  message.contains('token') ||
+                  message.contains('unauthorized') ||
+                  message.contains('invalid') ||
+                  message.contains('expired');
+            }
+
+            // Only logout for actual token issues, not permission issues
+            if (isTokenError) {
+              _handleUnauthorized();
+            }
           }
           handler.next(error);
         },
@@ -176,7 +196,6 @@ class ApiService {
     try {
       final storageService = StorageService();
       await storageService.removeAuthToken();
-
     } catch (_) {}
   }
 
@@ -242,7 +261,7 @@ class ApiService {
 
       if (data is FormData) {
         options.contentType = Headers.multipartFormDataContentType;
-        options.headers?.remove(Headers.contentTypeHeader); 
+        options.headers?.remove(Headers.contentTypeHeader);
       }
 
       return (await _dio.post<T>(path, data: data, options: options)).data;
@@ -272,7 +291,7 @@ class ApiService {
 
       if (data is FormData) {
         options.contentType = Headers.multipartFormDataContentType;
-        options.headers?.remove(Headers.contentTypeHeader); 
+        options.headers?.remove(Headers.contentTypeHeader);
       }
 
       return (await _dio.patch<T>(path, data: data, options: options)).data;
@@ -329,7 +348,7 @@ class ApiService {
   }) async {
     try {
       final Map<String, dynamic>? res;
-      
+
       if (method == 'PATCH') {
         res = await patch<Map<String, dynamic>>(
           path: path,
@@ -345,7 +364,7 @@ class ApiService {
           rawToken: rawToken,
         );
       }
-      
+
       return res;
     } catch (e) {
       rethrow;
@@ -378,5 +397,4 @@ class ApiService {
       throw Exception('Failed with status: ${response.statusCode}');
     }
   }
-
 }
