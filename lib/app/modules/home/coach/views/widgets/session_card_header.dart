@@ -18,13 +18,23 @@ class SessionCardHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                '🗓️ Upcoming Sessions',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textColor,
-                ),
+              Row(
+                children: [
+                  Text('🗓️ ',
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(
+                        fontSize: 35.sp,
+                        fontWeight: FontWeight.w600,
+                      )),
+                  Text(
+                    'Upcoming\nSessions',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textColor,
+                    ),
+                  ),
+                ],
               ),
               Spacer(),
               TextButton(
@@ -32,7 +42,9 @@ class SessionCardHeader extends StatelessWidget {
                 child: Text(
                   'View all',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w500),
+                      ?.copyWith(
+                      fontSize: 14.sp,
+                        fontWeight: FontWeight.w500),
                 ),
               ),
             ],

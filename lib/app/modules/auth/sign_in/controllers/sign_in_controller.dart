@@ -75,7 +75,9 @@ class SignInController extends GetxController {
         value: loginRes.data.refreshToken,
       );
       await storage.write(key: "userId", value: loginRes.data.user.id);
-      await storage.write(key: "role", value: loginRes.data.user.role);
+
+      final userRole = loginRes.data.user.role.toLowerCase();
+      await storage.write(key: "role", value: userRole);
 
       final myCreatedTeams = loginRes.data.user.myCreatedTeams;
       debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
@@ -84,7 +86,6 @@ class SignInController extends GetxController {
         value: jsonEncode(myCreatedTeams ?? []),
       );
 
-      final userRole = loginRes.data.user.role;
       final userTeamId = loginRes.data.user.teamId;
       final userMyCreatedTeams = loginRes.data.user.myCreatedTeams;
 
@@ -98,22 +99,32 @@ class SignInController extends GetxController {
 
       String? teamIdToSave;
 
-      if (userRole == 'admin' && (userMyCreatedTeams?.isNotEmpty ?? false)) {
-        teamIdToSave = userMyCreatedTeams![0];
-        storage.write(key: "teamId", value: teamIdToSave);
-        debugPrint('✅ Admin user with myCreatedTeams: $teamIdToSave');
-      } else if (userTeamId != null && userTeamId.isNotEmpty) {
-        teamIdToSave = userTeamId;
-        storage.write(key: "teamId", value: teamIdToSave);
-        debugPrint('✅ User with direct teamId: $teamIdToSave');
-      } else {
-        debugPrint('⚠️ WARNING: No teamId found for user!');
-        debugPrint('   Checked admin+myCreatedTeams: false');
-        debugPrint('   Checked direct teamId: false');
+      // Extract teamId based on role
+      if (userRole == 'admin') {
+        // Admin: Get first team from myCreatedTeams array
+        if (userMyCreatedTeams != null && userMyCreatedTeams.isNotEmpty) {
+          teamIdToSave = userMyCreatedTeams[0];
+          debugPrint('✅ Admin with myCreatedTeams[0]: $teamIdToSave');
+        } else {
+          debugPrint('⚠️ Admin has no myCreatedTeams');
+        }
+      } else if (userRole == 'coach' || userRole == 'player') {
+        // Coach & Player: Get from direct teamId field
+        if (userTeamId != null && userTeamId.isNotEmpty) {
+          teamIdToSave = userTeamId;
+          debugPrint('✅ $userRole with teamId: $teamIdToSave');
+        } else {
+          debugPrint('⚠️ $userRole has no teamId assigned');
+        }
       }
 
-      debugPrint('📝 Final teamIdToSave: $teamIdToSave');
-
+      // Save teamId if available
+      if (teamIdToSave != null && teamIdToSave.isNotEmpty) {
+        await storage.write(key: "teamId", value: teamIdToSave);
+        debugPrint('📝 Saved teamId to storage: $teamIdToSave');
+      } else {
+        debugPrint('⚠️ No teamId to save for role: $userRole');
+      }
 
       // Always save auth token and teamId to StorageService (needed for current session)
       final storageService = StorageService();

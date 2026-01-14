@@ -12,7 +12,7 @@ class StatCardRow extends StatelessWidget {
     return Padding(
       padding:  EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
-        spacing: 5.w,
+        spacing: 15.w,
         children: [
           Expanded(
             child: Utils.statCard(
