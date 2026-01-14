@@ -17,40 +17,40 @@ class InstructionsTab extends StatefulWidget {
 }
 
 class _InstructionsTabState extends State<InstructionsTab> {
-  final TextEditingController gnrlinstrusctionsController =
-      TextEditingController();
-  final TextEditingController formationnotesController =
-      TextEditingController();
-  final TextEditingController playerMatchupsController =
-      TextEditingController();
-  final TextEditingController restartsController = TextEditingController();
-  final TextEditingController setPiecesController = TextEditingController();
-  final TextEditingController remaindersController = TextEditingController();
-  final TextEditingController matcht1Controller = TextEditingController();
-  final TextEditingController matcht2Controller = TextEditingController();
-  final TextEditingController matcht3Controller = TextEditingController();
-  late InstructionsController controller;
+  // final TextEditingController gnrlinstrusctionsController =
+  //     TextEditingController();
+  // final TextEditingController formationnotesController =
+  //     TextEditingController();
+  // final TextEditingController playerMatchupsController =
+  //     TextEditingController();
+  // final TextEditingController restartsController = TextEditingController();
+  // final TextEditingController setPiecesController = TextEditingController();
+  // final TextEditingController remaindersController = TextEditingController();
+  // final TextEditingController matcht1Controller = TextEditingController();
+  // final TextEditingController matcht2Controller = TextEditingController();
+  // final TextEditingController matcht3Controller = TextEditingController();
+  late InstructionsController instructionController;
   late LineoutController lineoutController;
 
   @override
   void initState() {
     super.initState();
-    controller = Get.find<InstructionsController>();
+    instructionController = Get.find<InstructionsController>();
     lineoutController = Get.find<LineoutController>();
   }
 
-  @override
-  void dispose() {
-    gnrlinstrusctionsController.dispose();
-    formationnotesController.dispose();
-    playerMatchupsController.dispose();
-    restartsController.dispose();
-    setPiecesController.dispose();
-    matcht1Controller.dispose();
-    matcht2Controller.dispose();
-    matcht3Controller.dispose();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   gnrlinstrusctionsController.dispose();
+  //   formationnotesController.dispose();
+  //   playerMatchupsController.dispose();
+  //   restartsController.dispose();
+  //   setPiecesController.dispose();
+  //   matcht1Controller.dispose();
+  //   matcht2Controller.dispose();
+  //   matcht3Controller.dispose();
+  //   super.dispose();
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +65,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                 Utils.customTextFieldWithLabel(
                   title: 'General Instructions',
                   textColor: AppColors.textColor,
-                  controller: gnrlinstrusctionsController,
+                  // controller: gnrlinstrusctionsController,
                   context: context,
                   maxLine: 2,
                 ),
@@ -73,14 +73,15 @@ class _InstructionsTabState extends State<InstructionsTab> {
                 // Formation Selector Dropdown from Controller
                 Obx(
                   () => Utils.customDropdownContainer(
+                    popupWidth: 200.w,
                     selectedColor: AppColors.textColor,
                     context: context,
                     title: 'Formation',
                     hintText: 'Select Formation',
                     value: lineoutController.selectedFormationType.value,
-                    items: lineoutController.soccerFormationOptions,
+                    items: lineoutController.formationOptions,
                     onChanged: (value) {
-                      lineoutController.changeFormation(value);
+                      lineoutController.changeFormation(value!);
                     },
                   ),
                 ),
@@ -88,13 +89,13 @@ class _InstructionsTabState extends State<InstructionsTab> {
                 Utils.customTextFieldWithLabel(
                   hintText: "Add Formation Notes Here",
                   textColor: AppColors.textColor,
-                  controller: formationnotesController,
+                  // controller: formationnotesController,
                   context: context,
                   maxLine: 2,
                 ),
                 SizedBox(height: 10.h),
 
-                Align(
+                lineoutController.availablePlayers.isNotEmpty ? Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     "Player Matchups",
@@ -105,12 +106,12 @@ class _InstructionsTabState extends State<InstructionsTab> {
                       color: AppColors.textColor,
                     ),
                   ),
-                ),
+                ) : SizedBox.shrink(),
 
                 //Player Matchups Section
                 SizedBox(height: 5.h),
                 Row(
-                  children: List.generate(3, (index) {
+                  children: List.generate( lineoutController.availablePlayers.length , (index) {
                     final key = 'matchups${index + 1}';
                     return Expanded(
                       child: Padding(
@@ -122,17 +123,17 @@ class _InstructionsTabState extends State<InstructionsTab> {
                                 selectedColor: AppColors.textColor,
                                 context: context,
                                 hintText: 'select',
-                                value: controller.getMatchup(key),
-                                items: InstructionsController.matchupsOptions,
+                                value: instructionController.getMatchup(key),
+                                items: [],// InstructionsController.matchupsOptions,
                                 onChanged: (value) =>
-                                    controller.changeMatchup(key, value),
+                                    instructionController.changeMatchup(key, value),
                               ),
                             ),
                             SizedBox(height: 5.h),
                             Utils.customTextFieldWithLabel(
                               hintText: "#00",
                               textColor: AppColors.textColor,
-                              controller: controller.textControllers[key]!,
+                              controller: instructionController.textControllers[key]!,
                               context: context,
                             ),
                           ],
@@ -141,15 +142,55 @@ class _InstructionsTabState extends State<InstructionsTab> {
                     );
                   }),
                 ),
+                SizedBox(
+                  height: 110.h, // constrain height for horizontal ListView
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: 5 ,// lineoutController.availablePlayers.length,
+                    itemBuilder: (context, index) {
+                      final key = 'matchups${index + 1}';
+
+                      return SizedBox(
+                        width: 110.w, // fixed width improves performance
+                        child: Padding(
+                          padding: EdgeInsets.only(left: index == 0 ? 0 : 5.w, right: index == 4 ? 0 : 5.w),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Obx(
+                                    () => Utils.customDropdownContainer(
+                                  selectedColor: AppColors.textColor,
+                                  context: context,
+                                  hintText: 'select',
+                                  value:instructionController.selectedMatchupPlayer.value, // lineoutControll,
+                                  items:lineoutController.availablePlayers ,// lineoutController.availablePlayers,
+                                  onChanged: (value) =>
+                                      instructionController.changeMatchup(key, value),
+                                ),
+                              ),
+                              SizedBox(height: 5.h),
+                              Utils.customTextFieldWithLabel(
+                                hintText: "#00",
+                                textColor: AppColors.textColor,
+                                controller: instructionController.textControllers[key],
+                                context: context,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
 
                 SizedBox(height: 5.h),
-                Utils.customTextFieldWithLabel(
+                lineoutController.availablePlayers.isNotEmpty ?  Utils.customTextFieldWithLabel(
                   hintText: "Write player matchups notes...",
                   textColor: AppColors.textColor,
-                  controller: playerMatchupsController,
+                  // controller: playerMatchupsController,
                   context: context,
                   maxLine: 2,
-                ),
+                ) : SizedBox.shrink(),
                 SizedBox(height: 10.h),
 
                 //Add Matchup Button
@@ -184,7 +225,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   title: 'Set Pieces',
                   hintText: "Add notes for set pieces...",
                   textColor: AppColors.textColor,
-                  controller: setPiecesController,
+                  // controller: setPiecesController,
                   context: context,
                   maxLine: 2,
                 ),
@@ -195,7 +236,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   title: 'Restarts',
                   hintText: "Add notes for restarts...",
                   textColor: AppColors.textColor,
-                  controller: restartsController,
+                  // controller: restartsController,
                   context: context,
                   maxLine: 2,
                 ),
@@ -246,10 +287,10 @@ class _InstructionsTabState extends State<InstructionsTab> {
                 SizedBox(height: 12.h),
                 Obx(
                   () => Column(
-                    children: List.generate(controller.checklistItems.length, (
+                    children: List.generate(instructionController.checklistItems.length, (
                       index,
                     ) {
-                      final item = controller.checklistItems[index];
+                      final item = instructionController.checklistItems[index];
                       return Column(
                         children: [
                           Padding(
@@ -262,7 +303,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                                   child: Checkbox(
                                     value: item.isChecked,
                                     onChanged: (value) {
-                                      controller.toggleChecklistItem(index);
+                                      instructionController.toggleChecklistItem(index);
                                     },
                                     activeColor: AppColors.secondaryColor,
                                     checkColor: AppColors.primaryColor,
@@ -303,7 +344,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   title: 'Remainders',
                   hintText: "Write Remainders Message...",
                   textColor: AppColors.textColor,
-                  controller: remaindersController,
+                  // controller: remaindersController,
                   context: context,
                   maxLine: 2,
                 ),
@@ -341,9 +382,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
                           selectedColor: AppColors.textColor,
                           context: context,
                           width: MediaQuery.of(context).size.width - 80,
-                          value: controller.publishInstructionType.value,
-                          items: controller.publishInstructionOptions,
-                          onChanged: controller.publishInstructionFunction,
+                          value: instructionController.publishInstructionType.value,
+                          items: instructionController.publishInstructionOptions,
+                          onChanged: instructionController.publishInstructionFunction,
                         ),
                       ),
                     ),

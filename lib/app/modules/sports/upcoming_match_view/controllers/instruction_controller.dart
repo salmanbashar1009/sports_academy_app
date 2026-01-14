@@ -28,8 +28,9 @@ class InstructionsController extends GetxController {
     publishInstructionType.value = newValue;
   }
 
-  static const matchupsOptions = ['jhon', 'max', 'harly', 'julian'];
+  // static const matchupsOptions = ['jhon', 'max', 'harly', 'julian'];
 
+  final RxString selectedMatchupPlayer = ''.obs;
   final matchups = <String, Rx<String?>>{
     'matchups1': Rx<String?>(null),
     'matchups2': Rx<String?>(null),
