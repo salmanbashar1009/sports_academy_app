@@ -1,5 +1,6 @@
 // lib/core/services/storage_service.dart
 
+import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 
 class StorageService {
@@ -19,12 +20,26 @@ class StorageService {
   bool get isOnboardingSeen => _box.read(_onboardingKey) ?? false;
   String? get authToken => _box.read(_authTokenKey);
   String? get teamId => _box.read(_teamIdKey);
-  String get userRole => _box.read(_roleKey) ?? 'coach';
+  
+  String get userRole {
+    final role = _box.read(_roleKey) ?? 'coach';
+    debugPrint('📖 StorageService.userRole → Reading from GetStorage: "$role"');
+    return role;
+  }
 
   Future<void> saveAuthToken(String token) async =>
       await _box.write(_authTokenKey, token);
 
   Future<void> saveTeamId(String id) async => await _box.write(_teamIdKey, id);
+  
+  Future<void> saveRole(String role) async {
+    debugPrint('💾 StorageService.saveRole → Saving to GetStorage: "$role"');
+    await _box.write(_roleKey, role);
+    
+    // Verify it was saved
+    final saved = _box.read(_roleKey);
+    debugPrint('✅ StorageService.saveRole → Verified: "$saved"');
+  }
 
   Future<void> markOnboardingSeen() async =>
       await _box.write(_onboardingKey, true);
