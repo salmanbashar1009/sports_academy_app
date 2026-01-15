@@ -1,6 +1,8 @@
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
@@ -101,11 +103,22 @@ class CompletedSessionCardPlayerView extends StatelessWidget {
             height: 40.h,
             child: ElevatedButton(
               onPressed: () {
-                // Handle view session report action
-                // Get.toNamed(Routes.SESSION_REPORT, arguments: session);
+                debugPrint(
+                  '🔗 Navigating to session details - ID: ${session.id}',
+                );
+                if (session.id.isEmpty) {
+                  debugPrint('❌ Session ID is empty! Cannot navigate');
+                  return;
+                }
+                final route = Routes.PLAYER_SESSION_DETAILS.replaceAll(
+                  ':sessionId',
+                  session.id,
+                );
+                debugPrint('🔗 Final route: $route');
+                Get.toNamed(route);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF4CAF50),
+                backgroundColor: Colors.grey,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),

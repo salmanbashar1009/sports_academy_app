@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import '../../controllers/team_management_dashboard_controller.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
-  CustomBottomNavBar({
+  const CustomBottomNavBar({
     super.key,
     required this.controller,
     this.userRole = 'coach',
@@ -20,10 +20,11 @@ class CustomBottomNavBar extends StatelessWidget {
 
   List<Map<String, dynamic>> get items {
     if (userRole == 'player') {
-      // Player navigation (3 items)
+      // Player navigation (4 items)
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
+        {'icon': AppIcons.stat, 'label': 'Stats'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
     } else {
