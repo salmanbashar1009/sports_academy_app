@@ -25,10 +25,23 @@ class UpcomingSessionsSection extends StatelessWidget {
             SessionCardHeader(),
             SizedBox(height: 8.h),
             Obx(() {
-              // Get all sessions from controller
-              final sessions = controller.upcomingSessions;
+              // Combine match, gym, and recovery sessions
+              final allSessions = [
+                ...controller.upcomingSessions,
+                ...controller.gymSessions,
+                ...controller.recoverySessions,
+              ];
 
-              if (sessions.isEmpty) {
+              // Filter only future sessions
+              final now = DateTime.now();
+              final upcomingSessions = allSessions
+                  .where((session) => session.dateTime.isAfter(now))
+                  .toList();
+
+              // Sort by date (closest first)
+              upcomingSessions.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+
+              if (upcomingSessions.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: 24.h),
                   child: Text(
@@ -43,9 +56,9 @@ class UpcomingSessionsSection extends StatelessWidget {
               return ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: sessions.length,
+                itemCount: upcomingSessions.length,
                 itemBuilder: (context, index) {
-                  final session = sessions[index];
+                  final session = upcomingSessions[index];
                   return SessionCardPlayerView(session: session, index: index);
                 },
               );

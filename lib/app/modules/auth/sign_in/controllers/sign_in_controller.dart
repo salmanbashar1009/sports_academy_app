@@ -78,7 +78,18 @@ class SignInController extends GetxController {
 
       final userRole = loginRes.data.user.role.toLowerCase();
       await storage.write(key: "role", value: userRole);
-      
+
+      // Save player profile data
+      await storage.write(
+        key: "firstName",
+        value: loginRes.data.user.firstName,
+      );
+      await storage.write(key: "lastName", value: loginRes.data.user.lastName);
+      await storage.write(
+        key: "profileImageUrl",
+        value: loginRes.data.user.imageUrl,
+      );
+
       // Verify role was saved
       final savedRoleCheck = await storage.read(key: "role");
       debugPrint('💾 Role saved: "$userRole" → Verified: "$savedRoleCheck"');
@@ -132,18 +143,20 @@ class SignInController extends GetxController {
 
       // Always save auth token, teamId, and role to StorageService (needed for current session)
       final storageService = StorageService();
-      
+
       // Save auth token
       await storageService.saveAuthToken(loginRes.data.accessToken);
       debugPrint('✅ Saved authToken to StorageService');
-      
+
       // Save role to GetStorage (IMPORTANT: Dashboard reads from here!)
       await storageService.saveRole(userRole);
       debugPrint('✅ Saved role to StorageService (GetStorage): $userRole');
-      
+
       // Verify role was saved
       final verifiedRole = storageService.userRole;
-      debugPrint('🔍 Verification - Retrieved role from StorageService: "$verifiedRole"');
+      debugPrint(
+        '🔍 Verification - Retrieved role from StorageService: "$verifiedRole"',
+      );
 
       if (teamIdToSave != null && teamIdToSave.isNotEmpty) {
         await storageService.saveTeamId(teamIdToSave);
@@ -166,7 +179,9 @@ class SignInController extends GetxController {
       // The dashboard automatically shows the correct view based on role:
       // - Player role → PlayerView with bottom nav (Home, Calendar, Profile)
       // - Coach/Admin → HomeView with bottom nav (Home, Calendar, Team, Analytics, Profile)
-      debugPrint('🎯 Navigating to Team Management Dashboard (Role: $userRole)');
+      debugPrint(
+        '🎯 Navigating to Team Management Dashboard (Role: $userRole)',
+      );
       Get.offAllNamed(Routes.teamManagementDashboard);
     } catch (e) {
       // Show user-friendly error message

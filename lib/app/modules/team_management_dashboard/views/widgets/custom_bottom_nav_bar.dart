@@ -20,10 +20,11 @@ class CustomBottomNavBar extends StatelessWidget {
 
   List<Map<String, dynamic>> get items {
     if (userRole == 'player') {
-      // Player navigation (3 items)
+      // Player navigation (4 items)
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
+        {'icon': AppIcons.stat, 'label': 'Stats'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
     } else {
