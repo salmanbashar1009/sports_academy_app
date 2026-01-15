@@ -5,4 +5,7 @@ class Urls {
   static const String userLogin = '$baseUrl/auth/login';
   static String getUserById(String? userId) => '$baseUrl/user/$userId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
+  
+  // Calendar API
+  static const String calendarSessions = '$baseUrl/calender/sessions';
 }
