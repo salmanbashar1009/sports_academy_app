@@ -44,7 +44,7 @@ class ReserveCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 25.r,
-                    backgroundImage: NetworkImage(player!.imageUrl),
+                    backgroundImage: NetworkImage(player!.imageUrl ?? ''),
                   ),
                   SizedBox(height: 8.h),
                   Text(
@@ -56,10 +56,10 @@ class ReserveCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    '#${player!.number}',
-                    style: TextStyle(fontSize: 10.sp, color: Colors.grey),
-                  ),
+                  // Text(
+                  //   '#${player!.number}',
+                  //   style: TextStyle(fontSize: 10.sp, color: Colors.grey),
+                  // ),
                 ],
               )
             : Column(

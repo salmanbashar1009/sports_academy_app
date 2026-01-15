@@ -6,9 +6,44 @@ import '../views/widgets/lineout/formation_model.dart';
 import '../views/widgets/lineout/lineup_manager.dart';
 import '../views/widgets/lineout/player_lineup_models.dart';
 
-// lineout_controller.dart
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../views/widgets/lineout/formation_model.dart';
+import '../views/widgets/lineout/lineup_manager.dart';
+import '../views/widgets/lineout/player_lineup_models.dart';
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../views/widgets/lineout/formation_model.dart';
+import '../views/widgets/lineout/lineup_manager.dart';
+import '../views/widgets/lineout/player_lineup_models.dart';
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../views/widgets/lineout/formation_model.dart';
+import '../views/widgets/lineout/lineup_manager.dart';
+import '../views/widgets/lineout/player_lineup_models.dart';
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../views/widgets/lineout/formation_model.dart';
+import '../views/widgets/lineout/lineup_manager.dart';
+import '../views/widgets/lineout/player_lineup_models.dart';
+
 class LineoutController extends GetxController {
-  // Formation options - simple list like your original version
+  // Formation options
   final List<String> formationOptions = const [
     'Select Formation',
     '4-3-3',
@@ -23,9 +58,9 @@ class LineoutController extends GetxController {
   ];
 
   // Currently selected formation (display name)
-  var selectedFormationType = 'Select Formation'.obs;
+  final selectedFormationType = 'Select Formation'.obs;
 
-  // Formation code mapping (used internally)
+  // Formation code mapping
   final Map<String, String> _displayToCode = {
     '4-3-3': 'FORMATION_433',
     '4-2-3-1': 'FORMATION_4231',
@@ -39,10 +74,20 @@ class LineoutController extends GetxController {
   };
 
   // ── Players & Lineup State ───────────────────────────────────────────────
-  final List<String> availablePlayers = [];
+
+  /// Unassigned players - using sequential integer keys (0, 1, 2, ...)
+  final RxMap<int, LineupPlayer> unassignedPlayers = <int, LineupPlayer>{}.obs;
+
+  /// Available players list (for drag & drop UI if needed)
+  final RxList<LineupPlayer> availablePlayers = <LineupPlayer>[].obs;
+
+  /// Players currently on the field
   final RxMap<int, LineupPlayer?> assignedPlayers = <int, LineupPlayer?>{}.obs;
+
+  /// Reserve bench players
   final RxList<LineupPlayer?> reservePlayers = RxList<LineupPlayer?>([null, null, null]);
 
+  // Lineup manager instance
   late LineupManager lineupManager;
 
   // Sport → pitch image mapping
@@ -61,39 +106,60 @@ class LineoutController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    selectedFormationType.value = '4-3-3'; // default
+    selectedFormationType.value = '4-3-3'; // default formation
   }
 
   void initializeFromMatchData({
     required String sport,
     required List<Map<String, dynamic>> attendanceDetails,
   }) {
-    // Set sport
+    // Set sport & pitch
     final sportKey = sport.toLowerCase().trim();
     selectedSport.value = sportToPitchKey[sportKey] ?? 'soccer';
 
-    // Load attending players
-    // setAttendingPlayers(attendanceDetails);
+    // Extract attending players and build unassignedPlayers map with integer keys
+    final attending = attendanceDetails.where((p) => p['isAttending'] == true).toList();
 
-    // Setup lineup manager
+    final Map<int, LineupPlayer> playersMap = {};
+
+    for (int i = 0; i < attending.length; i++) {
+      final p = attending[i];
+
+      final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
+
+      final player = LineupPlayer(
+        userId: p['playerId']?.toString() ?? 'unknown_${i}',
+        name: name.isNotEmpty ? name : 'Unknown Player',
+        number: i+1,
+        imageUrl: 'https://i.pravatar.cc/140?img=${(p['playerId'] ?? i).hashCode % 64}',
+      );
+
+      playersMap[i] = player;
+    }
+
+    // Update reactive states
+    unassignedPlayers.assignAll(playersMap);
+    availablePlayers.assignAll(playersMap.values.toList());
+
+    // Initialize lineup manager with current formation
     _initializeLineupManager();
   }
 
-  void setAttendingPlayers(List<Map<String, dynamic>> attendanceDetails) {
-    final attending = attendanceDetails
-        .where((p) => p['isAttending'] == true)
-        .toList();
+  Map<String, dynamic> getLineupForApi() {
+    final List<Map<String, dynamic>> lineup = [];
 
-    final players = attending.map((p) {
-      final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
-      return LineupPlayer(
-        name: name.isNotEmpty ? name : 'Player',
-        number: 0,
-        imageUrl: 'https://i.pravatar.cc/150?img=${p['playerId'].hashCode % 32}',
-      );
-    }).toList();
+    assignedPlayers.forEach((position, player) {
+      if (player != null) {
+        lineup.add({
+          "userId": player.userId,
+          "position": position,
+        });
+      }
+    });
 
-    // availablePlayers.assignAll(players);
+    return {
+      "lineUp": lineup,
+    };
   }
 
   void changeFormation(String newFormation) {
@@ -102,28 +168,29 @@ class LineoutController extends GetxController {
     }
 
     selectedFormationType.value = newFormation;
-    _initializeLineupManager();
+    _initializeLineupManager(); // Rebuild lineup manager for new formation
   }
 
   void _initializeLineupManager() {
     final code = _displayToCode[selectedFormationType.value] ?? 'FORMATION_433';
     final formation = FormationFactory.getFormation(code);
 
-    // lineupManager = LineupManager(
-    //   assignedPlayers: {for (int i = 1; i <= formation.playerCount; i++) i: null},
-    //   reservePlayers: [null, null, null],
-    //   // availablePlayers: availablePlayers,
-    //   positionNames: formation.positionNames,
-    // );
+    lineupManager = LineupManager(
+      assignedPlayers: {for (int i = 1; i <= formation.playerCount; i++) i: null},
+      reservePlayers: [null, null, null],
+      positionNames: formation.positionNames,
+      availablePlayers: availablePlayers, // still passing the list for compatibility
+    );
 
+    // Keep reactive variables in sync with LineupManager
     lineupManager.addListener(() {
-      assignedPlayers.value = Map.from(lineupManager.assignedPlayers);
-      reservePlayers.value = List.from(lineupManager.reservePlayers);
+      assignedPlayers.assignAll(lineupManager.assignedPlayers);
+      reservePlayers.assignAll(lineupManager.reservePlayers);
     });
 
     // Initial sync
-    assignedPlayers.value = Map.from(lineupManager.assignedPlayers);
-    reservePlayers.value = List.from(lineupManager.reservePlayers);
+    assignedPlayers.assignAll(lineupManager.assignedPlayers);
+    reservePlayers.assignAll(lineupManager.reservePlayers);
   }
 
   String getCurrentFormationCode() {
@@ -133,6 +200,9 @@ class LineoutController extends GetxController {
   String getPitchImagePath() {
     return 'assets/game_pitch/${selectedSport.value}.png';
   }
+
+  /// Helper: Get total unassigned players count
+  int get unassignedCount => unassignedPlayers.length;
 
   @override
   void onClose() {

@@ -9,8 +9,8 @@ import '../controllers/lineout_controller.dart';
 import 'tabs/lineout_tab.dart';
 import 'tabs/instructions_tab.dart';
 
-class UpcomingMatchviewView extends GetView<UpcomingMatchViewController> {
-  const UpcomingMatchviewView({super.key});
+class UpcomingMatchview extends GetView<UpcomingMatchViewController> {
+  const UpcomingMatchview({super.key});
 
   @override
   Widget build(BuildContext context) {

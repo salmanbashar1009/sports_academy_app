@@ -11,6 +11,7 @@ class PlayerWidget1 extends StatelessWidget {
   final double? top;
   final double? left;
   final double? right;
+  final bool? isSlot;
 
   const PlayerWidget1({
     Key? key,
@@ -21,6 +22,7 @@ class PlayerWidget1 extends StatelessWidget {
     this.top,
     this.left,
     this.right,
+    this.isSlot,
   }) : super(key: key);
 
   @override
@@ -74,7 +76,7 @@ class PlayerWidget1 extends StatelessWidget {
                 : _buildPlaceholder(),
           ),
           // Jersey number badge
-          Positioned(
+          isSlot == true ? Positioned(
             bottom: -2,
             right: -2,
             child: Container(
@@ -93,7 +95,7 @@ class PlayerWidget1 extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ) : SizedBox.shrink(),
         ],
       ),
     );

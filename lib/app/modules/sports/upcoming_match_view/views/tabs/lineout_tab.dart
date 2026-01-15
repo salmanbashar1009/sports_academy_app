@@ -1,19 +1,22 @@
 // ignore_for_file: unused_label
 
+// lib/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart
+
+import 'dart:convert';
+
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/add_reserve_player.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/formation_model.dart';
-import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_manager.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_widgets.dart';
-import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/available_players_widget.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/reserve_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'dart:async';
+
+import '../widgets/unassigned_players_horizontal_list.dart';
 
 class LineoutTab extends StatefulWidget {
   const LineoutTab({super.key});
@@ -21,8 +24,9 @@ class LineoutTab extends StatefulWidget {
   @override
   State<LineoutTab> createState() => _LineoutTabState();
 }
+
 class _LineoutTabState extends State<LineoutTab> {
-  late LineoutController controller;
+  late final LineoutController controller;
 
   @override
   void initState() {
@@ -31,16 +35,11 @@ class _LineoutTabState extends State<LineoutTab> {
 
     final matchController = Get.find<UpcomingMatchViewController>();
 
-    // One-time initialization from match data
+    // Initialize once with match data
     controller.initializeFromMatchData(
       sport: matchController.sport.value,
       attendanceDetails: matchController.attendanceDetails,
     );
-
-    // Listen to formation changes from controller
-    controller.selectedFormationType.listen((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override
@@ -50,6 +49,9 @@ class _LineoutTabState extends State<LineoutTab> {
         controller.getCurrentFormationCode(),
       );
 
+      // IMPORTANT: We now use LineupManager's unassignedPlayers getter (reactive)
+      final unassigned = controller.lineupManager.unassignedPlayers;
+
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
@@ -57,28 +59,38 @@ class _LineoutTabState extends State<LineoutTab> {
           children: [
             // Header
             Center(
-              child: controller.lineupManager.availablePlayers.isNotEmpty ? Column(
+              child: Column(
                 children: [
-                  Text('Available Players', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Available Players (${unassigned.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   Text(
                     '${formation.formationName} Formation',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: AppColors.greyColor),
                   ),
                   Text(
-                    'Drag to field positions',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
+                    'Drag players to field positions',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: AppColors.greyColor),
                   ),
                 ],
-              ) : Text('No Players Available', style: Theme.of(context).textTheme.titleMedium),
+              ),
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
 
-            // Available Players
-            controller.lineupManager.availablePlayers.isNotEmpty ? AvailablePlayersList(
-              players: controller.lineupManager.availablePlayers,
-              height: 80.h,
-            ) : SizedBox.shrink(),
-            SizedBox(height: 10.h),
+            // ← NEW: Unassigned players list (horizontal scroll)
+            UnassignedPlayersHorizontalList(
+              unassignedPlayers: unassigned,
+              height: 90.h,
+            ),
+
+            SizedBox(height: 16.h),
 
             // Field
             LayoutBuilder(
@@ -88,7 +100,7 @@ class _LineoutTabState extends State<LineoutTab> {
                 return SportFieldWidget(
                   backgroundImagePath: controller.getPitchImagePath(),
                   positions: positions,
-                  assignedPlayers: controller.assignedPlayers,
+                  assignedPlayers: controller.assignedPlayers, // ← keep using map
                   onPlayerAssigned: controller.lineupManager.assignPlayerToPosition,
                   onReserveSwapped: controller.lineupManager.swapReserveWithField,
                   playerWidgetBuilder: (number, imageUrl, isHighlighted) {
@@ -97,6 +109,7 @@ class _LineoutTabState extends State<LineoutTab> {
                       imageUrl: imageUrl,
                       isAsset: false,
                       isHighlighted: isHighlighted,
+                      isSlot: true,
                     );
                   },
                   height: 500.h,
@@ -104,16 +117,16 @@ class _LineoutTabState extends State<LineoutTab> {
               },
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
             // Reserve Bench
-            Center(
+            const Center(
               child: Text(
                 'Reserve Bench',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
 
             Wrap(
               alignment: WrapAlignment.center,
@@ -144,36 +157,199 @@ class _LineoutTabState extends State<LineoutTab> {
 
             // Action Buttons
             LineupActionButtons(
-              onConfirm: () {
-                debugPrint('Formation: ${formation.formationName}');
-                debugPrint('Assigned: ${controller.assignedPlayers}');
-                debugPrint('Reserves: ${controller.reservePlayers}');
-              },
+              // onConfirm: () {
+              //   debugPrint('Formation: ${formation.formationName}');
+              //   debugPrint('Assigned: ${controller.assignedPlayers}');
+              //   debugPrint('Reserves: ${controller.reservePlayers}');
+              // },
               onClear: controller.lineupManager.clearLineup,
               onPublish: () {
                 final report = controller.lineupManager.getLineupReport();
                 debugPrint('$report\nFormation: ${formation.formationName}');
+
+                final lineupData = controller.getLineupForApi();
+                debugPrint('Publishing lineup: ${jsonEncode(lineupData)}');
               },
               confirmColor: AppColors.completedMatchInfoIcon,
-              clearColor: AppColors.primaryColor,
+              clearColor: AppColors.primaryColor.withAlpha(50),
               publishColor: AppColors.tertiaryColor,
             ),
 
-            SizedBox(height: 20.h),
+             SizedBox(height: 20.h),
 
-            Center(
-              child: Text(
-                "Drag attending players to jersey slots. Only attending players shown.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.greyColor, fontSize: 16.sp),
-              ),
-            ),
+            // Center(
+            //   child: Text(
+            //     "Drag attending players to jersey slots. Only attending players shown.",
+            //     textAlign: TextAlign.center,
+            //     style: TextStyle(color: AppColors.greyColor, fontSize: 16.sp),
+            //   ),
+            // ),
           ],
         ),
       );
     });
   }
 }
+
+// class LineoutTab extends StatefulWidget {
+//   const LineoutTab({super.key});
+//
+//   @override
+//   State<LineoutTab> createState() => _LineoutTabState();
+// }
+// class _LineoutTabState extends State<LineoutTab> {
+//   late LineoutController controller;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     controller = Get.find<LineoutController>();
+//
+//     final matchController = Get.find<UpcomingMatchViewController>();
+//
+//     // One-time initialization from match data
+//     controller.initializeFromMatchData(
+//       sport: matchController.sport.value,
+//       attendanceDetails: matchController.attendanceDetails,
+//     );
+//
+//     // Listen to formation changes from controller
+//     controller.selectedFormationType.listen((_) {
+//       if (mounted) setState(() {});
+//     });
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Obx(() {
+//       final formation = FormationFactory.getFormation(
+//         controller.getCurrentFormationCode(),
+//       );
+//
+//       return Padding(
+//         padding: const EdgeInsets.symmetric(horizontal: 20.0),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // Header
+//             Center(
+//               child: controller.lineupManager.availablePlayers.isNotEmpty ? Column(
+//                 children: [
+//                   Text('Available Players', style: Theme.of(context).textTheme.titleMedium),
+//                   Text(
+//                     '${formation.formationName} Formation',
+//                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
+//                   ),
+//                   Text(
+//                     'Drag to field positions',
+//                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
+//                   ),
+//                 ],
+//               ) : Text('No Players Available', style: Theme.of(context).textTheme.titleMedium),
+//             ),
+//             SizedBox(height: 10.h),
+//
+//             // Available Players
+//             controller.lineupManager.availablePlayers.isNotEmpty ? AvailablePlayersList(
+//               players: controller.lineupManager.availablePlayers,
+//               height: 80.h,
+//             ) : SizedBox.shrink(),
+//             SizedBox(height: 10.h),
+//
+//             // Field
+//             LayoutBuilder(
+//               builder: (context, constraints) {
+//                 final positions = formation.getPositions(constraints.maxWidth);
+//
+//                 return SportFieldWidget(
+//                   backgroundImagePath: controller.getPitchImagePath(),
+//                   positions: positions,
+//                   assignedPlayers: controller.assignedPlayers,
+//                   onPlayerAssigned: controller.lineupManager.assignPlayerToPosition,
+//                   onReserveSwapped: controller.lineupManager.swapReserveWithField,
+//                   playerWidgetBuilder: (number, imageUrl, isHighlighted) {
+//                     return PlayerWidget1(
+//                       number: number,
+//                       imageUrl: imageUrl,
+//                       isAsset: false,
+//                       isHighlighted: isHighlighted,
+//                     );
+//                   },
+//                   height: 500.h,
+//                 );
+//               },
+//             ),
+//
+//             SizedBox(height: 20),
+//
+//             // Reserve Bench
+//             Center(
+//               child: Text(
+//                 'Reserve Bench',
+//                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+//               ),
+//             ),
+//             SizedBox(height: 10),
+//
+//             Wrap(
+//               alignment: WrapAlignment.center,
+//               spacing: 10.w,
+//               runSpacing: 10.h,
+//               children: List.generate(3, (index) {
+//                 final player = index < controller.reservePlayers.length
+//                     ? controller.reservePlayers[index]
+//                     : null;
+//
+//                 return ReserveCard(
+//                   player: player,
+//                   isHighlighted: false,
+//                   onTap: () {
+//                     if (player != null) {
+//                       controller.lineupManager.removePlayerFromReserve(index);
+//                     }
+//                     showDialog(
+//                       context: context,
+//                       builder: (_) => AddReservePlayerDialog(lineupManager: controller.lineupManager),
+//                     );
+//                   },
+//                 );
+//               }),
+//             ),
+//
+//             SizedBox(height: 10.h),
+//
+//             // Action Buttons
+//             LineupActionButtons(
+//               onConfirm: () {
+//                 debugPrint('Formation: ${formation.formationName}');
+//                 debugPrint('Assigned: ${controller.assignedPlayers}');
+//                 debugPrint('Reserves: ${controller.reservePlayers}');
+//               },
+//               onClear: controller.lineupManager.clearLineup,
+//               onPublish: () {
+//                 final report = controller.lineupManager.getLineupReport();
+//                 debugPrint('$report\nFormation: ${formation.formationName}');
+//               },
+//               confirmColor: AppColors.completedMatchInfoIcon,
+//               clearColor: AppColors.primaryColor,
+//               publishColor: AppColors.tertiaryColor,
+//             ),
+//
+//             SizedBox(height: 20.h),
+//
+//             Center(
+//               child: Text(
+//                 "Drag attending players to jersey slots. Only attending players shown.",
+//                 textAlign: TextAlign.center,
+//                 style: TextStyle(color: AppColors.greyColor, fontSize: 16.sp),
+//               ),
+//             ),
+//           ],
+//         ),
+//       );
+//     });
+//   }
+// }
 
 // class _LineoutTabState extends State<LineoutTab> {
 //   late LineupManager lineupManager;

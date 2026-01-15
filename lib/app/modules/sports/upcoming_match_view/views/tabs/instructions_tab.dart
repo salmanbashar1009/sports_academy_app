@@ -163,7 +163,7 @@ class _InstructionsTabState extends State<InstructionsTab> {
                                   context: context,
                                   hintText: 'select',
                                   value:instructionController.selectedMatchupPlayer.value, // lineoutControll,
-                                  items:lineoutController.availablePlayers ,// lineoutController.availablePlayers,
+                                  items:[] ,// lineoutController.availablePlayers,
                                   onChanged: (value) =>
                                       instructionController.changeMatchup(key, value),
                                 ),
