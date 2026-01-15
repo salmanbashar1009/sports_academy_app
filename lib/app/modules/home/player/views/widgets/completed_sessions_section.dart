@@ -60,10 +60,25 @@ class CompletedSessionsSection extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Obx(() {
-              // Get all completed sessions from controller
-              final sessions = controller.completedSessions;
+              // Combine match, gym, and recovery sessions
+              final allSessions = [
+                ...controller.upcomingSessions,
+                ...controller.gymSessions,
+                ...controller.recoverySessions,
+              ];
 
-              if (sessions.isEmpty) {
+              // Filter only past sessions (completed)
+              final now = DateTime.now();
+              final completedSessions = allSessions
+                  .where((session) => session.dateTime.isBefore(now))
+                  .toList();
+
+              // Sort by date (most recent first)
+              completedSessions.sort(
+                (a, b) => b.dateTime.compareTo(a.dateTime),
+              );
+
+              if (completedSessions.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: 24.h),
                   child: Text(
@@ -78,9 +93,9 @@ class CompletedSessionsSection extends StatelessWidget {
               return ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: sessions.length,
+                itemCount: completedSessions.length,
                 itemBuilder: (context, index) {
-                  final session = sessions[index];
+                  final session = completedSessions[index];
                   return CompletedSessionCardPlayerView(
                     session: session,
                     index: index,

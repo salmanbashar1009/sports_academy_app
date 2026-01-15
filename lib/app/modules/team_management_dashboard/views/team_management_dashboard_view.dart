@@ -34,12 +34,21 @@ class TeamManagementDashboardView
 
     // Build pages list based on user role
     final List<Widget> pages;
-    
+
     if (userRole == 'player') {
-      debugPrint('🎮 Building PLAYER pages: [PlayerView, Calendar, Profile]');
-      pages = [const PlayerView(), CalenderView(), ProfileView()];
+      debugPrint(
+        '🎮 Building PLAYER pages: [PlayerView, Calendar, Analytics, Profile]',
+      );
+      pages = [
+        const PlayerView(),
+        CalenderView(),
+        AnalyticsView(),
+        ProfileView(),
+      ];
     } else {
-      debugPrint('👨‍💼 Building COACH pages: [Home, Calendar, Team, Analytics, Profile]');
+      debugPrint(
+        '👨‍💼 Building COACH pages: [Home, Calendar, Team, Analytics, Profile]',
+      );
       pages = [
         HomeView(),
         CalenderView(),
@@ -48,7 +57,7 @@ class TeamManagementDashboardView
         ProfileView(),
       ];
     }
-    
+
     debugPrint('📦 Total pages: ${pages.length}');
 
     return Scaffold(
@@ -57,7 +66,9 @@ class TeamManagementDashboardView
         children: [
           Obx(() {
             final currentIndex = controller.selectedIndex.value;
-            debugPrint('🎬 Rendering page at index: $currentIndex (${pages.length} total)');
+            debugPrint(
+              '🎬 Rendering page at index: $currentIndex (${pages.length} total)',
+            );
             debugPrint('📺 Page type: ${pages[currentIndex].runtimeType}');
             return pages[currentIndex];
           }),
