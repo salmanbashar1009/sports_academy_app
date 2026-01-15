@@ -79,6 +79,21 @@ class SignInController extends GetxController {
       final userRole = loginRes.data.user.role.toLowerCase();
       await storage.write(key: "role", value: userRole);
 
+      // Save player profile data
+      await storage.write(
+        key: "firstName",
+        value: loginRes.data.user.firstName,
+      );
+      await storage.write(key: "lastName", value: loginRes.data.user.lastName);
+      await storage.write(
+        key: "profileImageUrl",
+        value: loginRes.data.user.imageUrl,
+      );
+
+      // Verify role was saved
+      final savedRoleCheck = await storage.read(key: "role");
+      debugPrint('💾 Role saved: "$userRole" → Verified: "$savedRoleCheck"');
+
       final myCreatedTeams = loginRes.data.user.myCreatedTeams;
       debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
       await storage.write(
@@ -126,10 +141,22 @@ class SignInController extends GetxController {
         debugPrint('⚠️ No teamId to save for role: $userRole');
       }
 
-      // Always save auth token and teamId to StorageService (needed for current session)
+      // Always save auth token, teamId, and role to StorageService (needed for current session)
       final storageService = StorageService();
+
+      // Save auth token
       await storageService.saveAuthToken(loginRes.data.accessToken);
       debugPrint('✅ Saved authToken to StorageService');
+
+      // Save role to GetStorage (IMPORTANT: Dashboard reads from here!)
+      await storageService.saveRole(userRole);
+      debugPrint('✅ Saved role to StorageService (GetStorage): $userRole');
+
+      // Verify role was saved
+      final verifiedRole = storageService.userRole;
+      debugPrint(
+        '🔍 Verification - Retrieved role from StorageService: "$verifiedRole"',
+      );
 
       if (teamIdToSave != null && teamIdToSave.isNotEmpty) {
         await storageService.saveTeamId(teamIdToSave);
@@ -148,7 +175,13 @@ class SignInController extends GetxController {
 
       Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
 
-      // Navigate to dashboard
+      // Navigate to Team Management Dashboard
+      // The dashboard automatically shows the correct view based on role:
+      // - Player role → PlayerView with bottom nav (Home, Calendar, Profile)
+      // - Coach/Admin → HomeView with bottom nav (Home, Calendar, Team, Analytics, Profile)
+      debugPrint(
+        '🎯 Navigating to Team Management Dashboard (Role: $userRole)',
+      );
       Get.offAllNamed(Routes.teamManagementDashboard);
     } catch (e) {
       // Show user-friendly error message

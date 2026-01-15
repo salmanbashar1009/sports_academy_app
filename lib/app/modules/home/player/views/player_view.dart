@@ -3,13 +3,62 @@ import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcomin
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:async';
 
 import 'package:get/get.dart';
 
 import '../controllers/player_controller.dart';
 
-class PlayerView extends StatelessWidget {
+class PlayerView extends StatefulWidget {
   const PlayerView({super.key});
+
+  @override
+  State<PlayerView> createState() => _PlayerViewState();
+}
+
+class _PlayerViewState extends State<PlayerView> {
+  late Timer _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCountdownTimer();
+  }
+
+  void _startCountdownTimer() {
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer.cancel();
+    super.dispose();
+  }
+
+  String _getTimeUntilNextSession(DateTime? nextSessionTime) {
+    if (nextSessionTime == null) return 'No sessions';
+
+    final duration = nextSessionTime.difference(DateTime.now());
+
+    final days = duration.inDays;
+    final hours = duration.inHours.remainder(24);
+    final minutes = duration.inMinutes.remainder(60);
+
+    if (days > 0) {
+      return '${days}d ${hours}h ${minutes}m';
+    } else if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    } else if (minutes > 0) {
+      return '${minutes}m';
+    } else {
+      return 'Soon';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Ensure controller is registered
@@ -26,70 +75,108 @@ class PlayerView extends StatelessWidget {
           child: SafeArea(
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 25.r,
+              child: GetBuilder<PlayerController>(
+                builder: (controller) {
+                  // Get next upcoming session (only future sessions)
+                  final allUpcoming = [
+                    ...controller.upcomingSessions,
+                    ...controller.gymSessions,
+                    ...controller.recoverySessions,
+                  ].where((s) => s.dateTime.isAfter(DateTime.now())).toList();
 
-                    backgroundColor: Colors.white,
-                    child: CircleAvatar(
-                      radius: 30.r,
-                      backgroundImage: AssetImage(
-                        'assets/images/profile/Playerreq.jpg',
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  allUpcoming.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+
+                  final nextSession = allUpcoming.isNotEmpty
+                      ? allUpcoming.first
+                      : null;
+
+                  // Get live countdown time until next session
+                  final timeUntilNext = _getTimeUntilNextSession(
+                    nextSession?.dateTime,
+                  );
+
+                  // Get player name
+                  final playerName =
+                      '${controller.firstName.value} ${controller.lastName.value}'
+                          .trim();
+                  final displayName = playerName.isNotEmpty
+                      ? playerName
+                      : 'Player';
+
+                  return Row(
                     children: [
-                      Text(
-                        "Ivan Dsouza",
-                        style: TextStyle(
-                          color: Color(0xFF222222),
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: "Poppins",
+                      CircleAvatar(
+                        radius: 25.r,
+                        backgroundColor: Colors.white,
+                        child: CircleAvatar(
+                          radius: 30.r,
+                          backgroundImage:
+                              controller.profileImageUrl.value.isNotEmpty
+                              ? NetworkImage(controller.profileImageUrl.value)
+                              : null,
+                          child: controller.profileImageUrl.value.isEmpty
+                              ? Icon(
+                                  Icons.person,
+                                  size: 40.r,
+                                  color: Colors.grey,
+                                )
+                              : null,
                         ),
                       ),
-                      Text(
-                        "Next session: 3h 25m",
-                        style: TextStyle(
-                          color: Color(0xFF697282),
-                          fontSize: 10.sp,
-                          fontFamily: "Poppins",
+                      SizedBox(width: 12.w),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            style: TextStyle(
+                              color: Color(0xFF222222),
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: "Poppins",
+                            ),
+                          ),
+                          Text(
+                            timeUntilNext,
+                            style: TextStyle(
+                              color: Color(0xFF697282),
+                              fontSize: 10.sp,
+                              fontFamily: "Poppins",
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFBABABB),
+                          borderRadius: BorderRadius.circular(10.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8.r,
+                              offset: Offset(0, 4.h),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.notifications_none,
+                          size: 20.r,
+                          color: Colors.white,
                         ),
                       ),
                     ],
-                  ),
-                  const Spacer(),
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Color(0xFFBABABB),
-                      borderRadius: BorderRadius.circular(10.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 8.r,
-                          offset: Offset(0, 4.h),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.notifications_none,
-                      size: 20.r,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),
         ),
       ),
+
       body: SingleChildScrollView(
         child: Column(
           children: [

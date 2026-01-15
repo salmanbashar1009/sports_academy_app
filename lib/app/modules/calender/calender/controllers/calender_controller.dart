@@ -1,9 +1,38 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/services/storage_service/storage_service.dart';
+import '../../../../core/urls/urls.dart';
+import '../models/calendar_session_model.dart';
+
 class CalenderController extends GetxController {
+  final ApiService _apiService = ApiService();
+  final StorageService _storageService = StorageService();
+
   // Observable variables
   final isMonthView = true.obs;
   final currentDate = DateTime.now().obs;
+  final isLoading = false.obs;
+  final sessions = <CalendarSession>[].obs;
+  
+  // User data
+  final teamId = RxnString();
+  final playerId = RxnString();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadUserData();
+  }
+
+  // Load user data from storage
+  void _loadUserData() {
+    teamId.value = _storageService.teamId;
+    // You might need to add playerId to storage service
+    // For now, we'll fetch it when needed
+    fetchSessions();
+  }
 
   // Get current month and year as formatted strings
   String get currentMonthYear {
@@ -24,12 +53,79 @@ class CalenderController extends GetxController {
     return '${months[currentDate.value.month - 1]} ${currentDate.value.year}';
   }
 
+  // Get current week number
+  int get currentWeekNumber {
+    final firstDayOfMonth = DateTime(currentDate.value.year, currentDate.value.month, 1);
+    final daysDifference = currentDate.value.difference(firstDayOfMonth).inDays;
+    return (daysDifference / 7).floor() + 1;
+  }
+
+  // Fetch sessions from API
+  Future<void> fetchSessions() async {
+    if (teamId.value == null) {
+      debugPrint('⚠️ TeamId is null, cannot fetch sessions');
+      return;
+    }
+
+    try {
+      isLoading.value = true;
+
+      // Build query parameters dynamically
+      final queryParams = {
+        'teamId': teamId.value!,
+        'view': isMonthView.value ? 'month' : 'week',
+        'year': currentDate.value.year.toString(),
+        'month': currentDate.value.month.toString(),
+        'week': currentWeekNumber.toString(),
+      };
+
+      // Add playerId if available
+      if (playerId.value != null) {
+        queryParams['playerId'] = playerId.value!;
+      }
+
+      debugPrint('📅 Fetching calendar sessions with params: $queryParams');
+
+      final response = await _apiService.get<Map<String, dynamic>>(
+        path: Urls.calendarSessions,
+        query: queryParams,
+      );
+
+      if (response != null) {
+        debugPrint('📦 API Response: $response');
+        debugPrint('📦 Response data type: ${response['data'].runtimeType}');
+        
+        final sessionResponse = CalendarSessionResponse.fromJson(response);
+        sessions.value = sessionResponse.data;
+        debugPrint('✅ Fetched ${sessions.length} sessions');
+        
+        // Log each session for debugging
+        for (var session in sessions) {
+          debugPrint('  - ${session.type}: ${session.timeRange} at ${session.location}');
+        }
+      } else {
+        debugPrint('⚠️ API returned null response');
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching calendar sessions: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load calendar sessions',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.8),
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   // Generate calendar days for the current month
   List<Map<String, dynamic>> get calendarDays {
     final firstDayOfMonth =
-    DateTime(currentDate.value.year, currentDate.value.month, 1);
+        DateTime(currentDate.value.year, currentDate.value.month, 1);
     final lastDayOfMonth =
-    DateTime(currentDate.value.year, currentDate.value.month + 1, 0);
+        DateTime(currentDate.value.year, currentDate.value.month + 1, 0);
     final startingWeekday = firstDayOfMonth.weekday % 7;
 
     final days = <Map<String, dynamic>>[];
@@ -44,6 +140,7 @@ class CalenderController extends GetxController {
         'hasTraining': false,
         'hasGym': false,
         'hasMatch': false,
+        'hasRecovery': false,
       });
     }
 
@@ -52,9 +149,10 @@ class CalenderController extends GetxController {
       days.add({
         'day': i,
         'isCurrentMonth': true,
-        'hasTraining': _hasTrainingOnDay(i),
-        'hasGym': _hasGymOnDay(i),
-        'hasMatch': _hasMatchOnDay(i),
+        'hasTraining': _hasSessionOnDay(i, 'training'),
+        'hasGym': _hasSessionOnDay(i, 'gym'),
+        'hasMatch': _hasSessionOnDay(i, 'match'),
+        'hasRecovery': _hasSessionOnDay(i, 'recovery'),
       });
     }
 
@@ -67,98 +165,88 @@ class CalenderController extends GetxController {
         'hasTraining': false,
         'hasGym': false,
         'hasMatch': false,
+        'hasRecovery': false,
       });
     }
 
     return days;
   }
 
-  // Check if a specific day has a training event
-  bool _hasTrainingOnDay(int day) {
-    // Add your logic here to check if the day has training
-    // For now, matching the UI: day 3 has training
-    return day == 3;
+  // Check if a specific day has a session of a specific type
+  bool _hasSessionOnDay(int day, String type) {
+    return sessions.any((session) =>
+        session.type.toLowerCase() == type.toLowerCase() &&
+        session.isOnDay(
+          day,
+          currentDate.value.month,
+          currentDate.value.year,
+        ));
   }
 
-  // Check if a specific day has a gym event
-  bool _hasGymOnDay(int day) {
-    // Add your logic here to check if the day has gym
-    // For now, matching the UI: day 4 has gym
-    return day == 4;
+  // Get sessions for a specific day
+  List<CalendarSession> getSessionsForDay(int day) {
+    return sessions
+        .where((session) => session.isOnDay(
+              day,
+              currentDate.value.month,
+              currentDate.value.year,
+            ))
+        .toList();
   }
 
-  // Check if a specific day has a match event
-  bool _hasMatchOnDay(int day) {
-    // Add your logic here to check if the day has match
-    // For now, matching the UI: day 5 has match
-    return day == 5;
+  // Get events for a specific day (formatted for UI)
+  List<Map<String, dynamic>> getEventsForDay(int day) {
+    final daySessions = getSessionsForDay(day);
+    return daySessions.map((session) {
+      return {
+        'type': session.type,
+        'title': _formatSessionTitle(session.type),
+        'time': session.timeRange,
+        'location': session.location ?? 'Location not specified',
+        'session': session,
+      };
+    }).toList();
+  }
+
+  String _formatSessionTitle(String type) {
+    switch (type.toLowerCase()) {
+      case 'training':
+        return 'Training';
+      case 'gym':
+        return 'GYM';
+      case 'match':
+        return 'Match';
+      case 'recovery':
+        return 'Recovery';
+      default:
+        return type;
+    }
   }
 
   // Toggle between month and week view
   void setViewMode(bool isMonth) {
     isMonthView.value = isMonth;
+    fetchSessions(); // Refetch when view changes
   }
 
   // Navigate to previous month
   void previousMonth() {
     currentDate.value =
         DateTime(currentDate.value.year, currentDate.value.month - 1);
+    fetchSessions();
   }
 
   // Navigate to next month
   void nextMonth() {
     currentDate.value =
         DateTime(currentDate.value.year, currentDate.value.month + 1);
-  }
-
-  // Get events for a specific day (you can expand this)
-  List<Map<String, dynamic>> getEventsForDay(int day) {
-    final events = <Map<String, dynamic>>[];
-
-    if (_hasTrainingOnDay(day)) {
-      events.add({
-        'type': 'training',
-        'title': 'Training',
-        'time': '6:00 PM - 7:30 PM',
-        'location': 'Main Field',
-      });
-    }
-
-    if (_hasGymOnDay(day)) {
-      events.add({
-        'type': 'gym',
-        'title': 'GYM',
-        'time': '7:00 AM - 8:30 AM',
-        'location': 'GYM A',
-      });
-    }
-
-    if (_hasMatchOnDay(day)) {
-      events.add({
-        'type': 'match',
-        'title': 'Match',
-        'time': '4:00 PM - 5:30 PM',
-        'location': 'Main Field',
-      });
-    }
-
-    return events;
-  }
-
-  // You can add methods to fetch events from API or database
-  Future<void> fetchEvents() async {
-    // TODO: Implement API call to fetch events
-    // Example:
-    // final response = await apiService.getEvents(
-    //   month: currentDate.value.month,
-    //   year: currentDate.value.year,
-    // );
-    // Update the calendar with fetched events
+    fetchSessions();
   }
 
   // Select a specific date
   void selectDate(DateTime date) {
     currentDate.value = date;
+    fetchSessions();
   }
 
   // Check if a date is today
@@ -169,6 +257,17 @@ class CalenderController extends GetxController {
         day == today.day;
   }
 
+  // Set player ID (call this when you have the player ID)
+  void setPlayerId(String id) {
+    playerId.value = id;
+    fetchSessions();
+  }
+
+  // Set team ID (call this when you have the team ID)
+  void setTeamId(String id) {
+    teamId.value = id;
+    fetchSessions();
+  }
 
   @override
   void onClose() {

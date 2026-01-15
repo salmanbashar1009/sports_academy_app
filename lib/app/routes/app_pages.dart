@@ -20,7 +20,9 @@ import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/coach/bindings/home_binding.dart';
 import '../modules/home/coach/views/home_view.dart';
 import '../modules/home/player/bindings/player_binding.dart';
+import '../modules/home/player/bindings/player_session_details_binding.dart';
 import '../modules/home/player/views/player_view.dart';
+import '../modules/home/player/views/player_session_details_view.dart';
 import '../modules/sports/completed_match/bindings/completed_match_binding.dart';
 import '../modules/sports/completed_match/views/completed_match_view.dart';
 import '../modules/sports/match/bindings/match_binding.dart';
@@ -84,10 +86,7 @@ class AppPages {
       binding: HomeBinding(),
       transition: Transition.rightToLeft,
     ),
-    GetPage(
-      name: _Paths.splash, 
-      page: () => const SplashView()
-    ),
+    GetPage(name: _Paths.splash, page: () => const SplashView()),
     GetPage(
       name: _Paths.onboarding,
       page: () => const OnboardingView(),
@@ -265,6 +264,18 @@ class AppPages {
       name: _Paths.PLAYER,
       page: () => const PlayerView(),
       binding: PlayerBinding(),
+    ),
+    GetPage(
+      name: _Paths.PLAYER_SESSION_DETAILS,
+      page: () {
+        final sessionId = Get.parameters['sessionId'];
+        print('🔍 Route received sessionId: "$sessionId"');
+        if (sessionId == null || sessionId.isEmpty) {
+          print('❌ Session ID is null or empty!');
+        }
+        return PlayerSessionDetailsView(sessionId: sessionId ?? '');
+      },
+      binding: PlayerSessionDetailsBinding(),
     ),
     GetPage(
       name: _Paths.CHAT_MODULES,

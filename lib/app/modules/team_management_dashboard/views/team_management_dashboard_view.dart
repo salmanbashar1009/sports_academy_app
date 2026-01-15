@@ -24,26 +24,54 @@ class TeamManagementDashboardView
     final storage = StorageService();
     final userRole = storage.userRole.toLowerCase();
 
-    debugPrint(
-      '🎯 Dashboard userRole: "$userRole" (length: ${userRole.length})',
-    );
+    debugPrint('═══════════════════════════════════════════════');
+    debugPrint('🎯 TeamManagementDashboard Build Started');
+    debugPrint('📋 UserRole from storage: "$userRole"');
+    debugPrint('📏 UserRole length: ${userRole.length}');
+    debugPrint('🔍 UserRole bytes: ${userRole.codeUnits}');
+    debugPrint('✅ Is player? ${userRole == 'player'}');
+    debugPrint('═══════════════════════════════════════════════');
 
     // Build pages list based on user role
-    final List<Widget> pages = (userRole == 'player')
-        ? [const PlayerView(), CalenderView(), ProfileView()]
-        : [
-            HomeView(),
-            CalenderView(),
-            TeamModulesView(),
-            AnalyticsView(),
-            ProfileView(),
-          ];
+    final List<Widget> pages;
+
+    if (userRole == 'player') {
+      debugPrint(
+        '🎮 Building PLAYER pages: [PlayerView, Calendar, Analytics, Profile]',
+      );
+      pages = [
+        const PlayerView(),
+        CalenderView(),
+        AnalyticsView(),
+        ProfileView(),
+      ];
+    } else {
+      debugPrint(
+        '👨‍💼 Building COACH pages: [Home, Calendar, Team, Analytics, Profile]',
+      );
+      pages = [
+        HomeView(),
+        CalenderView(),
+        TeamModulesView(),
+        AnalyticsView(),
+        ProfileView(),
+      ];
+    }
+
+    debugPrint('📦 Total pages: ${pages.length}');
 
     return Scaffold(
       backgroundColor: AppColors.primaryColor,
       body: Stack(
         children: [
-          Obx(() => pages[controller.selectedIndex.value]),
+          Obx(() {
+            final currentIndex = controller.selectedIndex.value;
+            debugPrint(
+              '🎬 Rendering page at index: $currentIndex (${pages.length} total)',
+            );
+            debugPrint('📺 Page type: ${pages[currentIndex].runtimeType}');
+            return pages[currentIndex];
+          }),
           Positioned(
             left: 0,
             right: 0,

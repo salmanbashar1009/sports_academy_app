@@ -301,6 +301,36 @@ class ApiService {
   }
 
   // --------------------------------------------------------------
+  // PUT Method
+  // --------------------------------------------------------------
+  Future<T?> put<T>({
+    required String path,
+    dynamic data,
+    String? token,
+    bool rawToken = false,
+  }) async {
+    try {
+      Options options = Options(headers: {});
+
+      if (token != null) {
+        options.headers!["Authorization"] = rawToken ? token : "Bearer $token";
+        debugPrint(
+          "🔐 Custom Authorization Header Added → ${options.headers!["Authorization"]}",
+        );
+      }
+
+      if (data is FormData) {
+        options.contentType = Headers.multipartFormDataContentType;
+        options.headers?.remove(Headers.contentTypeHeader);
+      }
+
+      return (await _dio.put<T>(path, data: data, options: options)).data;
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  // --------------------------------------------------------------
   // ERROR HANDLER
   // --------------------------------------------------------------
   ApiException _handleError(DioException e) {
