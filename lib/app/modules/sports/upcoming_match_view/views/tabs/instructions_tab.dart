@@ -8,6 +8,9 @@ import 'package:get/get.dart';
 
 import '../../controllers/instruction_controller.dart';
 import '../../controllers/lineout_controller.dart';
+import '../widgets/lineout/player_lineup_models.dart';
+import '../widgets/player_list_bottom_sheet.dart';
+
 
 class InstructionsTab extends StatefulWidget {
   const InstructionsTab({super.key});
@@ -17,18 +20,6 @@ class InstructionsTab extends StatefulWidget {
 }
 
 class _InstructionsTabState extends State<InstructionsTab> {
-  // final TextEditingController gnrlinstrusctionsController =
-  //     TextEditingController();
-  // final TextEditingController formationnotesController =
-  //     TextEditingController();
-  // final TextEditingController playerMatchupsController =
-  //     TextEditingController();
-  // final TextEditingController restartsController = TextEditingController();
-  // final TextEditingController setPiecesController = TextEditingController();
-  // final TextEditingController remaindersController = TextEditingController();
-  // final TextEditingController matcht1Controller = TextEditingController();
-  // final TextEditingController matcht2Controller = TextEditingController();
-  // final TextEditingController matcht3Controller = TextEditingController();
   late InstructionsController instructionController;
   late LineoutController lineoutController;
 
@@ -39,19 +30,6 @@ class _InstructionsTabState extends State<InstructionsTab> {
     lineoutController = Get.find<LineoutController>();
   }
 
-  // @override
-  // void dispose() {
-  //   gnrlinstrusctionsController.dispose();
-  //   formationnotesController.dispose();
-  //   playerMatchupsController.dispose();
-  //   restartsController.dispose();
-  //   setPiecesController.dispose();
-  //   matcht1Controller.dispose();
-  //   matcht2Controller.dispose();
-  //   matcht3Controller.dispose();
-  //   super.dispose();
-  // }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -60,357 +38,367 @@ class _InstructionsTabState extends State<InstructionsTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              children: [
-                Utils.customTextFieldWithLabel(
-                  title: 'General Instructions',
-                  textColor: AppColors.textColor,
-                  // controller: gnrlinstrusctionsController,
-                  context: context,
-                  maxLine: 2,
-                ),
-                SizedBox(height: 10.h),
-                // Formation Selector Dropdown from Controller
-                Obx(
-                  () => Utils.customDropdownContainer(
-                    popupWidth: 200.w,
-                    selectedColor: AppColors.textColor,
-                    context: context,
-                    title: 'Formation',
-                    hintText: 'Select Formation',
-                    value: lineoutController.selectedFormationType.value,
-                    items: lineoutController.formationOptions,
-                    onChanged: (value) {
-                      lineoutController.changeFormation(value!);
-                    },
-                  ),
-                ),
-                SizedBox(height: 5.h),
-                Utils.customTextFieldWithLabel(
-                  hintText: "Add Formation Notes Here",
-                  textColor: AppColors.textColor,
-                  // controller: formationnotesController,
-                  context: context,
-                  maxLine: 2,
-                ),
-                SizedBox(height: 10.h),
+            // General Instructions
+            Utils.customTextFieldWithLabel(
+              title: 'General Instructions',
+              textColor: AppColors.textColor,
+              hintText: "Enter general instructions here...",
+              context: context,
+              maxLine: 4,
+            ),
+            SizedBox(height: 16.h),
 
-                lineoutController.availablePlayers.isNotEmpty ? Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Player Matchups",
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textColor,
+            // Formation Selector
+            Obx(
+                  () => Utils.customDropdownContainer(
+                popupWidth: 200.w,
+                selectedColor: AppColors.textColor,
+                context: context,
+                title: 'Formation',
+                hintText: 'Select Formation',
+                value: lineoutController.selectedFormationType.value,
+                items: lineoutController.formationOptions,
+                onChanged: (value) {
+                  if (value != null) {
+                    lineoutController.changeFormation(value);
+                  }
+                },
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Utils.customTextFieldWithLabel(
+              hintText: "Add formation notes here...",
+              textColor: AppColors.textColor,
+              context: context,
+              maxLine: 3,
+            ),
+            SizedBox(height: 16.h),
+
+            // ── PLAYER MATCHUPS SECTION ─────────────────────────────────────────────
+            Text(
+              "Player Matchups",
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textColor,
+              ),
+            ),
+            SizedBox(height: 8.h),
+
+            Obx(() {
+              if (lineoutController.assignedPlayers.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Text(
+                      "No players assigned in lineup yet",
+                      style: TextStyle(color: Colors.grey),
                     ),
                   ),
-                ) : SizedBox.shrink(),
+                );
+              }
 
-                //Player Matchups Section
-                SizedBox(height: 5.h),
-                Row(
-                  children: List.generate( lineoutController.availablePlayers.length , (index) {
-                    final key = 'matchups${index + 1}';
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: index < 2 ? 5.w : 0),
-                        child: Column(
-                          children: [
-                            Obx(
-                              () => Utils.customDropdownContainer(
-                                selectedColor: AppColors.textColor,
-                                context: context,
-                                hintText: 'select',
-                                value: instructionController.getMatchup(key),
-                                items: [],// InstructionsController.matchupsOptions,
-                                onChanged: (value) =>
-                                    instructionController.changeMatchup(key, value),
-                              ),
-                            ),
-                            SizedBox(height: 5.h),
-                            Utils.customTextFieldWithLabel(
-                              hintText: "#00",
-                              textColor: AppColors.textColor,
-                              controller: instructionController.textControllers[key]!,
-                              context: context,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-                SizedBox(
-                  height: 110.h, // constrain height for horizontal ListView
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: 5 ,// lineoutController.availablePlayers.length,
-                    itemBuilder: (context, index) {
-                      final key = 'matchups${index + 1}';
+              return instructionController.matchupItems.isNotEmpty ? SizedBox(
+                height: 155.h,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: instructionController.matchupItems.length,
+                  itemBuilder: (context, index) {
+                    final item = instructionController.matchupItems[index];
+                    final oppController =
+                    instructionController.opponentControllers[item.id]!;
 
-                      return SizedBox(
-                        width: 110.w, // fixed width improves performance
+                    return SizedBox(
+                      width: 140.w,
+                      child: Card(
+                        color: AppColors.primaryColor,
                         child: Padding(
-                          padding: EdgeInsets.only(left: index == 0 ? 0 : 5.w, right: index == 4 ? 0 : 5.w),
+                          padding: EdgeInsets.all(10.w),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Obx(
-                                    () => Utils.customDropdownContainer(
-                                  selectedColor: AppColors.textColor,
-                                  context: context,
-                                  hintText: 'select',
-                                  value:instructionController.selectedMatchupPlayer.value, // lineoutControll,
-                                  items:[] ,// lineoutController.availablePlayers,
-                                  onChanged: (value) =>
-                                      instructionController.changeMatchup(key, value),
+                              // Player Selection (Our Team)
+                              // Player Selection (Our Team) - Now using Bottom Modal Sheet
+                              Align(
+                                alignment: Alignment.topRight,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    instructionController.removeMatchup(item.id);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.all(6.w),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red.withOpacity(0.1),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.close,
+                                      size: 18.sp,
+                                      color: Colors.redAccent,
+                                    ),
+                                  ),
                                 ),
                               ),
+                              5.verticalSpace,
+                              GestureDetector(
+                                onTap: () {
+                                  final available = instructionController.availablePlayersForSelection;
+
+                                  if (available.isEmpty) {
+                                    Get.snackbar("Info", "No more available players");
+                                    return;
+                                  }
+
+                                  // Show bottom sheet
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true, // allows full height if needed
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                                    ),
+                                    builder: (context) {
+                                      return PlayerListBottomSheet(available: available, instructionController: instructionController, item: item);
+                                    },
+                                  );
+                                },
+
+                                // The visual trigger (same as before)
+                                child: Container(
+                                  alignment: Alignment.center,
+                                  height: 56,
+                                  width: double.infinity,
+                                  padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: AppColors.strokeColor),
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  child: Text(
+                                    item.selectedPlayer != null
+                                        ? item.selectedPlayer!.name
+                                        : "Select Player",
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      color: item.selectedPlayer != null
+                                          ? AppColors.textColor
+                                          : AppColors.greyColor.withAlpha(200),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+
                               SizedBox(height: 5.h),
+
+                              // Opponent Input
                               Utils.customTextFieldWithLabel(
-                                hintText: "#00",
+                                hintText: "Opponent",
                                 textColor: AppColors.textColor,
-                                controller: instructionController.textControllers[key],
+                                controller: oppController,
                                 context: context,
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-
-                SizedBox(height: 5.h),
-                lineoutController.availablePlayers.isNotEmpty ?  Utils.customTextFieldWithLabel(
-                  hintText: "Write player matchups notes...",
-                  textColor: AppColors.textColor,
-                  // controller: playerMatchupsController,
-                  context: context,
-                  maxLine: 2,
-                ) : SizedBox.shrink(),
-                SizedBox(height: 10.h),
-
-                //Add Matchup Button
-                Utils.primaryButton(
-                  context: context,
-                  backgroundColor: AppColors.secondaryColor,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.add,
-                        color: AppColors.primaryColor,
-                        size: 25.sp,
                       ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        'Add Matchup',
-                        style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
-                  onTap: () {},
+                    );
+                  },
                 ),
+              ):SizedBox.shrink();
+            }),
 
-                //Set Pieces Section
-                SizedBox(height: 10.h),
-                Utils.customTextFieldWithLabel(
-                  title: 'Set Pieces',
-                  hintText: "Add notes for set pieces...",
-                  textColor: AppColors.textColor,
-                  // controller: setPiecesController,
-                  context: context,
-                  maxLine: 2,
-                ),
-                SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
 
-                //Restarts Section
-                Utils.customTextFieldWithLabel(
-                  title: 'Restarts',
-                  hintText: "Add notes for restarts...",
-                  textColor: AppColors.textColor,
-                  // controller: restartsController,
-                  context: context,
-                  maxLine: 2,
-                ),
-                SizedBox(height: 10.h),
-
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Utils.primaryButton(
-                    context: context,
-                    backgroundColor: AppColors.secondaryColor,
-                    // width: MediaQuery.of(context).size.width * 0.4,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.camera_alt_outlined,
-                          color: AppColors.primaryColor,
-                          size: 20.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          'Add Media',
-                          style: TextStyle(
-                            color: AppColors.primaryColor,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    onTap: () {},
-                  ),
-                ),
-
-                //MatcHDay Checklist Section
-                SizedBox(height: 20.h),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Matchday Checklist',
+            // Add Matchup Button
+            Utils.primaryButton(
+              context: context,
+              backgroundColor: AppColors.secondaryColor,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, color: AppColors.primaryColor, size: 22.sp),
+                  SizedBox(width: 8.w),
+                  Text(
+                    'Add Matchup',
                     style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textColor,
+                      color: AppColors.primaryColor,
+                      fontSize: 15.sp,
                     ),
                   ),
-                ),
-                SizedBox(height: 12.h),
-                Obx(
+                ],
+              ),
+              onTap: instructionController.addNewMatchup,
+            ),
+
+            SizedBox(height: 24.h),
+
+            // Set Pieces
+            Utils.customTextFieldWithLabel(
+              title: 'Set Pieces',
+              hintText: "Add notes for set pieces...",
+              textColor: AppColors.textColor,
+              context: context,
+              maxLine: 4,
+            ),
+            SizedBox(height: 16.h),
+
+            // Restarts
+            Utils.customTextFieldWithLabel(
+              title: 'Restarts',
+              hintText: "Add notes for restarts...",
+              textColor: AppColors.textColor,
+              context: context,
+              maxLine: 4,
+            ),
+            SizedBox(height: 16.h),
+
+            // Add Media
+            Utils.primaryButton(
+              context: context,
+              backgroundColor: AppColors.secondaryColor,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.camera_alt_outlined,
+                      color: AppColors.primaryColor, size: 20.sp),
+                  SizedBox(width: 8.w),
+                  Text(
+                    'Add Media',
+                    style: TextStyle(color: AppColors.primaryColor, fontSize: 15.sp),
+                  ),
+                ],
+              ),
+              onTap: () {
+                // TODO: Implement media picker
+                Get.snackbar('Coming Soon', 'Media upload not implemented yet');
+              },
+            ),
+
+            SizedBox(height: 24.h),
+
+            // Matchday Checklist
+            Text(
+              'Matchday Checklist',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textColor,
+              ),
+            ),
+            SizedBox(height: 12.h),
+
+            Obx(
                   () => Column(
-                    children: List.generate(instructionController.checklistItems.length, (
-                      index,
-                    ) {
-                      final item = instructionController.checklistItems[index];
-                      return Column(
+                children: List.generate(
+                  instructionController.checklistItems.length,
+                      (index) {
+                    final item = instructionController.checklistItems[index];
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4.h),
+                      child: Row(
                         children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 3.h),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 24.w,
-                                  height: 24.h,
-                                  child: Checkbox(
-                                    value: item.isChecked,
-                                    onChanged: (value) {
-                                      instructionController.toggleChecklistItem(index);
-                                    },
-                                    activeColor: AppColors.secondaryColor,
-                                    checkColor: AppColors.primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4.r),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 8.w),
-                                Text(
-                                  item.label,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.textColor,
-                                  ),
-                                ),
-                              ],
+                          SizedBox(
+                            width: 24.w,
+                            height: 24.h,
+                            child: Checkbox(
+                              value: item.isChecked,
+                              onChanged: (val) {
+                                instructionController.toggleChecklistItem(index);
+                              },
+                              activeColor: AppColors.secondaryColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Text(
+                              item.label,
+                              style: TextStyle(fontSize: 15.sp),
                             ),
                           ),
                         ],
-                      );
-                    }),
-                  ),
-                ),
-
-                Container(
-                  height: 2,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.textSecondary.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(1.r),
-                  ),
-                ),
-                SizedBox(height: 10.h),
-
-                Utils.customTextFieldWithLabel(
-                  title: 'Remainders',
-                  hintText: "Write Remainders Message...",
-                  textColor: AppColors.textColor,
-                  // controller: remaindersController,
-                  context: context,
-                  maxLine: 2,
-                ),
-                SizedBox(height: 10.h),
-
-                Utils.primaryButton(
-                  context: context,
-                  backgroundColor: AppColors.secondaryColor,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.save_outlined, color: AppColors.primaryColor),
-                      SizedBox(width: 8.w),
-                      Text(
-                        'Save Instructions',
-                        style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w400,
-                        ),
                       ),
-                    ],
-                  ),
-                  onTap: () {},
+                    );
+                  },
                 ),
+              ),
+            ),
 
-                SizedBox(height: 10.h),
+            SizedBox(height: 16.h),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Obx(
-                        () => Utils.customDropdownContainer(
-                          selectedColor: AppColors.textColor,
-                          context: context,
-                          width: MediaQuery.of(context).size.width - 80,
-                          value: instructionController.publishInstructionType.value,
-                          items: instructionController.publishInstructionOptions,
-                          onChanged: instructionController.publishInstructionFunction,
-                        ),
+            // Reminders
+            Utils.customTextFieldWithLabel(
+              title: 'Reminders',
+              hintText: "Write reminders messages...",
+              textColor: AppColors.textColor,
+              context: context,
+              maxLine: 4,
+            ),
+
+            SizedBox(height: 32.h),
+
+            // Save & Publish Row
+            Row(
+              children: [
+                // Expanded(
+                //   child: Obx(
+                //         () => Utils.customDropdownContainer(
+                //       selectedColor: AppColors.textColor,
+                //       context: context,
+                //       value: instructionController.publishInstructionType.value,
+                //       items: instructionController.publishInstructionOptions,
+                //       onChanged: instructionController.publishInstructionFunction,
+                //     ),
+                //   ),
+                // ),
+                // SizedBox(width: 12.w),
+                Expanded(
+                  child: Utils.primaryButton(
+                    context: context,
+                    backgroundColor: AppColors.tertiaryColor,
+                    child: Text(
+                      'Publish Instructions',
+                      style: TextStyle(
+                        color: AppColors.textColor,
+                        fontSize: 15.sp,
                       ),
                     ),
-                    SizedBox(width: 5.w),
-                    Expanded(
-                      child: Utils.primaryButton(
-                        context: context,
-                        backgroundColor: AppColors.tertiaryColor,
-                        child: Text(
-                          'Publish Instructions',
-                          style: TextStyle(
-                            color: AppColors.textColor,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                        onTap: () {},
-                      ),
-                    ),
-                  ],
+                    onTap: () {
+                      // TODO: Implement real publish logic
+                      Get.snackbar('Info', 'Publish functionality coming soon');
+                    },
+                  ),
                 ),
               ],
             ),
+
+            SizedBox(height: 24.h),
+
+            // Utils.primaryButton(
+            //   context: context,
+            //   backgroundColor: AppColors.primaryColor,
+            //   child: Row(
+            //     mainAxisAlignment: MainAxisAlignment.center,
+            //     children: [
+            //       Icon(Icons.save, color: Colors.white),
+            //       SizedBox(width: 10.w),
+            //       Text(
+            //         'Save Instructions',
+            //         style: TextStyle(color: Colors.white, fontSize: 16.sp),
+            //       ),
+            //     ],
+            //   ),
+            //   onTap: () {
+            //     // TODO: Implement save logic
+            //     Get.snackbar('Saved', 'Instructions saved locally (mock)');
+            //   },
+            // ),
           ],
         ),
       ),
     );
   }
 }
+
