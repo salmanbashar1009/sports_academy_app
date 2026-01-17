@@ -296,9 +296,3 @@ void showPermissionsBottomSheet(BuildContext context) {
     builder: (context) =>  PermissionsBottomSheet(),
   );
 }
-
-// EXAMPLE USAGE IN YOUR APP:
-// ElevatedButton(
-//   onPressed: () => showPermissionsBottomSheet(context),
-//   child: const Text('Open Permissions'),
-// )

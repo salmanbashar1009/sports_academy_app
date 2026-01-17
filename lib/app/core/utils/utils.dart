@@ -226,6 +226,7 @@ class Utils {
       centerTitle: false,
       shadowColor: Color(0xFF000000).withAlpha(55),
       title: Row(
+        spacing: 5.w,
         children: [
           iconPath != null
               ? Image.asset(iconPath, width: 40.w)
@@ -336,7 +337,7 @@ class Utils {
                 ),
                 value: value,
                 isExpanded: true,
-                menuWidth: popupWidth ?? 150.w,
+                // menuWidth: popupWidth ?? 150.w,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 dropdownColor: Colors.white,
                 icon: Icon(
