@@ -25,13 +25,13 @@ class InviteMembersView extends GetView<InviteMembersController> {
             elevation: 0,
             child: Image.asset(AppIcons.profileHeaderIcon, width: 22.w),
           ),
+          // SizedBox(height: 30.h,),
+          // Padding(
+          //   padding:  EdgeInsets.symmetric(horizontal: 20.w),
+          //   child: TabBarContainer(),
+          // ),
           SizedBox(height: 30.h,),
-          Padding(
-            padding:  EdgeInsets.symmetric(horizontal: 20.w),
-            child: TabBarContainer(),
-          ),
-          SizedBox(height: 30.h,),
-          InviteMembersTabViewBody(),
+          // InviteMembersTabViewBody(),
           SizedBox(height: 24.h,),
           Padding(
             padding:  EdgeInsets.symmetric(horizontal: 24.w
