@@ -11,9 +11,11 @@ class MatchCard extends StatelessWidget {
   final String locationLabel;
   final String categoryLabel;
   final String resultLabel;
-  final VoidCallback? onEdit;
-  final VoidCallback? onView;
+  final VoidCallback? onTap;
+  final String? buttonTitle;
+  // final VoidCallback? onView;
   final IconData leadingIcon;
+  final Color? buttonColor;
 
   const MatchCard({
     super.key,
@@ -24,8 +26,10 @@ class MatchCard extends StatelessWidget {
     required this.locationLabel,
     required this.categoryLabel,
     this.resultLabel = '',
-    this.onEdit,
-    this.onView,
+    this.onTap,
+    this.buttonTitle ,
+    this.buttonColor,
+    // this.onView,
     this.leadingIcon = Icons.sports_cricket,
   });
 
@@ -121,10 +125,10 @@ class MatchCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: onEdit,
+                    onPressed: onTap,
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: AppColors.completedMatchEditButtonBg,
+                      backgroundColor: buttonColor ?? AppColors.completedMatchEditButtonBg,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: BorderSide(
@@ -133,9 +137,9 @@ class MatchCard extends StatelessWidget {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text(
-                      'Edit',
-                      style: TextStyle(
+                    child: Text(
+                      buttonTitle ?? 'View & Edit',
+                      style: const TextStyle(
                         color: AppColors.completedMatchEditButtonText,
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -143,31 +147,31 @@ class MatchCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onView,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: AppColors.completedMatchViewButtonBg,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: AppColors.completedMatchViewButtonBorder,
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: const Text(
-                      'View',
-                      style: TextStyle(
-                        color: AppColors.completedMatchViewButtonText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
+                // const SizedBox(width: 14),
+                // Expanded(
+                //   child: ElevatedButton(
+                //     onPressed: onView,
+                //     style: ElevatedButton.styleFrom(
+                //       elevation: 0,
+                //       backgroundColor: AppColors.completedMatchViewButtonBg,
+                //       shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(12),
+                //         side: BorderSide(
+                //           color: AppColors.completedMatchViewButtonBorder,
+                //         ),
+                //       ),
+                //       padding: const EdgeInsets.symmetric(vertical: 14),
+                //     ),
+                //     child: const Text(
+                //       'View',
+                //       style: TextStyle(
+                //         color: AppColors.completedMatchViewButtonText,
+                //         fontSize: 16,
+                //         fontWeight: FontWeight.w600,
+                //       ),
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           ],

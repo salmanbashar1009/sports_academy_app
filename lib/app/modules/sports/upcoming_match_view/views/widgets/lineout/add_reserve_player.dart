@@ -29,7 +29,7 @@ class AddReservePlayerDialog extends StatelessWidget {
                   final player = lineupManager.unassignedPlayers[index];
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundImage: NetworkImage(player.imageUrl),
+                      backgroundImage: NetworkImage(player.imageUrl ?? ''),
                       radius: 20,
                     ),
                     title: Text(

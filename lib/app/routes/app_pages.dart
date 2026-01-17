@@ -28,7 +28,7 @@ import '../modules/sports/completed_match/views/completed_match_view.dart';
 import '../modules/sports/match/bindings/match_binding.dart';
 import '../modules/sports/match/views/match_view.dart';
 import '../modules/sports/upcoming_match_view/bindings/upcoming_match_view_binding.dart';
-import '../modules/sports/upcoming_match_view/views/upcoming_match_view_view.dart';
+import '../modules/sports/upcoming_match_view/views/upcoming_match_view.dart';
 import '../modules/invite_members/bindings/invite_members_binding.dart';
 import '../modules/invite_members/views/invite_members_view.dart';
 import '../modules/notice_board/modules/bindings/notice_board_modules_binding.dart';
@@ -202,7 +202,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.UPCOMING_MATCH_VIEW,
-      page: () => const UpcomingMatchviewView(),
+      page: () => const UpcomingMatchview(),
       binding: UpcomingMatchViewBinding(),
     ),
     GetPage(
