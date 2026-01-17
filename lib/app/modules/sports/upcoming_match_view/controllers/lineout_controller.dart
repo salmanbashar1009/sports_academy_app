@@ -1,7 +1,13 @@
 // upcoming_match_controller.dart - Updated controller with formation support
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
+import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/services/api_services/api_exception.dart';
+import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
+import '../views/models/set_lineup_request.dart';
 import '../views/widgets/lineout/formation_model.dart';
 import '../views/widgets/lineout/lineup_manager.dart';
 import '../views/widgets/lineout/player_lineup_models.dart';
@@ -145,22 +151,216 @@ class LineoutController extends GetxController {
     _initializeLineupManager();
   }
 
+
+  final isPublishing = false.obs;
+
+  /// Publishes the current lineup to the backend
+
+  Future<bool> publishLineup() async {
+    if (isPublishing.value) return false;
+
+    isPublishing.value = true;
+
+    try {
+      final matchController = Get.find<UpcomingMatchViewController>();
+      final matchId = matchController.matchId.value;
+
+      // final userToken = StorageService().authToken;
+      debugPrint("Match ID: $matchId");
+      // debugPrint("user token: $userToken");
+
+      if (matchId.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Match ID is missing. Cannot publish lineup.',
+          backgroundColor: Colors.red[700],
+          colorText: Colors.white,
+        );
+        return false;
+      }
+
+      // ── NEW: Use model instead of raw map ───────────────────────────────
+      final requestModel = SetLineupRequest.fromController(this);
+
+      // Optional: quick validation
+      if (requestModel.lineUp.isEmpty && requestModel.reservePlayers.isEmpty) {
+        Get.snackbar(
+          'Warning',
+          'No players assigned to lineup or bench',
+          backgroundColor: Colors.orange[800],
+          colorText: Colors.white,
+        );
+        return false;
+      }
+
+      final api = ApiService();
+      final url = '${Urls.baseUrl}/${Urls.setupLineUp(matchId)}';
+
+      debugPrint('Sending payload:');
+      debugPrint(requestModel.toJson().toString());
+
+      final response = await api.patch(
+        path: url,
+        data: requestModel.toJson(),
+        // token: userToken
+      );
+
+      if (response != null && response['success'] == true) {
+        Get.snackbar(
+          'Success',
+          response['message'] ?? 'Lineup published successfully!',
+          backgroundColor: Colors.green[700],
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+        return true;
+      } else {
+        throw Exception('Unexpected response from server');
+      }
+    } catch (e) {
+      String message = 'Failed to publish lineup';
+
+      if (e is ApiException) {
+        message = e.message ?? 'Server error (${e.statusCode})';
+      } else {
+        message = e.toString();
+      }
+
+      Get.snackbar(
+        'Error',
+        message,
+        backgroundColor: Colors.red[700],
+        colorText: Colors.white,
+        duration: const Duration(seconds: 4),
+      );
+
+      debugPrint('❌ Publish lineup failed: $e');
+      return false;
+    } finally {
+      isPublishing.value = false;
+    }
+  }
+
   Map<String, dynamic> getLineupForApi() {
     final List<Map<String, dynamic>> lineup = [];
 
     assignedPlayers.forEach((position, player) {
       if (player != null) {
         lineup.add({
-          "userId": player.userId,
-          "position": position,
+          'userId': player.userId,
+          'position': position,
         });
       }
     });
 
+    final List<String> reserves = reservePlayers
+        .whereType<LineupPlayer>()
+        .map((p) => p.userId)
+        .toList();
+
     return {
-      "lineUp": lineup,
+      'lineUp': lineup,
+      'reservePlayers': reserves,
     };
   }
+
+
+  // Future<bool> publishLineup() async {
+  //   if (isPublishing.value) return false;
+  //
+  //   isPublishing.value = true;
+  //
+  //   try {
+  //     final matchController = Get.find<UpcomingMatchViewController>();
+  //     final matchId = matchController.matchId.value;
+  //     debugPrint("Match ID: $matchId");
+  //
+  //     if (matchId.isEmpty) {
+  //       Get.snackbar(
+  //         'Error',
+  //         'Match ID is missing. Cannot publish lineup.',
+  //         backgroundColor: Colors.red[700],
+  //         colorText: Colors.white,
+  //       );
+  //       return false;
+  //     }
+  //
+  //     final payload = getLineupForApi();
+  //
+  //     // Optional: You can add basic validation here if you want
+  //     // if (payload['lineUp'].isEmpty && payload['reservePlayers'].isEmpty) {
+  //     //   Get.snackbar('Warning', 'No players assigned', ...);
+  //     //   return false;
+  //     // }
+  //
+  //     final api = ApiService();
+  //     final url = '${Urls.baseUrl}/${Urls.setupLineUp(matchId)}';  // clean & safe
+  //
+  //
+  //     final response = await api.post(
+  //       path: url,
+  //       data: payload,
+  //     );
+  //
+  //     if (response != null && response['success'] == true) {
+  //       Get.snackbar(
+  //         'Success',
+  //         response['message'] ?? 'Lineup published successfully!',
+  //         backgroundColor: Colors.green[700],
+  //         colorText: Colors.white,
+  //         duration: const Duration(seconds: 3),
+  //       );
+  //       return true;
+  //     } else {
+  //       throw Exception('Unexpected response from server');
+  //     }
+  //   } catch (e) {
+  //     String message = 'Failed to publish lineup';
+  //
+  //     if (e is ApiException) {
+  //       message = e.message ?? 'Server error (${e.statusCode})';
+  //     } else {
+  //       message = e.toString();
+  //     }
+  //
+  //     Get.snackbar(
+  //       'Error',
+  //       message,
+  //       backgroundColor: Colors.red[700],
+  //       colorText: Colors.white,
+  //       duration: const Duration(seconds: 4),
+  //     );
+  //
+  //     debugPrint('❌ Publish lineup failed: $e');
+  //     return false;
+  //   } finally {
+  //     isPublishing.value = false;
+  //   }
+  // }
+
+  // Map<String, dynamic> getLineupForApi() {
+  //   final List<Map<String, dynamic>> lineup = [];
+  //
+  //   assignedPlayers.forEach((position, player) {
+  //     if (player != null) {
+  //       lineup.add({
+  //         "userId": player.userId,
+  //         "position": position,
+  //       });
+  //     }
+  //   });
+  //
+  //   // Add reserve players userIds (only non-null ones, in order of slots)
+  //   final List<String> reserveUserIds = reservePlayers
+  //       .whereType<LineupPlayer>()
+  //       .map((player) => player.userId)
+  //       .toList();
+  //
+  //   return {
+  //     "lineUp": lineup,
+  //     "reservePlayers": reserveUserIds,
+  //   };
+  // }
 
   void changeFormation(String newFormation) {
     if (newFormation == 'Select Formation' || newFormation == selectedFormationType.value) {
@@ -212,95 +412,7 @@ class LineoutController extends GetxController {
 }
 
 
-// class LineoutController extends GetxController {
-//   // Formation related
-//   final soccerFormationOptions = const [
-//     'Select Formation',
-//     '4-3-3',
-//     '4-2-3-1',
-//     '3-5-2',
-//     '4-4-2',
-//     '3-3-2-3-3',
-//     '4-2-2-3-3',
-//     '3-4-2-3-2',
-//     'rugby',
-//     'AFL',
-//   ];
-//
-//   final selectedFormationType = RxString('Select Formation');
-//
-//   // ── Players / Attendance ───────────────────────────────────────────────
-//   // Raw attending players data (recommended to keep)
-//   final RxList<Map<String, dynamic>> attendingPlayersData = <Map<String, dynamic>>[].obs;
-//
-//   // Ready-to-use LineupPlayer objects for the formation screen
-//   final RxList<LineupPlayer> availablePlayers = <LineupPlayer>[].obs;
-//
-//   /// Call this when attendance data is loaded/fetched
-//   void setAttendingPlayers(List<Map<String, dynamic>> attendanceDetails) {
-//     // 1. Store raw attending players data
-//     final attending = attendanceDetails
-//         .where((p) => p['isAttending'] == true)
-//         .toList();
-//
-//     attendingPlayersData.assignAll(attending);
-//
-//     // 2. Convert to LineupPlayer format for UI/formation
-//     final lineupPlayers = _convertToLineupPlayers(attending);
-//
-//     availablePlayers.assignAll(lineupPlayers);
-//
-//     debugPrint(
-//       'Attendance → ${attending.length} attending players loaded '
-//           '(total: ${attendanceDetails.length})',
-//     );
-//   }
-//
-//   List<LineupPlayer> _convertToLineupPlayers(List<Map<String, dynamic>> attending) {
-//     return attending.map((attendance) {
-//       final firstName = attendance['firstName'] ?? '';
-//       final lastName = attendance['lastName'] ?? '';
-//       final playerName = '$firstName ${lastName.isNotEmpty ? lastName : ''}'.trim();
-//
-//       return LineupPlayer(
-//         name: playerName.isNotEmpty ? playerName : 'Player',
-//         number: 0, // will be assigned later in formation
-//         imageUrl:
-//         'https://i.pravatar.cc/150?img=${attendance['playerId'].hashCode % 32}',
-//       );
-//     }).toList();
-//   }
-//
-//   /// Change formation
-//   void changeFormation(String? formation) {
-//     if (formation != null && formation != 'Select Formation') {
-//       selectedFormationType.value = formation;
-//       debugPrint('Formation changed to: $formation');
-//     } else if (formation == 'Select Formation') {
-//       selectedFormationType.value = 'Select Formation';
-//     }
-//   }
-//
-//   @override
-//   void onInit() {
-//     super.onInit();
-//     selectedFormationType.value = soccerFormationOptions[1]; // '4-3-3'
-//   }
-// }
 
 
 
-/*
-List<String> getFormationOptions(String sportName) {
-  switch(sportName){
-  case 'soccer':
-   return soccerFormationOptions;
-  case 'australianfootball':
-   return australianFootballFormationOptions;
-  case 'gaafootball':
-   return gaaFootballFormationOptions;
-  case 'rugby':
-   return rugbyFormationOptions;
-  }
-}
-*/
+

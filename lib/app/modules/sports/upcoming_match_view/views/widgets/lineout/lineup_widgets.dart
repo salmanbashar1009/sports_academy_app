@@ -305,6 +305,7 @@ class LineupActionButtons extends StatelessWidget {
   final Color confirmColor;
   final Color clearColor;
   final Color publishColor;
+  final bool? isPublishing;
 
 
   const LineupActionButtons({
@@ -315,6 +316,7 @@ class LineupActionButtons extends StatelessWidget {
     required this.confirmColor,
     required this.clearColor,
     required this.publishColor,
+    this.isPublishing,
   }) : super(key: key);
 
   @override
@@ -343,7 +345,7 @@ class LineupActionButtons extends StatelessWidget {
           context,
           icon: Icons.send,
           textColor: AppColors.textColor,
-          label: 'Publish Lineout',
+          label: isPublishing == true ? 'Processing...' : 'Publish Lineout',
           color: publishColor,
           onTap: onPublish,
         ),
