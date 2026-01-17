@@ -61,14 +61,6 @@ class ProfileView extends GetView<ProfileController> {
                             final userResponse = controller.userResponse.value;
                             final user = userResponse?.data;
 
-
-                            // Error or No Data
-                            // if (userResponse == null ||
-                            //     !userResponse.success ||
-                            //     user == null) {
-                            //   return _buildErrorState(userResponse?.message);
-                            // }
-
                             // Success → Real User Data
                             return Skeletonizer(
                               justifyMultiLineText: true,
