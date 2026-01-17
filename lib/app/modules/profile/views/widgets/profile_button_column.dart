@@ -17,46 +17,45 @@ class ProfileButtonColumn extends StatelessWidget {
         DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
-
             border: Border(
               bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
             ),
             borderRadius: BorderRadius.circular(16.r),
           ),
           child: Utils.primaryButton(
-              context: context,
-              backgroundColor:AppColors.secondaryColor,
-              radius: 16.r,
-              title: 'Edit Account',
-              fontSize: 16.sp,
-              textColor: AppColors.primaryColor,
-              onTap: (){
-                Get.toNamed(Routes.profileDetails);
-              }
+            context: context,
+            backgroundColor: AppColors.secondaryColor,
+            radius: 16.r,
+            title: 'Edit Account',
+            fontSize: 16.sp,
+            textColor: AppColors.primaryColor,
+            onTap: () {
+              Get.toNamed(Routes.profileDetails);
+            },
           ),
         ),
         Utils.primaryButton(
-            context: context,
-            backgroundColor:AppColors.tertiaryColor,
-            radius: 16.r,
-            title: 'Invite Members',
-            textColor: AppColors.textColor,
-            fontSize: 16.sp,
-            onTap: (){
-              Get.offAllNamed(Routes.inviteMembers);
-            }
+          context: context,
+          backgroundColor: AppColors.tertiaryColor,
+          radius: 16.r,
+          title: 'Invite Members',
+          textColor: AppColors.textColor,
+          fontSize: 16.sp,
+          onTap: () {
+            Get.toNamed(Routes.inviteMembers);
+          },
         ),
         Utils.primaryButton(
-            context: context,
-            backgroundColor:AppColors.primaryColor,
-            radius: 16.r,
-            title: 'Archive Season ',
-            textColor: Color(0xFFDB8B03),
-            borderColor:  Color(0xFFDB8B03),
-            fontSize: 16.sp,
-            onTap: (){
-               Get.offAllNamed(Routes.ARCHIVE_SEASON);
-            }
+          context: context,
+          backgroundColor: AppColors.primaryColor,
+          radius: 16.r,
+          title: 'Archive Season ',
+          textColor: Color(0xFFDB8B03),
+          borderColor: Color(0xFFDB8B03),
+          fontSize: 16.sp,
+          onTap: () {
+            Get.offAllNamed(Routes.ARCHIVE_SEASON);
+          },
         ),
       ],
     );

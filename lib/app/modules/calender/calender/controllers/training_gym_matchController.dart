@@ -36,11 +36,6 @@ class EventDetailsController extends GetxController {
   String? sessionId;
   CalendarSession? currentSession;
 
-  @override
-  void onInit() {
-    super.onInit();
-    // Will be called with session data from calendar view
-  }
   
   // Initialize with session data
   void initializeWithSession(CalendarSession session) {

@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../shared_widgets/file_picker_conteiner.dart';
 import '../controllers/training_gym_matchController.dart';
 import '../models/calendar_session_model.dart';
 

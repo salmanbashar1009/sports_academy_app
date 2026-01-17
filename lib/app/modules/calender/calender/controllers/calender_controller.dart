@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:geocoding/geocoding.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/services/storage_service/storage_service.dart';
 import '../../../../core/urls/urls.dart';
