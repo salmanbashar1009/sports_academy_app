@@ -10,6 +10,7 @@ class PlayerRequest {
   final String email;
   final String role;
   final String imagePath;
+  final DateTime? createdAt;
 
   PlayerRequest({
     required this.id,
@@ -17,15 +18,48 @@ class PlayerRequest {
     required this.email,
     required this.role,
     this.imagePath = 'assets/images/profile/Playerreq.jpg',
+    this.createdAt,
   });
 
   factory PlayerRequest.fromJson(Map<String, dynamic> json) {
+    DateTime? parseDate(dynamic dateStr) {
+      if (dateStr == null) return null;
+      try {
+        if (dateStr is String) {
+          return DateTime.parse(dateStr);
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
     return PlayerRequest(
       id: json['_id'] ?? '',
       name: '${json['firstName'] ?? ''} ${json['lastName'] ?? ''}'.trim(),
       email: json['email'] ?? '',
       role: json['role'] ?? 'player',
+      createdAt: parseDate(json['createdAt']),
     );
+  }
+
+  String get formattedDate {
+    if (createdAt == null) return 'Date unknown';
+    final now = DateTime.now();
+    final difference = now.difference(createdAt!);
+
+    if (difference.inDays == 0) {
+      if (difference.inHours == 0) {
+        return '${difference.inMinutes} min ago';
+      }
+      return '${difference.inHours}h ago';
+    } else if (difference.inDays == 1) {
+      return 'Yesterday';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    } else {
+      return createdAt!.toString().split(' ')[0];
+    }
   }
 }
 
@@ -47,6 +81,10 @@ class PlayerRequestController extends GetxController {
   // Loading state
   final RxBool isLoading = false.obs;
   final RxString teamName = ''.obs;
+
+  // For permissions
+  final Rx<PlayerRequest?> selectedRequest = Rx<PlayerRequest?>(null);
+  final RxMap<String, bool> permissions = <String, bool>{}.obs;
 
   @override
   void onInit() {
@@ -87,7 +125,8 @@ class PlayerRequestController extends GetxController {
 
         // Extract data from response wrapper if present
         Map<String, dynamic> responseData = response;
-        if (response.containsKey('data') && response['data'] is Map<String, dynamic>) {
+        if (response.containsKey('data') &&
+            response['data'] is Map<String, dynamic>) {
           responseData = response['data'];
         }
 
@@ -169,7 +208,61 @@ class PlayerRequestController extends GetxController {
   }
 
   // Accept player request
-  Future<void> acceptRequest(String requestId, String role) async {
+  void initiateApproval(PlayerRequest request) {
+    // Roles that need permissions
+    final rolesNeedingPermissions = [
+      'coach',
+      'stat',
+      'selector',
+      'kitman',
+      'strengthcoach',
+    ];
+
+    if (rolesNeedingPermissions.contains(request.role.toLowerCase())) {
+      selectedRequest.value = request;
+      _initializePermissions();
+    } else {
+      // Direct approval for Player and Family members
+      _performApproval(request.id, request.role, null);
+    }
+  }
+
+  void _initializePermissions() {
+    permissions.assignAll({
+      'View Team Data': false,
+      'Edit Team Info': false,
+      'Manage Members': false,
+      'View Analytics': false,
+      'Create Sessions': false,
+      'Edit Sessions': false,
+      'View Reports': false,
+      'Export Data': false,
+      'Manage Permissions': false,
+    });
+  }
+
+  String _getPermissionString() {
+    List<String> permValues = [];
+    permissions.forEach((key, value) {
+      permValues.add(value ? '1' : '0');
+    });
+    return permValues.join('');
+  }
+
+  void approveWithPermissions() async {
+    final request = selectedRequest.value;
+    if (request == null) return;
+
+    String permissionString = _getPermissionString();
+    await _performApproval(request.id, request.role, permissionString);
+    selectedRequest.value = null;
+  }
+
+  Future<void> _performApproval(
+    String requestId,
+    String role,
+    String? permissions,
+  ) async {
     try {
       String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
 
@@ -190,20 +283,28 @@ class PlayerRequestController extends GetxController {
       final url = "/team/$teamId/$requestId";
       final body = {
         "action": "approve",
-        "targetsRole": role
+        "targetsRole": role,
+        if (permissions != null) "permissions": permissions,
       };
 
-      debugPrint('📤 Approving request: $url');
+      debugPrint('📤 Approving request: $url with body: $body');
 
       final response = await _api.patch<Map<String, dynamic>>(
         path: url,
-        data: body
+        data: body,
       );
 
       if (response != null) {
         debugPrint('✅ Request approved');
-        // Remove from list
+        // Remove from appropriate list
+        pendingMembers.removeWhere((req) => req.id == requestId);
+        pendingCoaches.removeWhere((req) => req.id == requestId);
+        pendingStats.removeWhere((req) => req.id == requestId);
+        pendingSelectors.removeWhere((req) => req.id == requestId);
+        pendingKitman.removeWhere((req) => req.id == requestId);
+        pendingStrengthCoach.removeWhere((req) => req.id == requestId);
         requests.removeWhere((req) => req.id == requestId);
+
         Get.back();
         Get.snackbar(
           'Success',
@@ -246,23 +347,26 @@ class PlayerRequestController extends GetxController {
       String teamId = teamIds[0];
 
       final url = "/team/$teamId/$requestId";
-      final body = {
-        "action": "reject",
-        "targetsRole": role
-      };
+      final body = {"action": "reject", "targetsRole": role};
 
       debugPrint('📤 Rejecting request: $url');
 
       final response = await _api.patch<Map<String, dynamic>>(
         path: url,
-        data: body
+        data: body,
       );
 
       if (response != null) {
         debugPrint('✅ Request rejected');
-        // Remove from list
+        // Remove from appropriate list
+        pendingMembers.removeWhere((req) => req.id == requestId);
+        pendingCoaches.removeWhere((req) => req.id == requestId);
+        pendingStats.removeWhere((req) => req.id == requestId);
+        pendingSelectors.removeWhere((req) => req.id == requestId);
+        pendingKitman.removeWhere((req) => req.id == requestId);
+        pendingStrengthCoach.removeWhere((req) => req.id == requestId);
         requests.removeWhere((req) => req.id == requestId);
-        Get.back();
+
         Get.snackbar(
           'Rejected',
           'Request rejected successfully',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../controllers/player_request_controller.dart';
 
@@ -116,119 +117,39 @@ class RequestView extends GetView<PlayerRequestController> {
 
               return RefreshIndicator(
                 onRefresh: controller.refreshRequests,
-                child: ListView.builder(
-                  itemCount: controller.requests.length,
-                  itemBuilder: (context, index) {
-                    final request = controller.requests[index];
-                    final roleColor = request.role.roleColor;
-                    final roleDisplayName = request.role.roleDisplay;
-
-                    return Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 6.h,
+                child: ListView(
+                  children: [
+                    if (controller.pendingMembers.isNotEmpty)
+                      _buildCategorySection(
+                        'Players',
+                        controller.pendingMembers,
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: Colors.grey[300]!),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            )
-                          ],
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 12.h,
-                          ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 28.r,
-                                backgroundColor: roleColor.withOpacity(0.2),
-                                child: Icon(
-                                  request.role.roleIcon,
-                                  color: roleColor,
-                                  size: 24,
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      request.name,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 15.sp,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      request.email,
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: Colors.grey[600],
-                                      ),
-                                    ),
-                                    SizedBox(height: 6.h),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w,
-                                        vertical: 4.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: roleColor.withOpacity(0.15),
-                                        borderRadius:
-                                            BorderRadius.circular(8.r),
-                                      ),
-                                      child: Text(
-                                        roleDisplayName,
-                                        style: TextStyle(
-                                          fontSize: 11.sp,
-                                          color: roleColor,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              GestureDetector(
-                                onTap: () {
-                                  Get.to(
-                                    () => RequestDetailsScreen(
-                                      request: request,
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.all(8.w),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF2E8B9E)
-                                        .withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8.r),
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_forward_ios,
-                                    size: 16.sp,
-                                    color: const Color(0xFF2E8B9E),
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
+                    if (controller.pendingCoaches.isNotEmpty)
+                      _buildCategorySection(
+                        'Coaches',
+                        controller.pendingCoaches,
                       ),
-                    );
-                  },
+                    if (controller.pendingStats.isNotEmpty)
+                      _buildCategorySection(
+                        'Statisticians',
+                        controller.pendingStats,
+                      ),
+                    if (controller.pendingSelectors.isNotEmpty)
+                      _buildCategorySection(
+                        'Selectors',
+                        controller.pendingSelectors,
+                      ),
+                    if (controller.pendingKitman.isNotEmpty)
+                      _buildCategorySection(
+                        'Kit Managers',
+                        controller.pendingKitman,
+                      ),
+                    if (controller.pendingStrengthCoach.isNotEmpty)
+                      _buildCategorySection(
+                        'Strength Coaches',
+                        controller.pendingStrengthCoach,
+                      ),
+                  ],
                 ),
               );
             }),
@@ -237,168 +158,339 @@ class RequestView extends GetView<PlayerRequestController> {
       ),
     );
   }
-}
 
-class RequestDetailsScreen extends GetView<PlayerRequestController> {
-  final PlayerRequest request;
+  void _showPermissionsBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => PermissionsBottomSheet(controller: controller),
+    );
+  }
 
-  const RequestDetailsScreen({super.key, required this.request});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[100],
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(70.h),
-        child: Utils.buildAppBarTitle(
-          context: context,
-          title: "Request Details",
-          icon: Icons.person,
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Information',
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
-              ),
+  Widget _buildCategorySection(
+    String categoryTitle,
+    RxList<PlayerRequest> categoryRequests,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
+          child: Text(
+            categoryTitle,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w700,
+              color: Colors.grey[800],
             ),
-            SizedBox(height: 20.h),
-            Container(
-              width: double.infinity,
+          ),
+        ),
+        ...List.generate(categoryRequests.length, (index) {
+          final request = categoryRequests[index];
+          final roleColor = request.role.roleColor;
+          final roleDisplayName = request.role.roleDisplay;
+
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Colors.grey[300]!),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Padding(
-                padding: EdgeInsets.all(20.w),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: CircleAvatar(
-                        radius: 50.r,
-                        backgroundColor:
-                            request.role.roleColor.withOpacity(0.2),
-                        child: Icon(
-                          request.role.roleIcon,
-                          size: 50.sp,
-                          color: request.role.roleColor,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
-                    Center(
-                      child: Text(
-                        request.name,
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Center(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 6.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: request.role.roleColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Text(
-                          request.role.roleDisplay,
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: request.role.roleColor,
-                            fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28.r,
+                          backgroundColor: roleColor.withOpacity(0.2),
+                          child: Icon(
+                            request.role.roleIcon,
+                            color: roleColor,
+                            size: 24,
                           ),
                         ),
-                      ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                request.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15.sp,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                request.email,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                              SizedBox(height: 3.h),
+                              Text(
+                                request.formattedDate,
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  color: Colors.grey[500],
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                              SizedBox(height: 6.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: roleColor.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Text(
+                                  roleDisplayName,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    color: roleColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 24.h),
-                    Text(
-                      'Email:',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    SelectableText(
-                      request.email,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: Colors.grey[800],
-                        fontWeight: FontWeight.w500,
-                      ),
+                    SizedBox(height: 12.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              controller.initiateApproval(request);
+                              // Show permissions sheet if needed
+                              if ([
+                                'coach',
+                                'stat',
+                                'selector',
+                                'kitman',
+                                'strengthcoach',
+                              ].contains(request.role.toLowerCase())) {
+                                _showPermissionsBottomSheet(Get.context!);
+                              }
+                            },
+                            icon: Icon(Icons.check, size: 18.sp),
+                            label: Text(
+                              'Approve',
+                              style: TextStyle(fontSize: 12.sp),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF4CAF50),
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 10.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              controller.rejectRequest(
+                                request.id,
+                                request.role,
+                              );
+                            },
+                            icon: Icon(Icons.close, size: 18.sp),
+                            label: Text(
+                              'Reject',
+                              style: TextStyle(fontSize: 12.sp),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFF44336),
+                              padding: EdgeInsets.symmetric(vertical: 10.h),
+                              side: const BorderSide(color: Color(0xFFF44336)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      controller.acceptRequest(request.id, request.role);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E8B9E),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'Approve',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      controller.rejectRequest(request.id, request.role);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      padding: EdgeInsets.symmetric(vertical: 16.h),
-                      side: BorderSide(color: Colors.grey[300]!),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                    child: Text(
-                      'Reject',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 20.h),
-          ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class PermissionsBottomSheet extends StatelessWidget {
+  final PlayerRequestController controller;
+
+  const PermissionsBottomSheet({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
+      ),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton(
+                onPressed: () {
+                  controller.permissions.forEach((key, _) {
+                    controller.permissions[key] = true;
+                  });
+                },
+                child: const Text(
+                  'Select all',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  controller.permissions.forEach((key, _) {
+                    controller.permissions[key] = false;
+                  });
+                },
+                child: const Text(
+                  'Deselect all',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Permission Items
+          Obx(
+            () => Column(
+              children: controller.permissions.entries.map((entry) {
+                String key = entry.key;
+                bool value = entry.value;
+
+                return PermissionItem(
+                  label: key,
+                  value: value,
+                  onChanged: (val) {
+                    controller.permissions[key] = val;
+                  },
+                );
+              }).toList(),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Save Button
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: () {
+                controller.approveWithPermissions();
+                Navigator.pop(context);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.secondaryColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+              ),
+              child: Text(
+                'Approve with Permissions',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: AppColors.primaryColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PermissionItem extends StatelessWidget {
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const PermissionItem({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 14,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeThumbColor: AppColors.primaryColor,
+            activeTrackColor: AppColors.secondaryColor,
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: Colors.grey.shade300,
+          ),
+        ],
       ),
     );
   }
