@@ -59,52 +59,100 @@ class CalenderView extends GetView<CalenderController> {
                       CalendarGridWidget(controller: controller),
                       const SizedBox(height: 24),
 
-                      // Event Cards
-                      EventCardWidget(
-                        icon: Icons.fitness_center,
-                        color: const Color(0xFF4CAF50),
-                        title: 'Training:',
-                        time: '6:00 PM - 7:30 PM',
-                        location: 'Main Field',
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true, // fullscreen bottom sheet support
-                            backgroundColor: Colors.transparent, // rounded corner support
-                            builder: (context) =>  EventDetailsModal(),
+                      // Loading indicator
+                      Obx(() {
+                        if (controller.isLoading.value) {
+                          return const Padding(
+                            padding: EdgeInsets.all(24.0),
+                            child: CircularProgressIndicator(),
                           );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                       EventCardWidget(
-                        icon: Icons.sports_soccer,
-                        color: Color(0xFFFFC107),
-                        title: 'GYM:',
-                        time: '7:00 AM - 8:30 AM',
-                        location: 'GYM A', onTap: () {
-                         showModalBottomSheet(
-                           context: context,
-                           isScrollControlled: true, // fullscreen bottom sheet support
-                           backgroundColor: Colors.transparent, // rounded corner support
-                           builder: (context) =>  GymCalendar(),
-                         );
-                       },
-                      ),
-                      const SizedBox(height: 12),
-                       EventCardWidget(
-                        icon: Icons.emoji_events,
-                        color: Color(0xFF2196F3),
-                        title: 'Match:',
-                        time: '4:00 PM - 5:30 PM',
-                        location: 'Main Field', onTap: () {
-                         showModalBottomSheet(
-                           context: context,
-                           isScrollControlled: true, // fullscreen bottom sheet support
-                           backgroundColor: Colors.transparent, // rounded corner support
-                           builder: (context) =>  MatchCalendar(),
-                         );
-                       },
-                      ),
+                        }
+
+                        // Get today's sessions or sessions for the current selected day
+                        final today = DateTime.now();
+                        final sessionsToday = controller.getSessionsForDay(today.day);
+
+                        if (sessionsToday.isEmpty) {
+                          return const Padding(
+                            padding: EdgeInsets.all(24.0),
+                            child: Text(
+                              'No sessions scheduled for today',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
+                            ),
+                          );
+                        }
+
+                        // Display event cards dynamically
+                        return Column(
+                          children: sessionsToday.map((session) {
+                            // Determine icon and color based on session type
+                            IconData icon;
+                            Color color;
+                            
+                            switch (session.type.toLowerCase()) {
+                              case 'training':
+                                icon = Icons.fitness_center;
+                                color = const Color(0xFF4CAF50);
+                                break;
+                              case 'gym':
+                                icon = Icons.sports_soccer;
+                                color = const Color(0xFFFFC107);
+                                break;
+                              case 'match':
+                                icon = Icons.emoji_events;
+                                color = const Color(0xFF2196F3);
+                                break;
+                              case 'recovery':
+                                icon = Icons.self_improvement;
+                                color = const Color(0xFF9C27B0);
+                                break;
+                              default:
+                                icon = Icons.event;
+                                color = Colors.grey;
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: EventCardWidget(
+                                icon: icon,
+                                color: color,
+                                title: '${session.type.toUpperCase()}:',
+                                time: session.timeRange,
+                                location: session.getDisplayLocation(),
+                                onTap: () {
+                                  // Show appropriate bottom sheet based on session type
+                                  if (session.type.toLowerCase() == 'training') {
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (context) => EventDetailsModal(session: session),
+                                    );
+                                  } else if (session.type.toLowerCase() == 'gym') {
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (context) => GymCalendar(),
+                                    );
+                                  } else if (session.type.toLowerCase() == 'match') {
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (context) => MatchCalendar(),
+                                    );
+                                  }
+                                },
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      }),
+                      
                       const SizedBox(height: 24),
                       const UserCardWidget(),
                       const SizedBox(height: 130),
