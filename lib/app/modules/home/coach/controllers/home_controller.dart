@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
+import 'package:bikelog_strive_app/app/data/models/home/attendance_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,6 +20,8 @@ class HomeController extends GetxController {
   var gymSessions = <UpcomingSession>[].obs;
   var recoverySessions = <UpcomingSession>[].obs;
   var teamMembers = <TeamMember>[].obs;
+  var attendanceData = Rx<AttendanceData?>(null);
+  var isAttendanceLoading = false.obs;
   final storage = const FlutterSecureStorage();
   final ApiService _api = ApiService();
 
@@ -31,6 +34,7 @@ class HomeController extends GetxController {
     fetchMatchSessions();
     fetchGymSessions();
     fetchRecoverySessions();
+    fetchAttendanceData();
   }
 
   Future<void> fetchTeamMembers() async {
@@ -490,6 +494,49 @@ class HomeController extends GetxController {
       }
     } catch (e) {
       debugPrint('❌ Error fetching recovery sessions: $e');
+    }
+  }
+
+  Future<void> fetchAttendanceData() async {
+    try {
+      isAttendanceLoading.value = true;
+      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+
+      if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+        List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+
+        if (teamIds.isNotEmpty) {
+          String teamId = teamIds[0];
+
+          final response = await _api.get<Map<String, dynamic>>(
+            path: "/analytics/team/$teamId/attendance",
+          );
+
+          debugPrint('📊 Raw attendance response: $response');
+
+          if (response != null) {
+            // Check if response has 'data' wrapper
+            Map<String, dynamic> dataToProcess;
+            if (response.containsKey('data') && response['data'] is Map) {
+              dataToProcess = response['data'];
+            } else {
+              dataToProcess = response;
+            }
+
+            final attendanceData_ = AttendanceData.fromJson(dataToProcess);
+            attendanceData.value = attendanceData_;
+
+            debugPrint('✅ Loaded attendance data for team: $teamId');
+            debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
+            debugPrint('📊 Training avg: ${attendanceData_.trainingAverage}');
+            debugPrint('📊 Overall avg: ${attendanceData_.overallAverage}');
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching attendance data: $e');
+    } finally {
+      isAttendanceLoading.value = false;
     }
   }
 }
