@@ -1,6 +1,5 @@
 // lib/app/modules/sports/upcoming_match_view/views/widgets/lineout/unassigned_players_horizontal_list.dart
 
-import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_widgets.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
