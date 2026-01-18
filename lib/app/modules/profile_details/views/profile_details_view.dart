@@ -112,9 +112,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                           context: context,
                           icon: Icons.phone,
                           text:
-                              user?.data?.phone!['code'] +
-                                  user?.data?.phone!['number'] ??
-                              'Your Phone No.',
+                              "${user?.data?.phone!['code']} ${user?.data?.phone!['number']}",
                         ),
                         _buildDivider(),
                         _buildInfoTile(
