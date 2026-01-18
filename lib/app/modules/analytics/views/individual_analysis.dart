@@ -142,7 +142,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                       SizedBox(height: 15),
                     ],
                   );
-                }).toList()
+                })
               else
                 Container(
                   padding: EdgeInsets.all(20),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
@@ -175,6 +176,15 @@ class SignInController extends GetxController {
 
       Utils.showSuccessMsg(msg: 'Success! ${loginRes.message}');
 
+      // Fetch user profile data (ProfileController will initialize and call getUserById)
+      final profileController = Get.isRegistered<ProfileController>()
+          ? Get.find<ProfileController>()
+          : Get.put(ProfileController());
+      
+      // Trigger immediate profile data fetch with newly logged-in user
+      await profileController.getUserById();
+      debugPrint('✅ Profile data fetched after login');
+
       // Navigate to Team Management Dashboard
       // The dashboard automatically shows the correct view based on role:
       // - Player role → PlayerView with bottom nav (Home, Calendar, Profile)
@@ -184,11 +194,18 @@ class SignInController extends GetxController {
       );
       Get.offAllNamed(Routes.teamManagementDashboard);
     } catch (e) {
-      // Show user-friendly error message
       debugPrint('❌ EXCEPTION in login: $e');
       debugPrint('❌ Stack trace: ${StackTrace.current}');
-      passwordError.value = 'Error: ${e.toString()}';
-      Utils.showErrorMsg(msg: 'Login Error: ${e.toString()}');
+      
+      // Check if it's a "User not found" error
+      String errorMessage = e.toString();
+      if (errorMessage.contains('User not found')) {
+        passwordError.value = 'User does not exist';
+        Utils.showErrorMsg(msg: 'User does not exist. Please check your email and try again.');
+      } else {
+        passwordError.value = 'Error: $errorMessage';
+        Utils.showErrorMsg(msg: 'Login Error: $errorMessage');
+      }
     } finally {
       isLoading.value = false;
     }

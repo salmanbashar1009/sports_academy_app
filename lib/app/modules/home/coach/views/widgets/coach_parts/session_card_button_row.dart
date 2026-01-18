@@ -1,18 +1,16 @@
-
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 
 import '../../../../../../core/utils/utils.dart';
 import '../../../controllers/home_controller.dart';
 
 class SessionCardButtonRow extends StatelessWidget {
   const SessionCardButtonRow({
-    super.key, 
-    required this.controller, 
+    super.key,
+    required this.controller,
     required this.session,
-    required this.sessionIndex
+    required this.sessionIndex,
   });
 
   final HomeController controller;
@@ -37,34 +35,39 @@ class SessionCardButtonRow extends StatelessWidget {
 
         return FittedBox(
           child: Padding(
-            padding: EdgeInsets.only(right: index != buttons.length - 1 ? 14.w : 0),
-            child: Utils.primaryButton(context: context,
+            padding: EdgeInsets.only(
+              right: index != buttons.length - 1 ? 14.w : 0,
+            ),
+            child: Utils.primaryButton(
+              context: context,
               width: 80.w,
               height: 35.h,
               radius: 8.r,
-              borderColor:  color,
+              borderColor: color,
               textColor: label == 'Edit' ? Colors.black : color,
               fontSize: 14.sp,
               backgroundColor: color.shade100.withAlpha(100),
               title: button['label'] as String,
               onTap: () {
-               switch(label){
-                 case 'View':
-                   controller.viewSession(session); // Pass session object
-                   break;
-                   case 'Cancel':
-                   controller.cancelSession(sessionIndex);
-                   break;
-                 case 'Edit':
-                   controller.editSession(session); // Pass session object
-                   break;
-               }
+                switch (label) {
+                  case 'View':
+                    controller.viewSession(session); // Pass session object
+                    break;
+                  case 'Cancel':
+                    controller.cancelSession(
+                      sessionIndex,
+                      session,
+                    ); // Pass session with index
+                    break;
+                  case 'Edit':
+                    controller.editSession(session); // Pass session object
+                    break;
+                }
               },
             ),
           ),
         );
       }),
-    )
-    ;
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -18,8 +19,11 @@ import '../controllers/profile_view_team_controller.dart';
 
 class ProfileViewTeam extends GetView<ProfileViewTeamController> {
   ProfileViewTeam({super.key});
+  
   @override
   final ProfileViewTeamController controller = Get.put(ProfileViewTeamController());
+  
+  final profileController = Get.find<ProfileController>();
 
   @override
   Widget build(BuildContext context) {
@@ -70,14 +74,25 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                             children: [
                               Transform.translate(
                                 offset: Offset(0, -50.h),
-                                child: Column(
-                                  children: const [
-                                    ProfileAvatar(),
-                                    SizedBox(height: 8),
-                                    Text('Coach', style: TextStyle(fontWeight: FontWeight.w600)),
-                                    Text('John Lee', style: TextStyle(color: Colors.grey)),
-                                  ],
-                                ),
+                                child: Obx(() {
+                                  final user = profileController.currentUser.value;
+                                  return Column(
+                                    children: [
+                                      ProfileAvatar(imageUrl: user?.imageUrl),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        user?.role.capitalizeFirst ?? 'User',
+                                        style: TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      Text(
+                                        '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim().isEmpty
+                                            ? 'No name'
+                                            : '${user?.firstName ?? ''} ${user?.lastName ?? ''.trim()}',
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    ],
+                                  );
+                                }),
                               ),
                               Transform.translate(
                                 offset: Offset(0, -16.h),

@@ -97,7 +97,7 @@ class LineoutController extends GetxController {
       final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
 
       final player = LineupPlayer(
-        userId: p['playerId']?.toString() ?? 'unknown_${i}',
+        userId: p['playerId']?.toString() ?? 'unknown_$i',
         name: name.isNotEmpty ? name : 'Unknown Player',
         number: i+1,
         imageUrl: 'https://i.pravatar.cc/140?img=${(p['playerId'] ?? i).hashCode % 64}',

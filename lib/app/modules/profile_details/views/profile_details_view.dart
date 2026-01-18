@@ -72,7 +72,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                '${user?.data?.firstName} ${user?.data?.lastName}',
+                                '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim(),
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.w500,
@@ -99,28 +99,29 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                           context: context,
                           icon: Icons.person,
                           text:
-                              '${user?.data?.firstName} ${user?.data?.lastName}', // 'John Lee',
+                              '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim().isEmpty
+                                  ? 'No name provided'
+                                  : '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''.trim()}',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.email,
-                          text: user?.data?.email ?? 'johnlee@example.com',
+                          text: user?.data?.email ?? 'No email provided',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.phone,
-                          text:
-                              user?.data?.phone!['code'] +
-                                  user?.data?.phone!['number'] ??
-                              'Your Phone No.',
+                          text: user?.data?.phone != null
+                              ? '${user?.data?.phone!['code'] ?? '+1'}${user?.data?.phone!['number'] ?? 'No phone'}'
+                              : 'No phone provided',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.location_on,
-                          text: user?.data?.location ?? 'Your Location',
+                          text: user?.data?.location ?? 'No location provided',
                         ),
                         SizedBox(height: 60.h),
                       ],

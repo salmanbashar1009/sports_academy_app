@@ -60,6 +60,7 @@ class TeamRoasterCard extends StatelessWidget {
                     width: 2.w,
                   ),
                   shape: BoxShape.circle,
+                  color: Colors.grey.shade200,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withAlpha(25),
@@ -68,11 +69,20 @@ class TeamRoasterCard extends StatelessWidget {
                       offset: Offset(1, 2),
                     ),
                   ],
-                  image: DecorationImage(
-                    image: AssetImage(AppImages.onboardingFourth),
-                    fit: BoxFit.fill,
-                  ),
+                  image: player.imageUrl != null
+                      ? DecorationImage(
+                          image: NetworkImage(player.imageUrl!),
+                          fit: BoxFit.fill,
+                        )
+                      : null,
                 ),
+                child: player.imageUrl == null
+                    ? Icon(
+                        Icons.person,
+                        size: 20.sp,
+                        color: Colors.grey.shade400,
+                      )
+                    : null,
               ),
               SizedBox(width: 16.w),
               Column(

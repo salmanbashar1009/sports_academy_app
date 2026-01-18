@@ -1,9 +1,10 @@
-
 import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analysis.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:get/get.dart';
 import '../controllers/analytics_controller.dart';
@@ -25,45 +26,43 @@ class AnalyticsView extends GetView<AnalyticsController> {
       //
       //   ),
       // ),
-      appBar: AppBar(
-        centerTitle: true,
-        title: Row(
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(120.h),
+        child: Column(
           children: [
-            // Image(image: AssetImage(AppImages.analyticsLogo,),height: 40,width: 40,),
-            Text(
-              'Analytics',
-              style: context.textTheme.headlineSmall!.copyWith(
-                color: Color(0xff2F7FA6),
-              ),
+            Utils.buildAppBarTitle(
+              context: context,
+              title: 'Analytics',
+              icon: Icons.bar_chart,
+              showBackButton: false,
             ),
-          ],
-        ),
-
-        bottom: TabBar(
-          padding: EdgeInsets.symmetric(horizontal: 15),
-          dividerColor: Color(0xff6C7278),
-          labelStyle: context.textTheme.bodyLarge!.copyWith(
-            color: Color(0xff1E546E),
-            fontWeight: FontWeight.w500,
-          ),
-          unselectedLabelStyle: context.textTheme.bodyLarge!.copyWith(
-            color: Color(0xff6C7278),
-            fontWeight: FontWeight.w500,
-          ),
-          indicator: BoxDecoration(
-            color: Color(0xff2F7FA6).withAlpha(50),
-            border: Border(
-              bottom: BorderSide(
+            TabBar(
+              padding: EdgeInsets.symmetric(horizontal: 15),
+              dividerColor: Color(0xff6C7278),
+              labelStyle: context.textTheme.bodyLarge!.copyWith(
                 color: Color(0xff1E546E),
-                width: 2,
-              ), // divider line
+                fontWeight: FontWeight.w500,
+              ),
+              unselectedLabelStyle: context.textTheme.bodyLarge!.copyWith(
+                color: Color(0xff6C7278),
+                fontWeight: FontWeight.w500,
+              ),
+              indicator: BoxDecoration(
+                color: Color(0xff2F7FA6).withAlpha(50),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Color(0xff1E546E),
+                    width: 2,
+                  ), // divider line
+                ),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              controller: controller.tabController,
+              tabs: [
+                Tab(text: 'Analytics'),
+                Tab(text: 'Fitness Analytics'),
+              ],
             ),
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          controller: controller.tabController,
-          tabs: [
-            Tab(text: 'Analytics'),
-            Tab(text: 'Fitness Analytics'),
           ],
         ),
       ),
@@ -81,9 +80,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF2F7FA6),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFF2F7FA6)),
                 ),
               );
             }
@@ -96,23 +93,19 @@ class AnalyticsView extends GetView<AnalyticsController> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.fitness_center,
-                        size: 64,
-                        color: Colors.grey,
-                      ),
+                      Icon(Icons.fitness_center, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
                       Text(
                         'No fitness data available',
-                        style: context.textTheme.titleMedium!
-                            .copyWith(color: Colors.grey),
+                        style: context.textTheme.titleMedium!.copyWith(
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),
                 ),
               );
             }
-
 
             // Show fitness tests list
             return SingleChildScrollView(
@@ -142,7 +135,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
                             color: Color(0xff0000000d),
                             blurRadius: 10,
                             offset: Offset(0, 4),
-                          )
+                          ),
                         ],
                       ),
                       child: LineChart(
@@ -173,7 +166,8 @@ class AnalyticsView extends GetView<AnalyticsController> {
                                 interval: 1,
                                 getTitlesWidget: (value, meta) {
                                   final index = value.toInt();
-                                  if (index >= 0 && index < controller.fitnessTests.length) {
+                                  if (index >= 0 &&
+                                      index < controller.fitnessTests.length) {
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 8.0),
                                       child: Text(
@@ -210,15 +204,17 @@ class AnalyticsView extends GetView<AnalyticsController> {
                           ),
                           borderData: FlBorderData(show: false),
                           minX: 0,
-                          maxX: controller.fitnessTests.length > 0 
-                              ? (controller.fitnessTests.length - 1).toDouble() 
+                          maxX: controller.fitnessTests.isNotEmpty
+                              ? (controller.fitnessTests.length - 1).toDouble()
                               : 3,
                           minY: 0,
                           maxY: _getMaxY(controller.fitnessTests),
                           lineBarsData: [
                             // Blue line - Main data
                             LineChartBarData(
-                              spots: _generateLineSpots(controller.fitnessTests),
+                              spots: _generateLineSpots(
+                                controller.fitnessTests,
+                              ),
                               isCurved: true,
                               color: const Color(0xFF4A90E2),
                               barWidth: 3,
@@ -240,13 +236,16 @@ class AnalyticsView extends GetView<AnalyticsController> {
                           lineTouchData: LineTouchData(
                             enabled: true,
                             touchTooltipData: LineTouchTooltipData(
-                              getTooltipColor: (spot) => const Color(0xFF37474F),
+                              getTooltipColor: (spot) =>
+                                  const Color(0xFF37474F),
                               getTooltipItems: (touchedSpots) {
                                 return touchedSpots.map((spot) {
                                   final index = spot.x.toInt();
-                                  if (index >= 0 && index < controller.fitnessTests.length) {
+                                  if (index >= 0 &&
+                                      index < controller.fitnessTests.length) {
                                     return LineTooltipItem(
-                                      controller.fitnessTests[index].average.toStringAsFixed(1),
+                                      controller.fitnessTests[index].average
+                                          .toStringAsFixed(1),
                                       const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
@@ -271,13 +270,14 @@ class AnalyticsView extends GetView<AnalyticsController> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    
+
                     // Fitness tests list
                     ListView.separated(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemCount: controller.fitnessTests.length,
-                      separatorBuilder: (context, index) => SizedBox(height: 12),
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final test = controller.fitnessTests[index];
                         return Container(
@@ -291,22 +291,24 @@ class AnalyticsView extends GetView<AnalyticsController> {
                                 color: Color(0xff0000000d),
                                 blurRadius: 10,
                                 offset: Offset(0, 4),
-                              )
+                              ),
                             ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Text(
                                       test.testName,
-                                      style: context.textTheme.titleMedium!.copyWith(
-                                        color: Color(0xff1E546E),
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: context.textTheme.titleMedium!
+                                          .copyWith(
+                                            color: Color(0xff1E546E),
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ),
                                   Container(
@@ -320,10 +322,11 @@ class AnalyticsView extends GetView<AnalyticsController> {
                                     ),
                                     child: Text(
                                       'Avg: ${test.average.toStringAsFixed(1)}',
-                                      style: context.textTheme.bodyMedium!.copyWith(
-                                        color: Color(0xff1E546E),
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: context.textTheme.bodyMedium!
+                                          .copyWith(
+                                            color: Color(0xff1E546E),
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -332,20 +335,21 @@ class AnalyticsView extends GetView<AnalyticsController> {
                               Divider(),
                               SizedBox(height: 12),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     'Average Result',
-                                    style: context.textTheme.bodyMedium!.copyWith(
-                                      color: Colors.grey[600],
-                                    ),
+                                    style: context.textTheme.bodyMedium!
+                                        .copyWith(color: Colors.grey[600]),
                                   ),
                                   Text(
                                     test.average.toStringAsFixed(2),
-                                    style: context.textTheme.bodyLarge!.copyWith(
-                                      color: Color(0xff1E546E),
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: context.textTheme.bodyLarge!
+                                        .copyWith(
+                                          color: Color(0xff1E546E),
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -359,7 +363,6 @@ class AnalyticsView extends GetView<AnalyticsController> {
               ),
             );
           }),
-
         ],
       ),
     );
@@ -370,7 +373,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
     if (fitnessTests.isEmpty) {
       return [FlSpot(0, 0)];
     }
-    
+
     return fitnessTests.asMap().entries.map((entry) {
       return FlSpot(entry.key.toDouble(), entry.value.average);
     }).toList();
@@ -380,21 +383,18 @@ class AnalyticsView extends GetView<AnalyticsController> {
     if (fitnessTests.isEmpty) {
       return 10;
     }
-    
+
     final maxValue = fitnessTests
         .map((test) => test.average)
         .reduce((a, b) => a > b ? a : b);
-    
+
     // Add 20% padding to max value
     return (maxValue * 1.2).ceilToDouble();
   }
 }
 
 class AnalyticTab extends StatelessWidget {
-  const AnalyticTab({
-    super.key,
-    required this.controller,
-  });
+  const AnalyticTab({super.key, required this.controller});
 
   final AnalyticsController controller;
 
@@ -413,9 +413,7 @@ class AnalyticTab extends StatelessWidget {
               if (controller.isLoading.value) {
                 return Expanded(
                   child: Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFF2F7FA6),
-                    ),
+                    child: CircularProgressIndicator(color: Color(0xFF2F7FA6)),
                   ),
                 );
               }
@@ -494,8 +492,9 @@ class AnalyticTab extends StatelessWidget {
                                 padding: const EdgeInsets.all(16.0),
                                 child: Text(
                                   'No data available',
-                                  style: context.textTheme.bodyMedium!
-                                      .copyWith(color: Colors.grey),
+                                  style: context.textTheme.bodyMedium!.copyWith(
+                                    color: Colors.grey,
+                                  ),
                                 ),
                               );
                             }
@@ -505,19 +504,16 @@ class AnalyticTab extends StatelessWidget {
                               itemCount: controller.topContributors.length,
                               shrinkWrap: true,
                               itemBuilder: (context, index) {
-                                final contributor = controller.topContributors[index];
+                                final contributor =
+                                    controller.topContributors[index];
                                 return Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Color(
-                                      0xFF2F7FA6,
-                                    ).withOpacity(0.2),
+                                    color: Color(0xFF2F7FA6).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(16),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(
-                                          0.1,
-                                        ),
+                                        color: Colors.black.withOpacity(0.1),
                                         blurRadius: 20,
                                         offset: const Offset(0, 10),
                                       ),
@@ -552,7 +548,8 @@ class AnalyticTab extends StatelessWidget {
               );
             } else {
               // Individual tab - fetch player list when first shown
-              if (controller.playerList.isEmpty && !controller.isLoadingPlayers.value) {
+              if (controller.playerList.isEmpty &&
+                  !controller.isLoadingPlayers.value) {
                 controller.fetchPlayerList();
               }
 
@@ -583,8 +580,9 @@ class AnalyticTab extends StatelessWidget {
                             SizedBox(height: 16),
                             Text(
                               'No players found',
-                              style: context.textTheme.titleMedium!
-                                  .copyWith(color: Colors.grey),
+                              style: context.textTheme.titleMedium!.copyWith(
+                                color: Colors.grey,
+                              ),
                             ),
                           ],
                         ),
@@ -596,10 +594,7 @@ class AnalyticTab extends StatelessWidget {
                   return ListView(
                     padding: EdgeInsets.all(16),
                     children: [
-                      Text(
-                        'Player List',
-                        style: context.textTheme.titleMedium,
-                      ),
+                      Text('Player List', style: context.textTheme.titleMedium),
                       SizedBox(height: 10),
                       ListView.separated(
                         shrinkWrap: true,
@@ -633,11 +628,13 @@ class AnalyticTab extends StatelessWidget {
                               child: ListTile(
                                 leading: CircleAvatar(
                                   backgroundColor: Color(0xFF2F7FA6),
-                                  backgroundImage: player.player.imageUrl != null &&
+                                  backgroundImage:
+                                      player.player.imageUrl != null &&
                                           player.player.imageUrl!.isNotEmpty
                                       ? NetworkImage(player.player.imageUrl!)
                                       : null,
-                                  child: player.player.imageUrl == null ||
+                                  child:
+                                      player.player.imageUrl == null ||
                                           player.player.imageUrl!.isEmpty
                                       ? Text(
                                           player.initials,
@@ -701,17 +698,15 @@ class AnalyticTab extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(
-                title,
-                style: context.textTheme.titleMedium,
-              ),
+              Text(title, style: context.textTheme.titleMedium),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Text(
                   'No attendance data available',
-                  style: context.textTheme.bodyMedium!
-                      .copyWith(color: Colors.grey),
+                  style: context.textTheme.bodyMedium!.copyWith(
+                    color: Colors.grey,
+                  ),
                 ),
               ),
             ],
@@ -735,10 +730,7 @@ class AnalyticTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              title,
-              style: context.textTheme.titleMedium,
-            ),
+            Text(title, style: context.textTheme.titleMedium),
             const SizedBox(height: 16),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -748,10 +740,7 @@ class AnalyticTab extends StatelessWidget {
                   height: 20,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF2F7FA6),
-                        Color(0xFFFFFFFF),
-                      ],
+                      colors: [Color(0xFF2F7FA6), Color(0xFFFFFFFF)],
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
                     ),
@@ -787,12 +776,7 @@ class AnalyticTab extends StatelessWidget {
                           getTooltipColor: (group) => Colors.black87,
                           tooltipPadding: const EdgeInsets.all(8),
                           tooltipMargin: 0,
-                          getTooltipItem: (
-                            group,
-                            groupIndex,
-                            rod,
-                            rodIndex,
-                          ) {
+                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
                             return BarTooltipItem(
                               '${attendanceData[groupIndex].displayName}\n${rod.toY.toInt()}%',
                               const TextStyle(
@@ -866,10 +850,7 @@ class AnalyticTab extends StatelessWidget {
                       borderData: FlBorderData(
                         show: true,
                         border: const Border(
-                          left: BorderSide(
-                            color: Color(0xFF999999),
-                            width: 1,
-                          ),
+                          left: BorderSide(color: Color(0xFF999999), width: 1),
                           bottom: BorderSide(
                             color: Color(0xFF999999),
                             width: 1,
@@ -884,10 +865,7 @@ class AnalyticTab extends StatelessWidget {
                             BarChartRodData(
                               toY: attendanceData[index].attendancePercentage,
                               gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFF2F7FA6),
-                                  Color(0xFFFFFFFF),
-                                ],
+                                colors: [Color(0xFF2F7FA6), Color(0xFFFFFFFF)],
                                 begin: Alignment.bottomCenter,
                                 end: Alignment.topCenter,
                               ),

@@ -65,14 +65,14 @@ class EditProfileController extends GetxController {
     // Prefill fields (replace with real user data in production)
     final user = userController.currentUser.value;
 
-    firstNameController.text = user!.firstName;
-    lastNameController.text = user.lastName!;
-    emailController.text = user.email;
-    locationController.text = user.location!;
+    firstNameController.text = user?.firstName ?? '';
+    lastNameController.text = user?.lastName ?? '';
+    emailController.text = user?.email ?? '';
+    locationController.text = user?.location ?? '';
 
-    initialPhoneNumber.value =user.phone!['number'];
-    initialCountryDialCode.value = user.phone!['code'];
-    initialCountryCode.value = user.phone!['flag'];
+    initialPhoneNumber.value = user?.phone?['number'] ?? '';
+    initialCountryDialCode.value = user?.phone?['code'] ?? '+1';
+    initialCountryCode.value = user?.phone?['flag'] ?? 'US';
   }
 
   Future<ApiResponse<UserResponseByID>> editProfile(

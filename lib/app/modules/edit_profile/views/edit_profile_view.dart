@@ -55,7 +55,7 @@ class EditProfileView extends GetView<EditProfileController> {
                 title: 'Last Name',
                 textColor: Color(0xFF333333),
                 radius: 4.r,
-                controller: controller.firstNameController,
+                controller: controller.lastNameController,
               ),
               SizedBox(height: 12.h),
               Utils.customTextFieldWithLabel(

@@ -1,19 +1,15 @@
-
-
-
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/team_roaster_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/team_roster_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../../core/constants/app_colors.dart';
+import '../../../../../../routes/app_pages.dart';
+import '../../../../../../modules/team_management_dashboard/controllers/team_management_dashboard_controller.dart';
 import '../../../controllers/home_controller.dart';
 
 class TeamRosterSection extends StatelessWidget {
-  const TeamRosterSection({
-    super.key,
-    required this.controller,
-  });
+  const TeamRosterSection({super.key, required this.controller});
 
   final HomeController controller;
 
@@ -26,17 +22,38 @@ class TeamRosterSection extends StatelessWidget {
         padding: EdgeInsets.only(top: 12.h),
         child: Column(
           children: [
-            TeamRosterHeader(controller: controller),
+            TeamRosterHeader(
+              controller: controller,
+              onViewAll: () {
+                // Navigate to team management dashboard and select Team tab
+                Get.toNamed(Routes.teamManagementDashboard);
+                // Set the tab to Team (index 2)
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  final dashboardController =
+                      Get.find<TeamManagementDashboardController>();
+                  dashboardController.changeTab(2);
+                });
+              },
+            ),
             SizedBox(height: 8.h),
             Obx(
-                  () => ListView.builder(
+              () => ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.players.length,
+                itemCount: controller.players.isEmpty
+                    ? 0
+                    : (controller.players.length > 3
+                          ? 3
+                          : controller.players.length),
                 itemBuilder: (context, index) {
                   final player = controller.players[index];
 
-                  return TeamRoasterCard(player: player, controller: controller, index: index, onTap: () {  },);
+                  return TeamRoasterCard(
+                    player: player,
+                    controller: controller,
+                    index: index,
+                    onTap: () {},
+                  );
                 },
               ),
             ),
@@ -46,4 +63,3 @@ class TeamRosterSection extends StatelessWidget {
     );
   }
 }
-

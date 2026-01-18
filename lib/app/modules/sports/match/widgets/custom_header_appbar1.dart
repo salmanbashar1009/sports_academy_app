@@ -1,11 +1,9 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../shared_widgets/gradint_button.dart';
-
 
 class CustomHeaderAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -63,7 +61,7 @@ class CustomHeaderAppBar extends StatelessWidget
                     ),
                   ),
 
-                  // Circular SVG Icon with gradient border
+                  // Circular Icon with gradient border
                   Container(
                     width: 50.w,
                     height: 50.w,
@@ -84,11 +82,10 @@ class CustomHeaderAppBar extends StatelessWidget
                       ),
                     ),
                     child: Center(
-                      child: SvgPicture.asset(
-                        'assets/images/dashboard/madel.svg',
-                        width: 40.w,
-                        height: 40.h,
-                        fit: BoxFit.contain,
+                      child: Icon(
+                        FontAwesomeIcons.medal,
+                        size: 24.sp,
+                        color: AppColors.lightGreyColor,
                       ),
                     ),
                   ),
@@ -146,7 +143,7 @@ class CustomHeaderAppBar extends StatelessWidget
               onButtonPressed: onButtonPressed ?? () {},
               gradientStart: AppColors.gradientStart,
               gradientEnd: AppColors.gradientEnd,
-            )
+            ),
           ],
         ),
       ),

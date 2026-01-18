@@ -40,30 +40,33 @@ class HomeController extends GetxController {
   Future<void> fetchTeamMembers() async {
     try {
       String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+      debugPrint("📋 Fetching team members for teams: $myCreatedTeamsString");
 
       if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
         List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
 
         if (teamIds.isNotEmpty) {
           String teamId = teamIds[0];
+          debugPrint("👥 Fetching team members for team ID: $teamId");
 
           final response = await _api.get<Map<String, dynamic>>(
             path: "/team/$teamId",
           );
+
+          debugPrint("📥 Team members API response received");
 
           if (response != null) {
             Map<String, dynamic> responseData = response;
             if (response.containsKey('data') &&
                 response['data'] is Map<String, dynamic>) {
               responseData = response['data'];
+              debugPrint("✅ Extracted data from response wrapper");
             }
             final teamResponse = TeamResponse.fromJson(responseData);
             teamMembers.assignAll(teamResponse.teamMembers);
+            debugPrint("✅ Loaded ${teamMembers.length} team members from API");
 
-            // Map TeamMember to Player model for UI compatibility if needed,
-            // OR update UI to use TeamMember directly.
-            // For now, let's map it to the existing 'players' list which the UI uses.
-
+            // Map TeamMember to Player model for UI compatibility
             final mappedPlayers = teamMembers
                 .map(
                   (member) => Player(
@@ -79,14 +82,28 @@ class HomeController extends GetxController {
                 )
                 .toList();
 
-            debugPrint("Mapped ${mappedPlayers.length} players from API");
+            debugPrint(
+              "🎯 Mapped ${mappedPlayers.length} players to Player model",
+            );
+            if (mappedPlayers.isNotEmpty) {
+              debugPrint(
+                "👤 Sample player: ${mappedPlayers[0].name} - Attendance: ${mappedPlayers[0].attendance}%",
+              );
+            }
 
             players.assignAll(mappedPlayers);
+            debugPrint("✅ Updated players list with ${players.length} players");
+          } else {
+            debugPrint("❌ API response is null");
           }
+        } else {
+          debugPrint("❌ Team IDs list is empty");
         }
+      } else {
+        debugPrint("❌ Team ID not found in storage");
       }
     } catch (e) {
-      debugPrint("Error fetching team members: $e");
+      debugPrint("❌ Error fetching team members: $e");
     }
   }
 
@@ -197,13 +214,7 @@ class HomeController extends GetxController {
     'Goalkeeper',
   ];
 
-  var players = <Player>[
-    Player(name: "Emma Wilson", position: "Forward", attendance: 95.0),
-    Player(name: "Emma Wilson", position: "Defender", attendance: 25.0),
-    Player(name: "Emma Wilson", position: "Goalkeeper", attendance: 95.0),
-    Player(name: "Emma Wilson", position: "Defender", attendance: 91.0),
-    Player(name: "Emma Wilson", position: "Midfielder", attendance: 95.0),
-  ].obs;
+  var players = <Player>[].obs;
 
   void editPlayer(int index) {
     // Simulate edit action (e.g., navigate to edit screen)
@@ -221,9 +232,92 @@ class HomeController extends GetxController {
     );
   }
 
-  void cancelSession(int index) {
-    sessions.removeAt(index);
-    Get.snackbar("Cancel", "Canceling ${sessions[index]} at index $index");
+  void cancelSession(int index, UpcomingSession session) async {
+    // Show confirmation dialog
+    Get.defaultDialog(
+      title: 'Cancel Session',
+      middleText:
+          'Are you sure you want to delete this ${session.type} session?',
+      textCancel: 'No',
+      textConfirm: 'Yes, Delete',
+      confirmTextColor: Colors.white,
+      onConfirm: () async {
+        Get.back(); // Close dialog
+        _deleteSession(index, session);
+      },
+    );
+  }
+
+  Future<void> _deleteSession(int index, UpcomingSession session) async {
+    try {
+      debugPrint('🗑️ Deleting ${session.type} session: ${session.id}');
+
+      // Build the correct endpoint based on session type
+      String endpoint = '';
+      switch (session.type.toLowerCase()) {
+        case 'match':
+          endpoint = '/matchSession/${session.id}';
+          break;
+        case 'training':
+          endpoint = '/trainingSession/${session.id}';
+          break;
+        case 'gym':
+          endpoint = '/gymSession/${session.id}';
+          break;
+        case 'recovery':
+          endpoint = '/recoverySession/${session.id}';
+          break;
+        default:
+          debugPrint('❌ Unknown session type: ${session.type}');
+          Get.snackbar('Error', 'Unknown session type');
+          return;
+      }
+
+      // Make the DELETE request
+      final response = await _api.delete<Map<String, dynamic>>(path: endpoint);
+
+      debugPrint('📥 Delete response: $response');
+
+      if (response != null && response['success'] == true) {
+        debugPrint('✅ Session deleted successfully');
+
+        // Remove from the appropriate list by ID instead of index
+        if (session.type.toLowerCase() == 'match') {
+          upcomingSessions.removeWhere((s) => s.id == session.id);
+        } else if (session.type.toLowerCase() == 'training') {
+          upcomingSessions.removeWhere((s) => s.id == session.id);
+        } else if (session.type.toLowerCase() == 'gym') {
+          gymSessions.removeWhere((s) => s.id == session.id);
+        } else if (session.type.toLowerCase() == 'recovery') {
+          recoverySessions.removeWhere((s) => s.id == session.id);
+        }
+
+        Get.snackbar(
+          'Success',
+          '${session.type} session deleted successfully',
+          backgroundColor: Colors.green.shade100,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        debugPrint(
+          '❌ Failed to delete session: ${response?['message'] ?? 'Unknown error'}',
+        );
+        Get.snackbar(
+          'Error',
+          'Failed to delete session',
+          backgroundColor: Colors.red.shade100,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Error deleting session: $e');
+      Get.snackbar(
+        'Error',
+        'Error deleting session: $e',
+        backgroundColor: Colors.red.shade100,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void viewSession(UpcomingSession session) {
