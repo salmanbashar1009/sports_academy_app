@@ -37,7 +37,15 @@ class ProfileAvatar extends StatelessWidget {
           imageUrl!,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Image.asset(AppImages.onboardingThird, fit: BoxFit.cover);
+            // Show icon if image fails to load
+            return Container(
+              color: AppColors.greyColor.withOpacity(0.2),
+              child: Icon(
+                Icons.person,
+                size: 50,
+                color: AppColors.greyColor,
+              ),
+            );
           },
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
@@ -54,9 +62,14 @@ class ProfileAvatar extends StatelessWidget {
       );
     }
 
-    // Fallback to static asset image
-    return ClipOval(
-      child: Image.asset(AppImages.onboardingThird, fit: BoxFit.cover),
+    // Fallback to icon if no image URL
+    return Container(
+      color: AppColors.greyColor.withOpacity(0.2),
+      child: Icon(
+        Icons.person,
+        size: 50,
+        color: AppColors.greyColor,
+      ),
     );
   }
 }
