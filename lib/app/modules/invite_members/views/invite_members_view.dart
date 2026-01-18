@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
-import '../../profile_parts/assign_capabilities/views/bottom_sheet.dart';
 import '../controllers/invite_members_controller.dart';
 
 class InviteMembersView extends GetView<InviteMembersController> {
@@ -47,9 +46,80 @@ class InviteMembersView extends GetView<InviteMembersController> {
                 title: 'Send Invite',
                 fontSize: 16.sp,
                 textColor: AppColors.primaryColor,
-                onTap: () {
-                  showPermissionsBottomSheet(context);
-                  //Get.to(AssignCapabilitiesView());
+                onTap: () async {
+                  // Get email and role from the form
+                  final email = controller.emailController.value.text.trim();
+                  final role = controller.selectedRole.value;
+
+                  if (email.isEmpty) {
+                    Get.snackbar('Error', 'Please enter an email address');
+                    return;
+                  }
+
+                  // Call API to send invite
+                  final success = await controller.sendInvite(
+                    email: email,
+                    role: role,
+                  );
+
+                  if (success) {
+                    // Show success dialog
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          backgroundColor: Colors.white,
+                          title: Text(
+                            'Invitation Sent',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E546E),
+                                ),
+                          ),
+                          content: Text(
+                            'The invitation has been sent successfully to $email.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          actions: [
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  controller.emailController.value.clear();
+                                  controller.selectedRole.value = 'Coach';
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.secondaryColor,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                                ),
+                                child: Text(
+                                  'OK',
+                                  style: TextStyle(
+                                    color: AppColors.primaryColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  } else {
+                    Get.snackbar(
+                      'Error',
+                      'Failed to send invitation. Please try again.',
+                    );
+                  }
                 },
               ),
             ),
@@ -59,3 +129,8 @@ class InviteMembersView extends GetView<InviteMembersController> {
     );
   }
 }
+
+
+
+
+//showPermissionsBottomSheet(context); // <- important to implement

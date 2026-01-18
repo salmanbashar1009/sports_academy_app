@@ -5,9 +5,60 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../controllers/player_request_controller.dart';
 
-class PlayerRequestView extends GetView<PlayerRequestController> {
-   PlayerRequestView({super.key});
- @override
+extension on String {
+  String get roleDisplay {
+    switch (toLowerCase()) {
+      case 'stat':
+        return 'Statistician';
+      case 'kitman':
+        return 'Kit Manager';
+      case 'strengthcoach':
+        return 'Strength Coach';
+      default:
+        return this[0].toUpperCase() + substring(1);
+    }
+  }
+
+  Color get roleColor {
+    switch (toLowerCase()) {
+      case 'coach':
+        return const Color(0xFF2196F3);
+      case 'stat':
+        return const Color(0xFF4CAF50);
+      case 'selector':
+        return const Color(0xFFFF9800);
+      case 'kitman':
+        return const Color(0xFF9C27B0);
+      case 'strength':
+      case 'strengthcoach':
+        return const Color(0xFFF44336);
+      default:
+        return const Color(0xFF2E8B9E);
+    }
+  }
+
+  IconData get roleIcon {
+    switch (toLowerCase()) {
+      case 'coach':
+        return Icons.school;
+      case 'stat':
+        return Icons.bar_chart;
+      case 'selector':
+        return Icons.verified_user;
+      case 'kitman':
+        return Icons.checkroom;
+      case 'strength':
+      case 'strengthcoach':
+        return Icons.fitness_center;
+      default:
+        return Icons.person;
+    }
+  }
+}
+
+class RequestView extends GetView<PlayerRequestController> {
+  RequestView({super.key});
+  @override
   final PlayerRequestController controller = Get.put(PlayerRequestController());
 
   @override
@@ -18,31 +69,30 @@ class PlayerRequestView extends GetView<PlayerRequestController> {
         preferredSize: Size.fromHeight(70.h),
         child: Utils.buildAppBarTitle(
           context: context,
-          title: "Player Requests",
+          title: "Pending Requests",
           icon: Icons.person,
         ),
       ),
-
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Text(
-              'Player Requests',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textColor,
-              ),
-            ),
+          Padding(
+            padding: EdgeInsets.all(16.0.w),
+            child: Obx(() {
+              return Text(
+                'Team: ${controller.teamName.value}',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              );
+            }),
           ),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
 
               if (controller.requests.isEmpty) {
@@ -57,11 +107,8 @@ class PlayerRequestView extends GetView<PlayerRequestController> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'No player requests',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[600],
-                        ),
+                        'No pending requests',
+                        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -70,61 +117,39 @@ class PlayerRequestView extends GetView<PlayerRequestController> {
 
               return RefreshIndicator(
                 onRefresh: controller.refreshRequests,
-                child: ListView.builder(
-                  itemCount: controller.requests.length,
-                  itemBuilder: (context, index) {
-                    final request = controller.requests[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 4.0,
+                child: ListView(
+                  children: [
+                    if (controller.pendingMembers.isNotEmpty)
+                      _buildCategorySection(
+                        'Players',
+                        controller.pendingMembers,
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.blueGrey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          leading: CircleAvatar(
-                            radius: 28,
-                            backgroundImage: AssetImage(request.imagePath),
-                          ),
-                          title: Text(
-                            request.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                          subtitle: Text(
-                            request.position,
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 14,
-                            ),
-                          ),
-                          trailing: TextButton(
-                            onPressed: () {
-                              Get.to(() => PlayerInfoScreen(
-                                request: request,
-                              ));
-                            },
-                            child: Text(
-                              'View details',
-                              style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
+                    if (controller.pendingCoaches.isNotEmpty)
+                      _buildCategorySection(
+                        'Coaches',
+                        controller.pendingCoaches,
                       ),
-                    );
-                  },
+                    if (controller.pendingStats.isNotEmpty)
+                      _buildCategorySection(
+                        'Statisticians',
+                        controller.pendingStats,
+                      ),
+                    if (controller.pendingSelectors.isNotEmpty)
+                      _buildCategorySection(
+                        'Selectors',
+                        controller.pendingSelectors,
+                      ),
+                    if (controller.pendingKitman.isNotEmpty)
+                      _buildCategorySection(
+                        'Kit Managers',
+                        controller.pendingKitman,
+                      ),
+                    if (controller.pendingStrengthCoach.isNotEmpty)
+                      _buildCategorySection(
+                        'Strength Coaches',
+                        controller.pendingStrengthCoach,
+                      ),
+                  ],
                 ),
               );
             }),
@@ -133,168 +158,339 @@ class PlayerRequestView extends GetView<PlayerRequestController> {
       ),
     );
   }
-}
 
-class PlayerInfoScreen extends GetView<PlayerRequestController> {
-  final PlayerRequest request;
+  void _showPermissionsBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => PermissionsBottomSheet(controller: controller),
+    );
+  }
 
-  const PlayerInfoScreen({super.key, required this.request});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[100],
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(70.h),
-        child: Utils.buildAppBarTitle(
-          context: context,
-          title: "Player Requests",
-          icon: Icons.person,
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Player Information',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+  Widget _buildCategorySection(
+    String categoryTitle,
+    RxList<PlayerRequest> categoryRequests,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
+          child: Text(
+            categoryTitle,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w700,
+              color: Colors.grey[800],
             ),
-            const SizedBox(height: 20),
-            Container(
-              width: double.infinity,
+          ),
+        ),
+        ...List.generate(categoryRequests.length, (index) {
+          final request = categoryRequests[index];
+          final roleColor = request.role.roleColor;
+          final roleDisplayName = request.role.roleDisplay;
+
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Colors.grey[300]!),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Padding(
-                padding: const EdgeInsets.all(20.0),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 140,
-                      height: 140,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        image: DecorationImage(
-                          image: AssetImage(request.imagePath),
-                          fit: BoxFit.cover,
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28.r,
+                          backgroundColor: roleColor.withOpacity(0.2),
+                          child: Icon(
+                            request.role.roleIcon,
+                            color: roleColor,
+                            size: 24,
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                request.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15.sp,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                request.email,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                              SizedBox(height: 3.h),
+                              Text(
+                                request.formattedDate,
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  color: Colors.grey[500],
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                              SizedBox(height: 6.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: roleColor.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Text(
+                                  roleDisplayName,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    color: roleColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      request.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${request.position} • ${request.status}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Email:',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      request.email,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Requested to join:',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      request.teamRequested,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                      ),
+                    SizedBox(height: 12.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              controller.initiateApproval(request);
+                              // Show permissions sheet if needed
+                              if ([
+                                'coach',
+                                'stat',
+                                'selector',
+                                'kitman',
+                                'strengthcoach',
+                              ].contains(request.role.toLowerCase())) {
+                                _showPermissionsBottomSheet(Get.context!);
+                              }
+                            },
+                            icon: Icon(Icons.check, size: 18.sp),
+                            label: Text(
+                              'Approve',
+                              style: TextStyle(fontSize: 12.sp),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF4CAF50),
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 10.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              controller.rejectRequest(
+                                request.id,
+                                request.role,
+                              );
+                            },
+                            icon: Icon(Icons.close, size: 18.sp),
+                            label: Text(
+                              'Reject',
+                              style: TextStyle(fontSize: 12.sp),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFF44336),
+                              padding: EdgeInsets.symmetric(vertical: 10.h),
+                              side: const BorderSide(color: Color(0xFFF44336)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      controller.acceptRequest(request.id);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E8B9E),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'Accept',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      controller.rejectRequest(request.id);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: BorderSide(color: Colors.grey[300]!),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'Reject',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class PermissionsBottomSheet extends StatelessWidget {
+  final PlayerRequestController controller;
+
+  const PermissionsBottomSheet({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
+      ),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton(
+                onPressed: () {
+                  controller.permissions.forEach((key, _) {
+                    controller.permissions[key] = true;
+                  });
+                },
+                child: const Text(
+                  'Select all',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  controller.permissions.forEach((key, _) {
+                    controller.permissions[key] = false;
+                  });
+                },
+                child: const Text(
+                  'Deselect all',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Permission Items
+          Obx(
+            () => Column(
+              children: controller.permissions.entries.map((entry) {
+                String key = entry.key;
+                bool value = entry.value;
+
+                return PermissionItem(
+                  label: key,
+                  value: value,
+                  onChanged: (val) {
+                    controller.permissions[key] = val;
+                  },
+                );
+              }).toList(),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Save Button
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: () {
+                controller.approveWithPermissions();
+                Navigator.pop(context);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.secondaryColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+              ),
+              child: Text(
+                'Approve with Permissions',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: AppColors.primaryColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PermissionItem extends StatelessWidget {
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const PermissionItem({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 14,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeThumbColor: AppColors.primaryColor,
+            activeTrackColor: AppColors.secondaryColor,
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: Colors.grey.shade300,
+          ),
+        ],
       ),
     );
   }

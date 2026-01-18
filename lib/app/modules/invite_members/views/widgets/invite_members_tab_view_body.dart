@@ -27,6 +27,7 @@ class InviteMembersTabViewBody extends StatelessWidget {
                   title: 'Email',
                   hintText: 'Enter Email',
                   radius: 4.r,
+                  controller: controller.emailController.value,
                 ),
                 SizedBox(
                   width: double.infinity,
@@ -68,11 +69,10 @@ class InviteMembersTabViewBody extends StatelessWidget {
                       SizedBox(height: 8.h),
                       Text(
                         'Share this token with a player to join the team.',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(
-                              color: Color(0xFF0A0A0A),
-                              fontSize: 11.sp,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Color(0xFF0A0A0A),
+                          fontSize: 11.sp,
+                        ),
                       ),
                       SizedBox(height: 16.h),
                       Utils.primaryButton(

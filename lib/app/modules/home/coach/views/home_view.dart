@@ -1,6 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/home_app_bar.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approvals_pending_section.dart';
-import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/attendance_summary_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/team_roster_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/upcoming_session_section_coach.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +24,8 @@ class HomeView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 SizedBox(height: 30.h),
+
                 /// attendance summary title
                 Padding(
                   padding: EdgeInsets.only(left: 10.w),
@@ -36,16 +36,16 @@ class HomeView extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 16.h,),
+                SizedBox(height: 16.h),
 
                 /// stat tiles row : show data based on the user role
-                StatCardRow(),
+                AttendanceSummaryWidget(),
                 SizedBox(height: 30.h),
 
                 /// upcoming session block
                 UpcomingSessionSection(controller: controller),
                 SizedBox(height: 30.h),
-                // UpcomingSessionSectionPlayer(controller: controller), 
+                // UpcomingSessionSectionPlayer(controller: controller),
                 // SizedBox(height: 30.h),
 
                 /// Team
@@ -53,7 +53,6 @@ class HomeView extends StatelessWidget {
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
                 SizedBox(height: 100.h),
-
               ],
             ),
           ),

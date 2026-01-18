@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 
 import '../../controllers/instruction_controller.dart';
 import '../../controllers/lineout_controller.dart';
-import '../widgets/lineout/player_lineup_models.dart';
 import '../widgets/player_list_bottom_sheet.dart';
 
 

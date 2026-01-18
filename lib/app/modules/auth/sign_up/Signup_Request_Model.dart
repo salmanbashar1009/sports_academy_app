@@ -1,6 +1,3 @@
-
-
-
 class SignUpRequest {
   final String email;
   final String password;
@@ -12,6 +9,10 @@ class SignUpRequest {
   // Admin
   final String? teamName;
   final String? sport;
+
+  // Coach
+  final String? coachPermissions;
+  final String? coachInvitationToken;
 
   // Player
   final int? age;
@@ -29,6 +30,8 @@ class SignUpRequest {
     required this.role,
     this.teamName,
     this.sport,
+    this.coachPermissions,
+    this.coachInvitationToken,
     this.age,
     this.playerInvitationToken,
     this.inviteLink,
@@ -44,6 +47,9 @@ class SignUpRequest {
       "role": role.toLowerCase(), // must be lowercase
       if (teamName != null) "teamName": teamName,
       if (sport != null) "sport": sport,
+      if (coachPermissions != null) "coachPermissions": coachPermissions,
+      if (coachInvitationToken != null)
+        "coachInvitationToken": coachInvitationToken,
       if (age != null) "age": age,
       if (playerInvitationToken != null)
         "playerInvitationToken": playerInvitationToken,
@@ -52,10 +58,7 @@ class SignUpRequest {
   }
 }
 
-
-
 //Signup Response Model
-
 
 class SignUpResponse {
   final bool success;
@@ -82,16 +85,10 @@ class LoginRequest {
   final String email;
   final String password;
 
-  LoginRequest({
-    required this.email,
-    required this.password,
-  });
+  LoginRequest({required this.email, required this.password});
 
   Map<String, dynamic> toJson() {
-    return {
-      "email": email,
-      "password": password,
-    };
+    return {"email": email, "password": password};
   }
 }
 

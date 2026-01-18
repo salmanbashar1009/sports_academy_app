@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
+import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -12,110 +13,91 @@ class HomeAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profileController = Get.find<ProfileController>();
+
     return AppBar(
       elevation: 4,
       shadowColor: Colors.black.withAlpha(30),
       surfaceTintColor: Colors.transparent,
       leadingWidth: 0,
       toolbarHeight: 70.h,
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          /// avatar
-          GestureDetector(
-            onTap: (){
-              // Get.toNamed(Routes.profile);
-            },
-            child: Container(
-              height: 40.h,
-              width: 40.h,
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.primaryColor, width: 2.w),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(25),
-                    spreadRadius: 0.5,
-                    blurRadius: 3,
-                    offset: Offset(1, 2),
-                  ),
-                ],
-                image: DecorationImage(
-                  image: AssetImage(AppImages.onboardingFourth),
-                  fit: BoxFit.fill,
+      title: Obx(() {
+        final user = profileController.userResponse.value;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            /// avatar
+            GestureDetector(
+              onTap: () {
+                // Get.toNamed(Routes.profile);
+              },
+              child: Container(
+                height: 40.h,
+                width: 40.h,
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.primaryColor, width: 2.w),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(25),
+                      spreadRadius: 0.5,
+                      blurRadius: 3,
+                      offset: Offset(1, 2),
+                    ),
+                  ],
                 ),
+                child: _buildProfileImage(user?.data?.imageUrl),
               ),
             ),
-          ),
-          SizedBox(width: 8.w,),
+            SizedBox(width: 8.w),
 
-          /// title and subtitle
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Image.asset(AppImages.striveLadies, height: 28.h, width: 155.w),
-              Text(
-                'Team Management Dashboard',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 9.sp,
-                  color: Color(0xFF6A7282),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(width: 10.w),
-
-          /// add session button only for coach end
-          GestureDetector(
-            onTap: (){
-              Get.toNamed(Routes.addNewSession);
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFC8A9D8), Color(0xFF6F6F6F)],
-                ),
-                borderRadius: BorderRadius.circular(10.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(25),
-                    blurRadius: 4.r,
-                    offset: const Offset(1, 2),
-                  ),
-                ],
-              ),
+            /// title and subtitle
+            Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.add, color: Color(0xFF7C6EBD), size: 18.r),
                   Text(
-                    'Add Session',
+                    user?.data?.firstName != null &&
+                            user?.data?.lastName != null
+                        ? '${user?.data?.firstName} ${user?.data?.lastName}'
+                        : 'Loading...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20.sp,
+                      color: Colors.black,
+                    ),
+                  ),
+                  Text(
+                    'Team Management Dashboard',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 9.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
+                      color: Color(0xFF6A7282),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          SizedBox(width: 6.w),
-          Flexible(
-            child: GestureDetector(
+            SizedBox(width: 6.w),
+
+            /// add session button only for coach end
+            GestureDetector(
               onTap: () {
-                Get.toNamed(Routes.NOTICE_BOARD_MODULES);
+                Get.toNamed(Routes.addNewSession);
               },
               child: Container(
-                width: 40.w,
-                height: 40.w,
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: Color(0xFFBBBBBC),
-                  borderRadius: BorderRadius.circular(10.r),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFC8A9D8), Color(0xFF6F6F6F)],
+                  ),
+                  borderRadius: BorderRadius.circular(8.r),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withAlpha(25),
@@ -124,12 +106,79 @@ class HomeAppBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Image.asset(AppIcons.notice), // notice icon for coach & notification icon for player
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, color: Color(0xFF7C6EBD), size: 16.r),
+                    Text(
+                      'Add Session',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 8.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+            SizedBox(width: 4.w),
+            GestureDetector(
+              onTap: () {
+                Get.toNamed(Routes.NOTICE_BOARD_MODULES);
+              },
+              child: Container(
+                width: 38.w,
+                height: 38.w,
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: Color(0xFFBBBBBC),
+                  borderRadius: BorderRadius.circular(8.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(25),
+                      blurRadius: 4.r,
+                      offset: const Offset(1, 2),
+                    ),
+                  ],
+                ),
+                child: Image.asset(
+                  AppIcons.notice,
+                ), // notice icon for coach & notification icon for player
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildProfileImage(String? imageUrl) {
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover);
+          },
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Center(
+              child: CircularProgressIndicator(
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                    : null,
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    return ClipOval(
+      child: Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover),
     );
   }
 }

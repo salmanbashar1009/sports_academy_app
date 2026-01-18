@@ -11,7 +11,7 @@ import '../../profile/views/widgets/profile_avatar.dart';
 import '../controllers/profile_details_controller.dart';
 
 class ProfileDetailsView extends GetView<ProfileDetailsController> {
-   ProfileDetailsView({super.key});
+  ProfileDetailsView({super.key});
 
   final userController = Get.find<ProfileController>();
 
@@ -64,15 +64,15 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                           offset: Offset(0, -50.h),
                           child: Column(
                             children: [
-                            const  ProfileAvatar(),
+                              ProfileAvatar(imageUrl: user?.data?.imageUrl),
                               SizedBox(height: 8.h),
                               Text(
-                                user?.data?.role ??  '',
+                                user?.data?.role ?? '',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                '${user?.data?.firstName} ${user?.data?.lastName}' ,
+                                '${user?.data?.firstName} ${user?.data?.lastName}',
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.w500,
@@ -90,33 +90,37 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                             backgroundColor: AppColors.secondaryColor,
                             height: 34.h,
                             width: 105.h,
-                            onTap: (){
+                            onTap: () {
                               Get.toNamed(Routes.editProfile);
-                            }
+                            },
                           ),
                         ),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.person,
-                          text:  '${user?.data?.firstName} ${user?.data?.lastName}' // 'John Lee',
+                          text:
+                              '${user?.data?.firstName} ${user?.data?.lastName}', // 'John Lee',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.email,
-                          text: user?.data?.email ??  'johnlee@example.com',
+                          text: user?.data?.email ?? 'johnlee@example.com',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.phone,
-                          text: user?.data?.phone!['code']+user?.data?.phone!['number']  ??  'Your Phone No.',
+                          text:
+                              user?.data?.phone!['code'] +
+                                  user?.data?.phone!['number'] ??
+                              'Your Phone No.',
                         ),
                         _buildDivider(),
                         _buildInfoTile(
                           context: context,
                           icon: Icons.location_on,
-                          text: user?.data?.location ?? 'Your Location' ,
+                          text: user?.data?.location ?? 'Your Location',
                         ),
                         SizedBox(height: 60.h),
                       ],
@@ -158,5 +162,3 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
     return Divider(height: 1, thickness: 1, color: Color(0xFFBFBFBF));
   }
 }
-
-

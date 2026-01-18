@@ -252,20 +252,25 @@ class Utils {
                 ),
           spacing?.horizontalSpace ?? 0.horizontalSpace,
           // Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title ?? ''),
-              subTitle != null
-                  ? Text(
-                      subTitle,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.secondaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    )
-                  : SizedBox.shrink(),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
+                subTitle != null
+                    ? Text(
+                        subTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppColors.secondaryColor,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      )
+                    : SizedBox.shrink(),
+              ],
+            ),
           ),
         ],
       ),
@@ -471,7 +476,7 @@ class Utils {
     );
   }
 
-  static Future<bool?> showSuccessMsg({required String msg,}) {
+  static Future<bool?> showSuccessMsg({required String msg}) {
     return Fluttertoast.showToast(
       msg: msg,
       toastLength: Toast.LENGTH_SHORT,
@@ -483,7 +488,7 @@ class Utils {
     );
   }
 
-  static Future<bool?> showErrorMsg({required String msg, }) {
+  static Future<bool?> showErrorMsg({required String msg}) {
     return Fluttertoast.showToast(
       msg: msg,
       toastLength: Toast.LENGTH_SHORT,
