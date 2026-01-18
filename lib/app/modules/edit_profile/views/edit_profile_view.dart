@@ -19,6 +19,7 @@ class EditProfileView extends GetView<EditProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
         leading: Utils.backButton(context: context),
         title: const Text('Edit Profile'),
         titleTextStyle: Theme.of(

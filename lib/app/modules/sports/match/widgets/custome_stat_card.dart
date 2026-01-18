@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class CustomeStatCard extends StatelessWidget {
+class CustomStatCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
@@ -8,7 +8,7 @@ class CustomeStatCard extends StatelessWidget {
   final Color iconColor;
   final Color textColor;
 
-  const CustomeStatCard({
+  const CustomStatCard({
     super.key,
     required this.title,
     required this.value,

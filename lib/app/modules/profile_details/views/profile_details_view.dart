@@ -113,9 +113,11 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                         _buildInfoTile(
                           context: context,
                           icon: Icons.phone,
+
                           text: user?.data?.phone != null
                               ? '${user?.data?.phone!['code'] ?? '+1'}${user?.data?.phone!['number'] ?? 'No phone'}'
                               : 'No phone provided',
+
                         ),
                         _buildDivider(),
                         _buildInfoTile(
