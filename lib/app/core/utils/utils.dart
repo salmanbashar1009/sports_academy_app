@@ -89,11 +89,12 @@ class Utils {
           child: TextFormField(
             controller: controller,
             readOnly: readOnly ?? false,
+            style: Theme.of(context).textTheme.bodyMedium,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(200),
-                fontSize: fontSize ?? 10.sp
+                fontSize: fontSize ?? 14.sp
               ),
               suffixIcon: suffixIcon,
             ),
@@ -299,7 +300,7 @@ class Utils {
                 title,
                 style: Theme.of(
                   context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
+                ).textTheme.bodyLarge?.copyWith(color: AppColors.textColor),
               )
             : SizedBox.shrink(),
 

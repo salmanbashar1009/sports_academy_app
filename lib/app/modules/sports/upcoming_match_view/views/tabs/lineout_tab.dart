@@ -2,7 +2,6 @@
 
 // lib/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart
 
-import 'dart:convert';
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart';
@@ -82,12 +81,12 @@ class _LineoutTabState extends State<LineoutTab> {
                 ],
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 20.h),
 
             // ← NEW: Unassigned players list (horizontal scroll)
             UnassignedPlayersHorizontalList(
               unassignedPlayers: unassigned,
-              height: 90.h,
+              height:65.h,
             ),
 
             SizedBox(height: 16.h),

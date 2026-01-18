@@ -1,5 +1,4 @@
 // upcoming_match_controller.dart - Updated controller with formation support
-import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -14,39 +13,19 @@ import '../views/widgets/lineout/player_lineup_models.dart';
 
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../views/widgets/lineout/formation_model.dart';
-import '../views/widgets/lineout/lineup_manager.dart';
-import '../views/widgets/lineout/player_lineup_models.dart';
 
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../views/widgets/lineout/formation_model.dart';
-import '../views/widgets/lineout/lineup_manager.dart';
-import '../views/widgets/lineout/player_lineup_models.dart';
 
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../views/widgets/lineout/formation_model.dart';
-import '../views/widgets/lineout/lineup_manager.dart';
-import '../views/widgets/lineout/player_lineup_models.dart';
 
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../views/widgets/lineout/formation_model.dart';
-import '../views/widgets/lineout/lineup_manager.dart';
-import '../views/widgets/lineout/player_lineup_models.dart';
 
 class LineoutController extends GetxController {
   // Formation options
@@ -221,7 +200,7 @@ class LineoutController extends GetxController {
       String message = 'Failed to publish lineup';
 
       if (e is ApiException) {
-        message = e.message ?? 'Server error (${e.statusCode})';
+        message = e.message;
       } else {
         message = e.toString();
       }
