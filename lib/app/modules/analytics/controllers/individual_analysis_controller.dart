@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../core/services/api_services/api_service.dart';
+import '../../../data/models/analytics/player_analytics_model.dart';
+import '../../../data/models/analytics/player_match_stats_model.dart';
+
+class IndividualAnalysisController extends GetxController {
+  final isLoading = true.obs;
+  final isLoadingMatchStats = false.obs;
+  final ApiService _api = ApiService();
+
+  // Player analytics data
+  final Rx<PlayerAnalyticsData?> playerAnalytics = Rx<PlayerAnalyticsData?>(null);
+
+  // Player info passed from previous screen
+  String playerId = '';
+  String playerName = '';
+  String? playerImageUrl;
+
+  @override
+  void onInit() {
+    super.onInit();
+    
+    // Get arguments from previous screen
+    final args = Get.arguments as Map<String, dynamic>?;
+    if (args != null) {
+      playerId = args['playerId'] ?? '';
+      playerName = args['playerName'] ?? '';
+      playerImageUrl = args['playerImageUrl'];
+      
+      if (playerId.isNotEmpty) {
+        fetchPlayerAnalytics();
+      }
+    }
+  }
+
+  /// Fetch player analytics from API
+  Future<void> fetchPlayerAnalytics() async {
+    try {
+      isLoading.value = true;
+
+      debugPrint('📊 Fetching analytics for player: $playerId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/analytics/player/$playerId/player-analytics',
+      );
+
+      debugPrint('📥 Player Analytics Response: $response');
+
+      if (response != null && response['success'] == true) {
+        final analyticsModel = PlayerAnalyticsModel.fromJson(response);
+        playerAnalytics.value = analyticsModel.data;
+
+        debugPrint('✅ Player analytics loaded successfully');
+        debugPrint('📊 Matches: ${analyticsModel.data.playerMatches.length}');
+        debugPrint('📊 Average Attendance: ${analyticsModel.data.attendancePercentage.averagePercentage}%');
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching player analytics: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load player analytics',
+        backgroundColor: Colors.red.shade100,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Fetch match stats for a specific match
+  Future<PlayerMatchStatsModel?> fetchMatchStats(String matchId) async {
+    try {
+      isLoadingMatchStats.value = true;
+
+      debugPrint('📊 Fetching match stats for player: $playerId, match: $matchId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/analytics/player/$playerId/match/$matchId/stats',
+      );
+
+      debugPrint('📥 Match Stats Response: $response');
+
+      if (response != null && response['success'] == true) {
+        final statsModel = PlayerMatchStatsModel.fromJson(response);
+        debugPrint('✅ Match stats loaded: ${statsModel.data.length} stats');
+        return statsModel;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('❌ Error fetching match stats: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to load match statistics',
+        backgroundColor: Colors.red.shade100,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return null;
+    } finally {
+      isLoadingMatchStats.value = false;
+    }
+  }
+
+  /// Refresh player analytics
+  Future<void> refreshAnalytics() async {
+    await fetchPlayerAnalytics();
+  }
+}
