@@ -17,125 +17,155 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
 
   @override
   Widget build(BuildContext context) {
-    final user = userController.userResponse.value;
     return Scaffold(
-      body: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              height: 220.h,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryColor,
-                image: DecorationImage(
-                  image: AssetImage(AppImages.bgCircle),
-                  fit: BoxFit.cover,
+      body: Obx(() {
+        // Use storage data first, then API data
+        final storageFirstName = userController.storageFirstName.value;
+        final storageLastName = userController.storageLastName.value;
+        final storageEmail = userController.storageEmail.value;
+        final storageRole = userController.storageRole.value;
+        final storageImageUrl = userController.storageImageUrl.value;
+        
+        final user = userController.userResponse.value;
+        
+        // Combine storage and API data
+        final displayFirstName = storageFirstName.isNotEmpty ? storageFirstName : (user?.data?.firstName ?? '');
+        final displayLastName = storageLastName.isNotEmpty ? storageLastName : (user?.data?.lastName ?? '');
+        final displayEmail = storageEmail.isNotEmpty ? storageEmail : (user?.data?.email ?? '');
+        final displayRole = storageRole.isNotEmpty ? storageRole : (user?.data?.role ?? '');
+        final displayImageUrl = storageImageUrl.isNotEmpty ? storageImageUrl : user?.data?.imageUrl;
+        final displayFullName = '$displayFirstName $displayLastName'.trim();
+        
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                height: 220.h,
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryColor,
+                  image: DecorationImage(
+                    image: AssetImage(AppImages.bgCircle),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Utils.buildAppBarTitle(
+                  context: context,
+                  spacing: 24,
+                  title: 'Profile Details',
+                  textColor: AppColors.primaryColor,
+                  backgroundColor: Colors.transparent,
+                  iconPath: AppIcons.profileHeaderIcon,
+                  elevation: 0,
                 ),
               ),
-              child: Utils.buildAppBarTitle(
-                context: context,
-                spacing: 24,
-                title: 'Profile Details',
-                textColor: AppColors.primaryColor,
-                backgroundColor: Colors.transparent,
-                iconPath: AppIcons.profileHeaderIcon,
-                elevation: 0,
-              ),
-            ),
 
-            Transform.translate(
-              offset: Offset(0, -55.h), // Pull card up into image
-              child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Card(
-                  elevation: 12,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  shadowColor: const Color(0xFF000000).withAlpha(50),
-                  color: AppColors.primaryColor,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Column(
-                      children: [
-                        /// Avatar + Name
-                        Transform.translate(
-                          offset: Offset(0, -50.h),
-                          child: Column(
-                            children: [
-                              ProfileAvatar(imageUrl: user?.data?.imageUrl),
-                              SizedBox(height: 8.h),
-                              Text(
-                                user?.data?.role ?? '',
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim(),
-                                style: Theme.of(context).textTheme.bodyLarge
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.greyColor,
-                                    ),
-                              ),
-                            ],
+              Transform.translate(
+                offset: Offset(0, -55.h), // Pull card up into image
+                child: Container(
+                  margin: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Card(
+                    elevation: 12,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    shadowColor: const Color(0xFF000000).withAlpha(50),
+                    color: AppColors.primaryColor,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Column(
+                        children: [
+                          /// Avatar + Name
+                          Transform.translate(
+                            offset: Offset(0, -50.h),
+                            child: Column(
+                              children: [
+                                ProfileAvatar(imageUrl: displayImageUrl),
+                                SizedBox(height: 8.h),
+                                if (displayRole.isNotEmpty)
+                                  Text(
+                                    displayRole.capitalizeFirst ?? displayRole,
+                                    style: Theme.of(context).textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                if (displayFullName.isNotEmpty)
+                                  Text(
+                                    displayFullName,
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.greyColor,
+                                        ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Transform.translate(
-                          offset: Offset(0, -16.h),
-                          child: Utils.primaryButton(
-                            context: context,
-                            title: 'Edit Profile',
-                            backgroundColor: AppColors.secondaryColor,
-                            height: 34.h,
-                            width: 105.h,
-                            onTap: () {
-                              Get.toNamed(Routes.editProfile);
-                            },
+                          Transform.translate(
+                            offset: Offset(0, -16.h),
+                            child: Utils.primaryButton(
+                              context: context,
+                              title: 'Edit Profile',
+                              backgroundColor: AppColors.secondaryColor,
+                              height: 34.h,
+                              width: 105.h,
+                              onTap: () {
+                                Get.toNamed(Routes.editProfile);
+                              },
+                            ),
                           ),
-                        ),
-                        _buildInfoTile(
-                          context: context,
-                          icon: Icons.person,
-                          text:
-                              '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim().isEmpty
-                                  ? 'No name provided'
-                                  : '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''.trim()}',
-                        ),
-                        _buildDivider(),
-                        _buildInfoTile(
-                          context: context,
-                          icon: Icons.email,
-                          text: user?.data?.email ?? 'No email provided',
-                        ),
-                        _buildDivider(),
-                        _buildInfoTile(
-                          context: context,
-                          icon: Icons.phone,
-
-                          text: user?.data?.phone != null
-                              ? '${user?.data?.phone!['code'] ?? '+1'}${user?.data?.phone!['number'] ?? 'No phone'}'
-                              : 'No phone provided',
-
-                        ),
-                        _buildDivider(),
-                        _buildInfoTile(
-                          context: context,
-                          icon: Icons.location_on,
-                          text: user?.data?.location ?? 'No location provided',
-                        ),
-                        SizedBox(height: 60.h),
-                      ],
+                          
+                          // Name
+                          if (displayFullName.isNotEmpty) ...[
+                            _buildInfoTile(
+                              context: context,
+                              icon: Icons.person,
+                              text: displayFullName,
+                            ),
+                            _buildDivider(),
+                          ],
+                          
+                          // Email
+                          if (displayEmail.isNotEmpty) ...[
+                            _buildInfoTile(
+                              context: context,
+                              icon: Icons.email,
+                              text: displayEmail,
+                            ),
+                            _buildDivider(),
+                          ],
+                          
+                          // Phone
+                          if (user?.data?.phone != null && user!.data!.phone!.isNotEmpty) ...[
+                            _buildInfoTile(
+                              context: context,
+                              icon: Icons.phone,
+                              text: '${user.data!.phone!['code'] ?? '+1'}${user.data!.phone!['number'] ?? ''}',
+                            ),
+                            _buildDivider(),
+                          ],
+                          
+                          // Location
+                          if (user?.data?.location != null && user!.data!.location!.isNotEmpty) ...[
+                            _buildInfoTile(
+                              context: context,
+                              icon: Icons.location_on,
+                              text: user.data!.location!,
+                            ),
+                          ],
+                          
+                          SizedBox(height: 60.h),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 32.h.h),
-          ],
-        ),
-      ),
+              SizedBox(height: 32.h),
+            ],
+          ),
+        );
+      }),
     );
   }
 

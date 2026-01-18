@@ -86,17 +86,19 @@ class EditProfileView extends GetView<EditProfileController> {
                   ),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
-                child: Utils.primaryButton(
+                child: Obx(() => Utils.primaryButton(
                     context: context,
-                    backgroundColor:AppColors.secondaryColor,
+                    backgroundColor: AppColors.secondaryColor,
                     radius: 16.r,
-                    title: 'Update',
+                    title: controller.isLoading.value ? 'Updating...' : 'Update',
                     fontSize: 16.sp,
                     textColor: AppColors.primaryColor,
-                    onTap: (){
-                      // Get.toNamed(Routes.profileDetails);
-                    }
-                ),
+                    onTap: controller.isLoading.value 
+                        ? null 
+                        : () {
+                            controller.updateProfile();
+                          },
+                )),
               ),
               SizedBox(height: 30.h),
             ],
