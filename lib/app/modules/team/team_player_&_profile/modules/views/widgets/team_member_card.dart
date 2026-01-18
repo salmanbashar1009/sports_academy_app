@@ -54,12 +54,21 @@ class TeamMemberCard extends StatelessWidget {
                     width: 2.w,
                   ),
                   shape: BoxShape.circle,
-                  // Placeholder image logic - using standard asset
-                  image: DecorationImage(
-                    image: AssetImage(AppImages.onboardingFourth),
-                    fit: BoxFit.fill,
-                  ),
+                  color: Colors.grey.shade200,
+                  image: member.imageUrl != null
+                      ? DecorationImage(
+                          image: NetworkImage(member.imageUrl!),
+                          fit: BoxFit.fill,
+                        )
+                      : null,
                 ),
+                child: member.imageUrl == null
+                    ? Icon(
+                        Icons.person,
+                        size: 20.sp,
+                        color: Colors.grey.shade400,
+                      )
+                    : null,
               ),
               SizedBox(width: 16.w),
               Column(

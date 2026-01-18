@@ -58,11 +58,21 @@ class PlayerProfileCardleader extends StatelessWidget {
                         offset: const Offset(0, 2),
                       ),
                     ],
-                    image: DecorationImage(
-                      image: AssetImage(AppImages.onboardingFourth),
-                      fit: BoxFit.cover,
-                    ),
+                    color: Colors.grey.shade200,
+                    image: player.imageUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(player.imageUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
+                  child: player.imageUrl == null
+                      ? Icon(
+                          Icons.person,
+                          size: 30.sp,
+                          color: Colors.grey.shade400,
+                        )
+                      : null,
                 ),
                 SizedBox(width: 16.w),
                 Expanded(

@@ -93,7 +93,7 @@ class ProfileView extends GetView<ProfileController> {
                                         ),
                                         SizedBox(height: 6.h),
                                         Text(
-                                          '${user?.firstName} ${user?.lastName}',
+                                          '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyLarge

@@ -20,7 +20,9 @@ import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/edit_session/bindings/edit_session_binding.dart';
 import '../modules/edit_session/views/edit_session_view.dart';
 import '../modules/home/coach/bindings/home_binding.dart';
+import '../modules/home/coach/bindings/all_sessions_binding.dart';
 import '../modules/home/coach/views/home_view.dart';
+import '../modules/home/coach/views/all_sessions_view.dart';
 import '../modules/home/player/bindings/player_binding.dart';
 import '../modules/home/player/bindings/player_session_details_binding.dart';
 import '../modules/home/player/views/player_view.dart';
@@ -289,6 +291,11 @@ class AppPages {
       name: _Paths.SETTING_MODULES,
       page: () => const SettingModulesView(),
       binding: SettingModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.allSessions,
+      page: () => const AllSessionsView(),
+      binding: AllSessionsBinding(),
     ),
   ];
 }

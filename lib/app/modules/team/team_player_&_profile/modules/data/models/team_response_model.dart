@@ -22,6 +22,7 @@ class TeamMember {
   final String lastName;
   final String email;
   final int attendance;
+  final String? imageUrl;
 
   TeamMember({
     required this.id,
@@ -29,6 +30,7 @@ class TeamMember {
     required this.lastName,
     required this.email,
     required this.attendance,
+    this.imageUrl,
   });
 
   factory TeamMember.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class TeamMember {
       lastName: json['lastName'] ?? '',
       email: json['email'] ?? '',
       attendance: json['attendance'] ?? 0,
+      imageUrl: json['imageUrl'],
     );
   }
 }
