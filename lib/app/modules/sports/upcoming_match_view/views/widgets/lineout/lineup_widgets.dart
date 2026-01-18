@@ -65,7 +65,7 @@ class PlayerAvatar extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: radius,
-          backgroundImage: NetworkImage(player.imageUrl),
+          backgroundImage: NetworkImage(player.imageUrl!),
         ),
         SizedBox(height: 4),
         Text(
@@ -89,10 +89,11 @@ class FieldPositionTarget extends StatelessWidget {
   final double left;
   final Function(int position, LineupPlayer player) onPlayerAssigned;
   final Function(int reserveIndex, int position) onReserveSwapped;
-  final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
+  final Widget Function(String number, String? imageUrl, bool isHighlighted)
+  playerWidgetBuilder;
 
   const FieldPositionTarget({
-    Key? key,
+    super.key,
     required this.position,
     required this.assignedPlayer,
     required this.top,
@@ -100,25 +101,28 @@ class FieldPositionTarget extends StatelessWidget {
     required this.onPlayerAssigned,
     required this.onReserveSwapped,
     required this.playerWidgetBuilder,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
       top: top,
       left: left,
-      child: DragTarget<DragData>(
-        onAcceptWithDetails: (details) {
-          if (details.data.isPlayer && details.data.player != null) {
-            onPlayerAssigned(position, details.data.player!);
-          } else if (details.data.isReserve && details.data.reserveIndex != null) {
-            onReserveSwapped(details.data.reserveIndex!, position);
-          }
+      child: DragTarget<LineupPlayer>(
+        onAccept: (player) {
+          onPlayerAssigned(position, player);
         },
+        // In FieldPositionTarget class
+
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
+
+          final displayNumber = assignedPlayer == null
+              ? position.toString()          // ← Show position number when empty
+              : assignedPlayer!.number.toString();  // Show player's jersey when filled
+
           return playerWidgetBuilder(
-            position.toString(),
+            displayNumber,
             assignedPlayer?.imageUrl,
             isHovering,
           );
@@ -127,6 +131,51 @@ class FieldPositionTarget extends StatelessWidget {
     );
   }
 }
+// class FieldPositionTarget extends StatelessWidget {
+//   final int position;
+//   final LineupPlayer? assignedPlayer;
+//   final double top;
+//   final double left;
+//   final Function(int position, LineupPlayer player) onPlayerAssigned;
+//   final Function(int reserveIndex, int position) onReserveSwapped;
+//   final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
+//
+//   const FieldPositionTarget({
+//     Key? key,
+//     required this.position,
+//     required this.assignedPlayer,
+//     required this.top,
+//     required this.left,
+//     required this.onPlayerAssigned,
+//     required this.onReserveSwapped,
+//     required this.playerWidgetBuilder,
+//   }) : super(key: key);
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Positioned(
+//       top: top,
+//       left: left,
+//       child: DragTarget<DragData>(
+//         onAcceptWithDetails: (details) {
+//           if (details.data.isPlayer && details.data.player != null) {
+//             onPlayerAssigned(position, details.data.player!);
+//           } else if (details.data.isReserve && details.data.reserveIndex != null) {
+//             onReserveSwapped(details.data.reserveIndex!, position);
+//           }
+//         },
+//         builder: (context, candidateData, rejectedData) {
+//           final isHovering = candidateData.isNotEmpty;
+//           return playerWidgetBuilder(
+//             position.toString(),
+//             assignedPlayer?.imageUrl,
+//             isHovering,
+//           );
+//         },
+//       ),
+//     );
+//   }
+// }
 
 // Reserve Bench Drag Target
 class ReserveBenchTarget extends StatelessWidget {
@@ -250,37 +299,39 @@ class SportFieldWidget extends StatelessWidget {
 
 // Action Buttons Widget
 class LineupActionButtons extends StatelessWidget {
-  final VoidCallback onConfirm;
+  // final VoidCallback onConfirm;
   final VoidCallback onClear;
   final VoidCallback onPublish;
   final Color confirmColor;
   final Color clearColor;
   final Color publishColor;
+  final bool? isPublishing;
 
 
   const LineupActionButtons({
     Key? key,
-    required this.onConfirm,
+    // required this.onConfirm,
     required this.onClear,
     required this.onPublish,
     required this.confirmColor,
     required this.clearColor,
     required this.publishColor,
+    this.isPublishing,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _buildButton(
-          context,
-          icon: Icons.save_outlined,
-          label: 'Confirm Lineout',
-          textColor: Colors.white,
-          color: confirmColor,
-          onTap: onConfirm,
-        ),
-        SizedBox(height: 10),
+        // _buildButton(
+        //   context,
+        //   icon: Icons.save_outlined,
+        //   label: 'Confirm Lineout',
+        //   textColor: Colors.white,
+        //   color: confirmColor,
+        //   onTap: onConfirm,
+        // ),
+        // SizedBox(height: 10),
         _buildButton(
           context,
           icon: Icons.delete_outline_rounded,
@@ -294,7 +345,7 @@ class LineupActionButtons extends StatelessWidget {
           context,
           icon: Icons.send,
           textColor: AppColors.textColor,
-          label: 'Publish Lineout',
+          label: isPublishing == true ? 'Processing...' : 'Publish Lineout',
           color: publishColor,
           onTap: onPublish,
         ),

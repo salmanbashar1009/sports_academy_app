@@ -82,12 +82,9 @@ class CompletedMatchContent extends StatelessWidget {
                         locationLabel: match.locationName,
                         categoryLabel: 'Soccer - League',
                         resultLabel: match.result,
-                        onEdit: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Edit tapped')),
-                          );
-                        },
-                        onView: () {
+                        buttonTitle: 'View',
+                        buttonColor: AppColors.completedMatchViewButtonBg,
+                        onTap: () {
                           Get.toNamed('/completed-match-view');
                         },
                         leadingIcon: Icons.sports_baseball,

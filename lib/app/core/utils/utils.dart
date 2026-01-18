@@ -65,6 +65,7 @@ class Utils {
     double? radius,
     ValueChanged<String>? onChanged,
     bool? readOnly,
+    double? fontSize
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +80,8 @@ class Utils {
             : SizedBox.shrink(),
         SizedBox(height: 2.h),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 2.h),
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(left: 14.h, top: 0,bottom: 5.h),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.strokeColor),
             borderRadius: BorderRadius.circular(radius ?? 10.r),
@@ -90,7 +92,8 @@ class Utils {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.greyColor.withAlpha(225),
+                color: AppColors.greyColor.withAlpha(200),
+                fontSize: fontSize ?? 10.sp
               ),
               suffixIcon: suffixIcon,
             ),

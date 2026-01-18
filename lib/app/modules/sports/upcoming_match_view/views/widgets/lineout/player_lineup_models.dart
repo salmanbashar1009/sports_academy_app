@@ -1,24 +1,26 @@
 class LineupPlayer {
+  final String userId;           // ← Add this!
   final String name;
   final int number;
-  final String imageUrl;
+  final String? imageUrl;
 
   LineupPlayer({
+    required this.userId,
     required this.name,
     required this.number,
-    required this.imageUrl,
+    this.imageUrl,
   });
 
+  // Optional: for comparison / equality
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is LineupPlayer &&
-          runtimeType == other.runtimeType &&
-          number == other.number &&
-          name == other.name;
+          other is LineupPlayer &&
+              runtimeType == other.runtimeType &&
+              userId == other.userId;
 
   @override
-  int get hashCode => number.hashCode ^ name.hashCode;
+  int get hashCode => userId.hashCode;
 }
 
 class DragData {
