@@ -64,11 +64,11 @@ class InfoTileColumn extends StatelessWidget {
         ),
         buildInfoTile(
           context: context,
-          title: 'Approval',
+          title: 'Request',
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => PlayerRequestView()),
+              MaterialPageRoute(builder: (context) => RequestView()),
             );
           },
         ),

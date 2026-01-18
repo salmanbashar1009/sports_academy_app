@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:get/get.dart';
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
@@ -47,7 +49,8 @@ import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
 import '../modules/profile_parts/chat/modules/bindings/chat_modules_binding.dart';
 import '../modules/profile_parts/chat/modules/views/chat_modules_view.dart';
 import '../modules/profile_parts/player_request/bindings/player_request_binding.dart';
-import '../modules/profile_parts/player_request/views/player_request_view.dart';
+import '../modules/profile_parts/player_request/views/player_request_view.dart'
+    show RequestView;
 import '../modules/profile_parts/privacy/bindings/privacy_binding.dart';
 import '../modules/profile_parts/privacy/views/privacy_view.dart';
 import '../modules/profile_parts/terms_of_service/bindings/terms_of_service_binding.dart';
@@ -182,7 +185,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PLAYER_REQUEST,
-      page: () => PlayerRequestView(),
+      page: () => RequestView(),
       binding: PlayerRequestBinding(),
     ),
     GetPage(

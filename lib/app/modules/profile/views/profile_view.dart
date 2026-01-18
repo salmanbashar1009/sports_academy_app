@@ -11,7 +11,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart'; // ← THIS LINE WAS MISSING
 
-
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
 
@@ -61,21 +60,15 @@ class ProfileView extends GetView<ProfileController> {
                             final userResponse = controller.userResponse.value;
                             final user = userResponse?.data;
 
-
-                            // Error or No Data
-                            // if (userResponse == null ||
-                            //     !userResponse.success ||
-                            //     user == null) {
-                            //   return _buildErrorState(userResponse?.message);
-                            // }
-
                             // Success → Real User Data
                             return Skeletonizer(
                               justifyMultiLineText: true,
                               enabled: controller.isLoading.value,
                               // containersColor: AppColors.borderColor,
                               effect: ShimmerEffect(
-                                baseColor: AppColors.greyColor.withAlpha(100), // Matches typical app theme
+                                baseColor: AppColors.greyColor.withAlpha(
+                                  100,
+                                ), // Matches typical app theme
                                 highlightColor: AppColors.greyColor,
                                 duration: const Duration(seconds: 1),
                               ),
@@ -87,32 +80,40 @@ class ProfileView extends GetView<ProfileController> {
                                     offset: Offset(0, -50.h),
                                     child: Column(
                                       children: [
-                                        const ProfileAvatar(), // You can pass user image URL later
+                                        ProfileAvatar(imageUrl: user?.imageUrl),
                                         SizedBox(height: 12.h),
                                         Text(
                                           user?.role.capitalizeFirst ?? 'User',
-                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                         ),
                                         SizedBox(height: 6.h),
                                         Text(
                                           '${user?.firstName} ${user?.lastName}',
-                                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColors.greyColor,
-                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.greyColor,
+                                              ),
                                         ),
                                       ],
                                     ),
                                   ),
-                              
+
                                   // Info tiles + Buttons
                                   Transform.translate(
                                     offset: Offset(0, -16.h),
                                     child: Column(
                                       children: [
-                                        InfoTileColumn(controller: controller,), // You can pass user data here if needed
+                                        InfoTileColumn(
+                                          controller: controller,
+                                        ), // You can pass user data here if needed
                                         SizedBox(height: 32.h),
                                         const ProfileButtonColumn(),
                                       ],
@@ -185,5 +186,4 @@ class ProfileView extends GetView<ProfileController> {
   //     ),
   //   );
   // }
-
 }
