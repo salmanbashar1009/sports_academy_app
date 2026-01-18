@@ -90,6 +90,10 @@ class SignInController extends GetxController {
         key: "profileImageUrl",
         value: loginRes.data.user.imageUrl,
       );
+      await storage.write(
+        key: "email",
+        value: loginRes.data.user.email,
+      );
 
       // Verify role was saved
       final savedRoleCheck = await storage.read(key: "role");
