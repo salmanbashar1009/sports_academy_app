@@ -49,6 +49,7 @@ abstract class Routes {
   static const PLAYER_SESSION_DETAILS = _Paths.PLAYER_SESSION_DETAILS;
   static const CHAT_MODULES = _Paths.CHAT_MODULES;
   static const SETTING_MODULES = _Paths.SETTING_MODULES;
+  static const allSessions = _Paths.allSessions;
 }
 
 abstract class _Paths {
@@ -98,4 +99,5 @@ abstract class _Paths {
 
   static const CHAT_MODULES = '/chat';
   static const SETTING_MODULES = '/setting';
+  static const allSessions = '/all-sessions';
 }

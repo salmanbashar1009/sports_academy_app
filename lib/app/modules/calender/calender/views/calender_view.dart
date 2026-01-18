@@ -4,7 +4,6 @@ import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/c
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/event_card_widget.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/legend_widget.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/toggle_button_widget.dart';
-import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/user_card_widget.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/weekday_labels_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,7 +15,6 @@ import '../controllers/calender_controller.dart';
 import 'evining_training.dart';
 import 'match_screen.dart';
 import 'gym_clander.dart';
-
 
 class CalenderView extends GetView<CalenderController> {
   CalenderView({super.key});
@@ -32,8 +30,8 @@ class CalenderView extends GetView<CalenderController> {
         child: Utils.buildAppBarTitle(
           context: context,
           title: "Team Calendar",
-          spacing: 20,
-          iconPath: 'assets/icons/calendericon.png',
+          icon: Icons.calendar_month,
+          showBackButton: false,
         ),
       ),
       body: SingleChildScrollView(
@@ -70,7 +68,9 @@ class CalenderView extends GetView<CalenderController> {
 
                         // Get today's sessions or sessions for the current selected day
                         final today = DateTime.now();
-                        final sessionsToday = controller.getSessionsForDay(today.day);
+                        final sessionsToday = controller.getSessionsForDay(
+                          today.day,
+                        );
 
                         if (sessionsToday.isEmpty) {
                           return const Padding(
@@ -91,7 +91,7 @@ class CalenderView extends GetView<CalenderController> {
                             // Determine icon and color based on session type
                             IconData icon;
                             Color color;
-                            
+
                             switch (session.type.toLowerCase()) {
                               case 'training':
                                 icon = Icons.fitness_center;
@@ -124,21 +124,25 @@ class CalenderView extends GetView<CalenderController> {
                                 location: session.getDisplayLocation(),
                                 onTap: () {
                                   // Show appropriate bottom sheet based on session type
-                                  if (session.type.toLowerCase() == 'training') {
+                                  if (session.type.toLowerCase() ==
+                                      'training') {
                                     showModalBottomSheet(
                                       context: context,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,
-                                      builder: (context) => EventDetailsModal(session: session),
+                                      builder: (context) =>
+                                          EventDetailsModal(session: session),
                                     );
-                                  } else if (session.type.toLowerCase() == 'gym') {
+                                  } else if (session.type.toLowerCase() ==
+                                      'gym') {
                                     showModalBottomSheet(
                                       context: context,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,
                                       builder: (context) => GymCalendar(),
                                     );
-                                  } else if (session.type.toLowerCase() == 'match') {
+                                  } else if (session.type.toLowerCase() ==
+                                      'match') {
                                     showModalBottomSheet(
                                       context: context,
                                       isScrollControlled: true,
@@ -152,9 +156,8 @@ class CalenderView extends GetView<CalenderController> {
                           }).toList(),
                         );
                       }),
-                      
+
                       const SizedBox(height: 24),
-                      const UserCardWidget(),
                       const SizedBox(height: 130),
                     ],
                   );
@@ -170,4 +173,3 @@ class CalenderView extends GetView<CalenderController> {
     );
   }
 }
-

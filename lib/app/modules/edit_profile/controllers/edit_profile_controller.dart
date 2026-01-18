@@ -75,8 +75,22 @@ class EditProfileController extends GetxController {
   void onInit() {
     super.onInit();
 
+
     /// Listen for user availability safely
     ever(userController.currentUser, _prefillUserData);
+
+    // Prefill fields (replace with real user data in production)
+    final user = userController.currentUser.value;
+
+    firstNameController.text = user?.firstName ?? '';
+    lastNameController.text = user?.lastName ?? '';
+    emailController.text = user?.email ?? '';
+    locationController.text = user?.location ?? '';
+
+    initialPhoneNumber.value = user?.phone?['number'] ?? '';
+    initialCountryDialCode.value = user?.phone?['code'] ?? '+1';
+    initialCountryCode.value = user?.phone?['flag'] ?? 'US';
+
   }
 
   // ---------------- PREFILL ----------------

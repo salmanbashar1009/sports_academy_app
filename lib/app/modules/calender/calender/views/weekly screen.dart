@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
@@ -13,65 +14,65 @@ class WeeklyScheduleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(WeeklyScheduleController());
 
-    return Obx(() => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Legend
-        Row(
-          children: [
-            _buildLegendItem(Colors.green, 'Training'),
-            const SizedBox(width: 16),
-            _buildLegendItem(Colors.blue, 'Match'),
-            const SizedBox(width: 16),
-            _buildLegendItem(Colors.orange, 'Personal'),
-          ],
-        ),
-        const SizedBox(height: 24),
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Legend
+          Row(
+            children: [
+              _buildLegendItem(Colors.green, 'Training'),
+              const SizedBox(width: 16),
+              _buildLegendItem(Colors.blue, 'Match'),
+              const SizedBox(width: 16),
+              _buildLegendItem(Colors.orange, 'Personal'),
+            ],
+          ),
+          const SizedBox(height: 24),
 
-        // Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Upcoming Week',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Upcoming Week',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
-            ),
-            Text(
-              'Tap an event for details',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.grey[500],
+              Text(
+                'Tap an event for details',
+                style: TextStyle(fontSize: 11, color: Colors.grey[500]),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+            ],
+          ),
+          const SizedBox(height: 16),
 
-        // Event Cards
-        controller.isLoading.value
-            ? const Center(child: CircularProgressIndicator())
-            : ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: controller.events.length,
-          itemBuilder: (context, index) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: EventCard(
-                event: controller.events[index],
-                onTap: () => controller.onEventTap(controller.events[index]),
+          // Event Cards
+          controller.isLoading.value
+              ? const Center(child: CircularProgressIndicator())
+              : ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.events.length,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: EventCard(
+                        event: controller.events[index],
+                        onTap: () =>
+                            controller.onEventTap(controller.events[index]),
+                      ),
+                    );
+                  },
+                ),
 
-              ),
-            );
-          },
-        ),
-      ],
-    ));
-
+          SizedBox(height: 70.h),
+        ],
+      ),
+    );
   }
 
   Widget _buildLegendItem(Color color, String label) {
@@ -99,17 +100,12 @@ class WeeklyScheduleScreen extends StatelessWidget {
   }
 }
 
-
 // ==================== EVENT CARD WIDGET ====================
 class EventCard extends StatelessWidget {
   final EventWeekModel event;
   final VoidCallback? onTap;
 
-  const EventCard({
-    super.key,
-    required this.event,
-    this.onTap,
-  });
+  const EventCard({super.key, required this.event, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -153,10 +149,7 @@ class EventCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         event.date,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -166,33 +159,33 @@ class EventCard extends StatelessWidget {
                 Expanded(
                   child: event.eventType != null
                       ? Row(
-                    children: [
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: event.color,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        event.eventType!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  )
+                          children: [
+                            Container(
+                              width: 9,
+                              height: 9,
+                              decoration: BoxDecoration(
+                                color: event.color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              event.eventType!,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        )
                       : Text(
-                    'No events',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[400],
-                    ),
-                  ),
+                          'No events',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[400],
+                          ),
+                        ),
                 ),
 
                 // Right side - Time and Location
@@ -211,10 +204,7 @@ class EventCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         event.location!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -226,4 +216,3 @@ class EventCard extends StatelessWidget {
     );
   }
 }
-

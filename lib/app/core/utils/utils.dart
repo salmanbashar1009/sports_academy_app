@@ -65,7 +65,7 @@ class Utils {
     double? radius,
     ValueChanged<String>? onChanged,
     bool? readOnly,
-    double? fontSize
+    double? fontSize,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +81,7 @@ class Utils {
         SizedBox(height: 2.h),
         Container(
           alignment: Alignment.center,
-          padding: EdgeInsets.only(left: 14.h, top: 0,bottom: 5.h),
+          padding: EdgeInsets.only(left: 14.h, top: 0, bottom: 5.h),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.strokeColor),
             borderRadius: BorderRadius.circular(radius ?? 10.r),
@@ -94,7 +94,11 @@ class Utils {
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(200),
+<<<<<<< HEAD
                 fontSize: fontSize ?? 14.sp
+=======
+                fontSize: fontSize ?? 10.sp,
+>>>>>>> 23851cbe0c7ba6d6e86348ae5a0a06b0649ac92f
               ),
               suffixIcon: suffixIcon,
             ),
@@ -224,56 +228,72 @@ class Utils {
       elevation: elevation ?? 4,
       toolbarHeight: 70.h,
       leadingWidth: 40.w,
-      centerTitle: false,
+      centerTitle: true,
       shadowColor: Color(0xFF000000).withAlpha(55),
-      title: Row(
-        spacing: 5.w,
-        children: [
-          iconPath != null
-              ? Image.asset(iconPath, width: 40.w)
-              : Container(
-                  width: 40.w,
-                  height: 40.h,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFF2F7FA6).withAlpha(26),
-                        Color(0xFF2F7FA6),
-                      ],
+      title: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            iconPath != null
+                ? Image.asset(iconPath, width: 40.w)
+                : Container(
+                    width: 40.w,
+                    height: 40.h,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF2F7FA6).withAlpha(26),
+                          Color(0xFF2F7FA6),
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Color(0xFF1E546E), width: 2.w),
                     ),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Color(0xFF1E546E), width: 2.w),
-                  ),
-                  child:
-                      child ??
-                      Icon(icon, color: iconColor ?? Colors.white, size: 24.r),
-                ),
-          spacing?.horizontalSpace ?? 0.horizontalSpace,
-          // Spacer(),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
-                subTitle != null
-                    ? Text(
-                        subTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppColors.secondaryColor,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w500,
+                    child:
+                        child ??
+                        Icon(
+                          icon ?? Icons.bar_chart,
+                          color: Colors.white,
+                          size: 20.r,
                         ),
-                      )
-                    : SizedBox.shrink(),
-              ],
+                  ),
+            SizedBox(width: 10.w),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: textColor ?? Color(0xFF2F7FA6),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subTitle != null
+                      ? Text(
+                          subTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: AppColors.secondaryColor,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        )
+                      : SizedBox.shrink(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: textColor ?? Color(0xFF2F7FA6),

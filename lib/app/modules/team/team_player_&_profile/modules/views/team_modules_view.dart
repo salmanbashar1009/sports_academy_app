@@ -6,11 +6,8 @@ import 'package:get/get.dart';
 
 import '../../../../../core/utils/utils.dart';
 
-
-
 import '../../../../home/coach/controllers/home_controller.dart';
 import '../../../../home/coach/views/widgets/coach_parts/team_roaster_card.dart';
-import '../../../../home/coach/views/widgets/coach_parts/team_roster_header.dart';
 import '../../../leader_board/modules/views/leader_board_modules_view.dart';
 
 import '../controllers/team_modules_controller.dart';
@@ -29,38 +26,35 @@ class TeamModulesView extends GetView<TeamModulesController> {
         preferredSize: Size.fromHeight(70.h),
         child: Utils.buildAppBarTitle(
           context: context,
-          spacing: 20,
           title: "Team (all Players)",
-          iconPath: 'assets/icons/calendericon.png',
+          icon: Icons.groups,
+          showBackButton: false,
         ),
       ),
 
       body: Obx(() {
-        return Column(
-          children: [
-            SizedBox(height: 12.h),
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(height: 12.h),
 
-            /// -------------------- Toggle Button --------------------
-            ToggleButtonTeam(
-              isMonthView: isMonthView.value,
-              onChanged: (v) {
-                isMonthView.value = v;
-              },
-            ),
-
-            SizedBox(height: 12.h),
-
-            /// If Month View → Show Team Roster
-            /// If Toggle Off → Show Leaderboard
-            if (isMonthView.value) ...[
-              /// -------------------- Team Roster Header --------------------
-              TeamRosterHeader(controller: homeController),
+              /// -------------------- Toggle Button --------------------
+              ToggleButtonTeam(
+                isMonthView: isMonthView.value,
+                onChanged: (v) {
+                  isMonthView.value = v;
+                },
+              ),
 
               SizedBox(height: 12.h),
 
-              /// -------------------- Player List --------------------
-              Expanded(
-                child: ListView.builder(
+              /// If Month View → Show Team Roster
+              /// If Toggle Off → Show Leaderboard
+              if (isMonthView.value) ...[
+                /// -------------------- Player List --------------------
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   padding: EdgeInsets.all(16.w),
                   itemCount: homeController.players.length,
                   itemBuilder: (context, index) {
@@ -80,16 +74,14 @@ class TeamModulesView extends GetView<TeamModulesController> {
                     );
                   },
                 ),
-              ),
-            ] else ...[
-              /// -------------------- Leaderboard Page --------------------
-               Expanded(
-                child: LeaderBoardModulesView(),
-              ),
-            ],
+              ] else ...[
+                /// -------------------- Leaderboard Page --------------------
+                LeaderBoardModulesView(),
+              ],
 
-            SizedBox(height: 65.h),
-          ],
+              SizedBox(height: 65.h),
+            ],
+          ),
         );
       }),
     );
