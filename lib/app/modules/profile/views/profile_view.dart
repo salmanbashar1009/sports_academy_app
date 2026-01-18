@@ -93,7 +93,8 @@ class ProfileView extends GetView<ProfileController> {
                                         ),
                                         SizedBox(height: 6.h),
                                         Text(
-                                          '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
+                                          '${user?.firstName ?? ''} ${user?.lastName ?? ''}'
+                                              .trim(),
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyLarge
@@ -156,6 +157,7 @@ class ProfileView extends GetView<ProfileController> {
       ),
     );
   }
+
   //
   // Widget _buildErrorState(String? message) {
   //   return SizedBox(

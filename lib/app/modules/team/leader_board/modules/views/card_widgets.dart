@@ -6,11 +6,7 @@ import '../../../../../core/constants/app_images.dart';
 import '../../../../../data/models/home/player_model.dart';
 
 class PlayerProfileCardleader extends StatelessWidget {
-  const PlayerProfileCardleader({
-    super.key,
-    required this.player,
-    this.onTap,
-  });
+  const PlayerProfileCardleader({super.key, required this.player, this.onTap});
 
   final Player player;
   final VoidCallback? onTap;
@@ -102,7 +98,11 @@ class PlayerProfileCardleader extends StatelessWidget {
             SizedBox(height: 14.h),
 
             // Statistics
-            _buildStatRow(context, 'Training Attendance', '${player.attendance}%'),
+            _buildStatRow(
+              context,
+              'Training Attendance',
+              '${player.attendance}%',
+            ),
             SizedBox(height: 8.h),
             _buildStatRow(context, 'Match Attendance', '${player.attendance}%'),
             SizedBox(height: 8.h),
@@ -122,7 +122,6 @@ class PlayerProfileCardleader extends StatelessWidget {
         Text(
           label,
           style: theme.bodyMedium?.copyWith(
-
             fontWeight: FontWeight.w500,
             color: AppColors.greyColor,
           ),

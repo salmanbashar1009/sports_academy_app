@@ -72,7 +72,8 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim(),
+                                '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'
+                                    .trim(),
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.w500,
@@ -99,9 +100,11 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                           context: context,
                           icon: Icons.person,
                           text:
-                              '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'.trim().isEmpty
-                                  ? 'No name provided'
-                                  : '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''.trim()}',
+                              '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''}'
+                                  .trim()
+                                  .isEmpty
+                              ? 'No name provided'
+                              : '${user?.data?.firstName ?? ''} ${user?.data?.lastName ?? ''.trim()}',
                         ),
                         _buildDivider(),
                         _buildInfoTile(

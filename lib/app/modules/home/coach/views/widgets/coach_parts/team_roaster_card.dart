@@ -21,19 +21,11 @@ class TeamRoasterCard extends StatelessWidget {
   final int index;
   final VoidCallback onTap;
 
-
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
-        bottom: 15.h,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 12.h,
-      ),
+      margin: EdgeInsets.only(left: 10.w, right: 10.w, bottom: 15.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         border: Border.all(color: Color(0xFFE5E7EB)),
         borderRadius: BorderRadius.circular(16.r),
@@ -55,10 +47,7 @@ class TeamRoasterCard extends StatelessWidget {
                 height: 40.h,
                 width: 40.h,
                 decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.primaryColor,
-                    width: 2.w,
-                  ),
+                  border: Border.all(color: AppColors.primaryColor, width: 2.w),
                   shape: BoxShape.circle,
                   color: Colors.grey.shade200,
                   boxShadow: [
@@ -94,9 +83,9 @@ class TeamRoasterCard extends StatelessWidget {
                   ),
                   Text(
                     player.position,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Color(0xFF6A7282),
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Color(0xFF6A7282)),
                   ),
                 ],
               ),
@@ -105,11 +94,7 @@ class TeamRoasterCard extends StatelessWidget {
                 onTap: () {
                   controller.editPlayer(index);
                 },
-                child: Wrap(
-                  spacing: 10.w,
-                  runAlignment: WrapAlignment.end,
-
-                ),
+                child: Wrap(spacing: 10.w, runAlignment: WrapAlignment.end),
               ),
             ],
           ),
@@ -124,9 +109,9 @@ class TeamRoasterCard extends StatelessWidget {
             children: [
               Text(
                 'Attendance',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Color(0xFF4A5565),
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Color(0xFF4A5565)),
               ),
               Spacer(),
               Text(

@@ -21,8 +21,10 @@ class EditProfileController extends GetxController {
   // update profile image controller
   Rx<File?> selectedProfileImage = Rx<File?>(null);
 
-// Add this method
-  Future<void> pickProfileImage({ImageSource source = ImageSource.gallery}) async {
+  // Add this method
+  Future<void> pickProfileImage({
+    ImageSource source = ImageSource.gallery,
+  }) async {
     try {
       final XFile? pickedFile = await ImagePicker().pickImage(
         source: source,
@@ -75,8 +77,7 @@ class EditProfileController extends GetxController {
     initialCountryCode.value = user?.phone?['flag'] ?? 'US';
   }
 
-  Future<ApiResponse<UserResponseByID>> editProfile(
-      {
+  Future<ApiResponse<UserResponseByID>> editProfile({
     required String firstName,
     required String lastName,
     required String phone,
@@ -86,8 +87,7 @@ class EditProfileController extends GetxController {
     required int age,
     String? imageUrl,
     File? profileImageFile,
-  }
-  ) async {
+  }) async {
     if (isLoading.value) {
       return ApiResponse<UserResponseByID>(
         success: false,
@@ -224,7 +224,6 @@ class EditProfileController extends GetxController {
     super.onClose();
   }
 }
-
 
 ///   Don't remove this : will use later if needed
 

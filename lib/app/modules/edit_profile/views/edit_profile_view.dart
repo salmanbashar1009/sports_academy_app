@@ -79,22 +79,21 @@ class EditProfileView extends GetView<EditProfileController> {
               DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-          
                   border: Border(
                     bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
                   ),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Utils.primaryButton(
-                    context: context,
-                    backgroundColor:AppColors.secondaryColor,
-                    radius: 16.r,
-                    title: 'Update',
-                    fontSize: 16.sp,
-                    textColor: AppColors.primaryColor,
-                    onTap: (){
-                      // Get.toNamed(Routes.profileDetails);
-                    }
+                  context: context,
+                  backgroundColor: AppColors.secondaryColor,
+                  radius: 16.r,
+                  title: 'Update',
+                  fontSize: 16.sp,
+                  textColor: AppColors.primaryColor,
+                  onTap: () {
+                    // Get.toNamed(Routes.profileDetails);
+                  },
                 ),
               ),
               SizedBox(height: 30.h),

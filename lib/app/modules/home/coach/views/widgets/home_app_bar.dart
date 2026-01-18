@@ -60,7 +60,8 @@ class HomeAppBar extends StatelessWidget {
                   Text(
                     user?.data?.firstName != null &&
                             user?.data?.lastName != null
-                        ? '${user?.data?.firstName} ${user?.data?.lastName}'.trim()
+                        ? '${user?.data?.firstName} ${user?.data?.lastName}'
+                              .trim()
                         : 'User',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
