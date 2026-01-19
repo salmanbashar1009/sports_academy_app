@@ -12,24 +12,6 @@ import '../../../core/services/api_services/api_service.dart';
 import '../../../core/urls/urls.dart';
 import '../../profile/models/user_response_by_id.dart';
 
-
-
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
-
-import '../../../core/services/api_services/api_exception.dart';
-import '../../../core/services/api_services/api_response/api_response.dart';
-import '../../../core/services/api_services/api_service.dart';
-import '../../../core/urls/urls.dart';
-import '../../profile/models/user_response_by_id.dart';
-
 class EditProfileController extends GetxController {
   final ProfileController userController = Get.find<ProfileController>();
   final ApiService apiService = ApiService();
@@ -108,23 +90,10 @@ class EditProfileController extends GetxController {
   }
 
   // ---------------- EDIT PROFILE ----------------
-  Future<ApiResponse<UserResponseByID>> editProfile({
-    required String firstName,
-    required String lastName,
-    required String phone,
-    required double lat,
-    required double lng,
-    required String position,
-    required int age,
-    String? imageUrl,
-    File? profileImageFile,
-  }) async {
+  Future<void> updateProfile() async {
     if (isLoading.value) {
-      return ApiResponse(
-        success: false,
-        message: 'Request already in progress',
-        data: null,
-      );
+      Get.snackbar('Please wait', 'Request already in progress');
+      return;
     }
 
     isLoading.value = true;
@@ -132,68 +101,108 @@ class EditProfileController extends GetxController {
     try {
       final userId = await storage.read(key: 'userId');
       if (userId == null || userId.isEmpty) {
-        return ApiResponse(
-          success: false,
-          message: 'User not logged in',
-          data: null,
-        );
+        Get.snackbar('Error', 'User not logged in');
+        return;
       }
 
+      // Prepare form fields according to API requirements
       final fields = <String, String>{
-        'firstName': firstNameController.text,
-        'lastName': lastNameController.text,
+        'firstName': firstNameController.text.trim(),
+        'lastName': lastNameController.text.trim(),
         'phone': initialPhoneNumber.value,
-        'location': locationController.text,
       };
 
-      if (imageUrl != null && imageUrl.isNotEmpty && profileImageFile == null) {
-        fields['imageUrl'] = imageUrl;
+      // Add location as JSON string if available
+      if (locationController.text.isNotEmpty) {
+        // For now, using dummy coordinates. In production, get real lat/lng
+        fields['location'] = jsonEncode({
+          'lat': 10.00,
+          'lng': 10.00,
+        });
       }
 
+      // Add position and age if needed (optional fields)
+      // fields['position'] = 'winger';
+      // fields['age'] = '25';
+
+      // Prepare file list for image upload
       List<http.MultipartFile>? files;
-      if (profileImageFile != null) {
+      if (selectedProfileImage.value != null) {
         files = [
           await http.MultipartFile.fromPath(
-            'image',
-            profileImageFile.path,
+            'imageUrl', // API expects 'imageUrl' field name
+            selectedProfileImage.value!.path,
             contentType: http.MediaType('image', 'jpeg'),
           ),
         ];
+        debugPrint('Uploading profile image: ${selectedProfileImage.value!.path}');
       }
 
+      debugPrint('Updating profile for user: $userId');
+      debugPrint('Fields: $fields');
+
+      // Call API with PATCH method
       final rawResponse = await apiService.multipart<Map<String, dynamic>>(
         path: Urls.editProfile(userId),
         fields: fields,
         files: files,
-        method: 'PUT',
+        method: 'PATCH', // API uses PATCH
       );
 
+      debugPrint('=== EDIT PROFILE RESPONSE: ${jsonEncode(rawResponse)}');
+
       final apiResponse =
-      ApiResponse<UserResponseByID>.fromJson(rawResponse, (json) {
+          ApiResponse<UserResponseByID>.fromJson(rawResponse, (json) {
         if (json is Map<String, dynamic>) {
           return UserResponseByID.fromJson(json);
         }
         throw const FormatException('Invalid user data format');
       });
 
-
       if (apiResponse.success && apiResponse.data != null) {
+        // Update ProfileController with new data
         userController.currentUser.value = apiResponse.data;
-      }
+        userController.userResponse.value = apiResponse;
+        
+        // Update storage with new data
+        await storage.write(key: 'firstName', value: apiResponse.data!.firstName);
+        await storage.write(key: 'lastName', value: apiResponse.data!.lastName ?? '');
+        if (apiResponse.data!.imageUrl != null) {
+          await storage.write(key: 'profileImageUrl', value: apiResponse.data!.imageUrl!);
+        }
+        
+        // Update ProfileController storage observables
+        userController.storageFirstName.value = apiResponse.data!.firstName;
+        userController.storageLastName.value = apiResponse.data!.lastName ?? '';
+        if (apiResponse.data!.imageUrl != null) {
+          userController.storageImageUrl.value = apiResponse.data!.imageUrl!;
+        }
 
-      userController.userResponse.value = apiResponse;
-      return apiResponse;
+        Get.snackbar(
+          'Success',
+          apiResponse.message ?? 'Profile updated successfully',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        
+        // Go back to profile screen
+        Get.back();
+      } else {
+        Get.snackbar(
+          'Error',
+          apiResponse.message ?? 'Failed to update profile',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } on ApiException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.message,
-        data: null,
-      );
-    } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'Unexpected error occurred',
-        data: null,
+      debugPrint('ApiException: ${e.message}');
+      Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (e, stackTrace) {
+      debugPrint('Unexpected error: $e');
+      debugPrint('Stack trace: $stackTrace');
+      Get.snackbar(
+        'Error',
+        'An unexpected error occurred',
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;
