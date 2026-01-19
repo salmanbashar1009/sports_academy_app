@@ -24,7 +24,8 @@ class CustomBottomNavBar extends StatelessWidget {
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
-        {'icon': AppIcons.stat, 'label': 'Stats'},
+        // {'icon': AppIcons.team, 'label': 'Team'},
+        {'icon': AppIcons.noticeBoard, 'label': 'Noticeboard'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
     } else {
@@ -38,6 +39,7 @@ class CustomBottomNavBar extends StatelessWidget {
       ];
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
