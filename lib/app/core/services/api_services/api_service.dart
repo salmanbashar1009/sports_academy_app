@@ -441,10 +441,30 @@ class ApiService {
     }
 
     // Add headers if needed
-    // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
+    final token = await _storage.read(key: _tokenKey);
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+      debugPrint('🔑 Added Authorization header to multipart request');
+    } else {
+      debugPrint('⚠️ No token found for multipart request');
+    }
+
+    // Add API key if needed (optional)
+    // request.headers['x-api-key'] = 'your_api_key';
+
+    debugPrint('🚀 Sending Multipart Request: $method $uri');
+    debugPrint('📂 Fields: ${request.fields}');
+    if (files != null) {
+      for (var f in files) {
+        debugPrint('📎 File: ${f.field} -> ${f.filename}');
+      }
+    }
 
     final streamedResponse = await request.send();
     final response = await http.Response.fromStream(streamedResponse);
+    
+    debugPrint('📥 Multipart Response Code: ${response.statusCode}');
+    debugPrint('📄 Multipart Response Body: ${response.body}');
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(response.body);
