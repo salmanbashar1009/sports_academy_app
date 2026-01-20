@@ -45,11 +45,7 @@ class ProfileAvatar extends StatelessWidget {
         color: AppColors.greyColor.withOpacity(0.2),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        Icons.person,
-        size: size * 0.5,
-        color: Colors.white70,
-      ),
+      child: Icon(Icons.person, size: size * 0.5, color: Colors.white70),
     );
   }
 }
