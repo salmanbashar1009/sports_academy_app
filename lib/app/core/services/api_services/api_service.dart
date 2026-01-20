@@ -472,4 +472,31 @@ class ApiService {
       throw Exception('Failed with status: ${response.statusCode}');
     }
   }
+
+  // --------------------------------------------------------------
+  // NOTIFICATIONS
+  // --------------------------------------------------------------
+  Future<Map<String, dynamic>?> fetchNotifications() async {
+    try {
+      return await get<Map<String, dynamic>>(
+        path: Urls.notifications,
+      );
+    } catch (e) {
+      debugPrint('❌ Error fetching notifications: $e');
+      rethrow;
+    }
+  }
+
+  Future<bool> markNotificationsAsRead() async {
+    try {
+      final response = await patch<Map<String, dynamic>>(
+        path: Urls.markNotificationsRead,
+      );
+      return response?['success'] ?? false;
+    } catch (e) {
+      debugPrint('❌ Error marking notifications as read: $e');
+      return false;
+    }
+  }
 }
+

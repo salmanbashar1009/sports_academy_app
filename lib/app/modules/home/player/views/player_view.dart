@@ -150,24 +150,27 @@ class _PlayerViewState extends State<PlayerView> {
                         ],
                       ),
                       const Spacer(),
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Color(0xFFBABABB),
-                          borderRadius: BorderRadius.circular(10.r),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 8.r,
-                              offset: Offset(0, 4.h),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.notifications_none,
-                          size: 20.r,
-                          color: Colors.white,
+                      GestureDetector(
+                        onTap: () => Get.toNamed('/notification'),
+                        child: Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Color(0xFFBABABB),
+                            borderRadius: BorderRadius.circular(10.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8.r,
+                                offset: Offset(0, 4.h),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.notifications_none,
+                            size: 20.r,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],

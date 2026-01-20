@@ -1,0 +1,34 @@
+<svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_dd_71_183)">
+<mask id="path-1-inside-1_71_183" fill="white">
+<path d="M3 22C3 10.9543 11.9543 2 23 2C34.0457 2 43 10.9543 43 22C43 33.0457 34.0457 42 23 42C11.9543 42 3 33.0457 3 22Z"/>
+</mask>
+<path d="M3 22C3 10.9543 11.9543 2 23 2C34.0457 2 43 10.9543 43 22C43 33.0457 34.0457 42 23 42C11.9543 42 3 33.0457 3 22Z" fill="white" fill-opacity="0.01" shape-rendering="crispEdges"/>
+<path d="M23 42V40C13.0589 40 5 31.9411 5 22H3H1C1 34.1503 10.8497 44 23 44V42ZM43 22H41C41 31.9411 32.9411 40 23 40V42V44C35.1503 44 45 34.1503 45 22H43ZM23 2V4C32.9411 4 41 12.0589 41 22H43H45C45 9.84974 35.1503 0 23 0V2ZM23 2V0C10.8497 0 1 9.84974 1 22H3H5C5 12.0589 13.0589 4 23 4V2Z" fill="#1E546E" mask="url(#path-1-inside-1_71_183)"/>
+<path d="M5 22C5 12.0589 13.0589 4 23 4C32.9411 4 41 12.0589 41 22C41 31.9411 32.9411 40 23 40C13.0589 40 5 31.9411 5 22Z" fill="url(#paint0_linear_71_183)"/>
+<path d="M11 34.68H35V10.68H11V34.68Z" fill="#2F7FA6"/>
+</g>
+<defs>
+<filter id="filter0_dd_71_183" x="0" y="0" width="46" height="46" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_71_183"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_71_183"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1.5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_71_183" result="effect2_dropShadow_71_183"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_71_183" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_71_183" x1="23" y1="4" x2="23" y2="40" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2F7FA6" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#2F7FA6"/>
+</linearGradient>
+</defs>
+</svg>

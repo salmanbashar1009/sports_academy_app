@@ -52,6 +52,8 @@ abstract class Routes {
   static const CHAT_MODULES = _Paths.CHAT_MODULES;
   static const SETTING_MODULES = _Paths.SETTING_MODULES;
   static const allSessions = _Paths.allSessions;
+  static const NOTIFICATION = _Paths.NOTIFICATION;
+  static const NOTIFICATION_DETAILS = _Paths.NOTIFICATION_DETAILS;
 }
 
 abstract class _Paths {
@@ -103,4 +105,6 @@ abstract class _Paths {
   static const CHAT_MODULES = '/chat';
   static const SETTING_MODULES = '/setting';
   static const allSessions = '/all-sessions';
+  static const NOTIFICATION = '/notification';
+  static const NOTIFICATION_DETAILS = '/notification-details';
 }
