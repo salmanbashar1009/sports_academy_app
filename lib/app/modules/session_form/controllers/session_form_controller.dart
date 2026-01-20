@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide MultipartFile, FormData;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,6 +10,7 @@ import 'package:bikelog_strive_app/app/core/services/api_services/api_service.da
 
 import '../../../data/models/session_form/session_form_model.dart';
 import '../../add_new_session/controllers/add_new_session_controller.dart';
+import '../../sports/upcoming_match_view/controllers/lineout_controller.dart';
 
 class SessionFormController extends GetxController {
   /// =====================
@@ -37,14 +39,14 @@ class SessionFormController extends GetxController {
   var strengthSessionType = 'GYM'.obs;
   final List<String> gymCategories = [
     'GYM',
-    'Gym – Upper Body',
-    'Gym – Lower Body',
-    'Gym – Full Body',
-    'Yoga',
-    'Stretching',
-    'Running',
-    'Cardio',
-    'Others',
+    // 'Gym – Upper Body',
+    // 'Gym – Lower Body',
+    // 'Gym – Full Body',
+    // 'Yoga',
+    // 'Stretching',
+    // 'Running',
+    // 'Cardio',
+    // 'Others',
   ];
 
   /// =====================
@@ -63,11 +65,12 @@ class SessionFormController extends GetxController {
   /// =====================
   var selectedMember = 'Coach'.obs;
   final List<String> members = [
+    'Admin',
     'Coach',
     'Strength & Conditioning coach',
-    'Selector',
-    'Stat',
-    'Kit Manager',
+    // 'Selector',
+    // 'Stat',
+    // 'Kit Manager',
   ];
 
   var selectedCompetition = 'League'.obs;
@@ -198,6 +201,7 @@ class SessionFormController extends GetxController {
     'Bench Press',
     'Deadlift',
     'Sumo Squat',
+    'Push-ups',
   ];
 
   void toggleExercise(String exercise) {
@@ -1050,6 +1054,298 @@ class SessionFormController extends GetxController {
     };
     return map[competition] ?? competition.toLowerCase();
   }
+
+
+
+
+  /// Unified method to create any type of session
+  /// Unified method to create any type of session - UPDATED with LineoutController tagged players
+  Future<void> createSession() async {
+    if (isLoading.value) return;
+    isLoading.value = true;
+    update();
+
+    try {
+      // ── 1. Basic validation & auth data ───────────────────────────────
+      final storage = const FlutterSecureStorage();
+      final token = await storage.read(key: 'accessToken');
+      final teamId = await storage.read(key: 'teamId');
+      final coachId = await storage.read(key: 'userId');
+
+      if (token == null || teamId == null) {
+        _showError('Missing authentication data. Please login again.');
+        return;
+      }
+
+      final selectedType = selectedSessionType.value.trim().toLowerCase();
+      if (selectedType.isEmpty) {
+        _showError('Please select session type');
+        return;
+      }
+
+      final dt = form.value.dateTime;
+      if (dt == null) {
+        _showError('Please select date and time');
+        return;
+      }
+
+      final dateTimeStr = dt.toUtc().toIso8601String();
+      final note = notesController.text.trim();
+      final locationName = locationController.text.trim();
+
+      // ── 1.5. GET TAGGED PLAYERS FROM LINEOUTCONTROLLER ─────────────────
+      List<String> taggedPlayerIds = [];
+      try {
+        // Find LineoutController (it should be registered if coming from match context)
+        if (Get.isRegistered<LineoutController>()) {
+          final lineoutController = Get.find<LineoutController>();
+          taggedPlayerIds = lineoutController.availablePlayers
+              .map((player) => player.userId)
+              .where((id) => id.isNotEmpty && id != 'unknown')
+              .toList();
+
+          // Also add unassigned players IDs (fallback/complete list)
+          taggedPlayerIds.addAll(lineoutController.unassignedPlayers.values
+              .map((player) => player.userId)
+              .where((id) => id.isNotEmpty && id != 'unknown'));
+
+          // Remove duplicates while preserving order
+          taggedPlayerIds = taggedPlayerIds.toSet().toList();
+
+          debugPrint('🏷️  Tagged players from LineoutController: ${taggedPlayerIds.length} players');
+          debugPrint('🏷️  Player IDs: $taggedPlayerIds');
+        } else {
+          debugPrint('⚠️  LineoutController not found - no tagged players');
+        }
+      } catch (e) {
+        debugPrint('⚠️  Error getting tagged players: $e');
+      }
+
+      // ── 2. Type-specific validations ──────────────────────────────────
+      switch (selectedType) {
+        case 'training':
+        case 'recovery':
+          if (coachId == null) {
+            _showError('Coach ID is required for this session type');
+            return;
+          }
+          if (note.length < 10) {
+            _showError('Note must be at least 10 characters');
+            return;
+          }
+          break;
+
+        case 'match':
+          final opponent = opponentTeamController.text.trim();
+          if (opponent.isEmpty) {
+            _showError('Please enter opponent team name');
+            return;
+          }
+          break;
+
+        case 'gym':
+        case 'strength & conditioning':
+          if (players.isEmpty && taggedPlayerIds.isEmpty) {
+            _showError('Please select at least one player OR assign lineup first');
+            return;
+          }
+          if (selectedExercises.isEmpty) {
+            _showError('Please select at least one exercise');
+            return;
+          }
+          break;
+      }
+
+      // ── 3. Prepare common FormData ────────────────────────────────────
+      final formData = FormData.fromMap({
+        'teamId': teamId,
+        'dateTime': dateTimeStr,
+        if (locationName.isNotEmpty) 'locationName': locationName,
+        if (note.isNotEmpty) 'note': note,
+        'location': jsonEncode({'lat': 20.0, 'lng': 11.0}), // Dynamic location later
+      });
+
+      // Add coachId when needed (training, recovery, gym)
+      if (['training', 'recovery', 'gym', 'strength & conditioning'].contains(selectedType)) {
+        if (coachId != null) {
+          formData.fields.add(MapEntry('coachId', coachId));
+        }
+      }
+
+      // ── 4. Type-specific fields ───────────────────────────────────────
+      switch (selectedType) {
+      // TRAINING
+        case 'training':
+          String intensity = selectedIntensity.value.trim().toLowerCase();
+          if (intensity == 'selected intensity (optional)' || intensity.isEmpty) {
+            intensity = 'light';
+          }
+          formData.fields.addAll([
+            MapEntry('intensity', intensity),
+            MapEntry('isRepeatSession', repeatSession.value.toString()),
+          ]);
+          break;
+
+      // RECOVERY
+        case 'recovery':
+          String intensity = selectedIntensity.value.trim().toLowerCase();
+          if (intensity == 'selected intensity (optional)' || intensity.isEmpty) {
+            intensity = 'light';
+          }
+          formData.fields.addAll([
+            MapEntry('intensity', intensity),
+            MapEntry('isRepeatSession', repeatSession.value.toString()),
+          ]);
+          break;
+
+      // GYM / Strength & Conditioning - ✅ UPDATED WITH LINEOUT TAGGED PLAYERS
+        case 'gym':
+        case 'strength & conditioning':
+        // Priority 1: Use local players selection
+          List<String> assignedPlayerIds = [];
+          if (players.isNotEmpty) {
+            assignedPlayerIds = players.map((name) {
+              final player = allMockPlayers.firstWhere(
+                    (p) => p['name'] == name,
+                orElse: () => {'id': ''},
+              );
+              return player['id']?.toString() ?? '';
+            }).where((id) => id.isNotEmpty).toList();
+          }
+
+          // Priority 2: Fallback to LineoutController tagged players
+          if (assignedPlayerIds.isEmpty && taggedPlayerIds.isNotEmpty) {
+            assignedPlayerIds = taggedPlayerIds;
+            debugPrint('✅ Using LineoutController tagged players for gym session');
+          }
+
+          // FINAL VALIDATION
+          if (assignedPlayerIds.isEmpty) {
+            _showError('No valid player IDs found. Please select players or assign lineup.');
+            return;
+          }
+
+          formData.fields.addAll([
+            MapEntry('assignedPlayers', jsonEncode(assignedPlayerIds)), // ✅ From LineoutController
+            MapEntry('exercises', jsonEncode(selectedExercises)),
+            // taggedPlayer - use first tagged or selected player (as per your curl)
+            if (taggedPlayerIds.isNotEmpty)
+              MapEntry('taggedPlayer', taggedPlayerIds.first), // P4FSAMChw30PBBFMR style
+          ]);
+          debugPrint('💪 Gym Session - Assigned Players: ${assignedPlayerIds.length}');
+          break;
+
+      // MATCH
+        case 'match':
+          final opponent = opponentTeamController.text.trim();
+          final competition = _mapCompetitionValue(selectedCompetition.value);
+
+          formData.fields.addAll([
+            MapEntry('sport', 'soccer'), // Dynamic from LineoutController.selectedSport later
+            MapEntry('competition', competition),
+            MapEntry('opponentTeamName', opponent),
+          ]);
+          break;
+      }
+
+      // ── 5. Add media file (consistent 'media' key for all endpoints) ───
+      if (_pickedFilePath != null && _pickedFilePath!.isNotEmpty) {
+        formData.files.add(
+          MapEntry(
+            'media', // ✅ Matches all your curl requests (training/gym/recovery/match)
+            await MultipartFile.fromFile(
+              _pickedFilePath!,
+              filename: _pickedFilePath!.split('/').last,
+            ),
+          ),
+        );
+        debugPrint('📎 Media attached: ${_pickedFilePath!.split('/').last}');
+      }
+
+      // ── 6. Determine endpoint ─────────────────────────────────────────
+      final path = _getSessionEndpoint(selectedType);
+
+      // ── 7. Debug payload ──────────────────────────────────────────────
+      debugPrint('📤 Creating "$selectedType" session → $path');
+      debugPrint('📦 TeamID: $teamId');
+      debugPrint('📦 DateTime: $dateTimeStr');
+      if (coachId != null) debugPrint('📦 CoachID: $coachId');
+      if (taggedPlayerIds.isNotEmpty) debugPrint('🏷️  TaggedPlayers: ${taggedPlayerIds.take(3).toList()}...');
+
+      for (var f in formData.fields) {
+        debugPrint('   [${f.key}]: ${f.value}');
+      }
+
+      // ── 8. Send request ───────────────────────────────────────────────
+      final response = await ApiService().createTrainingSession(
+        path: path,
+        formData: formData,
+        token: token,
+        rawToken: true,
+      );
+
+      // ── 9. Handle response ────────────────────────────────────────────
+      debugPrint('📥 Response: $response');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        _showSuccess('${selectedType.toUpperCase()} session created successfully!');
+
+        // Reload sessions list
+        if (Get.isRegistered<AddNewSessionController>()) {
+          await Get.find<AddNewSessionController>().loadSessions();
+        }
+
+        Get.back();
+      } else {
+        _showError(response?['message'] ?? 'Failed to create $selectedType session');
+      }
+    } catch (e, stack) {
+      debugPrint('❌ createSession error: $e\n$stack');
+      _showError('An error occurred');
+    } finally {
+      isLoading.value = false;
+      debugPrint('🏁 Session creation finished');
+    }
+  }
+
+// ── Helper methods ─────────────────────────────────────────────────────
+
+  String _getSessionEndpoint(String type) {
+    switch (type.toLowerCase()) {
+      case 'match':
+        return '/matchSession';
+      case 'gym':
+      case 'strength & conditioning':
+        return '/gymSession';
+      case 'recovery':
+        return '/recoverySession';
+      case 'training':
+      default:
+        return '/trainingSession';
+    }
+  }
+
+  void _showError(String message) {
+    Get.snackbar('Error', message, backgroundColor: Colors.red[800]);
+    // or ScaffoldMessenger if you prefer
+  }
+
+  void _showSuccess(String message) {
+    Get.snackbar('Success', message, backgroundColor: Colors.green,colorText: AppColors.primaryColor);
+  }
+
+  // String _mapCompetitionValue(String value) {
+  //   // Implement your mapping logic here
+  //   // example:
+  //   const map = {
+  //     'Challenge Game': 'challengeGame',
+  //     'League': 'league',
+  //     'Championship': 'championship',
+  //   };
+  //   return map[value] ?? value.toLowerCase();
+  // }
+
 
   /// =====================
   /// CLEANUP

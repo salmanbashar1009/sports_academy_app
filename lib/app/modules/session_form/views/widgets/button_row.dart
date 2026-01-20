@@ -99,13 +99,7 @@ class ButtonRow extends StatelessWidget {
                       title: lastButtonTitle ?? 'Save Changes',
                       textColor: lastTitleColor,
                       fontSize: fontSize ?? 16.sp,
-                      onTap: lastButtonOnTap ??
-                          () {
-                            debugPrint(
-                              'Save Changes pressed — calling submitTrainingSession()',
-                            );
-                            controller.submitTrainingSession();
-                          },
+                      onTap: lastButtonOnTap ?? (){}
                     );
             }),
           ),
