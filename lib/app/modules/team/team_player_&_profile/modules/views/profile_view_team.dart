@@ -315,13 +315,13 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                         Obx(() {
                           final user = profileController.currentUser.value;
                           if (user?.injuries != null &&
-                              user!.injuries!.isNotEmpty) {
+                              user!.injuries.isNotEmpty) {
                             return ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: user.injuries!.length,
+                              itemCount: user.injuries.length,
                               itemBuilder: (context, index) {
-                                final injury = user.injuries![index];
+                                final injury = user.injuries[index];
                                 return Container(
                                   margin: EdgeInsets.only(bottom: 8.h),
                                   padding: EdgeInsets.all(12.w),
@@ -429,7 +429,7 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                         Obx(() {
                           final user = profileController.currentUser.value;
                           if (user?.myCreatedTeams != null &&
-                              user!.myCreatedTeams!.isNotEmpty) {
+                              user!.myCreatedTeams.isNotEmpty) {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -447,9 +447,9 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                                 ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: user.myCreatedTeams!.length,
+                                  itemCount: user.myCreatedTeams.length,
                                   itemBuilder: (context, index) {
-                                    final team = user.myCreatedTeams![index];
+                                    final team = user.myCreatedTeams[index];
                                     return Container(
                                       margin: EdgeInsets.only(bottom: 8.h),
                                       padding: EdgeInsets.all(12.w),
@@ -495,7 +495,7 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                         Obx(() {
                           final user = profileController.currentUser.value;
                           if (user?.parentOf != null &&
-                              user!.parentOf!.isNotEmpty) {
+                              user!.parentOf.isNotEmpty) {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -513,9 +513,9 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                                 ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: user.parentOf!.length,
+                                  itemCount: user.parentOf.length,
                                   itemBuilder: (context, index) {
-                                    final child = user.parentOf![index];
+                                    final child = user.parentOf[index];
                                     return Container(
                                       margin: EdgeInsets.only(bottom: 8.h),
                                       padding: EdgeInsets.all(12.w),

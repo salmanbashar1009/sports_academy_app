@@ -94,7 +94,7 @@ class Utils {
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(200),
-                fontSize: fontSize ?? 14.sp,
+                fontSize: fontSize ?? 14.sp
               ),
               suffixIcon: suffixIcon,
             ),

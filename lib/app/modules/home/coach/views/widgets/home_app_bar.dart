@@ -159,7 +159,7 @@ class HomeAppBar extends StatelessWidget {
                   ],
                 ),
                 child: Image.asset(
-                  AppIcons.notice,
+                  AppIcons.noticeMic,
                 ), // notice icon for coach & notification icon for player
               ),
             ),
