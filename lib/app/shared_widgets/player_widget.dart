@@ -2,56 +2,57 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
 class PlayerWidget extends StatelessWidget {
   /// Position from top
   final double top;
-  
+
   /// Position from left (optional)
   final double? left;
-  
+
   /// Position from right (optional)
   final double? right;
-  
+
   /// Player number to display
   final String? number;
-  
+
   /// Image URL or asset path
   final String? imageUrl;
-  
+
   /// Set to true if imageUrl is an asset path, false for network URL
   final bool isAsset;
-  
+
   /// Container width
   final double? width;
-  
+
   /// Container height
   final double? height;
-  
+
   /// Avatar image width
   final double? avatarWidth;
-  
+
   /// Avatar image height
   final double? avatarHeight;
-  
+
   /// Badge size
   final double? badgeSize;
-  
+
   /// Border color
   final Color? borderColor;
-  
+
   /// Border width
   final double? borderWidth;
-  
+
   /// Badge background color
   final Color? badgeColor;
-  
+
   /// Placeholder background color
   final Color? placeholderColor;
-  
+
   /// Text style for number in placeholder
   final TextStyle? numberTextStyle;
-  
+
   /// Text style for number in badge
   final TextStyle? badgeTextStyle;
 
@@ -106,7 +107,7 @@ class PlayerWidget extends StatelessWidget {
               ),
             ),
             // Player avatar
-            if (imageUrl != null)
+            if (imageUrl != null && Utils.isValidImageUrl(imageUrl))
               ClipRRect(
                 borderRadius: BorderRadius.circular(50.r),
                 child: isAsset
@@ -117,7 +118,10 @@ class PlayerWidget extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return _buildPlaceholder(
-                              imgWidth, imgHeight, placeholder);
+                            imgWidth,
+                            imgHeight,
+                            placeholder,
+                          );
                         },
                       )
                     : Image.network(
@@ -127,7 +131,10 @@ class PlayerWidget extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return _buildPlaceholder(
-                              imgWidth, imgHeight, placeholder);
+                            imgWidth,
+                            imgHeight,
+                            placeholder,
+                          );
                         },
                       ),
               )
@@ -149,7 +156,8 @@ class PlayerWidget extends StatelessWidget {
                   child: Center(
                     child: Text(
                       number!,
-                      style: badgeTextStyle ??
+                      style:
+                          badgeTextStyle ??
                           TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -169,20 +177,9 @@ class PlayerWidget extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
       child: Center(
-        child: Text(
-          number ?? '',
-          style: numberTextStyle ??
-              TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16.sp,
-              ),
-        ),
+        child: Icon(Icons.person, color: Colors.white, size: width * 0.6),
       ),
     );
   }

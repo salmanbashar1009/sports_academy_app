@@ -28,10 +28,8 @@ class PlayerController extends GetxController {
     super.onInit();
     // Load player profile data from secure storage
     _loadPlayerProfileData();
-    // Fetch all session types from API
-    fetchMatchSessions();
-    fetchGymSessions();
-    fetchRecoverySessions();
+    // Fetch all sessions from unified API (replaces 4 separate calls)
+    fetchAllSessions();
   }
 
   /// =====================
@@ -59,9 +57,14 @@ class PlayerController extends GetxController {
   }
 
   /// =====================
-  /// FETCH MATCH SESSIONS
+  /// FETCH ALL SESSIONS (UNIFIED)
   /// =====================
-  Future<void> fetchMatchSessions() async {
+  /// This single API call replaces 4 separate calls:
+  /// - fetchMatchSessions()
+  /// - fetchGymSessions()
+  /// - fetchRecoverySessions()
+  /// It fetches all sessions and filters by type
+  Future<void> fetchAllSessions() async {
     try {
       final teamId = await storage.read(key: 'teamId');
 
@@ -70,199 +73,147 @@ class PlayerController extends GetxController {
         return;
       }
 
-      debugPrint('🏟️ Fetching match sessions for team: $teamId');
+      debugPrint('📋 Fetching ALL sessions for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: '/allSessions/$teamId',
       );
 
-      debugPrint('📥 Match Session Response received');
+      debugPrint('📥 All Sessions Response received');
 
-      if (response != null) {
-        // Handle different response structures
-        List<dynamic>? sessionsData;
+      if (response != null && response['data'] != null) {
+        final List<dynamic> allSessionsData = response['data'] is List
+            ? response['data'] as List<dynamic>
+            : [response['data']];
 
-        if (response['data'] != null) {
-          sessionsData = response['data'] is List
-              ? response['data'] as List<dynamic>
-              : [response['data']];
-        } else if (response is List) {
-          sessionsData = response as List<dynamic>;
-        } else {
-          sessionsData = [response];
-        }
-
-        if (sessionsData.isNotEmpty) {
+        if (allSessionsData.isNotEmpty) {
           final now = DateTime.now();
-          final upcoming = <UpcomingSession>[];
-          final completed = <UpcomingSession>[];
+          final upcomingList = <UpcomingSession>[];
+          final completedList = <UpcomingSession>[];
 
-          for (var sessionData in sessionsData) {
-            debugPrint('📊 Session Data Keys: ${(sessionData as Map).keys}');
-            debugPrint('📊 Session Data _id: ${sessionData['_id']}');
-            debugPrint('📊 Session Data id: ${sessionData['id']}');
-
-            final session = UpcomingSession(
-              id: sessionData['_id'] ?? sessionData['id'] ?? '',
-              type: 'Match',
-              dateTime: sessionData['dateTime'] != null
+          for (var sessionData in allSessionsData) {
+            try {
+              final sessionType =
+                  sessionData['type']?.toString().toLowerCase() ?? '';
+              final sessionDateTime = sessionData['dateTime'] != null
                   ? DateTime.parse(sessionData['dateTime'])
-                  : DateTime.now(),
-              location: sessionData['locationName'] ?? 'TBD',
-              opponent: sessionData['opponentTeamName'] ?? 'Opponent',
-              competition: sessionData['competition'] ?? 'league',
-              description: sessionData['note'] ?? 'Match session',
-              typeColor: Colors.red,
-            );
+                  : DateTime.now();
+              final isCompleted = sessionDateTime.isBefore(now);
 
-            debugPrint('✅ Created session with ID: "${session.id}"');
+              UpcomingSession? session;
 
-            if (session.dateTime.isBefore(now)) {
-              completed.add(session);
-            } else {
-              upcoming.add(session);
+              debugPrint(
+                '🔍 Processing session type: $sessionType, dateTime: $sessionDateTime, isCompleted: $isCompleted',
+              );
+
+              // Parse based on session type
+              if (sessionType.contains('match')) {
+                session = UpcomingSession(
+                  id: sessionData['_id'] ?? sessionData['id'] ?? '',
+                  type: 'Match',
+                  dateTime: sessionDateTime,
+                  location: sessionData['locationName'] ?? 'TBD',
+                  opponent: sessionData['opponentTeamName'] ?? 'Opponent',
+                  competition: sessionData['competition'] ?? 'league',
+                  description: sessionData['note'] ?? 'Match session',
+                  typeColor: Colors.red,
+                );
+                debugPrint('✅ Parsed Match session: ${session.id}');
+              } else if (sessionType.contains('gym')) {
+                List<String> exercises = [];
+                if (sessionData['exercises'] != null &&
+                    sessionData['exercises'] is List) {
+                  exercises = List<String>.from(
+                    sessionData['exercises'].map((e) => e.toString()),
+                  );
+                }
+
+                session = UpcomingSession(
+                  id: sessionData['_id'] ?? sessionData['id'] ?? '',
+                  type: 'GYM',
+                  dateTime: sessionDateTime,
+                  location: sessionData['locationName'] ?? 'TBD',
+                  opponent: exercises.isNotEmpty
+                      ? exercises.join(', ')
+                      : 'Gym session',
+                  competition: 'gym',
+                  description: sessionData['note'] ?? 'Gym session',
+                  typeColor: Colors.blue,
+                );
+                debugPrint('✅ Parsed Gym session: ${session.id}');
+              } else if (sessionType.contains('recovery')) {
+                session = UpcomingSession(
+                  id: sessionData['_id'] ?? sessionData['id'] ?? '',
+                  type: 'Recovery',
+                  dateTime: sessionDateTime,
+                  location: sessionData['locationName'] ?? 'TBD',
+                  opponent: null,
+                  competition: 'recovery',
+                  description: sessionData['note'] ?? 'Recovery session',
+                  typeColor: Colors.green,
+                );
+                debugPrint('✅ Parsed Recovery session: ${session.id}');
+              } else if (sessionType.contains('training')) {
+                session = UpcomingSession(
+                  id: sessionData['_id'] ?? sessionData['id'] ?? '',
+                  type: 'Training',
+                  dateTime: sessionDateTime,
+                  location: sessionData['locationName'] ?? 'TBD',
+                  opponent: null,
+                  competition: 'training',
+                  description: sessionData['note'] ?? 'Training session',
+                  typeColor: Colors.orange,
+                );
+                debugPrint('✅ Parsed Training session: ${session.id}');
+              } else if (sessionType.contains('personal')) {
+                session = UpcomingSession(
+                  id: sessionData['_id'] ?? sessionData['id'] ?? '',
+                  type: 'Personal',
+                  dateTime: sessionDateTime,
+                  location: sessionData['locationName'] ?? 'TBD',
+                  opponent: null,
+                  competition: 'personal',
+                  description: sessionData['note'] ?? 'Personal session',
+                  typeColor: Colors.purple,
+                );
+                debugPrint('✅ Parsed Personal session: ${session.id}');
+              } else {
+                debugPrint('⚠️ Unknown session type: $sessionType');
+              }
+
+              // Filter into upcoming or completed
+              if (session != null) {
+                if (isCompleted) {
+                  completedList.add(session);
+                  debugPrint('➕ Added to completed: ${session.id}');
+                } else {
+                  upcomingList.add(session);
+                  debugPrint('➕ Added to upcoming: ${session.id}');
+                }
+              } else {
+                debugPrint('⚠️ Failed to parse session: ${sessionData['_id']}');
+              }
+            } catch (e) {
+              debugPrint('❌ Error parsing individual session: $e');
             }
           }
 
-          upcomingSessions.assignAll(upcoming);
-          completedSessions.assignAll(completed);
+          // Assign to observables
+          upcomingSessions.assignAll(upcomingList);
+          completedSessions.assignAll(completedList);
+          gymSessions.clear();
+          recoverySessions.clear();
+
           debugPrint(
-            '✅ Loaded ${upcoming.length} upcoming & ${completed.length} completed match sessions',
+            '✅ Loaded ${upcomingList.length} upcoming & ${completedList.length} completed sessions (1 API call)',
           );
+
+          // Trigger UI rebuild
+          update();
         }
       }
     } catch (e) {
-      debugPrint('❌ Error fetching match sessions: $e');
-    }
-  }
-
-  /// =====================
-  /// FETCH GYM SESSIONS
-  /// =====================
-  Future<void> fetchGymSessions() async {
-    try {
-      final teamId = await storage.read(key: 'teamId');
-
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        return;
-      }
-
-      debugPrint('🏋️ Fetching gym sessions for team: $teamId');
-
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/gymSession/byTeamId/$teamId',
-      );
-
-      debugPrint('📥 Gym Session Response received');
-
-      if (response != null) {
-        // Handle different response structures
-        List<dynamic>? sessionsData;
-
-        if (response['data'] != null) {
-          sessionsData = response['data'] is List
-              ? response['data'] as List<dynamic>
-              : [response['data']];
-        } else if (response is List) {
-          sessionsData = response as List<dynamic>;
-        } else {
-          sessionsData = [response];
-        }
-
-        if (sessionsData.isNotEmpty) {
-          final loadedSessions = sessionsData.map((sessionData) {
-            // Parse exercises array if available
-            List<String> exercises = [];
-            if (sessionData['exercises'] != null) {
-              if (sessionData['exercises'] is List) {
-                exercises = List<String>.from(
-                  sessionData['exercises'].map((e) => e.toString()),
-                );
-              }
-            }
-
-            return UpcomingSession(
-              id: sessionData['_id'] ?? sessionData['id'] ?? '',
-              type: 'GYM',
-              dateTime: sessionData['dateTime'] != null
-                  ? DateTime.parse(sessionData['dateTime'])
-                  : DateTime.now(),
-              location: sessionData['locationName'] ?? 'TBD',
-              opponent: exercises.isNotEmpty
-                  ? exercises.join(', ')
-                  : 'Gym session',
-              competition: 'gym',
-              description: sessionData['note'] ?? 'Gym session',
-              typeColor: Colors.blue,
-            );
-          }).toList();
-
-          gymSessions.assignAll(loadedSessions);
-          debugPrint('✅ Loaded ${loadedSessions.length} gym sessions');
-        }
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching gym sessions: $e');
-    }
-  }
-
-  /// =====================
-  /// FETCH RECOVERY SESSIONS
-  /// =====================
-  Future<void> fetchRecoverySessions() async {
-    try {
-      final teamId = await storage.read(key: 'teamId');
-
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        return;
-      }
-
-      debugPrint('🏥 Fetching recovery sessions for team: $teamId');
-
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/recoverySession/team/$teamId',
-      );
-
-      debugPrint('📥 Recovery Session Response received');
-
-      if (response != null) {
-        // Handle different response structures
-        List<dynamic>? sessionsData;
-
-        if (response['data'] != null) {
-          sessionsData = response['data'] is List
-              ? response['data'] as List<dynamic>
-              : [response['data']];
-        } else if (response is List) {
-          sessionsData = response as List<dynamic>;
-        } else {
-          sessionsData = [response];
-        }
-
-        if (sessionsData.isNotEmpty) {
-          final loadedSessions = sessionsData.map((sessionData) {
-            return UpcomingSession(
-              id: sessionData['_id'] ?? sessionData['id'] ?? '',
-              type: 'Recovery',
-              dateTime: sessionData['dateTime'] != null
-                  ? DateTime.parse(sessionData['dateTime'])
-                  : DateTime.now(),
-              location: sessionData['locationName'] ?? 'TBD',
-              opponent: null,
-              competition: 'recovery',
-              description: sessionData['note'] ?? 'Recovery session',
-              typeColor: Colors.green,
-            );
-          }).toList();
-
-          recoverySessions.assignAll(loadedSessions);
-          debugPrint('✅ Loaded ${loadedSessions.length} recovery sessions');
-        }
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching recovery sessions: $e');
+      debugPrint('❌ Error fetching all sessions: $e');
     }
   }
 

@@ -516,4 +516,58 @@ class Utils {
       fontSize: 16.0,
     );
   }
+
+  /// Validate if a URL is a valid image URL
+  /// Returns true if URL is valid, false otherwise
+  /// Rejects plain text like "aaaa" that are NOT actual URLs
+  static bool isValidImageUrl(String? url) {
+    if (url == null || url.isEmpty) {
+      return false;
+    }
+
+    // Trim whitespace
+    final trimmedUrl = url.trim();
+
+    // Reject very short strings that are obviously not URLs
+    if (trimmedUrl.length < 5) {
+      return false;
+    }
+
+    // Reject plain text without URL structure (no protocol, no dots, no slashes)
+    if (!trimmedUrl.contains('://') &&
+        !trimmedUrl.contains('.') &&
+        !trimmedUrl.startsWith('assets/')) {
+      return false;
+    }
+
+    try {
+      // Check if it's a valid HTTP(S) URL
+      if (trimmedUrl.startsWith('http://') ||
+          trimmedUrl.startsWith('https://')) {
+        final uri = Uri.parse(trimmedUrl);
+
+        // Verify it's a valid URI with proper host
+        if (uri.host.isEmpty) {
+          return false;
+        }
+
+        // Additional checks for valid domain structure
+        if (!uri.host.contains('.')) {
+          return false;
+        }
+
+        return true;
+      }
+
+      // Allow local asset paths
+      if (trimmedUrl.startsWith('assets/')) {
+        return true;
+      }
+
+      // Reject any other format (like file:///, plain text, etc.)
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
 }

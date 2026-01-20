@@ -80,7 +80,6 @@ class EditProfileView extends GetView<EditProfileController> {
               DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-          
                   border: Border(
                     bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
                   ),

@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,11 +22,17 @@ class AttendeeAvatar extends StatelessWidget {
               height: 65.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                image: DecorationImage(
-                  image: NetworkImage(attendee.imageUrl),
-                  fit: BoxFit.cover,
-                ),
+                color: Colors.grey.shade200,
+                image: Utils.isValidImageUrl(attendee.imageUrl)
+                    ? DecorationImage(
+                        image: NetworkImage(attendee.imageUrl),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
               ),
+              child: !Utils.isValidImageUrl(attendee.imageUrl)
+                  ? Icon(Icons.person, color: Colors.grey.shade600, size: 40.r)
+                  : null,
             ),
             Positioned(
               right: 0,
@@ -42,12 +49,12 @@ class AttendeeAvatar extends StatelessWidget {
             ),
           ],
         ),
-         SizedBox(height:6.h),
+        SizedBox(height: 6.h),
         Text(
           attendee.name,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.greyColor,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppColors.greyColor),
         ),
       ],
     );
@@ -67,23 +74,11 @@ class AttendeeAvatar extends StatelessWidget {
   Widget _getStatusIcon() {
     switch (attendee.status) {
       case AttendeeStatus.confirmed:
-        return  Icon(
-          Icons.check,
-          size: 14.r,
-          color: Colors.white,
-        );
+        return Icon(Icons.check, size: 14.r, color: Colors.white);
       case AttendeeStatus.pending:
-        return  Icon(
-          Icons.access_time,
-          size: 14.r,
-          color: Colors.white,
-        );
+        return Icon(Icons.access_time, size: 14.r, color: Colors.white);
       case AttendeeStatus.declined:
-        return  Icon(
-          Icons.close,
-          size: 14.r,
-          color: Colors.white,
-        );
+        return Icon(Icons.close, size: 14.r, color: Colors.white);
     }
   }
 }
