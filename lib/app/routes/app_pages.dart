@@ -27,6 +27,7 @@ import '../modules/home/player/bindings/player_binding.dart';
 import '../modules/home/player/bindings/player_session_details_binding.dart';
 import '../modules/home/player/views/player_view.dart';
 import '../modules/home/player/views/player_session_details_view.dart';
+import '../modules/notification/views/notification_details_view.dart';
 import '../modules/sports/completed_match/bindings/completed_match_binding.dart';
 import '../modules/sports/completed_match/views/completed_match_view.dart';
 import '../modules/sports/match/bindings/match_binding.dart';
@@ -78,6 +79,8 @@ import '../modules/team/training_details/modules/bindings/training_details_modul
 import '../modules/team/training_details/modules/views/training_details_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
 import '../modules/team_management_dashboard/views/team_management_dashboard_view.dart';
+import '../modules/notification/bindings/notification_binding.dart';
+import '../modules/notification/views/notification_view.dart';
 
 part 'app_routes.dart';
 
@@ -296,6 +299,18 @@ class AppPages {
       name: _Paths.allSessions,
       page: () => const AllSessionsView(),
       binding: AllSessionsBinding(),
+    ),
+    GetPage(
+      name: _Paths.NOTIFICATION,
+      page: () => const NotificationView(),
+      binding: NotificationBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.NOTIFICATION_DETAILS,
+      page: () =>  NotificationDetailsView(),
+      binding: NotificationBinding(),
+      transition: Transition.rightToLeft,
     ),
   ];
 }

@@ -9,5 +9,9 @@ class Urls {
   static String updateMatchByID(String? matchId) => '/matchSession/$matchId'; // publish instructions
   // Calendar API
   static const String calendarSessions = '$baseUrl/calender/sessions';
+  
+  // Notifications API
+  static const String notifications = '$baseUrl/notifications';
+  static const String markNotificationsRead = '$baseUrl/notifications/marked-as-read';
 
 }
