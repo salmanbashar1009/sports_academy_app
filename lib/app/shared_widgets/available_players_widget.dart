@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
 class PlayerWidget1 extends StatelessWidget {
   final String number;
@@ -42,7 +43,7 @@ class PlayerWidget1 extends StatelessWidget {
                   color: Colors.yellow.withOpacity(0.5),
                   blurRadius: 10,
                   spreadRadius: 2,
-                )
+                ),
               ]
             : null,
       ),
@@ -54,7 +55,7 @@ class PlayerWidget1 extends StatelessWidget {
               shape: BoxShape.circle,
               color: Colors.white,
             ),
-            child: imageUrl != null
+            child: imageUrl != null && Utils.isValidImageUrl(imageUrl)
                 ? ClipOval(
                     child: isAsset
                         ? Image.asset(
@@ -76,26 +77,28 @@ class PlayerWidget1 extends StatelessWidget {
                 : _buildPlaceholder(),
           ),
           // Jersey number badge
-          isSlot == true ? Positioned(
-            bottom: -2,
-            right: -2,
-            child: Container(
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.blue,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-              ),
-              child: Text(
-                number,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ) : SizedBox.shrink(),
+          isSlot == true
+              ? Positioned(
+                  bottom: -2,
+                  right: -2,
+                  child: Container(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.blue,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: Text(
+                      number,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                )
+              : SizedBox.shrink(),
         ],
       ),
     );
@@ -109,11 +112,7 @@ class PlayerWidget1 extends StatelessWidget {
         shape: BoxShape.circle,
         // color: Colors.white.withAlpha(20),
       ),
-      child: Icon(
-        Icons.add,
-        color: Colors.grey[600],
-        size: 30.sp,
-      ),
+      child: Icon(Icons.person, color: Colors.grey[600], size: 30.sp),
     );
   }
 }
@@ -123,11 +122,7 @@ class Player {
   final int number;
   final String imageUrl;
 
-  Player({
-    required this.name,
-    required this.number,
-    required this.imageUrl,
-  });
+  Player({required this.name, required this.number, required this.imageUrl});
 
   @override
   bool operator ==(Object other) =>

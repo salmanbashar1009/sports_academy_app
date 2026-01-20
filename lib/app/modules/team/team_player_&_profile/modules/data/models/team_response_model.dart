@@ -6,12 +6,16 @@ class TeamResponse {
 
   factory TeamResponse.fromJson(Map<String, dynamic> json) {
     return TeamResponse(
-      teamMembers: (json['teamMembers'] as List?)
-          ?.map((e) => TeamMember.fromJson(e))
-          .toList() ?? [],
-      pendingMembers: (json['pendingMembers'] as List?)
-          ?.map((e) => PendingMember.fromJson(e))
-          .toList() ?? [],
+      teamMembers:
+          (json['teamMembers'] as List?)
+              ?.map((e) => TeamMember.fromJson(e))
+              .toList() ??
+          [],
+      pendingMembers:
+          (json['pendingMembers'] as List?)
+              ?.map((e) => PendingMember.fromJson(e))
+              .toList() ??
+          [],
     );
   }
 }

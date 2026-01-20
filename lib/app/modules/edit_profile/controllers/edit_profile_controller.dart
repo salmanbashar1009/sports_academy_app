@@ -79,9 +79,9 @@ class EditProfileController extends GetxController {
   void _prefillUserData(UserResponseByID? user) {
     if (user == null) return;
 
-    firstNameController.text = user.firstName ?? '';
+    firstNameController.text = user.firstName;
     lastNameController.text = user.lastName ?? '';
-    emailController.text = user.email ?? '';
+    emailController.text = user.email;
     locationController.text = user.location ?? '';
 
     initialPhoneNumber.value = user.phone?['number'] ?? '';
@@ -180,7 +180,7 @@ class EditProfileController extends GetxController {
 
         Get.snackbar(
           'Success',
-          apiResponse.message ?? 'Profile updated successfully',
+          apiResponse.message,
           snackPosition: SnackPosition.BOTTOM,
         );
         
@@ -189,7 +189,7 @@ class EditProfileController extends GetxController {
       } else {
         Get.snackbar(
           'Error',
-          apiResponse.message ?? 'Failed to update profile',
+          apiResponse.message,
           snackPosition: SnackPosition.BOTTOM,
         );
       }

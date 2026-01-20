@@ -242,12 +242,27 @@ class _EditPostDialogState extends State<EditPostDialog> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              existingImages[index],
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            ),
+                            child: Utils.isValidImageUrl(existingImages[index])
+                                ? Image.network(
+                                    existingImages[index],
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Container(
+                                        width: 100,
+                                        height: 100,
+                                        color: Colors.grey.shade300,
+                                        child: Icon(Icons.person, size: 40),
+                                      );
+                                    },
+                                  )
+                                : Container(
+                                    width: 100,
+                                    height: 100,
+                                    color: Colors.grey.shade300,
+                                    child: Icon(Icons.person, size: 40),
+                                  ),
                           ),
                           Positioned(
                             top: 4,

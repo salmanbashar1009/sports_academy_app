@@ -47,6 +47,8 @@ abstract class Routes {
   static const NOTICE_BOARD_MODULES = _Paths.NOTICE_BOARD_MODULES;
   static const PLAYER = _Paths.PLAYER;
   static const PLAYER_SESSION_DETAILS = _Paths.PLAYER_SESSION_DETAILS;
+  static const PLAYER_PROFILE = _Paths.PLAYER_PROFILE;
+
   static const CHAT_MODULES = _Paths.CHAT_MODULES;
   static const SETTING_MODULES = _Paths.SETTING_MODULES;
   static const allSessions = _Paths.allSessions;
@@ -98,6 +100,7 @@ abstract class _Paths {
 
   static const PLAYER = '/player';
   static const PLAYER_SESSION_DETAILS = '/player-session-details/:sessionId';
+  static const PLAYER_PROFILE = '/player-profile';
 
   static const CHAT_MODULES = '/chat';
   static const SETTING_MODULES = '/setting';

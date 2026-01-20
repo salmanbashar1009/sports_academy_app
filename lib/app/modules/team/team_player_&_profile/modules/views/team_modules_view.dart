@@ -1,5 +1,5 @@
-import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/profile_view_team.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/toggle_button_custom.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -64,11 +64,9 @@ class TeamModulesView extends GetView<TeamModulesController> {
                       controller: homeController,
                       index: index,
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProfileViewTeam(),
-                          ),
+                        // Navigate to player profile with playerId as query parameter
+                        Get.toNamed(
+                          '${Routes.PLAYER_PROFILE}?playerId=${player.id}',
                         );
                       },
                     );

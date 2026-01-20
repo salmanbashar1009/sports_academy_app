@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
@@ -78,11 +79,7 @@ class _PlayerViewState extends State<PlayerView> {
               child: GetBuilder<PlayerController>(
                 builder: (controller) {
                   // Get next upcoming session (only future sessions)
-                  final allUpcoming = [
-                    ...controller.upcomingSessions,
-                    ...controller.gymSessions,
-                    ...controller.recoverySessions,
-                  ].where((s) => s.dateTime.isAfter(DateTime.now())).toList();
+                  final allUpcoming = controller.upcomingSessions.toList();
 
                   allUpcoming.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
@@ -111,10 +108,15 @@ class _PlayerViewState extends State<PlayerView> {
                         child: CircleAvatar(
                           radius: 30.r,
                           backgroundImage:
-                              controller.profileImageUrl.value.isNotEmpty
+                              Utils.isValidImageUrl(
+                                controller.profileImageUrl.value,
+                              )
                               ? NetworkImage(controller.profileImageUrl.value)
                               : null,
-                          child: controller.profileImageUrl.value.isEmpty
+                          child:
+                              !Utils.isValidImageUrl(
+                                controller.profileImageUrl.value,
+                              )
                               ? Icon(
                                   Icons.person,
                                   size: 40.r,

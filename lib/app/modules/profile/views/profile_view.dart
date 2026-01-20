@@ -172,6 +172,7 @@ class ProfileView extends GetView<ProfileController> {
       ),
     );
   }
+
   //
   // Widget _buildErrorState(String? message) {
   //   return SizedBox(

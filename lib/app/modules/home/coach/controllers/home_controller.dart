@@ -70,6 +70,7 @@ class HomeController extends GetxController {
             final mappedPlayers = teamMembers
                 .map(
                   (member) => Player(
+                    id: member.id,
                     name:
                         member.firstName +
                         (member.lastName.isNotEmpty

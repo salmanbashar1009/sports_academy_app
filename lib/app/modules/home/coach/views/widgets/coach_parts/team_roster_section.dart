@@ -52,7 +52,12 @@ class TeamRosterSection extends StatelessWidget {
                     player: player,
                     controller: controller,
                     index: index,
-                    onTap: () {},
+                    onTap: () {
+                      // Navigate to player profile with playerId as query parameter
+                      Get.toNamed(
+                        '${Routes.PLAYER_PROFILE}?playerId=${player.id}',
+                      );
+                    },
                   );
                 },
               ),

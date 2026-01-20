@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/api_services/api_service.dart';
+import '../../../core/utils/utils.dart';
 import '../../../data/models/session_details/attendee_model.dart';
 import '../../../data/models/session_details/media_item_model.dart';
 import '../../../routes/app_pages.dart';
@@ -12,7 +13,7 @@ class SessionDetailsController extends GetxController {
   var sessionId = ''.obs;
   var sessionType = ''.obs;
   var isLoading = true.obs;
-  
+
   // Match session specific data
   var opponentTeamName = ''.obs;
   var competition = ''.obs;
@@ -24,33 +25,33 @@ class SessionDetailsController extends GetxController {
   var formation = ''.obs;
   var formationNote = ''.obs;
   var matchResult = ''.obs;
-  
+
   // Location data
   var latitude = 0.0.obs;
   var longitude = 0.0.obs;
-  
+
   // Lists
   final attendees = <Attendee>[].obs;
   final mediaItems = <MediaItem>[].obs;
   final mainPlayers = [].obs;
   final reservePlayers = [].obs;
   final lineUp = [].obs;
-  
+
   final storage = const FlutterSecureStorage();
   final ApiService _api = ApiService();
 
   @override
   void onInit() {
     super.onInit();
-    
+
     // Get arguments from navigation
     if (Get.arguments != null) {
       sessionId.value = Get.arguments['sessionId'] ?? '';
       sessionType.value = Get.arguments['sessionType'] ?? '';
-      
+
       debugPrint('📝 Session ID: ${sessionId.value}');
       debugPrint('📝 Session Type: ${sessionType.value}');
-      
+
       // Fetch session details based on type
       if (sessionType.value == 'Match') {
         fetchMatchSessionDetails();
@@ -65,25 +66,25 @@ class SessionDetailsController extends GetxController {
       loadDummyData(); // Fallback to dummy data
     }
   }
-  
+
   /// =====================
   /// FETCH MATCH SESSION DETAILS
   /// =====================
   Future<void> fetchMatchSessionDetails() async {
     try {
       isLoading.value = true;
-      
+
       debugPrint('🏟️ Fetching match session details: ${sessionId.value}');
-      
+
       final response = await _api.get<Map<String, dynamic>>(
         path: '/matchSession/${sessionId.value}',
       );
-      
+
       debugPrint('📥 Match Session Details Response: $response');
-      
+
       if (response != null && response['success'] == true) {
         final data = response['data'];
-        
+
         // Parse basic info
         opponentTeamName.value = data['opponentTeamName'] ?? '';
         competition.value = data['competition'] ?? '';
@@ -92,41 +93,42 @@ class SessionDetailsController extends GetxController {
         formation.value = data['formation'] ?? '';
         formationNote.value = data['formationNote'] ?? '';
         matchResult.value = data['matchResult'] ?? '';
-        
+
         // Parse team info
         if (data['teamId'] != null && data['teamId'] is Map) {
           teamName.value = data['teamId']['teamName'] ?? '';
         }
-        
+
         // Parse location
         locationName.value = data['locationName'] ?? '';
         if (data['location'] != null) {
           latitude.value = data['location']['lat']?.toDouble() ?? 0.0;
           longitude.value = data['location']['lng']?.toDouble() ?? 0.0;
         }
-        
+
         // Parse dateTime
         if (data['dateTime'] != null) {
           dateTime.value = DateTime.parse(data['dateTime']);
         }
-        
+
         // Parse main players
         if (data['mainPlayers'] != null && data['mainPlayers'] is List) {
           mainPlayers.assignAll(data['mainPlayers']);
         }
-        
+
         // Parse reserve players
         if (data['reservePlayers'] != null && data['reservePlayers'] is List) {
           reservePlayers.assignAll(data['reservePlayers']);
         }
-        
+
         // Parse lineup
         if (data['lineUp'] != null && data['lineUp'] is List) {
           lineUp.assignAll(data['lineUp']);
         }
-        
+
         // Parse attendance details
-        if (data['attendanceDetails'] != null && data['attendanceDetails'] is List) {
+        if (data['attendanceDetails'] != null &&
+            data['attendanceDetails'] is List) {
           attendees.clear();
           for (var attendee in data['attendanceDetails']) {
             if (attendee['playerId'] != null) {
@@ -134,34 +136,44 @@ class SessionDetailsController extends GetxController {
               final firstName = player['firstName'] ?? '';
               final lastName = player['lastName'] ?? '';
               final name = '$firstName $lastName'.trim();
-              final imageUrl = player['imageUrl'] ?? 'https://i.pravatar.cc/150';
+
+              // Validate imageUrl - if invalid, use empty string
+              final rawImageUrl = player['imageUrl'] ?? '';
+              final imageUrl = Utils.isValidImageUrl(rawImageUrl)
+                  ? rawImageUrl
+                  : '';
+
               final isAttending = attendee['isAttending'] ?? false;
-              
-              attendees.add(Attendee(
-                name: name,
-                imageUrl: imageUrl,
-                status: isAttending
-                    ? AttendeeStatus.confirmed
-                    : AttendeeStatus.declined,
-              ));
+
+              attendees.add(
+                Attendee(
+                  name: name,
+                  imageUrl: imageUrl,
+                  status: isAttending
+                      ? AttendeeStatus.confirmed
+                      : AttendeeStatus.declined,
+                ),
+              );
             }
           }
         }
-        
+
         // Parse media
         if (data['media'] != null && data['media'] is List) {
           mediaItems.clear();
           int index = 0;
           for (var mediaUrl in data['media']) {
-            mediaItems.add(MediaItem(
-              id: '${index++}',
-              imageUrl: mediaUrl.toString(),
-              title: 'Match Media',
-              uploadedAt: DateTime.now(),
-            ));
+            mediaItems.add(
+              MediaItem(
+                id: '${index++}',
+                imageUrl: mediaUrl.toString(),
+                title: 'Match Media',
+                uploadedAt: DateTime.now(),
+              ),
+            );
           }
         }
-        
+
         debugPrint('✅ Match session details loaded successfully');
       }
     } catch (e) {
@@ -175,68 +187,73 @@ class SessionDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-  
+
   /// =====================
   /// FETCH GYM SESSION DETAILS
   /// =====================
   Future<void> fetchGymSessionDetails() async {
     try {
       isLoading.value = true;
-      
+
       // Get teamId from secure storage
       final teamId = await storage.read(key: 'teamId');
-      
+
       if (teamId == null) {
         debugPrint('❌ Team ID not found');
         isLoading.value = false;
         return;
       }
-      
+
       debugPrint('🏋️ Fetching gym session details for team: $teamId');
-      
+
       // GYM uses byTeamId endpoint, not session ID
       final response = await _api.get<Map<String, dynamic>>(
         path: '/gymSession/byTeamId/$teamId',
       );
-      
+
       debugPrint('📥 GYM Session Details Response: $response');
-      
+
       if (response != null && response['success'] == true) {
         // Parse response - could be array or single object
         final data = response['data'];
-        final sessionData = data is List && data.isNotEmpty 
-            ? data.firstWhere((s) => s['_id'] == sessionId.value, orElse: () => data[0])
+        final sessionData = data is List && data.isNotEmpty
+            ? data.firstWhere(
+                (s) => s['_id'] == sessionId.value,
+                orElse: () => data[0],
+              )
             : data;
-        
+
         // Parse basic info
         locationName.value = sessionData['locationName'] ?? '';
         note.value = sessionData['note'] ?? '';
-        
+
         // Parse location
         if (sessionData['location'] != null) {
           latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
           longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
         }
-        
+
         // Parse dateTime
         if (sessionData['dateTime'] != null) {
           dateTime.value = DateTime.parse(sessionData['dateTime']);
         }
-        
+
         // Parse media
         if (sessionData['media'] != null && sessionData['media'] is List) {
           mediaItems.clear();
           int index = 0;
           for (var mediaUrl in sessionData['media']) {
-            mediaItems.add(MediaItem(
-              id: '${index++}',
-              imageUrl: mediaUrl.toString(),
-              title: 'GYM Media',
-              uploadedAt: DateTime.now(),
-            ));
+            mediaItems.add(
+              MediaItem(
+                id: '${index++}',
+                imageUrl: mediaUrl.toString(),
+                title: 'GYM Media',
+                uploadedAt: DateTime.now(),
+              ),
+            );
           }
         }
-        
+
         debugPrint('✅ Gym session details loaded');
       }
     } catch (e) {
@@ -250,54 +267,56 @@ class SessionDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-  
+
   /// =====================
   /// FETCH RECOVERY SESSION DETAILS
   /// =====================
   Future<void> fetchRecoverySessionDetails() async {
     try {
       isLoading.value = true;
-      
+
       debugPrint('🏥 Fetching recovery session details: ${sessionId.value}');
-      
+
       final response = await _api.get<Map<String, dynamic>>(
         path: '/recoverySession/${sessionId.value}',
       );
-      
+
       debugPrint('📥 Recovery Session Details Response: $response');
-      
+
       if (response != null && response['success'] == true) {
         final data = response['data'];
-        
+
         // Parse basic info
         locationName.value = data['locationName'] ?? '';
         note.value = data['note'] ?? '';
-        
+
         // Parse location
         if (data['location'] != null) {
           latitude.value = data['location']['lat']?.toDouble() ?? 0.0;
           longitude.value = data['location']['lng']?.toDouble() ?? 0.0;
         }
-        
+
         // Parse dateTime
         if (data['dateTime'] != null) {
           dateTime.value = DateTime.parse(data['dateTime']);
         }
-        
+
         // Parse media
         if (data['media'] != null && data['media'] is List) {
           mediaItems.clear();
           int index = 0;
           for (var mediaUrl in data['media']) {
-            mediaItems.add(MediaItem(
-              id: '${index++}',
-              imageUrl: mediaUrl.toString(),
-              title: 'Recovery Media',
-              uploadedAt: DateTime.now(),
-            ));
+            mediaItems.add(
+              MediaItem(
+                id: '${index++}',
+                imageUrl: mediaUrl.toString(),
+                title: 'Recovery Media',
+                uploadedAt: DateTime.now(),
+              ),
+            );
           }
         }
-        
+
         debugPrint('✅ Recovery session details loaded');
       }
     } catch (e) {
@@ -311,68 +330,73 @@ class SessionDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-  
+
   /// =====================
   /// FETCH TRAINING SESSION DETAILS
   /// =====================
   Future<void> fetchTrainingSessionDetails() async {
     try {
       isLoading.value = true;
-      
+
       // Get teamId from secure storage
       final teamId = await storage.read(key: 'teamId');
-      
+
       if (teamId == null) {
         debugPrint('❌ Team ID not found');
         isLoading.value = false;
         return;
       }
-      
+
       debugPrint('🏃 Fetching training session details for team: $teamId');
-      
+
       // Training uses /team/{teamId} endpoint
       final response = await _api.get<Map<String, dynamic>>(
         path: '/trainingSession/team/$teamId',
       );
-      
+
       debugPrint('📥 Training Session Details Response: $response');
-      
+
       if (response != null && response['success'] == true) {
         // Parse response - could be array or single object
         final data = response['data'];
-        final sessionData = data is List && data.isNotEmpty 
-            ? data.firstWhere((s) => s['_id'] == sessionId.value, orElse: () => data[0])
+        final sessionData = data is List && data.isNotEmpty
+            ? data.firstWhere(
+                (s) => s['_id'] == sessionId.value,
+                orElse: () => data[0],
+              )
             : data;
-        
+
         // Parse basic info
         locationName.value = sessionData['locationName'] ?? '';
         note.value = sessionData['note'] ?? '';
-        
+
         // Parse location
         if (sessionData['location'] != null) {
           latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
           longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
         }
-        
+
         // Parse dateTime
         if (sessionData['dateTime'] != null) {
           dateTime.value = DateTime.parse(sessionData['dateTime']);
         }
-        
+
         // Parse media
         if (sessionData['media'] != null && sessionData['media'] is List) {
           mediaItems.clear();
           int index = 0;
           for (var mediaUrl in sessionData['media']) {
-            mediaItems.add(MediaItem(
-              id: '${index++}',
-              imageUrl: mediaUrl.toString(),
-              title: 'Training Media',
-              uploadedAt: DateTime.now(),
-            ));
+            mediaItems.add(
+              MediaItem(
+                id: '${index++}',
+                imageUrl: mediaUrl.toString(),
+                title: 'Training Media',
+                uploadedAt: DateTime.now(),
+              ),
+            );
           }
         }
-        
+
         debugPrint('✅ Training session details loaded');
       }
     } catch (e) {
@@ -386,7 +410,7 @@ class SessionDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-  
+
   /// =====================
   /// FALLBACK: LOAD DUMMY DATA
   /// =====================
@@ -460,25 +484,29 @@ class SessionDetailsController extends GetxController {
     mediaItems.value = [
       MediaItem(
         id: '1',
-        imageUrl: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400',
+        imageUrl:
+            'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400',
         title: 'Soccer Match',
         uploadedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
       MediaItem(
         id: '2',
-        imageUrl: 'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?w=400',
+        imageUrl:
+            'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?w=400',
         title: 'Training Session',
         uploadedAt: DateTime.now().subtract(const Duration(days: 5)),
       ),
       MediaItem(
         id: '3',
-        imageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400',
+        imageUrl:
+            'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400',
         title: 'Track & Field',
         uploadedAt: DateTime.now().subtract(const Duration(days: 7)),
       ),
       MediaItem(
         id: '4',
-        imageUrl: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400',
+        imageUrl:
+            'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400',
         title: 'Team Discussion',
         uploadedAt: DateTime.now().subtract(const Duration(days: 10)),
       ),

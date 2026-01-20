@@ -184,7 +184,7 @@ class SignInController extends GetxController {
       final profileController = Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
           : Get.put(ProfileController());
-      
+
       // Trigger immediate profile data fetch with newly logged-in user
       await profileController.getUserById();
       debugPrint('✅ Profile data fetched after login');
@@ -200,12 +200,14 @@ class SignInController extends GetxController {
     } catch (e) {
       debugPrint('❌ EXCEPTION in login: $e');
       debugPrint('❌ Stack trace: ${StackTrace.current}');
-      
+
       // Check if it's a "User not found" error
       String errorMessage = e.toString();
       if (errorMessage.contains('User not found')) {
         passwordError.value = 'User does not exist';
-        Utils.showErrorMsg(msg: 'User does not exist. Please check your email and try again.');
+        Utils.showErrorMsg(
+          msg: 'User does not exist. Please check your email and try again.',
+        );
       } else {
         passwordError.value = 'Error: $errorMessage';
         Utils.showErrorMsg(msg: 'Login Error: $errorMessage');
