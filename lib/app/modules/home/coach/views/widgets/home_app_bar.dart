@@ -22,6 +22,26 @@ class HomeAppBar extends StatelessWidget {
       toolbarHeight: 70.h,
       title: Obx(() {
         final user = profileController.userResponse.value;
+
+        // Get name from API data first, then fall back to storage data
+        String displayName = 'User';
+        if (user?.data?.firstName != null && user?.data?.lastName != null) {
+          displayName = '${user?.data?.firstName} ${user?.data?.lastName}'
+              .trim();
+        } else if (profileController.storageFirstName.value.isNotEmpty ||
+            profileController.storageLastName.value.isNotEmpty) {
+          displayName =
+              '${profileController.storageFirstName.value} ${profileController.storageLastName.value}'
+                  .trim();
+        }
+
+        // Get image URL from API data first, then fall back to storage data
+        String? imageUrl = user?.data?.imageUrl;
+        if ((imageUrl == null || imageUrl.isEmpty) &&
+            profileController.storageImageUrl.value.isNotEmpty) {
+          imageUrl = profileController.storageImageUrl.value;
+        }
+
         return Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.start,
@@ -46,7 +66,7 @@ class HomeAppBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: _buildProfileImage(user?.data?.imageUrl),
+                child: _buildProfileImage(imageUrl),
               ),
             ),
             SizedBox(width: 8.w),
@@ -57,11 +77,7 @@ class HomeAppBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    user?.data?.firstName != null &&
-                            user?.data?.lastName != null
-                        ? '${user?.data?.firstName} ${user?.data?.lastName}'
-                              .trim()
-                        : 'User',
+                    displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(

@@ -9,8 +9,10 @@ class TeamManagementDashboardBinding extends Bindings {
     Get.lazyPut<TeamManagementDashboardController>(
       () => TeamManagementDashboardController(),
     );
-    Get.lazyPut<ProfileController>(
-      () => ProfileController(),
+    // Use Get.put instead of lazyPut to initialize ProfileController immediately
+    // This ensures user data (name, image) is fetched right away on dashboard load
+    Get.put<ProfileController>(
+      ProfileController(),
     );
   }
 }

@@ -19,6 +19,7 @@ class EditProfileView extends GetView<EditProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
         leading: Utils.backButton(context: context),
         title: const Text('Edit Profile'),
         titleTextStyle: Theme.of(
@@ -84,17 +85,19 @@ class EditProfileView extends GetView<EditProfileController> {
                   ),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
-                child: Utils.primaryButton(
-                  context: context,
-                  backgroundColor: AppColors.secondaryColor,
-                  radius: 16.r,
-                  title: 'Update',
-                  fontSize: 16.sp,
-                  textColor: AppColors.primaryColor,
-                  onTap: () {
-                    // Get.toNamed(Routes.profileDetails);
-                  },
-                ),
+                child: Obx(() => Utils.primaryButton(
+                    context: context,
+                    backgroundColor: AppColors.secondaryColor,
+                    radius: 16.r,
+                    title: controller.isLoading.value ? 'Updating...' : 'Update',
+                    fontSize: 16.sp,
+                    textColor: AppColors.primaryColor,
+                    onTap: controller.isLoading.value 
+                        ? null 
+                        : () {
+                            controller.updateProfile();
+                          },
+                )),
               ),
               SizedBox(height: 30.h),
             ],

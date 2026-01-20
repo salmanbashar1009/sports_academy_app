@@ -11,6 +11,21 @@ import '../views/widgets/lineout/formation_model.dart';
 import '../views/widgets/lineout/lineup_manager.dart';
 import '../views/widgets/lineout/player_lineup_models.dart';
 
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
+
+
+// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
+
 class LineoutController extends GetxController {
   // Formation options
   final List<String> formationOptions = const [

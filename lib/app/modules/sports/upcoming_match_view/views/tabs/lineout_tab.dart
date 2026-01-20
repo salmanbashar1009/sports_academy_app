@@ -81,12 +81,12 @@ class _LineoutTabState extends State<LineoutTab> {
                 ],
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 20.h),
 
             // ← NEW: Unassigned players list (horizontal scroll)
             UnassignedPlayersHorizontalList(
               unassignedPlayers: unassigned,
-              height: 90.h,
+              height:65.h,
             ),
 
             SizedBox(height: 16.h),

@@ -24,13 +24,21 @@ class InfoTileColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = controller.userResponse.value;
-    return Column(
-      children: [
-        buildInfoTile(
-          context: context,
-          title: 'Email',
-          valueText: user?.data?.email ?? 'johnlee@example.com',
-        ),
+    return Obx(() {
+      // Get email from storage first, then fallback to API, no hardcoded data
+      final displayEmail = controller.storageEmail.value.isNotEmpty
+          ? controller.storageEmail.value
+          : (user?.data?.email ?? '');
+      
+      return Column(
+        children: [
+          // Only show email if we have data
+          if (displayEmail.isNotEmpty)
+            buildInfoTile(
+              context: context,
+              title: 'Email',
+              valueText: displayEmail,
+            ),
         // SportsDropdown(),
         buildInfoTile(
           context: context,
@@ -161,6 +169,7 @@ class InfoTileColumn extends StatelessWidget {
         ),
       ],
     );
+    });
   }
 
   // ✅ FIXED: Whole tile is now clickable

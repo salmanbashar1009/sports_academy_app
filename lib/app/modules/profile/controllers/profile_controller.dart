@@ -35,7 +35,37 @@ class ProfileController extends GetxController {
   void onInit() {
     //implement onInit
     super.onInit();
+    _loadUserDataFromStorage();
     getUserById();
+  }
+
+  /// Load user data from storage (saved during login)
+  Future<void> _loadUserDataFromStorage() async {
+    try {
+      final firstName = await storage.read(key: 'firstName');
+      final lastName = await storage.read(key: 'lastName');
+      final profileImageUrl = await storage.read(key: 'profileImageUrl');
+      final email = await storage.read(key: 'email');
+      final role = await storage.read(key: 'role');
+      
+      debugPrint('📱 Loading from storage:');
+      debugPrint('   firstName: $firstName');
+      debugPrint('   lastName: $lastName');
+      debugPrint('   profileImageUrl: $profileImageUrl');
+      debugPrint('   email: $email');
+      debugPrint('   role: $role');
+      
+      // Update observable variables for immediate UI display
+      if (firstName != null) storageFirstName.value = firstName;
+      if (lastName != null) storageLastName.value = lastName;
+      if (profileImageUrl != null) storageImageUrl.value = profileImageUrl;
+      if (email != null) storageEmail.value = email;
+      if (role != null) storageRole.value = role;
+      
+      debugPrint('✅ Loaded user data from storage and updated observables');
+    } catch (e) {
+      debugPrint('❌ Error loading from storage: $e');
+    }
   }
 
   /// get user controller
@@ -50,6 +80,13 @@ class ProfileController extends GetxController {
   final isLoading = false.obs;
   final errorMsg = ''.obs;
   final storage = FlutterSecureStorage();
+
+  // Observable variables for immediate display from storage
+  final storageFirstName = ''.obs;
+  final storageLastName = ''.obs;
+  final storageImageUrl = ''.obs;
+  final storageEmail = ''.obs;
+  final storageRole = ''.obs;
 
   // get user by id
   Future<ApiResponse<UserResponseByID>?> getUserById() async {

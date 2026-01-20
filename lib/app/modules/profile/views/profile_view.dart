@@ -75,34 +75,49 @@ class ProfileView extends GetView<ProfileController> {
                               ignorePointers: true,
                               child: Column(
                                 children: [
-                                  // Avatar + Name + Role + Email
+                                  // Avatar + Name + Role
                                   Transform.translate(
                                     offset: Offset(0, -50.h),
                                     child: Column(
                                       children: [
-                                        ProfileAvatar(imageUrl: user?.imageUrl),
+                                        // Show image from storage first, then API
+                                        ProfileAvatar(
+                                          imageUrl: controller.storageImageUrl.value.isNotEmpty
+                                              ? controller.storageImageUrl.value
+                                              : user?.imageUrl,
+                                        ),
                                         SizedBox(height: 12.h),
-                                        Text(
-                                          user?.role.capitalizeFirst ?? 'User',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
+                                        // Show role from storage first, then API - only if data exists
+                                        if (controller.storageRole.value.isNotEmpty || user?.role != null)
+                                          Text(
+                                            controller.storageRole.value.isNotEmpty
+                                                ? controller.storageRole.value.capitalizeFirst ?? controller.storageRole.value
+                                                : (user?.role.capitalizeFirst ?? ''),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
                                         SizedBox(height: 6.h),
-                                        Text(
-                                          '${user?.firstName ?? ''} ${user?.lastName ?? ''}'
-                                              .trim(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w500,
-                                                color: AppColors.greyColor,
-                                              ),
-                                        ),
+                                        // Show name from storage first, then API - only if data exists
+                                        if (controller.storageFirstName.value.isNotEmpty || 
+                                            controller.storageLastName.value.isNotEmpty || 
+                                            user?.firstName != null || 
+                                            user?.lastName != null)
+                                          Text(
+                                            controller.storageFirstName.value.isNotEmpty || controller.storageLastName.value.isNotEmpty
+                                                ? '${controller.storageFirstName.value} ${controller.storageLastName.value}'.trim()
+                                                : '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                  color: AppColors.greyColor,
+                                                ),
+                                          ),
                                       ],
                                     ),
                                   ),

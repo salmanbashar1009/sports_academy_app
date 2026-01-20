@@ -58,10 +58,15 @@ class UpcomingMatchViewController extends GetxController {
             : null;
         locationName.value = data['locationName'] ?? '';
         sport.value = data['sport'] ?? 'soccer';
+
+        // --- ADD THIS LINE ---
+        competition.value = data['competition'] ?? 'Match'; // Populates the competition
+        // --- END ADDITION ---
+
         if (data['attendanceDetails'] != null) {
           final attendanceList = List<Map<String, dynamic>>.from(
             data['attendanceDetails'].map(
-              (item) => {
+                  (item) => {
                 'playerId': item['playerId']['_id'],
                 'firstName': item['playerId']['firstName'] ?? '',
                 'lastName': item['playerId']['lastName'] ?? '',
