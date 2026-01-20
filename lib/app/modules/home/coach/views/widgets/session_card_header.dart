@@ -36,16 +36,17 @@ class SessionCardHeader extends StatelessWidget {
                 ],
               ),
               Spacer(),
-              TextButton(
-                onPressed: onViewAll,
-                child: Text(
-                  'View all',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
+              if (onViewAll != null)
+                TextButton(
+                  onPressed: onViewAll,
+                  child: Text(
+                    'View all',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           Text(

@@ -79,11 +79,7 @@ class _PlayerViewState extends State<PlayerView> {
               child: GetBuilder<PlayerController>(
                 builder: (controller) {
                   // Get next upcoming session (only future sessions)
-                  final allUpcoming = [
-                    ...controller.upcomingSessions,
-                    ...controller.gymSessions,
-                    ...controller.recoverySessions,
-                  ].where((s) => s.dateTime.isAfter(DateTime.now())).toList();
+                  final allUpcoming = controller.upcomingSessions.toList();
 
                   allUpcoming.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
