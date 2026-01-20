@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_images.dart';
+import '../../../../core/utils/utils.dart';
 
 class ProfileAvatar extends StatelessWidget {
   final String? imageUrl;
@@ -30,14 +30,14 @@ class ProfileAvatar extends StatelessWidget {
   }
 
   Widget _buildImageWidget() {
-    // If imageUrl is provided and not empty, load it from network
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
+    // If imageUrl is provided, valid, and not empty, load it from network
+    if (imageUrl != null && Utils.isValidImageUrl(imageUrl)) {
       return ClipOval(
         child: Image.network(
           imageUrl!,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Image.asset(AppImages.onboardingThird, fit: BoxFit.cover);
+            return _buildPersonIcon();
           },
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
@@ -54,9 +54,14 @@ class ProfileAvatar extends StatelessWidget {
       );
     }
 
-    // Fallback to static asset image
-    return ClipOval(
-      child: Image.asset(AppImages.onboardingThird, fit: BoxFit.cover),
+    // Fallback to person icon
+    return _buildPersonIcon();
+  }
+
+  Widget _buildPersonIcon() {
+    return Container(
+      color: AppColors.greyColor.withOpacity(0.2),
+      child: Icon(Icons.person, size: 50, color: AppColors.greyColor),
     );
   }
 }

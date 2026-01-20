@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_images.dart';
 import '../../../../../routes/app_pages.dart';
 
 class HomeAppBar extends StatelessWidget {
@@ -161,7 +160,7 @@ class HomeAppBar extends StatelessWidget {
           imageUrl,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover);
+            return _buildPersonIcon();
           },
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
@@ -178,8 +177,13 @@ class HomeAppBar extends StatelessWidget {
       );
     }
 
-    return ClipOval(
-      child: Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover),
+    return _buildPersonIcon();
+  }
+
+  Widget _buildPersonIcon() {
+    return Container(
+      color: Colors.grey.shade200,
+      child: Icon(Icons.person, color: Colors.grey.shade600),
     );
   }
 }

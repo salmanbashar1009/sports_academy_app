@@ -3,6 +3,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
 class OppositionStatistics {
   final String team1Name;
@@ -173,7 +174,7 @@ class OppositionStatisticsDialog extends StatelessWidget {
                   isLast: true,
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
@@ -183,24 +184,26 @@ class OppositionStatisticsDialog extends StatelessWidget {
   Widget _buildTeamHeader(String logoPath, String teamName) {
     return Row(
       children: [
-        // Check if it's a network URL or asset path
-        logoPath.startsWith('http')
-            ? Image.network(
-                logoPath,
-                width: 40,
-                height: 40,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildPlaceholderLogo();
-                },
-              )
-            : Image.asset(
-                logoPath,
-                width: 40,
-                height: 40,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildPlaceholderLogo();
-                },
-              ),
+        // Check if it's a valid URL or asset path
+        Utils.isValidImageUrl(logoPath)
+            ? logoPath.startsWith('http')
+                  ? Image.network(
+                      logoPath,
+                      width: 40,
+                      height: 40,
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildPlaceholderLogo();
+                      },
+                    )
+                  : Image.asset(
+                      logoPath,
+                      width: 40,
+                      height: 40,
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildPlaceholderLogo();
+                      },
+                    )
+            : _buildPlaceholderLogo(),
         SizedBox(width: 8.w),
         Text(
           teamName,
@@ -218,7 +221,7 @@ class OppositionStatisticsDialog extends StatelessWidget {
         color: Colors.grey[300],
         shape: BoxShape.circle,
       ),
-      child: Icon(Icons.shield, color: Colors.grey[600], size: 24),
+      child: Icon(Icons.person, color: Colors.grey[600], size: 24),
     );
   }
 
@@ -230,7 +233,6 @@ class OppositionStatisticsDialog extends StatelessWidget {
     bool isLast = false,
   }) {
     return Container(
-
       padding: EdgeInsets.symmetric(vertical: 12.h),
       decoration: BoxDecoration(
         border: Border(

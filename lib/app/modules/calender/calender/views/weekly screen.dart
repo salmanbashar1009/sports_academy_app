@@ -74,7 +74,7 @@ class WeeklyScheduleScreen extends StatelessWidget {
       ),
     );
   }
-
+  
   Widget _buildLegendItem(Color color, String label) {
     return Row(
       children: [

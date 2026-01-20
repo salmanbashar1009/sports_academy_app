@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
 import '../../controllers/notice_board_modules_controller.dart';
 import 'edit_post_dialog.dart';
@@ -164,12 +165,27 @@ class PostCard extends StatelessWidget {
                 // Single image - show full width
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    post.media[0],
-                    width: double.infinity,
-                    height: 250,
-                    fit: BoxFit.cover,
-                  ),
+                  child: Utils.isValidImageUrl(post.media[0])
+                      ? Image.network(
+                          post.media[0],
+                          width: double.infinity,
+                          height: 250,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: double.infinity,
+                              height: 250,
+                              color: Colors.grey.shade300,
+                              child: Icon(Icons.person, size: 60),
+                            );
+                          },
+                        )
+                      : Container(
+                          width: double.infinity,
+                          height: 250,
+                          color: Colors.grey.shade300,
+                          child: Icon(Icons.person, size: 60),
+                        ),
                 )
               else
                 // Multiple images - show horizontal scrollable list
@@ -185,12 +201,27 @@ class PostCard extends StatelessWidget {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            post.media[index],
-                            width: 200,
-                            height: 200,
-                            fit: BoxFit.cover,
-                          ),
+                          child: Utils.isValidImageUrl(post.media[index])
+                              ? Image.network(
+                                  post.media[index],
+                                  width: 200,
+                                  height: 200,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      width: 200,
+                                      height: 200,
+                                      color: Colors.grey.shade300,
+                                      child: Icon(Icons.person, size: 50),
+                                    );
+                                  },
+                                )
+                              : Container(
+                                  width: 200,
+                                  height: 200,
+                                  color: Colors.grey.shade300,
+                                  child: Icon(Icons.person, size: 50),
+                                ),
                         ),
                       );
                     },
