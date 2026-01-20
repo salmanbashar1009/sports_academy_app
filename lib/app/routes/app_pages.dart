@@ -27,6 +27,8 @@ import '../modules/home/player/bindings/player_binding.dart';
 import '../modules/home/player/bindings/player_session_details_binding.dart';
 import '../modules/home/player/views/player_view.dart';
 import '../modules/home/player/views/player_session_details_view.dart';
+import '../modules/player_profile/bindings/player_profile_binding.dart';
+import '../modules/player_profile/views/player_profile_view.dart';
 import '../modules/sports/completed_match/bindings/completed_match_binding.dart';
 import '../modules/sports/completed_match/views/completed_match_view.dart';
 import '../modules/sports/match/bindings/match_binding.dart';
@@ -281,6 +283,13 @@ class AppPages {
         return PlayerSessionDetailsView(sessionId: sessionId ?? '');
       },
       binding: PlayerSessionDetailsBinding(),
+    ),
+    GetPage(
+      name: _Paths.PLAYER_PROFILE,
+      page: () {
+        return const PlayerProfileView();
+      },
+      binding: PlayerProfileBinding(),
     ),
     GetPage(
       name: _Paths.CHAT_MODULES,

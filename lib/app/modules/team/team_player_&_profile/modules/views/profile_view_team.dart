@@ -312,39 +312,251 @@ class ProfileViewTeam extends GetView<ProfileViewTeamController> {
                           ),
                         ),
                         SizedBox(height: 12.h),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Hamstring strain',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
+                        Obx(() {
+                          final user = profileController.currentUser.value;
+                          if (user?.injuries != null &&
+                              user!.injuries!.isNotEmpty) {
+                            return ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: user.injuries!.length,
+                              itemBuilder: (context, index) {
+                                final injury = user.injuries![index];
+                                return Container(
+                                  margin: EdgeInsets.only(bottom: 8.h),
+                                  padding: EdgeInsets.all(12.w),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.red.shade300,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    color: Colors.red.shade50,
+                                  ),
+                                  child: Text(
+                                    injury.toString(),
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      color: Colors.red.shade900,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else {
+                            return Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'No injuries recorded',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            );
+                          }
+                        }),
 
                         SizedBox(height: 24.h),
 
-                        // Medical Condition Section
+                        // Sport Section
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Medical Condition',
+                            'Sport',
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         SizedBox(height: 12.h),
+                        Obx(() {
+                          final user = profileController.currentUser.value;
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              user?.sport ?? 'Not specified',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          );
+                        }),
+
+                        SizedBox(height: 24.h),
+
+                        // Premium Status
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Hamstring strain',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: Colors.grey.shade600,
-                            ),
+                            'Premium Status',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
+                        SizedBox(height: 12.h),
+                        Obx(() {
+                          final user = profileController.currentUser.value;
+                          return Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 8.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (user?.isPremium ?? false)
+                                  ? Colors.amber.shade100
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Text(
+                              (user?.isPremium ?? false)
+                                  ? '⭐ Premium'
+                                  : 'Free Account',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: (user?.isPremium ?? false)
+                                    ? Colors.amber.shade900
+                                    : Colors.grey.shade700,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          );
+                        }),
+
+                        SizedBox(height: 24.h),
+
+                        // Teams Created Section
+                        Obx(() {
+                          final user = profileController.currentUser.value;
+                          if (user?.myCreatedTeams != null &&
+                              user!.myCreatedTeams!.isNotEmpty) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'Teams Created',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                SizedBox(height: 12.h),
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: user.myCreatedTeams!.length,
+                                  itemBuilder: (context, index) {
+                                    final team = user.myCreatedTeams![index];
+                                    return Container(
+                                      margin: EdgeInsets.only(bottom: 8.h),
+                                      padding: EdgeInsets.all(12.w),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColors.secondaryColor,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          8.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.groups_outlined,
+                                            color: AppColors.secondaryColor,
+                                            size: 18.r,
+                                          ),
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: Text(
+                                              team.toString(),
+                                              style: TextStyle(
+                                                fontSize: 14.sp,
+                                                color: Colors.black87,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                                SizedBox(height: 24.h),
+                              ],
+                            );
+                          }
+                          return SizedBox.shrink();
+                        }),
+
+                        // Parent Of Section
+                        Obx(() {
+                          final user = profileController.currentUser.value;
+                          if (user?.parentOf != null &&
+                              user!.parentOf!.isNotEmpty) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'Parent Of',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                SizedBox(height: 12.h),
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: user.parentOf!.length,
+                                  itemBuilder: (context, index) {
+                                    final child = user.parentOf![index];
+                                    return Container(
+                                      margin: EdgeInsets.only(bottom: 8.h),
+                                      padding: EdgeInsets.all(12.w),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: Colors.blue.shade300,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          8.r,
+                                        ),
+                                        color: Colors.blue.shade50,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.person_outline,
+                                            color: Colors.blue.shade700,
+                                            size: 18.r,
+                                          ),
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: Text(
+                                              child.toString(),
+                                              style: TextStyle(
+                                                fontSize: 14.sp,
+                                                color: Colors.blue.shade900,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                                SizedBox(height: 24.h),
+                              ],
+                            );
+                          }
+                          return SizedBox.shrink();
+                        }),
 
                         SizedBox(height: 24.h),
 
