@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/constants/app_colors.dart';
-import '../../../../../../core/constants/app_images.dart';
 import '../../../../../../core/utils/utils.dart';
 import '../../data/models/team_response_model.dart';
 import 'simple_gradient_progress_bar.dart';
 
 class TeamMemberCard extends StatelessWidget {
-  const TeamMemberCard({
-    super.key,
-    required this.member,
-    required this.onTap,
-  });
+  const TeamMemberCard({super.key, required this.member, required this.onTap});
 
   final TeamMember member;
   final VoidCallback onTap;
@@ -19,15 +14,8 @@ class TeamMemberCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
-        bottom: 15.h,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 12.h,
-      ),
+      margin: EdgeInsets.only(left: 10.w, right: 10.w, bottom: 15.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         border: Border.all(color: Color(0xFFE5E7EB)),
         borderRadius: BorderRadius.circular(16.r),
@@ -49,10 +37,7 @@ class TeamMemberCard extends StatelessWidget {
                 height: 40.h,
                 width: 40.h,
                 decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.primaryColor,
-                    width: 2.w,
-                  ),
+                  border: Border.all(color: AppColors.primaryColor, width: 2.w),
                   shape: BoxShape.circle,
                   color: Colors.grey.shade200,
                   image: member.imageUrl != null
@@ -80,9 +65,9 @@ class TeamMemberCard extends StatelessWidget {
                   ),
                   Text(
                     "Player", // No position ID available in this API info
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Color(0xFF6A7282),
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Color(0xFF6A7282)),
                   ),
                 ],
               ),
@@ -100,9 +85,9 @@ class TeamMemberCard extends StatelessWidget {
             children: [
               Text(
                 'Attendance',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Color(0xFF4A5565),
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Color(0xFF4A5565)),
               ),
               Spacer(),
               Text(

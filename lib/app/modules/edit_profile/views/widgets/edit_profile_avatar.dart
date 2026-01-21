@@ -1,25 +1,8 @@
+import 'dart:io';
 import 'package:bikelog_strive_app/app/modules/edit_profile/controllers/edit_profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../profile/controllers/profile_controller.dart';
-
-
-import 'dart:io';
-
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import '../../controllers/edit_profile_controller.dart';
-
-import 'dart:io';
-
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import '../../controllers/edit_profile_controller.dart';
 
 class EditProfileAvatar extends StatelessWidget {
   const EditProfileAvatar({super.key});
@@ -52,14 +35,9 @@ class EditProfileAvatar extends StatelessWidget {
               radius: 48.r,
               backgroundColor: Colors.grey.shade300,
               foregroundImage: imageProvider,
-              onForegroundImageError:
-              imageProvider == null ? null : (_, __) {},
+              onForegroundImageError: imageProvider == null ? null : (_, __) {},
               child: imageProvider == null
-                  ? const Icon(
-                Icons.person,
-                size: 40,
-                color: Colors.white,
-              )
+                  ? const Icon(Icons.person, size: 40, color: Colors.white)
                   : null,
             ),
 
@@ -74,16 +52,9 @@ class EditProfileAvatar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Theme.of(context).primaryColor,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 2,
-                    ),
+                    border: Border.all(color: Colors.white, width: 2),
                   ),
-                  child: const Icon(
-                    Icons.edit,
-                    size: 16,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.edit, size: 16, color: Colors.white),
                 ),
               ),
             ),

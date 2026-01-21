@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/home/player/views/all_sessions_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -44,39 +45,21 @@ class CompletedSessionsSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'View all',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
             SizedBox(height: 8.h),
             Obx(() {
-              // Combine match, gym, and recovery sessions
-              final allSessions = [
-                ...controller.upcomingSessions,
-                ...controller.gymSessions,
-                ...controller.recoverySessions,
-              ];
-
-              // Filter only past sessions (completed)
-              final now = DateTime.now();
-              final completedSessions = allSessions
-                  .where((session) => session.dateTime.isBefore(now))
-                  .toList();
+              // Use completed sessions from controller (already filtered by type and past date)
+              final completedSessions = controller.completedSessions.toList();
 
               // Sort by date (most recent first)
               completedSessions.sort(
                 (a, b) => b.dateTime.compareTo(a.dateTime),
               );
+
+              // Display only first 3 sessions
+              final displayedSessions = completedSessions.take(3).toList();
 
               if (completedSessions.isEmpty) {
                 return Padding(
@@ -90,17 +73,65 @@ class CompletedSessionsSection extends StatelessWidget {
                 );
               }
 
-              return ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: completedSessions.length,
-                itemBuilder: (context, index) {
-                  final session = completedSessions[index];
-                  return CompletedSessionCardPlayerView(
-                    session: session,
-                    index: index,
-                  );
-                },
+              return Column(
+                children: [
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: displayedSessions.length,
+                    itemBuilder: (context, index) {
+                      final session = displayedSessions[index];
+                      return CompletedSessionCardPlayerView(
+                        session: session,
+                        index: index,
+                      );
+                    },
+                  ),
+                  // View all button
+                  if (completedSessions.length > 3)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 12.h,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.r),
+                              side: BorderSide(
+                                color: AppColors.secondaryColor,
+                                width: 1.5,
+                              ),
+                            ),
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const AllSessionsView(
+                                  sessionType: 'completed',
+                                ),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'View all',
+                            style: TextStyle(
+                              color: AppColors.secondaryColor,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               );
             }),
           ],

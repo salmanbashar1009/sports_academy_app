@@ -8,4 +8,4 @@ void main() async {
   await GetStorage.init();
   await StorageService().init();
   runApp(const MyApp());
-}
+} 

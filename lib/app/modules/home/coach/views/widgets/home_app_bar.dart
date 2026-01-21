@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_images.dart';
 import '../../../../../routes/app_pages.dart';
 
 class HomeAppBar extends StatelessWidget {
@@ -23,23 +22,26 @@ class HomeAppBar extends StatelessWidget {
       toolbarHeight: 70.h,
       title: Obx(() {
         final user = profileController.userResponse.value;
-        
+
         // Get name from API data first, then fall back to storage data
         String displayName = 'User';
         if (user?.data?.firstName != null && user?.data?.lastName != null) {
-          displayName = '${user?.data?.firstName} ${user?.data?.lastName}'.trim();
-        } else if (profileController.storageFirstName.value.isNotEmpty || 
-                   profileController.storageLastName.value.isNotEmpty) {
-          displayName = '${profileController.storageFirstName.value} ${profileController.storageLastName.value}'.trim();
+          displayName = '${user?.data?.firstName} ${user?.data?.lastName}'
+              .trim();
+        } else if (profileController.storageFirstName.value.isNotEmpty ||
+            profileController.storageLastName.value.isNotEmpty) {
+          displayName =
+              '${profileController.storageFirstName.value} ${profileController.storageLastName.value}'
+                  .trim();
         }
-        
+
         // Get image URL from API data first, then fall back to storage data
         String? imageUrl = user?.data?.imageUrl;
-        if ((imageUrl == null || imageUrl.isEmpty) && 
+        if ((imageUrl == null || imageUrl.isEmpty) &&
             profileController.storageImageUrl.value.isNotEmpty) {
           imageUrl = profileController.storageImageUrl.value;
         }
-        
+
         return Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.start,
@@ -174,7 +176,7 @@ class HomeAppBar extends StatelessWidget {
           imageUrl,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover);
+            return _buildPersonIcon();
           },
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
@@ -191,8 +193,13 @@ class HomeAppBar extends StatelessWidget {
       );
     }
 
-    return ClipOval(
-      child: Image.asset(AppImages.onboardingFourth, fit: BoxFit.cover),
+    return _buildPersonIcon();
+  }
+
+  Widget _buildPersonIcon() {
+    return Container(
+      color: Colors.grey.shade200,
+      child: Icon(Icons.person, color: Colors.grey.shade600),
     );
   }
 }
