@@ -26,7 +26,7 @@ class SignInController extends GetxController {
 
   // Email validation method
   bool isValidEmail(String email) {
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$');
     return emailRegex.hasMatch(email);
   }
 
@@ -63,7 +63,7 @@ class SignInController extends GetxController {
       // Check if login was successful
       if (!loginRes.success) {
         debugPrint('❌ Login failed: ${loginRes.message}');
-        passwordError.value = loginRes.message;
+        // passwordError.value = loginRes.message;
         return;
       }
 
@@ -209,8 +209,8 @@ class SignInController extends GetxController {
           msg: 'User does not exist. Please check your email and try again.',
         );
       } else {
-        passwordError.value = 'Error: $errorMessage';
-        Utils.showErrorMsg(msg: 'Login Error: $errorMessage');
+        // passwordError.value = 'Error: $errorMessage';
+        Utils.showErrorMsg(msg: 'Login Error');
       }
     } finally {
       isLoading.value = false;
