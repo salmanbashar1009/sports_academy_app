@@ -58,7 +58,11 @@ class NotesAndAttchMediaSection extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.h),
-        ButtonRow(),
+        ButtonRow(
+          lastButtonOnTap: ()async{
+            await controller.createSession();
+          },
+        ),
         SizedBox(height: 12.h),
       ],
     );

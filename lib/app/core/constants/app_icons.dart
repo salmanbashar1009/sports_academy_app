@@ -26,6 +26,7 @@ class AppIcons{
  static const String calender = 'assets/icons/calender.png';
  static const String team = 'assets/icons/team.png';
  static const String stat = 'assets/icons/stat.png';
+ static const String sports = 'assets/icons/sports.png';
  static const String profile = 'assets/icons/profile.png';
  static const String  profileHeaderIcon = 'assets/icons/profileHeaderIcon.png';
 

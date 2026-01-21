@@ -24,7 +24,7 @@ class CustomBottomNavBar extends StatelessWidget {
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
-        // {'icon': AppIcons.team, 'label': 'Team'},
+        {'icon': AppIcons.sports, 'label': 'Sports'},
         {'icon': AppIcons.noticeBoard, 'label': 'Noticeboard'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
@@ -33,7 +33,7 @@ class CustomBottomNavBar extends StatelessWidget {
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
-        {'icon': AppIcons.team, 'label': 'Team'},
+        {'icon': AppIcons.sports, 'label': 'Sports'},
         {'icon': AppIcons.stat, 'label': 'Stats'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
@@ -91,7 +91,7 @@ class CustomBottomNavBar extends StatelessWidget {
                         color: isSelected
                             ? const Color(0xFF989898)
                             : Colors.white,
-                        size: 20.r,
+                        size: index == 2 ? 23.r : 20.r,
                       ),
                       if (isSelected)
                         Text(
