@@ -1,5 +1,4 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_images.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
@@ -82,17 +81,35 @@ class ProfileView extends GetView<ProfileController> {
                                       children: [
                                         // Show image from storage first, then API
                                         ProfileAvatar(
-                                          imageUrl: controller.storageImageUrl.value.isNotEmpty
+                                          imageUrl:
+                                              controller
+                                                  .storageImageUrl
+                                                  .value
+                                                  .isNotEmpty
                                               ? controller.storageImageUrl.value
                                               : user?.imageUrl,
                                         ),
                                         SizedBox(height: 12.h),
                                         // Show role from storage first, then API - only if data exists
-                                        if (controller.storageRole.value.isNotEmpty || user?.role != null)
+                                        if (controller
+                                                .storageRole
+                                                .value
+                                                .isNotEmpty ||
+                                            user?.role != null)
                                           Text(
-                                            controller.storageRole.value.isNotEmpty
-                                                ? controller.storageRole.value.capitalizeFirst ?? controller.storageRole.value
-                                                : (user?.role.capitalizeFirst ?? ''),
+                                            controller
+                                                    .storageRole
+                                                    .value
+                                                    .isNotEmpty
+                                                ? controller
+                                                          .storageRole
+                                                          .value
+                                                          .capitalizeFirst ??
+                                                      controller
+                                                          .storageRole
+                                                          .value
+                                                : (user?.role.capitalizeFirst ??
+                                                      ''),
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .titleMedium
@@ -102,14 +119,29 @@ class ProfileView extends GetView<ProfileController> {
                                           ),
                                         SizedBox(height: 6.h),
                                         // Show name from storage first, then API - only if data exists
-                                        if (controller.storageFirstName.value.isNotEmpty || 
-                                            controller.storageLastName.value.isNotEmpty || 
-                                            user?.firstName != null || 
+                                        if (controller
+                                                .storageFirstName
+                                                .value
+                                                .isNotEmpty ||
+                                            controller
+                                                .storageLastName
+                                                .value
+                                                .isNotEmpty ||
+                                            user?.firstName != null ||
                                             user?.lastName != null)
                                           Text(
-                                            controller.storageFirstName.value.isNotEmpty || controller.storageLastName.value.isNotEmpty
-                                                ? '${controller.storageFirstName.value} ${controller.storageLastName.value}'.trim()
-                                                : '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
+                                            controller
+                                                        .storageFirstName
+                                                        .value
+                                                        .isNotEmpty ||
+                                                    controller
+                                                        .storageLastName
+                                                        .value
+                                                        .isNotEmpty
+                                                ? '${controller.storageFirstName.value} ${controller.storageLastName.value}'
+                                                      .trim()
+                                                : '${user?.firstName ?? ''} ${user?.lastName ?? ''}'
+                                                      .trim(),
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodyLarge
@@ -162,7 +194,7 @@ class ProfileView extends GetView<ProfileController> {
                 spacing: 50,
                 textColor: AppColors.primaryColor,
                 backgroundColor: AppColors.secondaryColor.withAlpha(50),
-                iconPath: AppIcons.profileHeaderIcon,
+                icon: Icons.person,
                 showBackButton: false,
                 elevation: 0,
               ),

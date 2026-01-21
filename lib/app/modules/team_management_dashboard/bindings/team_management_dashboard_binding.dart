@@ -1,4 +1,3 @@
-import 'package:bikelog_strive_app/app/modules/calender/calender/controllers/calender_controller.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/controllers/match_controller.dart';
 import 'package:get/get.dart';
