@@ -4,8 +4,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_up_controller.dart';
 
-class TeamNameDropDownContainer extends StatelessWidget {
-  const TeamNameDropDownContainer({super.key, required this.controller});
+class TeamNameInput extends StatelessWidget {
+  const TeamNameInput({super.key, required this.controller});
 
   final SignUpController controller;
 

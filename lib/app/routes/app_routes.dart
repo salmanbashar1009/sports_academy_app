@@ -10,7 +10,12 @@ abstract class Routes {
   static const onboarding = _Paths.onboarding;
   static const onboardingFinalPage = _Paths.onboardingFinalPage;
   static const signIn = _Paths.signIn;
+  static const parentSignIn = _Paths.parentSignIn;
   static const signUp = _Paths.signUp;
+  static const signUpInviteLink = _Paths.signUpInviteLink;
+  static const ADMIN_SIGN_UP = _Paths.ADMIN_SIGN_UP;
+  static const MANAGEMENT_TEAM_SIGN_UP = _Paths.MANAGEMENT_TEAM_SIGN_UP;
+  static const PLAYER_SIGN_UP = _Paths.PLAYER_SIGN_UP;
   static const forgetPassword = _Paths.forgetPassword;
   static const verifyAccount = _Paths.verifyAccount;
   static const resetPassword = _Paths.resetPassword;
@@ -63,7 +68,12 @@ abstract class _Paths {
   static const onboarding = '/onboarding';
   static const onboardingFinalPage = '/onboardingFinalPage';
   static const signIn = '/sign-in';
+  static const parentSignIn = '/parent-sign-in';
   static const signUp = '/sign-up';
+  static const signUpInviteLink = '/sign-up-invite-link';
+  static const ADMIN_SIGN_UP = '/admin-sign-up';
+  static const MANAGEMENT_TEAM_SIGN_UP = '/management-team-sign-up';
+  static const PLAYER_SIGN_UP = '/player-sign-up';
   static const forgetPassword = '/forget-password';
   static const verifyAccount = '/verify-account';
   static const resetPassword = '/reset-password';

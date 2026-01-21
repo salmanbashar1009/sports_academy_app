@@ -117,6 +117,7 @@ class Utils {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
+        elevation: 3,
         splashFactory: NoSplash.splashFactory,
         minimumSize: Size(double.infinity, 48.h),
         backgroundColor: backgroundColor ?? AppColors.secondaryColor,
@@ -321,7 +322,7 @@ class Utils {
                 title,
                 style: Theme.of(
                   context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.textColor),
+                ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
               )
             : SizedBox.shrink(),
 

@@ -12,11 +12,10 @@ import '../../../../routes/app_pages.dart';
 import '../controllers/sign_up_controller.dart';
 
 class SignUpView extends GetView<SignUpController> {
-   SignUpView({super.key});
+  SignUpView({super.key});
 
   @override
   final controller = Get.put(SignUpController());
-
 
   @override
   Widget build(BuildContext context) {
@@ -36,52 +35,55 @@ class SignUpView extends GetView<SignUpController> {
               SignupPageHeader(),
               SignUpInputFields(controller: controller),
               SizedBox(height: 32.h),
-              Obx(() => Utils.primaryButton(
-                context: context,
-                title: controller.isLoading.value ? "Please wait..." : "Subscribe",
-                backgroundColor: AppColors.tertiaryColor,
-                textColor: AppColors.textColor,
-                isLoading: controller.isLoading, // ← MUST PASS THIS
-                onTap: () {
-                  controller.createAccount();
-                },
+              Obx(
+                () => Utils.primaryButton(
+                  context: context,
+                  title: controller.isLoading.value
+                      ? "Please wait..."
+                      : controller.selectedRole.value == 'Admin'
+                      ? "Subscribe"
+                      : "Join Team",
+                  backgroundColor: AppColors.tertiaryColor,
+                  textColor: AppColors.textColor,
+                  isLoading: controller.isLoading, // ← MUST PASS THIS
+                  onTap: () {
+                    controller.createAccount();
+                  },
+                ),
               ),
-              ),
-              SizedBox(height: 32.h,),
+              SizedBox(height: 32.h),
               RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+                  children: <TextSpan>[
+                    TextSpan(text: 'By signing up, you agree to the'),
+                    TextSpan(
+                      text: ' Terms of Service ',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w500
+                        fontWeight: FontWeight.w600,
                       ),
-                      children: <TextSpan>[
-                        TextSpan(
-                            text: 'By signing up, you agree to the'
-                        ),
-                        TextSpan(
-                            text: ' Terms of Service ',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600
-                            ),
-                            recognizer: TapGestureRecognizer()..onTap = (){
-                              Get.toNamed(Routes.TERMS_OF_SERVICE);
-                            }
-                        ),
-                        TextSpan(
-                            text: 'and ',
-                        ),
-                        TextSpan(
-                            text: 'privacy policy',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600
-                            ),
-                            recognizer: TapGestureRecognizer()..onTap = (){
-                              Get.toNamed(Routes.PRIVACY);
-                            }
-                        ),
-                      ]
-                  )),
-
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () {
+                          Get.toNamed(Routes.TERMS_OF_SERVICE);
+                        },
+                    ),
+                    TextSpan(text: 'and '),
+                    TextSpan(
+                      text: 'privacy policy',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () {
+                          Get.toNamed(Routes.PRIVACY);
+                        },
+                    ),
+                  ],
+                ),
+              ),
               SizedBox(height: 56.h),
             ],
           ),
