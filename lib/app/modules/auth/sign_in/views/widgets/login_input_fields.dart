@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/auth/sign_in/views/widgets/remember_and_forgot_pass_row.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -7,9 +8,7 @@ import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_in_controller.dart';
 
 class LoginInputFields extends StatefulWidget {
-  const LoginInputFields({
-    super.key, required this.controller,
-  });
+  const LoginInputFields({super.key, required this.controller});
 
   final SignInController controller;
 
@@ -34,7 +33,7 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
         Utils.customTextField(
           context: context,
           icon: Icons.email_outlined,
-          hintText: 'roy@roy.com',
+          hintText: 'Strive@example.com',
           onChanged: (value) {
             widget.controller.email.value = value;
             widget.controller.emailError.value = ''; // Clear error on typing
@@ -48,9 +47,9 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
             padding: EdgeInsets.only(top: 4.h),
             child: Text(
               widget.controller.emailError.value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.red,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.red),
             ),
           );
         }),
@@ -71,12 +70,18 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
           },
           obscureText: !_isPasswordVisible,
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
                 _isPasswordVisible = !_isPasswordVisible;
               });
             },
-            child: Icon(_isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,color: AppColors.greyColor.withAlpha(100),size: 16.r),
+            child: Icon(
+              _isPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              color: AppColors.greyColor.withAlpha(100),
+              size: 16.r,
+            ),
           ),
         ),
         Obx(() {
@@ -87,16 +92,17 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
             padding: EdgeInsets.only(top: 4.h),
             child: Text(
               widget.controller.passwordError.value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.red,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.red),
             ),
           );
         }),
-        SizedBox(height: 16.h,),
+        SizedBox(height: 16.h),
+
         /// remember me and forgot password row
         RememberAndForgotPassRow(controller: widget.controller),
-        SizedBox(height: 24.h),
+        SizedBox(height: 16.h),
         DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
@@ -125,14 +131,21 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
               onPressed: widget.controller.isLoading.value
                   ? null
                   : () async {
-                await widget.controller.login();
-              },
+                      await widget.controller.login();
+                    },
             );
           }),
+        ),
+        SizedBox(height: 14.h),
+        Utils.customElevatedButton(
+          context: context,
+          backgroundColor: AppColors.statWinsIcon,
+          title: 'Sign In as Parent',
+          onPressed: () {
+            Get.toNamed(Routes.parentSignIn);
+          },
         ),
       ],
     );
   }
 }
-
-

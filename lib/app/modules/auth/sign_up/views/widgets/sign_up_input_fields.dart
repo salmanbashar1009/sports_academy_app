@@ -4,16 +4,12 @@ import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/passwo
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/role_dropdown_container.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/sport_dropdown_container.dart';
 import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/team_name_dropdown_container.dart';
-import 'package:bikelog_strive_app/app/modules/auth/sign_up/views/widgets/coach_invitation_token.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../controllers/sign_up_controller.dart';
-import 'Gender.dart';
-import 'date_of_birth.dart';
-import 'invite_link_parants.dart';
 
 class SignUpInputFields extends StatefulWidget {
   const SignUpInputFields({super.key, required this.controller});
@@ -31,9 +27,8 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
       final selectedRole = widget.controller.selectedRole.value;
       // final isAdmin = selectedRole == 'Admin/Coach';
       final isAdmin = selectedRole == 'Admin';
-      final isCoach = selectedRole == 'Coach';
+      final isManagementTeam = selectedRole == 'Management Team';
       final isPlayer = selectedRole == 'Player';
-      final isParents = selectedRole == 'Parents';
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,10 +42,10 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
 
           /// Admin specific fields
           if (isAdmin) ...[
-            TeamNameDropDownContainer(controller: widget.controller),
+            TeamNameInput(controller: widget.controller),
             SizedBox(height: 8.h),
             Text(
-              "This selection configures the pitch & lineup format.",
+              "This selection configures the Team Name.",
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.greyColor,
                 fontSize: 11.sp,
@@ -69,29 +64,15 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
             SizedBox(height: 20.h),
           ],
 
-          /// Coach specific fields
-          if (isCoach) ...[
-            DateOfBirth(controller: widget.controller),
-            SizedBox(height: 8.h),
-            GenderSelect(controller: widget.controller),
-            SizedBox(height: 8.h),
-            CoachInvitationToken(controller: widget.controller),
+          /// Coach/Management Team specific fields
+          if (isManagementTeam) ...[
+            inviteToken(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 
           /// Player specific fields
           if (isPlayer) ...[
-            DateOfBirth(controller: widget.controller),
-            SizedBox(height: 8.h),
-            GenderSelect(controller: widget.controller),
-            SizedBox(height: 8.h),
             inviteToken(controller: widget.controller),
-            SizedBox(height: 20.h),
-          ],
-
-          /// Parents specific fields
-          if (isParents) ...[
-            inviteLink(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 

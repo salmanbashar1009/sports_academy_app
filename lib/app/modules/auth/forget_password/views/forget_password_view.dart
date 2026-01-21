@@ -39,7 +39,7 @@ class ForgetPasswordView extends GetView<ForgetPasswordController> {
                   Utils.customTextField(
                     context: context,
                     icon: Icons.email_outlined,
-                    hintText: 'roy@roy.com',
+                    hintText: 'Strive@example.com',
                     onChanged: (v) => controller.email.value = v,
                   ),
                   if (controller.emailError.value.isNotEmpty)

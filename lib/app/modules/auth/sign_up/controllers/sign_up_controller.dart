@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../routes/app_pages.dart';
+import '../services/validation_service.dart';
+import '../services/request_builder.dart';
 
 class SignUpController extends GetxController {
   final ApiService _api = ApiService();
@@ -11,13 +13,12 @@ class SignUpController extends GetxController {
 
   /// Role dropdown controller
   final roleController = TextEditingController();
-  final RxString selectedRole = 'Select Role'.obs;
+  final RxString selectedRole = 'Admin'.obs;
   final List<String> roles = [
     'Select Role',
     'Admin',
-    'Coach',
+    'Management Team',
     'Player',
-    'Parents',
   ];
 
   /// Team Name (Admin only)
@@ -30,6 +31,7 @@ class SignUpController extends GetxController {
     'Select Sport',
     'Hurling',
     'Gaelic Football',
+    'Australian Football',
     'Soccer',
     'Rugby',
   ];
@@ -38,7 +40,6 @@ class SignUpController extends GetxController {
   final coachInvitationTokenController = TextEditingController();
 
   /// Gender (Player only)
-  // final genderController = TextEditingController();
   final RxString selectGender = 'Select Gender'.obs;
   final List<String> genders = ['Select Gender', 'Male', 'Female'];
 
@@ -47,9 +48,6 @@ class SignUpController extends GetxController {
 
   /// Player invite token
   final inviteTokenController = TextEditingController();
-
-  /// Parents invite link
-  final invitelinkController = TextEditingController();
 
   /// Common fields
   final firstNameController = TextEditingController();
@@ -73,218 +71,38 @@ class SignUpController extends GetxController {
     hasSpecialChar.value = password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
   }
 
-  /// Validation before API call
+  /// Validate all fields using the validation service
   bool _validateFields() {
-    // Check role selection
-    if (selectedRole.value == 'Select Role') {
-      Get.snackbar(
-        "Error",
-        "Please select a role",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
+    // Validate common fields
+    final commonError = SignUpValidationService.validateCommonFields(
+      firstName: firstNameController.text,
+      lastName: lastNameController.text,
+      email: emailController.text,
+      password: passwordController.text,
+      confirmPassword: confirmPasswordController.text,
+      hasMinLength: hasMinLength.value,
+      hasUppercase: hasUppercase.value,
+      hasLowercase: hasLowercase.value,
+      hasNumber: hasNumber.value,
+      hasSpecialChar: hasSpecialChar.value,
+      selectedRole: selectedRole.value,
+    );
 
-    // Common field validation
-    if (firstNameController.text.trim().isEmpty) {
-      Get.snackbar(
-        "Error",
-        "Please enter first name",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
+    if (commonError != null) return false;
 
-    if (lastNameController.text.trim().isEmpty) {
-      Get.snackbar(
-        "Error",
-        "Please enter last name",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
+    // Validate role-specific fields
+    final validator = SignUpValidationService.getValidator(
+      role: selectedRole.value,
+      teamName: teamNameController.text,
+      sport: selectedSport.value,
+      dateOfBirth: dateOfBirthController.text,
+      gender: selectGender.value,
+      coachToken: coachInvitationTokenController.text,
+      playerToken: inviteTokenController.text,
+    );
 
-    if (emailController.text.trim().isEmpty) {
-      Get.snackbar(
-        "Error",
-        "Please enter email",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    if (!GetUtils.isEmail(emailController.text.trim())) {
-      Get.snackbar(
-        "Error",
-        "Please enter a valid email",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    // Admin validation
-    if (selectedRole.value == "Admin") {
-      if (teamNameController.text.trim().isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Please enter team name",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-      if (selectedSport.value == 'Select Sport') {
-        Get.snackbar(
-          "Error",
-          "Please select a sport",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-    }
-
-    // Coach validation
-    if (selectedRole.value == "Coach") {
-      if (dateOfBirthController.text.trim().isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Please select date of birth",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-      if (selectGender.value == 'Select Gender') {
-        Get.snackbar(
-          "Error",
-          "Please select gender",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-      if (coachInvitationTokenController.text.trim().isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Please enter coach invitation token",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-    }
-
-    // Player validation
-    if (selectedRole.value == "Player") {
-      if (dateOfBirthController.text.trim().isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Please select date of birth",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-      if (selectGender.value == 'Select Gender') {
-        Get.snackbar(
-          "Error",
-          "Please select gender",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-      if (inviteTokenController.text.trim().isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Please enter invite token",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return false;
-      }
-    }
-
-    // Parents validation (only if invite link is required)
-    // ✅ Made optional since API shows it's optional
-    // if (selectedRole.value == "Parents") {
-    //   if (invitelinkController.text.trim().isEmpty) {
-    //     Get.snackbar("Error", "Please enter invite link",
-    //         snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.red, colorText: Colors.white);
-    //     return false;
-    //   }
-    // }
-
-    // Password validation
-    if (passwordController.text.trim().isEmpty) {
-      Get.snackbar(
-        "Error",
-        "Please enter password",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    if (!hasMinLength.value ||
-        !hasUppercase.value ||
-        !hasLowercase.value ||
-        !hasNumber.value ||
-        !hasSpecialChar.value) {
-      Get.snackbar(
-        "Error",
-        "Password does not meet requirements",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    if (confirmPasswordController.text.trim().isEmpty) {
-      Get.snackbar(
-        "Error",
-        "Please confirm your password",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    if (passwordController.text.trim() !=
-        confirmPasswordController.text.trim()) {
-      Get.snackbar(
-        "Error",
-        "Passwords do not match",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return false;
-    }
-
-    return true;
+    final roleError = SignUpValidationService.validateRoleSpecific(validator);
+    return roleError == null;
   }
 
   /// ================================
@@ -297,78 +115,29 @@ class SignUpController extends GetxController {
     try {
       isLoading.value = true;
 
-      final Map<String, dynamic> adminBody = {
-        "email": emailController.text.trim(),
-        "password": passwordController.text,
-        "signInMethod": "password",
-        "firstName": firstNameController.text.trim(),
-        "lastName": lastNameController.text.trim(),
-        "role": _mapRoleToApiValue(selectedRole.value),
-        "teamName": teamNameController.text,
-        "sport": selectedSport.value.toLowerCase(),
-      };
+      // Build the request body using the request builder
+      final requestBody = SignUpRequestBuilder.buildRequestBody(
+        role: selectedRole.value,
+        email: emailController.text.trim(),
+        password: passwordController.text,
+        firstName: firstNameController.text.trim(),
+        lastName: lastNameController.text.trim(),
+        teamName: teamNameController.text,
+        sport: selectedSport.value,
+        dateOfBirth: dateOfBirthController.text.trim(),
+        gender: selectGender.value,
+        coachToken: coachInvitationTokenController.text.trim(),
+        playerToken: inviteTokenController.text.trim(),
+      );
 
-      final Map<String, dynamic> coachBody = {
-        "email": emailController.text.trim(),
-        "password": passwordController.text,
-        "signInMethod": "password",
-        "firstName": firstNameController.text.trim(),
-        "lastName": lastNameController.text.trim(),
-        "role": _mapRoleToApiValue(selectedRole.value),
-        "coachPermissions": "000000000",
-        "dateOfBirth": dateOfBirthController.text.trim(),
-        "gender": selectGender.value.toLowerCase(),
-        "invitationToken": coachInvitationTokenController.text.trim(),
-      };
-
-      final Map<String, dynamic> playerBody = {
-        "email": emailController.text.trim(),
-        "password": passwordController.text,
-        "signInMethod": "password",
-        "firstName": firstNameController.text.trim(),
-        "lastName": lastNameController.text.trim(),
-        "role": _mapRoleToApiValue(selectedRole.value),
-        "age": 20,
-        "playerInvitationToken": inviteTokenController.text.trim(),
-        "gender": selectGender.value,
-      };
-
-      final Map<String, dynamic> parentBody = {
-        "email": emailController.text.trim(),
-        "password": passwordController.text,
-        "signInMethod": "password",
-        "firstName": firstNameController.text.trim(),
-        "lastName": lastNameController.text.trim(),
-        "role": _mapRoleToApiValue(selectedRole.value),
-      };
-
-      // Get the correct body based on selected role
-      Map<String, dynamic> requestBody;
-      switch (selectedRole.value) {
-        case 'Admin':
-          requestBody = adminBody;
-          break;
-        case 'Coach':
-          requestBody = coachBody;
-          break;
-        case 'Player':
-          requestBody = playerBody;
-          break;
-        case 'Parents':
-          requestBody = parentBody;
-          break;
-        default:
-          requestBody = {};
-      }
-
-      debugPrint("Request Body: $requestBody"); // Debug log
+      debugPrint("Request Body: $requestBody");
 
       final response = await _api.post<Map<String, dynamic>>(
         path: "/user",
         data: requestBody,
       );
 
-      debugPrint("Response: $response"); // Debug log
+      debugPrint("Response: $response");
 
       if (response!['success'] == true) {
         debugPrint("User created successfully");
@@ -380,6 +149,7 @@ class SignUpController extends GetxController {
           colorText: Colors.white,
         );
 
+        _clearFields();
         Get.offAllNamed(Routes.signIn);
       } else {
         debugPrint("Failed to create user");
@@ -388,18 +158,12 @@ class SignUpController extends GetxController {
           "Failed!",
           message,
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
+          backgroundColor: Colors.red,
           colorText: Colors.white,
         );
       }
-
-      // Clear fields after success
-      _clearFields();
-
-      // ✅ Navigate to login or home page
-      // Get.offAllNamed(Routes.LOGIN); // Uncomment and adjust route as needed
     } catch (e) {
-      debugPrint("Error: $e"); // Debug log
+      debugPrint("Error: $e");
       Get.snackbar(
         "Error",
         e.toString(),
@@ -410,15 +174,6 @@ class SignUpController extends GetxController {
     } finally {
       isLoading.value = false;
     }
-  }
-
-  /// Convert UI role to API role
-  String _mapRoleToApiValue(String role) {
-    if (role == "Admin") return "admin";
-    if (role == "Coach") return "coach";
-    if (role == "Player") return "player";
-    if (role == "Parents") return "parent";
-    return "user";
   }
 
   /// Auto age calculation
@@ -457,8 +212,7 @@ class SignUpController extends GetxController {
     teamNameController.clear();
     dateOfBirthController.clear();
     inviteTokenController.clear();
-    invitelinkController.clear();
-    selectedRole.value = 'Select Role';
+    selectedRole.value = 'Admin';
     selectedSport.value = 'Select Sport';
     selectGender.value = 'Select Gender';
   }
@@ -470,7 +224,6 @@ class SignUpController extends GetxController {
     sportController.dispose();
     dateOfBirthController.dispose();
     inviteTokenController.dispose();
-    invitelinkController.dispose();
     firstNameController.dispose();
     lastNameController.dispose();
     emailController.dispose();
