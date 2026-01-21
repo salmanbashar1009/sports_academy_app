@@ -11,8 +11,11 @@ import '../modules/auth/reset_password/bindings/reset_password_binding.dart';
 import '../modules/auth/reset_password/views/reset_password_view.dart';
 import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
+import '../modules/auth/sign_in/views/parent_sign_in_view.dart';
 import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
+import '../modules/auth/sign_up/views/management_team_sign_up_view.dart';
+import '../modules/auth/sign_up/views/player_sign_up_view.dart';
 import '../modules/auth/verify_account/bindings/verify_account_binding.dart';
 import '../modules/auth/verify_account/views/verify_account_view.dart';
 import '../modules/edit_profile/bindings/edit_profile_binding.dart';
@@ -115,8 +118,25 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
     GetPage(
+      name: _Paths.parentSignIn,
+      page: () => const ParentSignInView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
       name: _Paths.signUp,
       page: () => SignUpView(),
+      binding: SignUpBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.MANAGEMENT_TEAM_SIGN_UP,
+      page: () => ManagementTeamSignUpView(),
+      binding: SignUpBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.PLAYER_SIGN_UP,
+      page: () => PlayerSignUpView(),
       binding: SignUpBinding(),
       transition: Transition.rightToLeft,
     ),
@@ -317,7 +337,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.NOTIFICATION_DETAILS,
-      page: () =>  NotificationDetailsView(),
+      page: () => NotificationDetailsView(),
       binding: NotificationBinding(),
       transition: Transition.rightToLeft,
     ),

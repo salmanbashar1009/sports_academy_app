@@ -7,8 +7,6 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_up_controller.dart';
 
-
-
 class PasswordInputFields extends StatefulWidget {
   const PasswordInputFields({super.key, required this.controller});
 
@@ -19,7 +17,6 @@ class PasswordInputFields extends StatefulWidget {
 }
 
 class _PasswordInputFieldsState extends State<PasswordInputFields> {
-
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
 
@@ -44,15 +41,21 @@ class _PasswordInputFieldsState extends State<PasswordInputFields> {
             widget.controller.validatePassword(value);
           },
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
                 _isPasswordVisible = !_isPasswordVisible;
               });
             },
-            child: Icon(_isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,color: AppColors.greyColor.withAlpha(100),size: 16.r),
+            child: Icon(
+              _isPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              color: AppColors.greyColor.withAlpha(100),
+              size: 16.r,
+            ),
           ),
         ),
-        SizedBox(height: 20.h,),
+        SizedBox(height: 20.h),
         Text(
           'Confirm Password',
           style: Theme.of(
@@ -62,48 +65,61 @@ class _PasswordInputFieldsState extends State<PasswordInputFields> {
         Utils.customTextField(
           context: context,
           icon: Icons.lock_outline,
-          hintText: 'Confirm Password',
+          hintText: '************',
           obscureText: !_isConfirmPasswordVisible,
           controller: widget.controller.confirmPasswordController, // ✅ Added
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
                 _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
               });
             },
-            child: Icon(_isConfirmPasswordVisible ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+            child: Icon(
+              _isConfirmPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
               color: AppColors.greyColor.withAlpha(100),
-              size: 16.r,),
+              size: 16.r,
+            ),
           ),
         ),
-        SizedBox(height: 20.h,),
+        SizedBox(height: 20.h),
 
         /// Validation Checklist
-        Obx(() => ValidationItem(
-          text: 'Minimum of 8-10 characters',
-          isValid: widget.controller.hasMinLength.value,
-        )),
+        Obx(
+          () => ValidationItem(
+            text: 'Minimum of 8-10 characters',
+            isValid: widget.controller.hasMinLength.value,
+          ),
+        ),
         SizedBox(height: 12),
-        Obx(() => ValidationItem(
-          text: 'At least one uppercase letter',
-          isValid: widget.controller.hasUppercase.value,
-        )),
+        Obx(
+          () => ValidationItem(
+            text: 'At least one uppercase letter',
+            isValid: widget.controller.hasUppercase.value,
+          ),
+        ),
         SizedBox(height: 12),
-        Obx(() => ValidationItem(
-          text: 'At least one lowercase letter',
-          isValid: widget.controller.hasLowercase.value,
-        )),
+        Obx(
+          () => ValidationItem(
+            text: 'At least one lowercase letter',
+            isValid: widget.controller.hasLowercase.value,
+          ),
+        ),
         SizedBox(height: 12),
-        Obx(() => ValidationItem(
-          text: 'At least one number',
-          isValid: widget.controller.hasNumber.value,
-        )),
+        Obx(
+          () => ValidationItem(
+            text: 'At least one number',
+            isValid: widget.controller.hasNumber.value,
+          ),
+        ),
         SizedBox(height: 12),
-        Obx(() => ValidationItem(
-          text: 'At least one special character (e.g., !@#\$%^&*)',
-          isValid: widget.controller.hasSpecialChar.value,
-        )),
+        Obx(
+          () => ValidationItem(
+            text: 'At least one special character (e.g., !@#\$%^&*)',
+            isValid: widget.controller.hasSpecialChar.value,
+          ),
+        ),
       ],
     );
   }

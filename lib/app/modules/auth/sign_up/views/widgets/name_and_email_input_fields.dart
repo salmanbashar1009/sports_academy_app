@@ -24,8 +24,9 @@ class NameAndEmailInputFields extends StatelessWidget {
                 children: [
                   Text(
                     'First Name',
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: AppColors.greyColor),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
                   ),
                   Utils.customTextField(
                     context: context,
@@ -42,8 +43,9 @@ class NameAndEmailInputFields extends StatelessWidget {
                 children: [
                   Text(
                     'Last Name',
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: AppColors.greyColor),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: AppColors.greyColor),
                   ),
                   Utils.customTextField(
                     context: context,
@@ -66,7 +68,7 @@ class NameAndEmailInputFields extends StatelessWidget {
         Utils.customTextField(
           context: context,
           icon: Icons.email_outlined, // ✅ Changed icon
-          hintText: 'roy@roy.com',
+          hintText: 'Strive@example.com',
           controller: controller.emailController, // ✅ Added
         ),
         SizedBox(height: 20.h),
