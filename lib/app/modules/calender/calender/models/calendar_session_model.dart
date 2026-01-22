@@ -13,9 +13,9 @@ class CalendarSessionResponse {
 
   factory CalendarSessionResponse.fromJson(Map<String, dynamic> json) {
     List<CalendarSession> sessions = [];
-    
+
     final data = json['data'];
-    
+
     if (data == null) {
       return CalendarSessionResponse(
         success: json['success'] ?? false,
@@ -23,22 +23,19 @@ class CalendarSessionResponse {
         data: [],
       );
     }
-    
+
     // Case 1: data is a List
     if (data is List) {
       sessions = data
           .map((item) => CalendarSession.fromJson(item as Map<String, dynamic>))
           .toList();
     }
-    // Case 2: data is a Map (organized by session types)
+    // Case 2: data is a Map (organized by date like "2026-01-08": [...])
     else if (data is Map<String, dynamic>) {
-      // The API might return data like:
-      // { "training": [...], "gym": [...], "match": [...], "recovery": [...] }
-      // OR { "sessions": [...] }
-      
       data.forEach((key, value) {
+        // Each key is a date string, each value is a list of sessions for that date
         if (value is List) {
-          final typeSessions = value
+          final dateSessions = value
               .map((item) {
                 if (item is Map<String, dynamic>) {
                   return CalendarSession.fromJson(item);
@@ -47,11 +44,11 @@ class CalendarSessionResponse {
               })
               .whereType<CalendarSession>()
               .toList();
-          sessions.addAll(typeSessions);
+          sessions.addAll(dateSessions);
         }
       });
     }
-    
+
     return CalendarSessionResponse(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
@@ -93,7 +90,7 @@ class CalendarSession {
     return CalendarSession(
       id: json['_id'] ?? json['id'] ?? '',
       type: _determineSessionType(json),
-      date: _parseDate(json['date']),
+      date: _parseDate(json['dateTime'] ?? json['date']),
       startTime: json['startTime']?.toString(),
       endTime: json['endTime']?.toString(),
       location: json['location']?.toString(),
@@ -113,7 +110,7 @@ class CalendarSession {
     if (json['type'] != null) {
       return json['type'].toString().toLowerCase();
     }
-    
+
     // Check if there's a sessionType field
     if (json['sessionType'] != null) {
       return json['sessionType'].toString().toLowerCase();
@@ -133,9 +130,9 @@ class CalendarSession {
 
   static DateTime _parseDate(dynamic dateValue) {
     if (dateValue == null) return DateTime.now();
-    
+
     if (dateValue is DateTime) return dateValue;
-    
+
     if (dateValue is String) {
       try {
         return DateTime.parse(dateValue);
@@ -143,7 +140,7 @@ class CalendarSession {
         return DateTime.now();
       }
     }
-    
+
     return DateTime.now();
   }
 
@@ -166,7 +163,7 @@ class CalendarSession {
     if (locationName != null && locationName!.isNotEmpty) {
       return locationName!;
     }
-    
+
     // Fall back to location field
     if (location != null && location!.isNotEmpty) {
       // Check if location looks like coordinates
@@ -175,7 +172,7 @@ class CalendarSession {
       }
       return location!;
     }
-    
+
     return 'Location not specified';
   }
 }
