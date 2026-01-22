@@ -172,6 +172,7 @@ class HomeAppBar extends StatelessWidget {
   Widget _buildProfileImage(String? imageUrl) {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       return ClipOval(
+        clipBehavior: Clip.antiAlias,
         child: Image.network(
           imageUrl,
           fit: BoxFit.cover,
@@ -198,7 +199,12 @@ class HomeAppBar extends StatelessWidget {
 
   Widget _buildPersonIcon() {
     return Container(
-      color: Colors.grey.shade200,
+      // width: 20,
+      // height: 20,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        shape: BoxShape.circle
+      ),
       child: Icon(Icons.person, color: Colors.grey.shade600),
     );
   }

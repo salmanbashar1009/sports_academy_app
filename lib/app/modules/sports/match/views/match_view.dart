@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_print, deprecated_member_use
 import 'package:bikelog_strive_app/app/modules/sports/match/widgets/completed_match_content.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -17,49 +18,52 @@ class MatchView extends GetView<MatchController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomHeaderAppBar(
-        title: 'Matches',
-        subtitle: "Manage your team's match schedule and track performance",
-        buttonText: 'Create Match',
-        onBackPressed: () => Navigator.pop(context),
-        onButtonPressed: () => showCreateMatchDialog(context),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: Obx(
-                () => Skeletonizer(
-              enabled: controller.isLoading.value,
-              justifyMultiLineText: true,
-              effect: const ShimmerEffect(
-                baseColor: Color(0xFFEEEEEE),
-                highlightColor: Color(0xFFFAFAFA),
-                duration: Duration(seconds: 1),
-              ),
-              ignorePointers: true,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    _buildStatsGrid(),
-                    const SizedBox(height: 16),
-                    const MatchTabSlider(),
-                    const SizedBox(height: 12),
-                    _buildTabContent(),
-                    const SizedBox(height: 24),
-                  ],
+      body: Column(
+        children: [
+          CustomHeaderAppBar(
+            title: 'Matches',
+            subtitle: "Manage your team's match schedule and track performance",
+            buttonText: 'Create',
+            // onBackPressed: () => Navigator.pop(context),
+            onButtonPressed: () => showCreateMatchDialog(context),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Obx(
+                      () => Skeletonizer(
+                    enabled: controller.isLoading.value,
+                    justifyMultiLineText: true,
+                    effect: const ShimmerEffect(
+                      baseColor: Color(0xFFEEEEEE),
+                      highlightColor: Color(0xFFFAFAFA),
+                      duration: Duration(seconds: 1),
+                    ),
+                    ignorePointers: true,
+                    child: Column(
+                      children: [
+                        _buildStatsGrid(),
+                        const SizedBox(height: 16),
+                        const MatchTabSlider(),
+                        const SizedBox(height: 12),
+                        _buildTabContent(),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildStatsGrid() {
     return SizedBox(
-      height: 285,
+      height: 260.h,
       child: Obx(
             () => GridView.builder(
           physics: const NeverScrollableScrollPhysics(),
