@@ -1,4 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -31,112 +32,85 @@ class CustomHeaderAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-        decoration: const BoxDecoration(
-          color: AppColors.primaryColor,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadowColor,
-              blurRadius: 4,
-              offset: Offset(0, 5),
-            ),
-          ],
-        ),
+    return AppBar(
+      toolbarHeight: 65.h,
+      // Main background
+      backgroundColor: AppColors.primaryColor,
+      surfaceTintColor: Colors.transparent,
+      elevation: 2,
+      shadowColor: AppColors.strokeColor.withAlpha(100),
+
+
+      // Padding around content
+      titleSpacing: 0,
+      // automaticallyImplyLeading:true,
+
+      // Main content layout
+      title: Padding(
+        padding: EdgeInsets.only(left: 10.w,right: 10.w),
         child: Row(
           children: [
-            // Left section
+
+            // SizedBox(width: 4.w),
+
+            // Circular icon with gradient border
+            Container(
+              width: 50.w,
+              height: 50.w,
+              padding: EdgeInsets.all(4.w),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.secondaryColor,width: 2),
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFFD4EDDA),
+                    Color(0xFFA8D5B0),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(AppIcons.matchIcon),
+            ),
+
+            SizedBox(width: 10.w),
+
+            // Title + subtitle column
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Back button
-                  IconButton(
-                    onPressed: onBackPressed ?? () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: AppColors.lightGreyColor,
-                      size: 24.sp,
-                    ),
-                  ),
-
-                  // Circular Icon with gradient border
-                  Container(
-                    width: 50.w,
-                    height: 50.w,
-                    padding: EdgeInsets.all(4.w),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.gradientStart,
-                          AppColors.gradientEnd,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                      border: Border.all(
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.bold,
                         color: AppColors.secondaryColor,
-                        width: 3.w,
-                      ),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        FontAwesomeIcons.medal,
-                        size: 24.sp,
-                        color: AppColors.lightGreyColor,
                       ),
                     ),
                   ),
-
-                  SizedBox(width: 10.w),
-
-                  // Title and subtitle
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.secondaryColor,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 1.5.h),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            subtitle,
-                            maxLines: 2,
-                            softWrap: true,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.left,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: AppColors.greyColor,
-                              height: 1.1, // better spacing for 2 lines
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
+                  SizedBox(height: 1.5.h),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: AppColors.greyColor,
+                      height: 1.1,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
               ),
             ),
-
             SizedBox(width: 10.w),
 
-            // Right button - Using GradientButton widget
+            // Action button (right side)
             GradientButton(
               buttonText: buttonText,
               buttonIcon: buttonIcon,
@@ -147,6 +121,12 @@ class CustomHeaderAppBar extends StatelessWidget
           ],
         ),
       ),
+
+      // Bottom spacing simulation (like your original vertical margin)
+      // bottom: PreferredSize(
+      //   preferredSize: Size.fromHeight(0.h),
+      //   child: SizedBox(height: 0.h),
+      // ),
     );
   }
 }
