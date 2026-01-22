@@ -3,6 +3,7 @@ import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_pa
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/attendance_summary_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/team_roster_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/upcoming_session_section_coach.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/widgets/tab_view_matches.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -48,8 +49,10 @@ class HomeView extends StatelessWidget {
                 // UpcomingSessionSectionPlayer(controller: controller),
                 // SizedBox(height: 30.h),
 
+                TabViewMatches(),
+
                 /// Team
-                TeamRosterSection(controller: controller),
+                // TeamRosterSection(controller: controller),
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
                 SizedBox(height: 100.h),

@@ -28,7 +28,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
           context: context,
           title: "Team (all Players)",
           icon: Icons.groups,
-          showBackButton: false,
+          showBackButton: true,
         ),
       ),
 
