@@ -15,6 +15,7 @@ import '../controllers/calender_controller.dart';
 import 'evining_training.dart';
 import 'match_screen.dart';
 import 'gym_clander.dart';
+import 'recovery_screen.dart';
 
 class CalenderView extends GetView<CalenderController> {
   CalenderView({super.key});
@@ -57,6 +58,62 @@ class CalenderView extends GetView<CalenderController> {
                       CalendarGridWidget(controller: controller),
                       const SizedBox(height: 24),
 
+                      // Show selected date header with clear button
+                      Obx(() {
+                        if (controller.isDateSelected.value &&
+                            controller.selectedDate.value != null) {
+                          final selectedDay = controller.selectedDate.value!;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Sessions for ${selectedDay.day} ${_getMonthName(selectedDay.month)} ${selectedDay.year}',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () => controller.clearDateSelection(),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[200],
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.close,
+                                          size: 16,
+                                          color: Colors.grey,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          'Clear',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      }),
+
                       // Loading indicator
                       Obx(() {
                         if (controller.isLoading.value) {
@@ -66,18 +123,19 @@ class CalenderView extends GetView<CalenderController> {
                           );
                         }
 
-                        // Get today's sessions or sessions for the current selected day
-                        final today = DateTime.now();
-                        final sessionsToday = controller.getSessionsForDay(
-                          today.day,
-                        );
+                        // Get sessions for selected date or all current month sessions
+                        final sessionsToDisplay = controller
+                            .getSelectedDateSessions();
 
-                        if (sessionsToday.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.all(24.0),
+                        if (sessionsToDisplay.isEmpty) {
+                          final emptyMessage = controller.isDateSelected.value
+                              ? 'No sessions scheduled for this date'
+                              : 'No sessions scheduled for this month';
+                          return Padding(
+                            padding: const EdgeInsets.all(24.0),
                             child: Text(
-                              'No sessions scheduled for today',
-                              style: TextStyle(
+                              emptyMessage,
+                              style: const TextStyle(
                                 color: Colors.grey,
                                 fontSize: 16,
                               ),
@@ -87,7 +145,7 @@ class CalenderView extends GetView<CalenderController> {
 
                         // Display event cards dynamically
                         return Column(
-                          children: sessionsToday.map((session) {
+                          children: sessionsToDisplay.map((session) {
                             // Determine icon and color based on session type
                             IconData icon;
                             Color color;
@@ -139,7 +197,8 @@ class CalenderView extends GetView<CalenderController> {
                                       context: context,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,
-                                      builder: (context) => GymCalendar(),
+                                      builder: (context) =>
+                                          GymCalendar(session: session),
                                     );
                                   } else if (session.type.toLowerCase() ==
                                       'match') {
@@ -147,7 +206,17 @@ class CalenderView extends GetView<CalenderController> {
                                       context: context,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,
-                                      builder: (context) => MatchCalendar(),
+                                      builder: (context) =>
+                                          MatchCalendar(session: session),
+                                    );
+                                  } else if (session.type.toLowerCase() ==
+                                      'recovery') {
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (context) =>
+                                          RecoveryCalendar(session: session),
                                     );
                                   }
                                 },
@@ -171,5 +240,23 @@ class CalenderView extends GetView<CalenderController> {
         ),
       ),
     );
+  }
+
+  String _getMonthName(int month) {
+    final months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[month - 1];
   }
 }

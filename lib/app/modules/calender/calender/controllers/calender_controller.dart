@@ -13,9 +13,15 @@ class CalenderController extends GetxController {
   // Observable variables
   final isMonthView = true.obs;
   final currentDate = DateTime.now().obs;
+  final selectedDate = Rx<DateTime?>(
+    null,
+  ); // Track selected date for displaying sessions
+  final isDateSelected =
+      false.obs; // Track if user has selected a specific date
   final isLoading = false.obs;
   final sessions = <CalendarSession>[].obs;
-  
+  final calendarDays = <Map<String, dynamic>>[].obs;
+
   // User data
   final teamId = RxnString();
   final playerId = RxnString();
@@ -23,6 +29,14 @@ class CalenderController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Initialize selected date to today
+    selectedDate.value = DateTime.now();
+    // Initialize calendar days first
+    _updateCalendarDays();
+    // Setup watchers
+    ever(sessions, (_) => _updateCalendarDays());
+    ever(currentDate, (_) => _updateCalendarDays());
+    // Load user data and fetch sessions
     _loadUserData();
   }
 
@@ -48,14 +62,18 @@ class CalenderController extends GetxController {
       'September',
       'October',
       'November',
-      'December'
+      'December',
     ];
     return '${months[currentDate.value.month - 1]} ${currentDate.value.year}';
   }
 
   // Get current week number
   int get currentWeekNumber {
-    final firstDayOfMonth = DateTime(currentDate.value.year, currentDate.value.month, 1);
+    final firstDayOfMonth = DateTime(
+      currentDate.value.year,
+      currentDate.value.month,
+      1,
+    );
     final daysDifference = currentDate.value.difference(firstDayOfMonth).inDays;
     return (daysDifference / 7).floor() + 1;
   }
@@ -94,14 +112,17 @@ class CalenderController extends GetxController {
       if (response != null) {
         debugPrint('📦 API Response: $response');
         debugPrint('📦 Response data type: ${response['data'].runtimeType}');
-        
+
         final sessionResponse = CalendarSessionResponse.fromJson(response);
         sessions.value = sessionResponse.data;
+        _updateCalendarDays(); // Update calendar with new sessions
         debugPrint('✅ Fetched ${sessions.length} sessions');
-        
+
         // Log each session for debugging
         for (var session in sessions) {
-          debugPrint('  - ${session.type}: ${session.timeRange} at ${session.location}');
+          debugPrint(
+            '  - ${session.type}: ${session.timeRange} at ${session.location}',
+          );
         }
       } else {
         debugPrint('⚠️ API returned null response');
@@ -121,18 +142,27 @@ class CalenderController extends GetxController {
   }
 
   // Generate calendar days for the current month
-  List<Map<String, dynamic>> get calendarDays {
-    final firstDayOfMonth =
-        DateTime(currentDate.value.year, currentDate.value.month, 1);
-    final lastDayOfMonth =
-        DateTime(currentDate.value.year, currentDate.value.month + 1, 0);
+  void _updateCalendarDays() {
+    final firstDayOfMonth = DateTime(
+      currentDate.value.year,
+      currentDate.value.month,
+      1,
+    );
+    final lastDayOfMonth = DateTime(
+      currentDate.value.year,
+      currentDate.value.month + 1,
+      0,
+    );
     final startingWeekday = firstDayOfMonth.weekday % 7;
 
     final days = <Map<String, dynamic>>[];
 
     // Previous month days to fill the first week
-    final prevMonthDays =
-        DateTime(currentDate.value.year, currentDate.value.month, 0).day;
+    final prevMonthDays = DateTime(
+      currentDate.value.year,
+      currentDate.value.month,
+      0,
+    ).day;
     for (int i = startingWeekday - 1; i >= 0; i--) {
       days.add({
         'day': prevMonthDays - i,
@@ -169,28 +199,54 @@ class CalenderController extends GetxController {
       });
     }
 
-    return days;
+    calendarDays.value = days;
+    debugPrint('📅 Calendar days updated: ${days.length} days');
   }
 
   // Check if a specific day has a session of a specific type
   bool _hasSessionOnDay(int day, String type) {
-    return sessions.any((session) =>
-        session.type.toLowerCase() == type.toLowerCase() &&
-        session.isOnDay(
-          day,
-          currentDate.value.month,
-          currentDate.value.year,
-        ));
+    return sessions.any(
+      (session) =>
+          session.type.toLowerCase() == type.toLowerCase() &&
+          session.isOnDay(day, currentDate.value.month, currentDate.value.year),
+    );
   }
 
   // Get sessions for a specific day
   List<CalendarSession> getSessionsForDay(int day) {
     return sessions
-        .where((session) => session.isOnDay(
-              day,
-              currentDate.value.month,
-              currentDate.value.year,
-            ))
+        .where(
+          (session) => session.isOnDay(
+            day,
+            currentDate.value.month,
+            currentDate.value.year,
+          ),
+        )
+        .toList();
+  }
+
+  // Get sessions for the selected date or all current month sessions
+  List<CalendarSession> getSelectedDateSessions() {
+    // If a specific date is selected, return sessions for that date only
+    if (isDateSelected.value && selectedDate.value != null) {
+      return sessions
+          .where(
+            (session) => session.isOnDay(
+              selectedDate.value!.day,
+              selectedDate.value!.month,
+              selectedDate.value!.year,
+            ),
+          )
+          .toList();
+    }
+
+    // Otherwise, return all sessions for the current month
+    return sessions
+        .where(
+          (session) =>
+              session.date.month == currentDate.value.month &&
+              session.date.year == currentDate.value.year,
+        )
         .toList();
   }
 
@@ -231,22 +287,36 @@ class CalenderController extends GetxController {
 
   // Navigate to previous month
   void previousMonth() {
-    currentDate.value =
-        DateTime(currentDate.value.year, currentDate.value.month - 1);
+    currentDate.value = DateTime(
+      currentDate.value.year,
+      currentDate.value.month - 1,
+    );
     fetchSessions();
   }
 
   // Navigate to next month
   void nextMonth() {
-    currentDate.value =
-        DateTime(currentDate.value.year, currentDate.value.month + 1);
+    currentDate.value = DateTime(
+      currentDate.value.year,
+      currentDate.value.month + 1,
+    );
     fetchSessions();
   }
 
   // Select a specific date
   void selectDate(DateTime date) {
-    currentDate.value = date;
-    fetchSessions();
+    selectedDate.value = date;
+    isDateSelected.value = true;
+    debugPrint(
+      '📍 Selected date: ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+    );
+  }
+
+  // Clear date selection (show all sessions)
+  void clearDateSelection() {
+    selectedDate.value = null;
+    isDateSelected.value = false;
+    debugPrint('🔄 Cleared date selection - showing all sessions');
   }
 
   // Check if a date is today
