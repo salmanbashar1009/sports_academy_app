@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bikelog_strive_app/app/core/services/api_services/api_exception.dart';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
@@ -64,6 +65,8 @@ class SignInController extends GetxController {
       if (!loginRes.success) {
         debugPrint('❌ Login failed: ${loginRes.message}');
         // passwordError.value = loginRes.message;
+
+        _handleLoginError(loginRes.message);
         return;
       }
 
@@ -90,10 +93,7 @@ class SignInController extends GetxController {
         key: "profileImageUrl",
         value: loginRes.data.user.imageUrl,
       );
-      await storage.write(
-        key: "email",
-        value: loginRes.data.user.email,
-      );
+      await storage.write(key: "email", value: loginRes.data.user.email);
 
       // Verify role was saved
       final savedRoleCheck = await storage.read(key: "role");
@@ -197,9 +197,14 @@ class SignInController extends GetxController {
         '🎯 Navigating to Team Management Dashboard (Role: $userRole)',
       );
       Get.offAllNamed(Routes.teamManagementDashboard);
+    } on ApiException catch (e) {
+      debugPrint('❌ API EXCEPTION in login: ${e.message}');
+      debugPrint('❌ Status Code: ${e.statusCode}');
+      _handleLoginError(e.message);
     } catch (e) {
-      debugPrint('❌ EXCEPTION in login: $e');
+      debugPrint('❌ UNEXPECTED EXCEPTION in login: $e');
       debugPrint('❌ Stack trace: ${StackTrace.current}');
+
 
       // Check if it's a "User not found" error
       String errorMessage = e.toString();
@@ -212,8 +217,53 @@ class SignInController extends GetxController {
         // passwordError.value = 'Error: $errorMessage';
         Utils.showErrorMsg(msg: 'Login Error');
       }
+      _handleLoginError('An unexpected error occurred. Please try again.');
+
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// Centralized error handling for login failures
+  void _handleLoginError(String errorMessage) {
+    // Normalize error message
+    final normalizedMessage = errorMessage.toLowerCase();
+
+    // Map specific API errors to user-friendly messages
+    if (normalizedMessage.contains('user not found') ||
+        normalizedMessage.contains('user does not exist')) {
+      passwordError.value = 'User not found. Please check your email.';
+      Utils.showErrorMsg(
+        msg:
+            'This email is not registered. Please sign up or check your email.',
+      );
+    } else if (normalizedMessage.contains('invalid password') ||
+        normalizedMessage.contains('password is incorrect') ||
+        normalizedMessage.contains('wrong password')) {
+      passwordError.value = 'Incorrect password';
+      Utils.showErrorMsg(msg: 'The password you entered is incorrect.');
+    } else if (normalizedMessage.contains('invalid email') ||
+        normalizedMessage.contains('email is required')) {
+      emailError.value = 'Invalid email address';
+      Utils.showErrorMsg(msg: 'Please enter a valid email address.');
+    } else if (normalizedMessage.contains('too many attempts') ||
+        normalizedMessage.contains('account locked')) {
+      passwordError.value = 'Account temporarily locked';
+      Utils.showErrorMsg(
+        msg:
+            'Too many login attempts. Please try again later or reset your password.',
+      );
+    } else if (normalizedMessage.contains('network') ||
+        normalizedMessage.contains('connection') ||
+        normalizedMessage.contains('timeout')) {
+      Utils.showErrorMsg(
+        msg:
+            'Network error. Please check your internet connection and try again.',
+      );
+    } else {
+      // Generic error message for unknown errors
+      passwordError.value = 'Login failed';
+      Utils.showErrorMsg(msg: 'Login failed: $errorMessage');
     }
   }
 }
