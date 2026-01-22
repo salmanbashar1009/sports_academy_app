@@ -139,8 +139,8 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
         SizedBox(height: 14.h),
         Utils.customElevatedButton(
           context: context,
-          backgroundColor: AppColors.statWinsIcon,
-          title: 'Sign In as Parent',
+          backgroundColor: AppColors.completedColor,
+          title: 'Join as Parents',
           onPressed: () {
             Get.toNamed(Routes.parentSignIn);
           },
