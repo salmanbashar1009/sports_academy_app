@@ -59,6 +59,7 @@ abstract class Routes {
   static const allSessions = _Paths.allSessions;
   static const NOTIFICATION = _Paths.NOTIFICATION;
   static const NOTIFICATION_DETAILS = _Paths.NOTIFICATION_DETAILS;
+  static const TEAM_MODULES_VIEW = _Paths.TEAM_MODULES_VIEW;
 }
 
 abstract class _Paths {
@@ -117,4 +118,5 @@ abstract class _Paths {
   static const allSessions = '/all-sessions';
   static const NOTIFICATION = '/notification';
   static const NOTIFICATION_DETAILS = '/notification-details';
+  static const TEAM_MODULES_VIEW = '/team-modules-view';
 }

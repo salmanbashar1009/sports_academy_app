@@ -22,7 +22,7 @@ class MatchSection extends StatelessWidget {
           // readOnly: true
         ),
         SizedBox(height: 20.h),
-        Utils.customDropdownContainer(
+        Obx(()=>Utils.customDropdownContainer(
           context: context,
           title: "Competition",
           value: controller.selectedCompetition.value,
@@ -30,7 +30,8 @@ class MatchSection extends StatelessWidget {
           onChanged: (value) {
             controller.selectedCompetition.value = value!;
           },
-        ),
+        ),),
+        20.verticalSpace
       ],
     );
   }

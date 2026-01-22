@@ -26,7 +26,7 @@ class TeamRosterSection extends StatelessWidget {
               controller: controller,
               onViewAll: () {
                 // Navigate to team management dashboard and select Team tab
-                Get.toNamed(Routes.teamManagementDashboard);
+                Get.toNamed(Routes.TEAM_MODULES_VIEW);
                 // Set the tab to Team (index 2)
                 Future.delayed(const Duration(milliseconds: 100), () {
                   final dashboardController =

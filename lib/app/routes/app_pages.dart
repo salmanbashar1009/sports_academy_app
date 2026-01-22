@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
 
+import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/bindings/team_modules_binding.dart';
 import 'package:get/get.dart';
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
@@ -80,6 +81,7 @@ import '../modules/team/personal_season/modules/bindings/personal_season_modules
 import '../modules/team/personal_season/modules/views/personal_season_modules_view.dart';
 import '../modules/team/personal_season_details/modules/bindings/personal_season_details_modules_binding.dart';
 import '../modules/team/personal_season_details/modules/views/personal_season_details_modules_view.dart';
+import '../modules/team/team_player_&_profile/modules/views/team_modules_view.dart';
 import '../modules/team/training_details/modules/bindings/training_details_modules_binding.dart';
 import '../modules/team/training_details/modules/views/training_details_modules_view.dart';
 import '../modules/team_management_dashboard/bindings/team_management_dashboard_binding.dart';
@@ -339,6 +341,12 @@ class AppPages {
       name: _Paths.NOTIFICATION_DETAILS,
       page: () => NotificationDetailsView(),
       binding: NotificationBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.TEAM_MODULES_VIEW,
+      page: () => TeamModulesView(),
+      binding: TeamModulesBinding(),
       transition: Transition.rightToLeft,
     ),
   ];
