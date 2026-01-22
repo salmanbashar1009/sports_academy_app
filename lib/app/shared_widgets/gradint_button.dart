@@ -49,14 +49,14 @@ class GradientButton extends StatelessWidget {
         icon: Icon(
           buttonIcon,
           color: Colors.white,
-          size: iconSize ?? 18.sp,
+          size: iconSize ?? 16.sp,
         ),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             buttonText,
             style: TextStyle(
-              fontSize: fontSize ?? 13.sp,
+              fontSize: fontSize ?? 12.sp,
               color: Colors.white,
               fontWeight: fontWeight,
             ),
@@ -64,18 +64,18 @@ class GradientButton extends StatelessWidget {
         ),
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding ?? 12.w,
-            vertical: verticalPadding ?? 10.h,
+            horizontal: horizontalPadding ?? 10.w,
+            vertical: verticalPadding ?? 5.h,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius ?? 14.r),
           ),
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
-          minimumSize: Size(
-            minimumWidth ?? 60.w,
-            minimumHeight ?? 40.h,
-          ),
+          // minimumSize: Size(
+          //   minimumWidth ?? 38.w,
+          //   minimumHeight ?? 40.h,
+          // ),
         ),
       ),
     );
