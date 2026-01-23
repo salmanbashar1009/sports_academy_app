@@ -3,8 +3,8 @@ import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
 
-import '../../../../shared_widgets/gradint_button.dart';
 
 class CustomHeaderAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -34,6 +34,7 @@ class CustomHeaderAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return AppBar(
       toolbarHeight: 65.h,
+      leadingWidth: 5,
       // Main background
       backgroundColor: AppColors.primaryColor,
       surfaceTintColor: Colors.transparent,
@@ -51,7 +52,14 @@ class CustomHeaderAppBar extends StatelessWidget
         child: Row(
           children: [
 
-            // SizedBox(width: 4.w),
+            // SizedBox(width: 8.w),
+            GestureDetector(
+              onTap: (){
+                Get.back();
+              },
+              child:Icon(FontAwesomeIcons.arrowLeft,color: AppColors.textColor,size: 20.r,),
+            ),
+            12.horizontalSpace,
 
             // Circular icon with gradient border
             Container(
@@ -108,16 +116,16 @@ class CustomHeaderAppBar extends StatelessWidget
                 ],
               ),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 12.w),
 
             // Action button (right side)
-            GradientButton(
-              buttonText: buttonText,
-              buttonIcon: buttonIcon,
-              onButtonPressed: onButtonPressed ?? () {},
-              gradientStart: AppColors.gradientStart,
-              gradientEnd: AppColors.gradientEnd,
-            ),
+            // GradientButton(
+            //   buttonText: buttonText,
+            //   buttonIcon: buttonIcon,
+            //   onButtonPressed: onButtonPressed ?? () {},
+            //   gradientStart: AppColors.gradientStart,
+            //   gradientEnd: AppColors.gradientEnd,
+            // ),
           ],
         ),
       ),

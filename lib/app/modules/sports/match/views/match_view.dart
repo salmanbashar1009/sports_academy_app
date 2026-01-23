@@ -9,7 +9,7 @@ import '../controllers/match_controller.dart';
 import '../widgets/custom_header_appbar1.dart';
 import '../widgets/custom_match_dialog.dart';
 import '../widgets/custome_stat_card.dart';
-import '../widgets/match_tab_slider.dart';
+import '../widgets/tab_view_matches.dart';
 import '../widgets/upcoming_match_content.dart';
 
 class MatchView extends GetView<MatchController> {
@@ -43,12 +43,10 @@ class MatchView extends GetView<MatchController> {
                     ignorePointers: true,
                     child: Column(
                       children: [
-                        _buildStatsGrid(),
+                        const StatsGrid(),
                         const SizedBox(height: 16),
-                        const MatchTabSlider(),
-                        const SizedBox(height: 12),
-                        _buildTabContent(),
-                        const SizedBox(height: 54),
+                        TabViewMatches(),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
@@ -60,8 +58,18 @@ class MatchView extends GetView<MatchController> {
       ),
     );
   }
+}
 
-  Widget _buildStatsGrid() {
+
+
+// ──────────────────────────────────────────────
+// New separate widget: Stats Grid
+// ──────────────────────────────────────────────
+class StatsGrid extends GetView<MatchController> {
+  const StatsGrid({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       height: 260.h,
       child: Obx(
@@ -90,8 +98,16 @@ class MatchView extends GetView<MatchController> {
       ),
     );
   }
+}
 
-  Widget _buildTabContent() {
+// ──────────────────────────────────────────────
+// New separate widget: Tab Content
+// ──────────────────────────────────────────────
+class TabContent extends GetView<MatchController> {
+  const TabContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Obx(() {
       switch (controller.selectedTab.value) {
         case MatchTab.upcoming:
@@ -118,7 +134,7 @@ class MatchView extends GetView<MatchController> {
             ),
           );
 
-        }
+      }
     });
   }
 }
@@ -258,3 +274,6 @@ void _showSnackBar(BuildContext context, String message) {
     SnackBar(content: Text(message)),
   );
 }
+
+
+
