@@ -48,7 +48,7 @@ class MatchView extends GetView<MatchController> {
                         const MatchTabSlider(),
                         const SizedBox(height: 12),
                         _buildTabContent(),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 54),
                       ],
                     ),
                   ),

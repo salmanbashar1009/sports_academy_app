@@ -138,7 +138,7 @@ class MatchCalendar extends StatelessWidget {
                                         attendance.initials,
                                       ),
                                     );
-                                  }).toList(),
+                                  }),
                                 ],
                               ),
                             ),

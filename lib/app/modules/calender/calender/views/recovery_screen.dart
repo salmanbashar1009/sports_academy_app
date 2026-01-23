@@ -6,7 +6,7 @@ import '../models/calendar_session_model.dart';
 class RecoveryCalendar extends StatelessWidget {
   final CalendarSession? session;
 
-  RecoveryCalendar({super.key, this.session});
+  const RecoveryCalendar({super.key, this.session});
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +263,7 @@ class RecoveryCalendar extends StatelessWidget {
                     )
                   : null,
             ),
-            child: imageUrl == null || imageUrl!.isEmpty
+            child: imageUrl == null || imageUrl.isEmpty
                 ? const Icon(Icons.person, color: Colors.grey, size: 28)
                 : null,
           ),

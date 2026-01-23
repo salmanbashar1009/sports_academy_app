@@ -1,6 +1,6 @@
 class Urls {
   // static const String baseUrl = 'https://secludedly-centralistic-sina.ngrok-free.dev/api/v1';
-  static const String baseUrl = 'http://206.162.244.175:5100/api/v1';
+  static const String baseUrl = 'http://76.13.22.47:5100/api/v1';
   static const String createAccount = '$baseUrl/user';
   static const String userLogin = '$baseUrl/auth/login';
   static String getUserById(String? userId) => '$baseUrl/user/$userId';
