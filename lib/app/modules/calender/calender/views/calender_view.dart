@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/weekly%20screen.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/calendar_grid_widget.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/views/widgets/calendar_header_widget.dart';
@@ -55,7 +56,16 @@ class CalenderView extends GetView<CalenderController> {
                       const SizedBox(height: 16),
                       const WeekdayLabelsWidget(),
                       const SizedBox(height: 8),
-                      CalendarGridWidget(controller: controller),
+                      // Show loading indicator while fetching sessions
+                      Obx(() {
+                        if (controller.isLoading.value) {
+                          return const Padding(
+                            padding: EdgeInsets.all(24.0),
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        return CalendarGridWidget(controller: controller);
+                      }),
                       const SizedBox(height: 24),
 
                       // Show selected date header with clear button
@@ -114,27 +124,22 @@ class CalenderView extends GetView<CalenderController> {
                         return const SizedBox.shrink();
                       }),
 
-                      // Loading indicator
+                      // Sessions display
                       Obx(() {
-                        if (controller.isLoading.value) {
-                          return const Padding(
-                            padding: EdgeInsets.all(24.0),
-                            child: CircularProgressIndicator(),
-                          );
+                        // Only show sessions if a date is selected
+                        if (!controller.isDateSelected.value) {
+                          return const SizedBox.shrink();
                         }
 
-                        // Get sessions for selected date or all current month sessions
+                        // Get sessions for selected date
                         final sessionsToDisplay = controller
                             .getSelectedDateSessions();
 
                         if (sessionsToDisplay.isEmpty) {
-                          final emptyMessage = controller.isDateSelected.value
-                              ? 'No sessions scheduled for this date'
-                              : 'No sessions scheduled for this month';
                           return Padding(
                             padding: const EdgeInsets.all(24.0),
                             child: Text(
-                              emptyMessage,
+                              'No sessions scheduled for this date',
                               style: const TextStyle(
                                 color: Colors.grey,
                                 fontSize: 16,
@@ -157,7 +162,7 @@ class CalenderView extends GetView<CalenderController> {
                                 break;
                               case 'gym':
                                 icon = Icons.sports_soccer;
-                                color = const Color(0xFFFFC107);
+                                color = AppColors.secondaryColor;
                                 break;
                               case 'match':
                                 icon = Icons.emoji_events;
@@ -165,7 +170,7 @@ class CalenderView extends GetView<CalenderController> {
                                 break;
                               case 'recovery':
                                 icon = Icons.self_improvement;
-                                color = const Color(0xFF9C27B0);
+                                color = AppColors.tertiaryColor;
                                 break;
                               default:
                                 icon = Icons.event;
@@ -180,6 +185,9 @@ class CalenderView extends GetView<CalenderController> {
                                 title: '${session.type.toUpperCase()}:',
                                 time: session.timeRange,
                                 location: session.getDisplayLocation(),
+                                textColor: session.type.toLowerCase() == 'gym'
+                                    ? Colors.white
+                                    : Colors.black,
                                 onTap: () {
                                   // Show appropriate bottom sheet based on session type
                                   if (session.type.toLowerCase() ==

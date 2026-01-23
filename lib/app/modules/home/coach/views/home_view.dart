@@ -45,13 +45,10 @@ class HomeView extends StatelessWidget {
                 /// upcoming session block
                 UpcomingSessionSection(controller: controller),
                 SizedBox(height: 30.h),
-                // UpcomingSessionSectionPlayer(controller: controller),
-                // SizedBox(height: 30.h),
-
-                TabViewMatches(),
-
-                /// Team
-                // TeamRosterSection(controller: controller),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: TabViewMatches(),
+                ),
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
                 SizedBox(height: 100.h),

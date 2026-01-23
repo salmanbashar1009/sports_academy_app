@@ -29,7 +29,7 @@ class InfoTileColumn extends StatelessWidget {
       final displayEmail = controller.storageEmail.value.isNotEmpty
           ? controller.storageEmail.value
           : (user?.data?.email ?? '');
-      
+
       return Column(
         children: [
           // Only show email if we have data
@@ -39,136 +39,136 @@ class InfoTileColumn extends StatelessWidget {
               title: 'Email',
               valueText: displayEmail,
             ),
-        // SportsDropdown(),
-        buildInfoTile(
-          context: context,
-          title: 'Sports',
-          onTap: () {
-            Get.to(() => const MatchView(), binding: MatchBinding());
-          },
-        ),
+          // SportsDropdown(),
+          buildInfoTile(
+            context: context,
+            title: 'Sports',
+            onTap: () {
+              Get.to(() => const MatchView(), binding: MatchBinding());
+            },
+          ),
 
-        // controller.navigateToSportsPage(sport);
-        //  Approval navigates to PlayerRequestView()
-        buildInfoTile(
-          context: context,
-          title: 'Chat',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => ChatModulesView()),
-            );
-          },
-        ),
-        buildInfoTile(
-          context: context,
-          title: 'Attendance',
-          onTap: () {
-            Get.to(
-              () => AttendeesDetailsView(),
-              binding: AttendeesDetailsBinding(),
-            );
-          },
-        ),
-        buildInfoTile(
-          context: context,
-          title: 'Request',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => RequestView()),
-            );
-          },
-        ),
-        buildInfoTile(
-          context: context,
-          title: 'Subscription',
-          valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
-        ),
-        buildInfoTile(context: context, title: 'Change Password'),
-        buildInfoTile(
-          context: context,
-          title: 'Terms Of Service',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => TermsOfServiceView()),
-            );
-          },
-        ),
-        buildInfoTile(
-          context: context,
-          title: 'Privacy Policy',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => PrivacyView()),
-            );
-          },
-        ),
+          // controller.navigateToSportsPage(sport);
+          //  Approval navigates to PlayerRequestView()
+          buildInfoTile(
+            context: context,
+            title: 'Chat',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ChatModulesView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Attendance',
+            onTap: () {
+              Get.to(
+                () => AttendeesDetailsView(),
+                binding: AttendeesDetailsBinding(),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Request',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => RequestView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Subscription',
+            valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
+          ),
+          buildInfoTile(context: context, title: 'Change Password'),
+          buildInfoTile(
+            context: context,
+            title: 'Terms Of Service',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => TermsOfServiceView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Privacy Policy',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => PrivacyView()),
+              );
+            },
+          ),
 
-        buildInfoTile(
-          context: context,
-          title: 'About us',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => AboutUsView()),
-            );
-          },
-        ),
-        buildInfoTile(
-          context: context,
-          title: 'Setting',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => SettingModulesView()),
-            );
-          },
-        ),
+          buildInfoTile(
+            context: context,
+            title: 'About us',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AboutUsView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Setting',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SettingModulesView()),
+              );
+            },
+          ),
 
-        // ✅ Logout Button
-        GestureDetector(
-          onTap: () {
-            showDialog(
-              context: context,
-              builder: (context) => const LogOutDialogSheet(),
-            );
-          },
-          child: Container(
-            padding: EdgeInsets.all(12.r),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: AppColors.greyColor),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.logout_outlined,
-                  color: const Color(0xFFE62644),
-                  size: 16.r,
-                ),
-                SizedBox(width: 16.w),
-                Text(
-                  'Logout',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+          // ✅ Logout Button
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => const LogOutDialogSheet(),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.all(12.r),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: AppColors.greyColor),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.logout_outlined,
                     color: const Color(0xFFE62644),
+                    size: 16.r,
                   ),
-                ),
-                const Spacer(),
-                Icon(
-                  Icons.arrow_forward_ios_outlined,
-                  size: 14.r,
-                  color: Colors.black.withAlpha(178),
-                ),
-              ],
+                  SizedBox(width: 16.w),
+                  Text(
+                    'Logout',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFFE62644),
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_ios_outlined,
+                    size: 14.r,
+                    color: Colors.black.withAlpha(178),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
     });
   }
 

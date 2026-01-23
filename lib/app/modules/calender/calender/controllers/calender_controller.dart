@@ -31,8 +31,7 @@ class CalenderController extends GetxController {
     super.onInit();
     // Initialize selected date to today
     selectedDate.value = DateTime.now();
-    // Initialize calendar days first
-    _updateCalendarDays();
+    // Don't initialize calendar days yet - wait for sessions to load
     // Setup watchers
     ever(sessions, (_) => _updateCalendarDays());
     ever(currentDate, (_) => _updateCalendarDays());

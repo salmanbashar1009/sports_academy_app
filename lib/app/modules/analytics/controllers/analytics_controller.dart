@@ -9,7 +9,8 @@ import '../../../data/models/analytics/top_contributors_model.dart';
 import '../../../data/models/analytics/player_list_model.dart';
 import '../../../data/models/analytics/fitness_analytics_model.dart';
 
-class AnalyticsController extends GetxController with GetSingleTickerProviderStateMixin {
+class AnalyticsController extends GetxController
+    with GetSingleTickerProviderStateMixin {
   late TabController tabController;
 
   final isOverview = true.obs;
@@ -40,7 +41,7 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
     super.onInit();
     tabController = TabController(length: 2, vsync: this);
     fetchAttendanceAnalytics();
-    
+
     // Listen to tab changes
     tabController.addListener(() {
       if (tabController.index == 1) {
@@ -91,9 +92,7 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
         );
 
         // Update gym attendance data
-        gymAttendanceData.assignAll(
-          analyticsModel.data.gymSessionAttendances,
-        );
+        gymAttendanceData.assignAll(analyticsModel.data.gymSessionAttendances);
 
         // Update recovery attendance data
         recoveryAttendanceData.assignAll(
@@ -142,32 +141,37 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
     // Group by player ID
     for (var attendance in allAttendanceData) {
       final playerId = attendance.player.id;
-      
+
       if (!playerAttendanceMap.containsKey(playerId)) {
         playerAttendanceMap[playerId] = [];
         playerDataMap[playerId] = attendance;
       }
-      
+
       playerAttendanceMap[playerId]!.add(attendance.attendancePercentage);
     }
 
     // Calculate average attendance for each player
     final List<TopContributor> contributors = [];
-    
+
     playerAttendanceMap.forEach((playerId, attendances) {
-      final averageAttendance = attendances.reduce((a, b) => a + b) / attendances.length;
+      final averageAttendance =
+          attendances.reduce((a, b) => a + b) / attendances.length;
       final playerData = playerDataMap[playerId]!;
-      
-      contributors.add(TopContributor(
-        player: playerData.player,
-        overallAttendance: averageAttendance,
-        rank: 0, // Will be set after sorting
-      ));
+
+      contributors.add(
+        TopContributor(
+          player: playerData.player,
+          overallAttendance: averageAttendance,
+          rank: 0, // Will be set after sorting
+        ),
+      );
     });
 
     // Sort by overall attendance (descending) and assign ranks
-    contributors.sort((a, b) => b.overallAttendance.compareTo(a.overallAttendance));
-    
+    contributors.sort(
+      (a, b) => b.overallAttendance.compareTo(a.overallAttendance),
+    );
+
     // Assign ranks
     for (int i = 0; i < contributors.length; i++) {
       contributors[i] = TopContributor(
@@ -288,11 +292,7 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
     const FlSpot(3.5, 160),
   ];
 
-  final Map<int, String> labels = {
-    1: '5.23s',
-    2: '+2.3%',
-    3: '-1.4%',
-  };
+  final Map<int, String> labels = {1: '5.23s', 2: '+2.3%', 3: '-1.4%'};
 
   final Map<int, String> testNames = {
     0: 'Test 1',
@@ -300,4 +300,135 @@ class AnalyticsController extends GetxController with GetSingleTickerProviderSta
     2: 'Test 2',
     3: 'Test 3',
   };
+
+  /// Get attendance rankings from all attendance data
+  /// Returns a list of players sorted by overall attendance percentage
+  List<AttendanceRankingData> getAttendanceRankings() {
+    // Map to store player ID -> attendance data for each type
+    final Map<String, PlayerRankingData> playerRankingMap = {};
+
+    // Helper function to add attendance data
+    void addAttendanceData(
+      List<PlayerAttendance> attendanceList,
+      String sessionType,
+    ) {
+      for (var attendance in attendanceList) {
+        final playerId = attendance.player.id;
+
+        if (!playerRankingMap.containsKey(playerId)) {
+          playerRankingMap[playerId] = PlayerRankingData(
+            player: attendance.player,
+            playerName: attendance.displayName,
+          );
+        }
+
+        switch (sessionType) {
+          case 'training':
+            playerRankingMap[playerId]!.trainingAttendance =
+                attendance.attendancePercentage;
+            break;
+          case 'match':
+            playerRankingMap[playerId]!.matchAttendance =
+                attendance.attendancePercentage;
+            break;
+          case 'gym':
+            playerRankingMap[playerId]!.gymAttendance =
+                attendance.attendancePercentage;
+            break;
+          case 'recovery':
+            playerRankingMap[playerId]!.recoveryAttendance =
+                attendance.attendancePercentage;
+            break;
+        }
+      }
+    }
+
+    // Add all attendance data
+    addAttendanceData(trainingAttendanceData, 'training');
+    addAttendanceData(matchAttendanceData, 'match');
+    addAttendanceData(gymAttendanceData, 'gym');
+    addAttendanceData(recoveryAttendanceData, 'recovery');
+
+    // Convert to list and calculate overall attendance
+    final rankings = playerRankingMap.values.map((data) {
+      final attendances = <double>[];
+
+      if (data.trainingAttendance != null) {
+        attendances.add(data.trainingAttendance!);
+      }
+      if (data.matchAttendance != null) {
+        attendances.add(data.matchAttendance!);
+      }
+      if (data.gymAttendance != null) {
+        attendances.add(data.gymAttendance!);
+      }
+      if (data.recoveryAttendance != null) {
+        attendances.add(data.recoveryAttendance!);
+      }
+
+      final overallAttendance = attendances.isNotEmpty
+          ? attendances.reduce((a, b) => a + b) / attendances.length
+          : 0.0;
+
+      return AttendanceRankingData(
+        playerName: data.playerName,
+        initials: _getInitials(data.playerName),
+        overallAttendance: overallAttendance,
+        trainingAttendance: data.trainingAttendance,
+        matchAttendance: data.matchAttendance,
+        gymAttendance: data.gymAttendance,
+        recoveryAttendance: data.recoveryAttendance,
+        player: data.player,
+      );
+    }).toList();
+
+    // Sort by overall attendance (descending)
+    rankings.sort((a, b) => b.overallAttendance.compareTo(a.overallAttendance));
+
+    return rankings;
+  }
+
+  /// Get initials from player name
+  String _getInitials(String name) {
+    final parts = name.split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    } else if (parts.isNotEmpty) {
+      return parts[0].isNotEmpty ? parts[0][0].toUpperCase() : '';
+    }
+    return '';
+  }
+}
+
+class PlayerRankingData {
+  final Player player;
+  final String playerName;
+  double? trainingAttendance;
+  double? matchAttendance;
+  double? gymAttendance;
+  double? recoveryAttendance;
+
+  PlayerRankingData({required this.player, required this.playerName});
+}
+
+class AttendanceRankingData {
+  final String playerName;
+  final String initials;
+  final double overallAttendance;
+  final double? trainingAttendance;
+  final double? matchAttendance;
+  final double? gymAttendance;
+  final double? recoveryAttendance;
+  final Player player;
+
+  AttendanceRankingData({
+    required this.playerName,
+    required this.initials,
+    required this.overallAttendance,
+    this.trainingAttendance,
+    this.matchAttendance,
+    this.gymAttendance,
+    this.recoveryAttendance,
+    required this.player,
+  });
 }

@@ -15,87 +15,77 @@ class CompletedMatchContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.find<MatchController>();
 
-    return Material(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(12.r),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// TITLE
-              Text(
-                "✅ Completed Matches",
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.blackOpacity,
-                ),
-              ),
-
-              SizedBox(height: 5.h),
-
-              /// SUBTITLE
-              Text(
-                "Completed matches from your team",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.blackOpacity.withOpacity(0.7),
-                ),
-              ),
-
-              SizedBox(height: 12.h),
-
-              /// MATCH LIST
-              Obx(() {
-                if (controller.completedMatches.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.all(20.r),
-                    child: Text(
-                      'No completed matches',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.blackOpacity.withOpacity(0.5),
-                      ),
-                    ),
-                  );
-                }
-
-                return Column(
-                  children: controller.completedMatches.map((match) {
-                    final dateFormatter = DateFormat('EEE, MMM d \'at\' HH:mm');
-                    final formattedDate = dateFormatter.format(match.date);
-
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 10.h),
-                      child: MatchCard(
-                        clubName: match.teamB,
-                        statusLabel: 'completed',
-                        statusColor: AppColors.gradientEnd.withOpacity(0.2),
-                        dateLabel: formattedDate,
-                        locationLabel: match.locationName,
-                        categoryLabel: 'Soccer - League',
-                        resultLabel: match.result,
-                        buttonTitle: 'View',
-                        buttonColor: AppColors.completedMatchViewButtonBg,
-                        onTap: () {
-                          Get.toNamed('/completed-match-view');
-                        },
-                        leadingIcon: Icons.sports_baseball,
-                      ),
-                    );
-                  }).toList(),
-                );
-              }),
-            ],
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12.r),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// TITLE
+          Text(
+            "✅ Completed Matches",
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.blackOpacity,
+            ),
           ),
-        ),
+    
+          SizedBox(height: 5.h),
+    
+          /// SUBTITLE
+          Text(
+            "Completed matches from your team",
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w400,
+              color: AppColors.blackOpacity.withOpacity(0.7),
+            ),
+          ),
+    
+          SizedBox(height: 12.h),
+    
+          /// MATCH LIST
+          Obx(() {
+            if (controller.completedMatches.isEmpty) {
+              return Padding(
+                padding: EdgeInsets.all(20.r),
+                child: Text(
+                  'No completed matches',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColors.blackOpacity.withOpacity(0.5),
+                  ),
+                ),
+              );
+            }
+    
+            return Column(
+              children: controller.completedMatches.map((match) {
+                final dateFormatter = DateFormat('EEE, MMM d \'at\' HH:mm');
+                final formattedDate = dateFormatter.format(match.date);
+    
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 10.h),
+                  child: MatchCard(
+                    clubName: match.teamB,
+                    statusLabel: 'completed',
+                    statusColor: AppColors.gradientEnd.withOpacity(0.2),
+                    dateLabel: formattedDate,
+                    locationLabel: match.locationName,
+                    categoryLabel: 'Soccer - League',
+                    resultLabel: match.result,
+                    buttonTitle: 'View',
+                    buttonColor: AppColors.completedMatchViewButtonBg,
+                    onTap: () {
+                      Get.toNamed('/completed-match-view');
+                    },
+                    leadingIcon: Icons.sports_baseball,
+                  ),
+                );
+              }).toList(),
+            );
+          }),
+        ],
       ),
     );
   }
