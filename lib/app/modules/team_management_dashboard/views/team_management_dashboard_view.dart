@@ -3,7 +3,6 @@ import 'package:bikelog_strive_app/app/core/services/storage_service/storage_ser
 import 'package:bikelog_strive_app/app/modules/home/coach/views/home_view.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/player_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
-import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

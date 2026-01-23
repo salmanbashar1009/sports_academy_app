@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import '../models/calendar_session_model.dart';
 
 class RecoveryCalendar extends StatelessWidget {
   final CalendarSession? session;
 
-  RecoveryCalendar({super.key, this.session});
+  const RecoveryCalendar({super.key, this.session});
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +261,7 @@ class RecoveryCalendar extends StatelessWidget {
                     )
                   : null,
             ),
-            child: imageUrl == null || imageUrl!.isEmpty
+            child: imageUrl == null || imageUrl.isEmpty
                 ? const Icon(Icons.person, color: Colors.grey, size: 28)
                 : null,
           ),
@@ -311,124 +309,121 @@ class RecoveryCalendar extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationMap(dynamic location) {
-    double lat = 0.0;
-    double lng = 0.0;
-    String locationName = 'N/A';
-
-    // Extract lat/lng and name from location object
-    if (location is Map<String, dynamic>) {
-      lat = (location['lat'] ?? 0.0).toDouble();
-      lng = (location['lng'] ?? 0.0).toDouble();
-      locationName =
-          location['name'] ??
-          location['locationName'] ??
-          location['address'] ??
-          'N/A';
-    }
-
-    // Get location name from session if available
-    if (session?.locationName != null && session!.locationName!.isNotEmpty) {
-      locationName = session!.locationName!;
-    } else if (session?.location != null &&
-        session!.location!.isNotEmpty &&
-        !session!.location!.contains('lat:')) {
-      locationName = session!.location!;
-    }
-
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Location',
-            textAlign: TextAlign.start,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          if (lat != 0.0 || lng != 0.0)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                height: 200,
-                width: double.infinity,
-                child: FlutterMap(
-                  options: MapOptions(
-                    initialCenter: LatLng(lat, lng),
-                    initialZoom: 15,
-                  ),
-                  children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://{s}.basemaps.cartocdn.com/positron/{z}/{x}/{y}{r}.png',
-                      subdomains: const ['a', 'b', 'c'],
-                      userAgentPackageName: 'com.example.app',
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: LatLng(lat, lng),
-                          child: const Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                            size: 40,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                'N/A',
-                textAlign: TextAlign.start,
-                style: TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-            ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  locationName,
-                  textAlign: TextAlign.start,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  lat != 0.0 || lng != 0.0
-                      ? 'Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}'
-                      : 'Coordinates: N/A',
-                  textAlign: TextAlign.start,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildLocationMap(dynamic location) {
+  //   double lat = 0.0;
+  //   double lng = 0.0;
+  //   String locationName = 'N/A';
+  //   // Extract lat/lng and name from location object
+  //   if (location is Map<String, dynamic>) {
+  //     lat = (location['lat'] ?? 0.0).toDouble();
+  //     lng = (location['lng'] ?? 0.0).toDouble();
+  //     locationName =
+  //         location['name'] ??
+  //         location['locationName'] ??
+  //         location['address'] ??
+  //         'N/A';
+  //   }
+  //   // Get location name from session if available
+  //   if (session?.locationName != null && session!.locationName!.isNotEmpty) {
+  //     locationName = session!.locationName!;
+  //   } else if (session?.location != null &&
+  //       session!.location!.isNotEmpty &&
+  //       !session!.location!.contains('lat:')) {
+  //     locationName = session!.location!;
+  //   }
+  //   return SizedBox(
+  //     width: double.infinity,
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Text(
+  //           'Location',
+  //           textAlign: TextAlign.start,
+  //           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  //         ),
+  //         const SizedBox(height: 12),
+  //         if (lat != 0.0 || lng != 0.0)
+  //           ClipRRect(
+  //             borderRadius: BorderRadius.circular(12),
+  //             child: SizedBox(
+  //               height: 200,
+  //               width: double.infinity,
+  //               child: FlutterMap(
+  //                 options: MapOptions(
+  //                   initialCenter: LatLng(lat, lng),
+  //                   initialZoom: 15,
+  //                 ),
+  //                 children: [
+  //                   TileLayer(
+  //                     urlTemplate:
+  //                         'https://{s}.basemaps.cartocdn.com/positron/{z}/{x}/{y}{r}.png',
+  //                     subdomains: const ['a', 'b', 'c'],
+  //                     userAgentPackageName: 'com.example.app',
+  //                   ),
+  //                   MarkerLayer(
+  //                     markers: [
+  //                       Marker(
+  //                         point: LatLng(lat, lng),
+  //                         child: const Icon(
+  //                           Icons.location_on,
+  //                           color: Colors.red,
+  //                           size: 40,
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           )
+  //         else
+  //           Container(
+  //             width: double.infinity,
+  //             padding: const EdgeInsets.all(16),
+  //             decoration: BoxDecoration(
+  //               color: Colors.grey[100],
+  //               borderRadius: BorderRadius.circular(8),
+  //             ),
+  //             child: const Text(
+  //               'N/A',
+  //               textAlign: TextAlign.start,
+  //               style: TextStyle(fontSize: 14, color: Colors.grey),
+  //             ),
+  //           ),
+  //         const SizedBox(height: 8),
+  //         Container(
+  //           width: double.infinity,
+  //           padding: const EdgeInsets.all(12),
+  //           decoration: BoxDecoration(
+  //             color: Colors.grey[50],
+  //             borderRadius: BorderRadius.circular(8),
+  //           ),
+  //           child: Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               Text(
+  //                 locationName,
+  //                 textAlign: TextAlign.start,
+  //                 style: const TextStyle(
+  //                   fontSize: 14,
+  //                   fontWeight: FontWeight.w600,
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 4),
+  //               Text(
+  //                 lat != 0.0 || lng != 0.0
+  //                     ? 'Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}'
+  //                     : 'Coordinates: N/A',
+  //                 textAlign: TextAlign.start,
+  //                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildMediaSection(List<dynamic> mediaList) {
     return SizedBox(
