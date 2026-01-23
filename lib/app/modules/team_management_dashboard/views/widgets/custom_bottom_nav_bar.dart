@@ -33,7 +33,7 @@ class CustomBottomNavBar extends StatelessWidget {
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
-        {'icon': AppIcons.sports, 'label': 'Sports'},
+        {'icon': AppIcons.team, 'label': 'Team'},
         {'icon': AppIcons.stat, 'label': 'Stats'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
