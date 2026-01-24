@@ -13,12 +13,13 @@ class SignUpController extends GetxController {
 
   /// Role dropdown controller
   final roleController = TextEditingController();
-  final RxString selectedRole = 'Admin'.obs;
+  final RxString selectedRole = 'Select Role'.obs;
   final List<String> roles = [
     'Select Role',
     'Admin',
     'Management Team',
     'Player',
+    'Parents',
   ];
 
   /// Team Name (Admin only)
@@ -212,7 +213,7 @@ class SignUpController extends GetxController {
     teamNameController.clear();
     dateOfBirthController.clear();
     inviteTokenController.clear();
-    selectedRole.value = 'Admin';
+    selectedRole.value = 'Select Role';
     selectedSport.value = 'Select Sport';
     selectGender.value = 'Select Gender';
   }

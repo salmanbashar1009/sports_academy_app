@@ -64,6 +64,9 @@ class SignUpView extends GetView<SignUpController> {
                       text: ' Terms of Service ',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: AppColors.secondaryColor,
+                          decoration: TextDecoration.underline,
+                        decorationColor: AppColors.secondaryColor
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
@@ -75,6 +78,9 @@ class SignUpView extends GetView<SignUpController> {
                       text: 'privacy policy',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: AppColors.secondaryColor,
+                          decoration: TextDecoration.underline,
+                        decorationColor: AppColors.secondaryColor
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
