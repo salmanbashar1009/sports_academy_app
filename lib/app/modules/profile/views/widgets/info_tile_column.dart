@@ -24,6 +24,7 @@ class InfoTileColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = controller.userResponse.value;
+    final isPlayer = controller.userResponse.value?.data?.role == 'player';
     return Obx(() {
       // Get email from storage first, then fallback to API, no hardcoded data
       final displayEmail = controller.storageEmail.value.isNotEmpty
@@ -43,6 +44,7 @@ class InfoTileColumn extends StatelessWidget {
           buildInfoTile(
             context: context,
             title: 'Sports',
+            valueText: user?.data?.sport,
             onTap: () {
               Get.to(() => const MatchView(), binding: MatchBinding());
             },
@@ -60,32 +62,33 @@ class InfoTileColumn extends StatelessWidget {
               );
             },
           ),
-          buildInfoTile(
-            context: context,
-            title: 'Attendance',
-            onTap: () {
-              Get.to(
-                () => AttendeesDetailsView(),
-                binding: AttendeesDetailsBinding(),
-              );
-            },
-          ),
-          buildInfoTile(
-            context: context,
-            title: 'Request',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => RequestView()),
-              );
-            },
-          ),
+          // buildInfoTile(
+          //   context: context,
+          //   title: 'Attendance',
+          //   onTap: () {
+          //     Get.to(
+          //       () => AttendeesDetailsView(),
+          //       binding: AttendeesDetailsBinding(),
+          //     );
+          //   },
+          // ),
+          // buildInfoTile(
+          //   context: context,
+          //   title: 'Request',
+          //   onTap: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(builder: (context) => RequestView()),
+          //     );
+          //   },
+          // ),
+          if(user?.data?.role == 'admin')
           buildInfoTile(
             context: context,
             title: 'Subscription',
             valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
           ),
-          buildInfoTile(context: context, title: 'Change Password'),
+          // buildInfoTile(context: context, title: 'Change Password'),
           buildInfoTile(
             context: context,
             title: 'Terms Of Service',
@@ -193,7 +196,7 @@ class InfoTileColumn extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              title,
+              '$title: ',
               style: Theme.of(
                 context,
               ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -201,8 +204,10 @@ class InfoTileColumn extends StatelessWidget {
             valueText != null
                 ? Text(
                     valueText,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w400,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   )
                 : Icon(
