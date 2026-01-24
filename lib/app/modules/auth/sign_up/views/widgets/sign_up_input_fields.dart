@@ -27,8 +27,8 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
       final selectedRole = widget.controller.selectedRole.value;
       // final isAdmin = selectedRole == 'Admin/Coach';
       final isAdmin = selectedRole == 'Admin';
-      final isManagementTeam = selectedRole == 'Coach';
-      final isPlayer = selectedRole == 'Player';
+      final isManagementTeam = selectedRole == 'Management Team';
+      final isPlayer = selectedRole == 'Player' || selectedRole == 'Parents';
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,13 +66,13 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
 
           /// Coach/Management Team specific fields
           if (isManagementTeam) ...[
-            inviteToken(controller: widget.controller),
+            InviteToken(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 
           /// Player specific fields
           if (isPlayer) ...[
-            inviteToken(controller: widget.controller),
+            InviteToken(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 
