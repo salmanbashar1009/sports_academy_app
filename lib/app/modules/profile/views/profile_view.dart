@@ -194,7 +194,7 @@ class ProfileView extends GetView<ProfileController> {
                 spacing: 50,
                 textColor: AppColors.primaryColor,
                 backgroundColor: AppColors.secondaryColor.withAlpha(50),
-                icon: Icons.person,
+                // icon: Icons.person,
                 showBackButton: false,
                 elevation: 0,
               ),

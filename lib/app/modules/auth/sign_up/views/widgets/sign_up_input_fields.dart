@@ -66,13 +66,13 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
 
           /// Coach/Management Team specific fields
           if (isManagementTeam) ...[
-            InviteToken(controller: widget.controller),
+            inviteToken(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 
           /// Player specific fields
           if (isPlayer) ...[
-            InviteToken(controller: widget.controller),
+            inviteToken(controller: widget.controller),
             SizedBox(height: 20.h),
           ],
 

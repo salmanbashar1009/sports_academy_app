@@ -20,10 +20,11 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
           Utils.buildAppBarTitle(
             context: context,
             title: 'Match Log',
-            textColor: AppColors.secondaryColor,
-            backgroundColor: AppColors.primaryColor,
-            iconPath: AppIcons.profileHeaderIcon,
+            textColor: AppColors.primaryColor,
+            backgroundColor: AppColors.secondaryColor,
+            // iconPath: AppIcons.profileHeaderIcon,
             elevation: 0,
+            showBackButton: false
           ),
           Expanded(
             child: SingleChildScrollView(

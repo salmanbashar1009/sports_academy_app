@@ -3,8 +3,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/sign_up_controller.dart';
 
-class InviteToken extends StatelessWidget {
-  const InviteToken({super.key, required this.controller});
+class inviteToken extends StatelessWidget {
+  const inviteToken({super.key, required this.controller});
 
   final SignUpController controller;
 
