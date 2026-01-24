@@ -7,6 +7,7 @@ class EventCardWidget extends StatelessWidget {
   final String time;
   final String location;
   final VoidCallback onTap;
+  final Color textColor;
 
   const EventCardWidget({
     super.key,
@@ -16,6 +17,7 @@ class EventCardWidget extends StatelessWidget {
     required this.time,
     required this.location,
     required this.onTap,
+    this.textColor = Colors.black,
   });
 
   @override
@@ -38,7 +40,7 @@ class EventCardWidget extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white, size: 28),
+            Icon(icon, color: textColor, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -48,8 +50,8 @@ class EventCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -57,25 +59,26 @@ class EventCardWidget extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         time,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: textColor, fontSize: 14),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     location,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: textColor.withOpacity(0.9),
                       fontSize: 14,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: Colors.white70, size: 16),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: textColor.withOpacity(0.7),
+              size: 16,
+            ),
           ],
         ),
       ),

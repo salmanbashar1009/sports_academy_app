@@ -39,12 +39,15 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: Color(0xFFFFE8E8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       title: Text(
         'Add Injury',
         style: TextStyle(
           fontFamily: 'Poppins',
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w400,
           fontSize: 18.sp,
+          color: Color(0xFF2F7FA6),
         ),
       ),
       content: SingleChildScrollView(
@@ -70,13 +73,17 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             'Cancel',
-            style: TextStyle(fontFamily: 'Poppins', color: Colors.grey),
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              color: Color(0xFF999999),
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
         Obx(
           () => ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade600,
+              backgroundColor: Color(0xFFE62644),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8.r),
               ),
@@ -95,7 +102,7 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
           ),
@@ -109,10 +116,25 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
       controller: injuryNameController,
       decoration: InputDecoration(
         labelText: 'Injury Name',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
+        labelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          color: Color(0xFF2F7FA6),
+          fontWeight: FontWeight.w400,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: BorderSide(color: Color(0xFFFFD4D4), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: BorderSide(color: Color(0xFF2F7FA6), width: 1.5),
+        ),
         contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         hintText: 'e.g., Broken Hand, Sprain, Fracture',
+        hintStyle: TextStyle(fontFamily: 'Poppins', color: Color(0xFF999999)),
+        fillColor: Colors.white.withOpacity(0.8),
+        filled: true,
       ),
       validator: (value) {
         if (value?.isEmpty ?? true) {
@@ -141,8 +163,9 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Color(0xFFFFD4D4), width: 1),
               borderRadius: BorderRadius.circular(8.r),
+              color: Colors.white.withOpacity(0.8),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -154,18 +177,28 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
                       'Injury Date',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: Colors.grey,
+                        color: Color(0xFF999999),
                         fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                     SizedBox(height: 4.h),
                     Text(
                       _formatDate(selectedDate),
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 14.sp),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14.sp,
+                        color: Color(0xFF333333),
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ],
                 ),
-                Icon(Icons.calendar_today, size: 20.r),
+                Icon(
+                  Icons.calendar_today,
+                  size: 20.r,
+                  color: Color(0xFF2F7FA6),
+                ),
               ],
             ),
           ),
@@ -192,8 +225,9 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Color(0xFFFFD4D4), width: 1),
               borderRadius: BorderRadius.circular(8.r),
+              color: Colors.white.withOpacity(0.8),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -205,18 +239,28 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
                       'Expected Return Date',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: Colors.grey,
+                        color: Color(0xFF999999),
                         fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                     SizedBox(height: 4.h),
                     Text(
                       _formatDate(selectedReturnDate),
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 14.sp),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14.sp,
+                        color: Color(0xFF333333),
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ],
                 ),
-                Icon(Icons.calendar_today, size: 20.r),
+                Icon(
+                  Icons.calendar_today,
+                  size: 20.r,
+                  color: Color(0xFF2F7FA6),
+                ),
               ],
             ),
           ),
@@ -231,10 +275,25 @@ class _AddInjuryDialogState extends State<AddInjuryDialog> {
       maxLines: 3,
       decoration: InputDecoration(
         labelText: 'Note (Optional)',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
+        labelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          color: Color(0xFF2F7FA6),
+          fontWeight: FontWeight.w400,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: BorderSide(color: Color(0xFFFFD4D4), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: BorderSide(color: Color(0xFF2F7FA6), width: 1.5),
+        ),
         contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         hintText: 'Additional details about the injury',
+        hintStyle: TextStyle(fontFamily: 'Poppins', color: Color(0xFF999999)),
+        fillColor: Colors.white.withOpacity(0.8),
+        filled: true,
       ),
     );
   }

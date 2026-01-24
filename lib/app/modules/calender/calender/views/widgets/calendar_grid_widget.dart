@@ -54,13 +54,13 @@ class CalendarGridWidget extends StatelessWidget {
       backgroundColor = const Color(0xFFFFC107); // Yellow
       hasSessions = true;
     } else if (hasRecovery) {
-      backgroundColor = const Color(0xFF9C27B0); // Purple
+      backgroundColor = const Color(0xFFFFC107); // Yellow
       hasSessions = true;
     }
 
     // If it's today and no sessions, highlight with border
     if (isToday && !hasSessions) {
-      backgroundColor = const Color(0xFFFFF9C4); // Light yellow
+      backgroundColor = const Color(0xFFFFF0E6); // Soft warm beige
     }
 
     // Count sessions for indicator
@@ -91,7 +91,7 @@ class CalendarGridWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: backgroundColor,
               border: isToday && !hasSessions
-                  ? Border.all(color: const Color(0xFFFF6F00), width: 2)
+                  ? Border.all(color: const Color(0xFFFF9F6A), width: 2)
                   : null,
               borderRadius: BorderRadius.circular(8),
               boxShadow: hasSessions
@@ -110,7 +110,7 @@ class CalendarGridWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 color: hasSessions
-                    ? Colors.white
+                    ? Colors.black
                     : isCurrentMonth
                     ? Colors.black
                     : Colors.grey[400],

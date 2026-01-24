@@ -117,7 +117,6 @@ class TabContent extends GetView<MatchController> {
               children: [
                 SizedBox(height: 5),
                 UpcomingMatchContent(),
-                SizedBox(height: 15),
               ],
             ),
           );
@@ -129,7 +128,6 @@ class TabContent extends GetView<MatchController> {
               children: [
                 SizedBox(height: 5),
                 CompletedMatchContent(),
-                SizedBox(height: 15),
               ],
             ),
           );
