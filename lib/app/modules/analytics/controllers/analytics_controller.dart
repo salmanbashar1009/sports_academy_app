@@ -29,6 +29,7 @@ class AnalyticsController extends GetxController
   final gymAttendanceData = <PlayerAttendance>[].obs;
   final recoveryAttendanceData = <PlayerAttendance>[].obs;
   final trainingAttendanceData = <PlayerAttendance>[].obs;
+  final personalSessionsData = <String, int>{}.obs;
 
   // Player list for Individual tab
   final playerList = <PlayerInfo>[].obs;
@@ -104,11 +105,20 @@ class AnalyticsController extends GetxController
           analyticsModel.data.trainingSessionAttendances,
         );
 
+        // Update personal sessions data
+        for (var personalSession in analyticsModel.data.personalSessionsData) {
+          personalSessionsData[personalSession.player.id] =
+              personalSession.sessionCount;
+        }
+
         debugPrint('✅ Analytics data loaded successfully');
         debugPrint('📊 Match: ${matchAttendanceData.length} players');
         debugPrint('📊 GYM: ${gymAttendanceData.length} players');
         debugPrint('📊 Recovery: ${recoveryAttendanceData.length} players');
         debugPrint('📊 Training: ${trainingAttendanceData.length} players');
+        debugPrint(
+          '📊 Personal Sessions: ${personalSessionsData.length} players',
+        );
       }
     } catch (e) {
       debugPrint('❌ Error fetching attendance analytics: $e');
@@ -370,6 +380,9 @@ class AnalyticsController extends GetxController
           ? attendances.reduce((a, b) => a + b) / attendances.length
           : 0.0;
 
+      // Get personal sessions count for this player
+      final personalSessionCount = personalSessionsData[data.player.id] ?? 0;
+
       return AttendanceRankingData(
         playerName: data.playerName,
         initials: _getInitials(data.playerName),
@@ -378,6 +391,7 @@ class AnalyticsController extends GetxController
         matchAttendance: data.matchAttendance,
         gymAttendance: data.gymAttendance,
         recoveryAttendance: data.recoveryAttendance,
+        personalSessions: personalSessionCount,
         player: data.player,
       );
     }).toList();
@@ -419,6 +433,7 @@ class AttendanceRankingData {
   final double? matchAttendance;
   final double? gymAttendance;
   final double? recoveryAttendance;
+  final int personalSessions;
   final Player player;
 
   AttendanceRankingData({
@@ -429,6 +444,7 @@ class AttendanceRankingData {
     this.matchAttendance,
     this.gymAttendance,
     this.recoveryAttendance,
+    this.personalSessions = 0,
     required this.player,
   });
 }
