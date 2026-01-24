@@ -12,7 +12,6 @@ import '../modules/auth/reset_password/bindings/reset_password_binding.dart';
 import '../modules/auth/reset_password/views/reset_password_view.dart';
 import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
-import '../modules/auth/sign_in/views/parent_sign_in_view.dart';
 import '../modules/auth/sign_up/bindings/sign_up_binding.dart';
 import '../modules/auth/sign_up/views/sign_up_view.dart';
 import '../modules/auth/sign_up/views/management_team_sign_up_view.dart';
@@ -119,11 +118,11 @@ class AppPages {
       binding: SiginBinding(),
       transition: Transition.rightToLeft,
     ),
-    GetPage(
-      name: _Paths.parentSignIn,
-      page: () => const ParentSignInView(),
-      transition: Transition.rightToLeft,
-    ),
+    // GetPage(
+    //   name: _Paths.parentSignIn,
+    //   page: () => const ParentSignInView(),
+    //   transition: Transition.rightToLeft,
+    // ),
     GetPage(
       name: _Paths.signUp,
       page: () => SignUpView(),

@@ -136,15 +136,15 @@ class _LoginInputFieldsState extends State<LoginInputFields> {
             );
           }),
         ),
-        SizedBox(height: 14.h),
-        Utils.customElevatedButton(
-          context: context,
-          backgroundColor: AppColors.completedColor,
-          title: 'Join as Parents',
-          onPressed: () {
-            Get.toNamed(Routes.parentSignIn);
-          },
-        ),
+        // SizedBox(height: 14.h),
+        // Utils.customElevatedButton(
+        //   context: context,
+        //   backgroundColor: AppColors.completedColor,
+        //   title: 'Join as Parents',
+        //   onPressed: () {
+        //     Get.toNamed(Routes.parentSignIn);
+        //   },
+        // ),
       ],
     );
   }
