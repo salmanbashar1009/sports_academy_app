@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 /// Abstract base validator
 abstract class RoleValidator {
@@ -92,12 +93,14 @@ class PlayerValidator implements RoleValidator {
 /// Main validation service
 class SignUpValidationService {
   static String showError(String message) {
-    Get.snackbar(
-      "Error",
-      message,
-      snackPosition: SnackPosition.BOTTOM,
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      timeInSecForIosWeb: 1,
       backgroundColor: Colors.red,
-      colorText: Colors.white,
+      textColor: Colors.white,
+      fontSize: 16.0,
     );
     return message;
   }
