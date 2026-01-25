@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/toggle_button_custom.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,18 @@ class TeamModulesView extends GetView<TeamModulesController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(70.h),
-        child: Utils.buildAppBarTitle(
-          context: context,
-          title: "Team (all Players)",
-          icon: Icons.groups,
-          showBackButton: true,
-        ),
+      appBar: AppBar(
+        toolbarHeight: 65.h,
+       elevation:2,
+        shadowColor: AppColors.strokeColor.withAlpha(150),
+        title: Obx(()=> ToggleButtonTeam(
+          isMonthView: isMonthView.value,
+          onChanged: (v) {
+            isMonthView.value = v;
+          },
+        )),
+        backgroundColor:AppColors.primaryColor,
+        surfaceTintColor: Colors.transparent,
       ),
 
       body: Obx(() {
@@ -39,12 +44,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
               SizedBox(height: 12.h),
 
               /// -------------------- Toggle Button --------------------
-              ToggleButtonTeam(
-                isMonthView: isMonthView.value,
-                onChanged: (v) {
-                  isMonthView.value = v;
-                },
-              ),
+
 
               SizedBox(height: 12.h),
 

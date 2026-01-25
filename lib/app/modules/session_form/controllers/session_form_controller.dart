@@ -45,8 +45,11 @@ class SessionFormController extends GetxController {
     // 'Yoga',
     // 'Stretching',
     // 'Running',
+    // 'Hyrox',
+    // 'Crossfit',
     // 'Cardio',
     // 'Others',
+
   ];
 
   /// =====================
@@ -696,9 +699,11 @@ class SessionFormController extends GetxController {
       final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
       final teamId = await storage.read(key: 'teamId');
+      final sports = await storage.read(key: 'sport');
 
       debugPrint('🔑 Token: ${token != null ? 'Found' : 'Missing'}');
       debugPrint('🔑 TeamID: $teamId');
+      debugPrint('🔑 Sports name: $sports');
 
       if (token == null || teamId == null) {
         debugPrint('❌ Error: Missing auth data');
@@ -768,7 +773,7 @@ class SessionFormController extends GetxController {
       formData.fields.add(MapEntry('opponentTeamName', opponentTeamName));
       formData.fields.add(MapEntry('competition', competition));
       formData.fields.add(MapEntry('note', note));
-      formData.fields.add(MapEntry('sport', 'soccer')); // Sport field
+      formData.fields.add(MapEntry('sport', sports!)); // Sport field
 
       // Add media file if present
       if (_pickedFilePath != null) {
