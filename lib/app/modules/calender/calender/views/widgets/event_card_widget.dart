@@ -46,7 +46,7 @@ class EventCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white, 
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFD6A780), width: 1),
           boxShadow: [

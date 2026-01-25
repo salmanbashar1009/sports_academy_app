@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../core/utils/utils.dart';
 import '../../profile/views/widgets/profile_avatar.dart';

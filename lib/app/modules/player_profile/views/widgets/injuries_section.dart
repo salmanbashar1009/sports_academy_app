@@ -64,9 +64,9 @@ class _InjuriesSectionState extends State<InjuriesSection> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Color(0xFFFFE8E8),
+        color: Color(0xFFFFF4EC),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Color(0xFFFFD4D4), width: 1),
+        border: Border.all(color: Color(0xFFFFE5D9), width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -83,31 +83,16 @@ class _InjuriesSectionState extends State<InjuriesSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Injury Type with red dot
-                Row(
-                  children: [
-                    Container(
-                      width: 8.w,
-                      height: 8.h,
-                      decoration: BoxDecoration(
-                        color: Color(0xFFE62644),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        injury['type'] ?? 'N/A',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF2F7FA6),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                // Injury Type
+                Text(
+                  injury['type'] ?? 'N/A',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF2F7FA6),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4.h),
                 // Compact Single Line Dates

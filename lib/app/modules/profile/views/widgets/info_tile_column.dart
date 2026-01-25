@@ -1,5 +1,3 @@
-import 'package:bikelog_strive_app/app/modules/attendees_details/bindings/attendees_details_binding.dart';
-import 'package:bikelog_strive_app/app/modules/attendees_details/views/attendees_details_view.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/bindings/match_binding.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +7,6 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../profile_parts/about_us/views/about_us_view.dart';
 import '../../../profile_parts/chat/modules/views/chat_modules_view.dart';
-import '../../../profile_parts/player_request/views/player_request_view.dart';
 import '../../../profile_parts/privacy/views/privacy_view.dart';
 import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
 import '../../../setting/modules/views/setting_modules_view.dart';
@@ -24,7 +21,7 @@ class InfoTileColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = controller.userResponse.value;
-    final isPlayer = controller.userResponse.value?.data?.role == 'player';
+    // final isPlayer = controller.userResponse.value?.data?.role == 'player';
     return Obx(() {
       // Get email from storage first, then fallback to API, no hardcoded data
       final displayEmail = controller.storageEmail.value.isNotEmpty
