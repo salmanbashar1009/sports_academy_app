@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EventCardWidget extends StatelessWidget {
   final IconData icon;
@@ -24,60 +25,73 @@ class EventCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFFD6A780).withAlpha(30),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFD6A780), width: 1),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
+              color: const Color(0xFFD6A780).withAlpha(50),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
           ],
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icon, color: textColor, size: 28),
+            // Icon
+            Icon(icon, color: Colors.black, size: 20.sp),
             const SizedBox(width: 12),
+
+            // Title
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        time,
-                        style: TextStyle(color: textColor, fontSize: 14),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    location,
-                    style: TextStyle(
-                      color: textColor.withOpacity(0.9),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
+              flex: 2,
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: textColor.withOpacity(0.7),
-              size: 16,
+
+            // Time
+            Expanded(
+              flex: 2,
+              child: Text(
+                time,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+
+            // Location
+            Expanded(
+              flex: 2,
+              child: Text(
+                location,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w400,
+                ),
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
