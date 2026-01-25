@@ -274,19 +274,27 @@ class _InjuriesSectionState extends State<InjuriesSection> {
 
   Widget _buildEmptyState(String message) {
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(12.r),
         color: Colors.grey.shade50,
       ),
-      child: Text(
-        message,
-        style: TextStyle(
-          fontSize: 13.sp,
-          color: Colors.grey.shade600,
-          fontFamily: 'Poppins',
-        ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: Colors.grey.shade500, size: 20.sp),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: Colors.grey.shade600,
+                fontFamily: 'Poppins',
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

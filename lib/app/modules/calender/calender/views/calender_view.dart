@@ -185,6 +185,7 @@ class CalenderView extends GetView<CalenderController> {
                                 title: '${session.type.toUpperCase()}:',
                                 time: session.timeRange,
                                 location: session.getDisplayLocation(),
+                                sessionType: session.type,
                                 textColor: session.type.toLowerCase() == 'gym'
                                     ? Colors.white
                                     : Colors.black,

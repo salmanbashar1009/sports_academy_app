@@ -9,6 +9,7 @@ class EventCardWidget extends StatelessWidget {
   final String location;
   final VoidCallback onTap;
   final Color textColor;
+  final String? sessionType; // Add session type parameter
 
   const EventCardWidget({
     super.key,
@@ -19,7 +20,22 @@ class EventCardWidget extends StatelessWidget {
     required this.location,
     required this.onTap,
     this.textColor = Colors.black,
+    this.sessionType,
   });
+
+  /// Get appropriate icon based on session type
+  IconData _getSessionIcon() {
+    switch (sessionType?.toLowerCase()) {
+      case 'training':
+        return Icons.fitness_center;
+      case 'match':
+        return Icons.emoji_events;
+      case 'gym':
+        return Icons.sports_gymnastics;
+      default:
+        return icon;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +45,12 @@ class EventCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFD6A780).withAlpha(30),
+          color: const Color(0xFFD6A780).withAlpha(10),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFD6A780), width: 1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFD6A780).withAlpha(50),
+              color: const Color(0xFFD6A780).withAlpha(20),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -44,7 +60,7 @@ class EventCardWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // Icon
-            Icon(icon, color: Colors.black, size: 20.sp),
+            Icon(_getSessionIcon(), color: Colors.black, size: 20.sp),
             const SizedBox(width: 12),
 
             // Title
@@ -92,6 +108,14 @@ class EventCardWidget extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
+            ),
+
+            // Arrow
+            const SizedBox(width: 8),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: Colors.black,
+              size: 14.sp,
             ),
           ],
         ),
