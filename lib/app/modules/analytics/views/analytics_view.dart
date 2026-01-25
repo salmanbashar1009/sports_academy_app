@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analysis.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -470,18 +471,13 @@ class AnalyticTab extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
           SizedBox(width: 6),
           Text(
             '$label ${percentage.toStringAsFixed(0)}%',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: AppColors.textColor,
             ),
           ),
         ],
@@ -500,18 +496,13 @@ class AnalyticTab extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
           SizedBox(width: 6),
           Text(
             '$label $count',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: AppColors.textColor,
             ),
           ),
         ],
