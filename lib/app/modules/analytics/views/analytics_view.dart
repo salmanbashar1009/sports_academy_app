@@ -431,25 +431,25 @@ class AnalyticTab extends StatelessWidget {
                   _buildCategoryBadge(
                     'Training',
                     ranking.trainingAttendance!,
-                    Color(0xFF4A90E2),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.matchAttendance != null)
                   _buildCategoryBadge(
                     'Matches',
                     ranking.matchAttendance!,
-                    Color(0xFF52C41A),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.gymAttendance != null)
                   _buildCategoryBadge(
                     'Gym',
                     ranking.gymAttendance!,
-                    Color(0xFFFF9C6E),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.personalSessions > 0)
                   _buildPersonalBadge(
                     'Personal',
                     ranking.personalSessions,
-                    Color(0xFF9254DE),
+                    Color(0xFFE5D94D),
                   ),
               ],
             ),
