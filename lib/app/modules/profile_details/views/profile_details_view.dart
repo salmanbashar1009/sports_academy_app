@@ -56,7 +56,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                   title: 'Profile Details',
                   textColor: AppColors.primaryColor,
                   backgroundColor: Colors.transparent,
-                  iconPath: AppIcons.profileHeaderIcon,
+                  // iconPath: AppIcons.profileHeaderIcon,
                   elevation: 0,
                 ),
               ),

@@ -234,7 +234,7 @@ class Utils {
           children: [
             iconPath != null
                 ? Image.asset(iconPath, width: 40.w)
-                : Container(
+                : icon != null ? Container(
                     width: 40.w,
                     height: 40.h,
                     alignment: Alignment.center,
@@ -253,11 +253,11 @@ class Utils {
                     child:
                         child ??
                         Icon(
-                          icon ?? Icons.bar_chart,
+                          icon ,
                           color: Colors.white,
                           size: 20.r,
                         ),
-                  ),
+                  ) : SizedBox.shrink(),
             SizedBox(width: 10.w),
             Flexible(
               child: Column(
