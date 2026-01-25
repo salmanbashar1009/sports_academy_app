@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analysis.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -431,25 +432,25 @@ class AnalyticTab extends StatelessWidget {
                   _buildCategoryBadge(
                     'Training',
                     ranking.trainingAttendance!,
-                    Color(0xFF4A90E2),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.matchAttendance != null)
                   _buildCategoryBadge(
                     'Matches',
                     ranking.matchAttendance!,
-                    Color(0xFF52C41A),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.gymAttendance != null)
                   _buildCategoryBadge(
                     'Gym',
                     ranking.gymAttendance!,
-                    Color(0xFFFF9C6E),
+                    Color(0xFFE5D94D),
                   ),
                 if (ranking.personalSessions > 0)
                   _buildPersonalBadge(
                     'Personal',
                     ranking.personalSessions,
-                    Color(0xFF9254DE),
+                    Color(0xFFE5D94D),
                   ),
               ],
             ),
@@ -470,18 +471,13 @@ class AnalyticTab extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
           SizedBox(width: 6),
           Text(
             '$label ${percentage.toStringAsFixed(0)}%',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: AppColors.textColor,
             ),
           ),
         ],
@@ -500,18 +496,13 @@ class AnalyticTab extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
           SizedBox(width: 6),
           Text(
             '$label $count',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: AppColors.textColor,
             ),
           ),
         ],
