@@ -1110,11 +1110,21 @@ class SessionFormController extends GetxController {
               .toList();
 
           // Also add unassigned players IDs (fallback/complete list)
-          taggedPlayerIds.addAll(lineoutController.unassignedPlayers.values
-              .map((player) => player.userId)
-              .where((id) => id.isNotEmpty && id != 'unknown'));
+          // taggedPlayerIds.addAll(lineoutController.unassignedPlayers.values
+          //     .map((player) => player.userId)
+          //     .where((id) => id.isNotEmpty && id != 'unknown'));
+          //
+          // // Remove duplicates while preserving order
+          // taggedPlayerIds = taggedPlayerIds.toSet().toList();
 
-          // Remove duplicates while preserving order
+          // Also add unassigned players IDs (fallback/complete list)
+          taggedPlayerIds.addAll(
+              lineoutController.lineupManager.unassignedPlayers
+                  .map((player) => player.userId)
+                  .where((id) => id.isNotEmpty && id != 'unknown')
+          );
+
+// Remove duplicates while preserving order
           taggedPlayerIds = taggedPlayerIds.toSet().toList();
 
           debugPrint('🏷️  Tagged players from LineoutController: ${taggedPlayerIds.length} players');

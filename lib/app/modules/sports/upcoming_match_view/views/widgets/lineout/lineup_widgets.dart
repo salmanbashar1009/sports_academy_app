@@ -3,6 +3,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AvailablePlayersList extends StatelessWidget {
   final List<LineupPlayer> players;
@@ -82,6 +83,7 @@ class PlayerAvatar extends StatelessWidget {
 }
 
 // Field Position Drag Target
+
 class FieldPositionTarget extends StatelessWidget {
   final int position;
   final LineupPlayer? assignedPlayer;
@@ -112,25 +114,114 @@ class FieldPositionTarget extends StatelessWidget {
         onAccept: (player) {
           onPlayerAssigned(position, player);
         },
-        // In FieldPositionTarget class
-
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
 
-          final displayNumber = assignedPlayer == null
-              ? position.toString()          // ← Show position number when empty
-              : assignedPlayer!.number.toString();  // Show player's jersey when filled
+          // IMPORTANT: The fixed badge always shows the POSITION number (1,2,3,...,11)
+          // It NEVER changes when a player is assigned
+          final badgeNumber = position.toString();
 
-          return playerWidgetBuilder(
-            displayNumber,
-            assignedPlayer?.imageUrl,
-            isHovering,
+          // For the player widget builder:
+          // - If occupied → pass the PLAYER'S jersey number (e.g. 9, 10)
+          // - If empty → pass empty string or fallback (so PlayerWidget1 can hide number or show placeholder)
+          final playerNumber = assignedPlayer != null
+              ? assignedPlayer!.number.toString()
+              : ''; // or ' ' or null — depending on how PlayerWidget1 handles empty
+
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // 1. Fixed position badge (blue circle with position number)
+              Container(
+                width: 36.w,   // adjust size to match your design
+                height: 36.h,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isHovering ? Colors.blueAccent : Colors.blue,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    badgeNumber,   // ← always the fixed position (1–11)
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16.sp,
+                    ),
+                  ),
+                ),
+              ),
+
+              // 2. Player avatar / placeholder (larger, centered or offset as needed)
+              playerWidgetBuilder(
+                playerNumber,                    // ← player's jersey or empty
+                assignedPlayer?.imageUrl,        // avatar
+                isHovering,
+              ),
+            ],
           );
         },
       ),
     );
   }
 }
+
+// class FieldPositionTarget extends StatelessWidget {
+//   final int position;
+//   final LineupPlayer? assignedPlayer;
+//   final double top;
+//   final double left;
+//   final Function(int position, LineupPlayer player) onPlayerAssigned;
+//   final Function(int reserveIndex, int position) onReserveSwapped;
+//   final Widget Function(String number, String? imageUrl, bool isHighlighted)
+//   playerWidgetBuilder;
+//
+//   const FieldPositionTarget({
+//     super.key,
+//     required this.position,
+//     required this.assignedPlayer,
+//     required this.top,
+//     required this.left,
+//     required this.onPlayerAssigned,
+//     required this.onReserveSwapped,
+//     required this.playerWidgetBuilder,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Positioned(
+//       top: top,
+//       left: left,
+//       child: DragTarget<LineupPlayer>(
+//         onAccept: (player) {
+//           onPlayerAssigned(position, player);
+//         },
+//         // In FieldPositionTarget class
+//
+//         builder: (context, candidateData, rejectedData) {
+//           final isHovering = candidateData.isNotEmpty;
+//
+//           final displayNumber = assignedPlayer == null
+//               ? position.toString()          // ← Show position number when empty
+//               : assignedPlayer!.number.toString();  // Show player's jersey when filled
+//
+//           return playerWidgetBuilder(
+//             displayNumber,
+//             assignedPlayer?.imageUrl,
+//             isHovering,
+//           );
+//         },
+//       ),
+//     );
+//   }
+// }
 // class FieldPositionTarget extends StatelessWidget {
 //   final int position;
 //   final LineupPlayer? assignedPlayer;
@@ -246,21 +337,26 @@ class SportFieldWidget extends StatelessWidget {
   final String backgroundImagePath;
   final List<PositionConfig> positions;
   final Map<int, LineupPlayer?> assignedPlayers;
-  final Function(int position, LineupPlayer player) onPlayerAssigned;
-  final Function(int reserveIndex, int position) onReserveSwapped;
-  final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
+
+  // Callbacks are now nullable → allows disabling drag/drop in view-only mode
+  final Function(int position, LineupPlayer player)? onPlayerAssigned;
+  final Function(int reserveIndex, int position)? onReserveSwapped;
+
+  final Widget Function(String number, String? imageUrl, bool isHighlighted)
+  playerWidgetBuilder;
+
   final double height;
 
   const SportFieldWidget({
-    Key? key,
+    super.key,
     required this.backgroundImagePath,
     required this.positions,
     required this.assignedPlayers,
-    required this.onPlayerAssigned,
-    required this.onReserveSwapped,
+    this.onPlayerAssigned,
+    this.onReserveSwapped,
     required this.playerWidgetBuilder,
     this.height = 500,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -273,6 +369,7 @@ class SportFieldWidget extends StatelessWidget {
       ),
       child: Stack(
         children: [
+          // Pitch background
           Center(
             child: Image.asset(
               backgroundImagePath,
@@ -280,17 +377,23 @@ class SportFieldWidget extends StatelessWidget {
               height: height - 20,
             ),
           ),
+
+          // Position targets (drag & drop slots)
           ...positions.map((config) {
+            final position = config.positionNumber;
+            final player = assignedPlayers[position];
+
             return FieldPositionTarget(
-              position: config.positionNumber,
-              assignedPlayer: assignedPlayers[config.positionNumber],
+              position: position,
+              assignedPlayer: player,
               top: config.top,
               left: config.left,
-              onPlayerAssigned: onPlayerAssigned,
-              onReserveSwapped: onReserveSwapped,
+              // Pass callbacks (they can be null → disables interaction)
+              onPlayerAssigned: onPlayerAssigned!,
+              onReserveSwapped: onReserveSwapped!,
               playerWidgetBuilder: playerWidgetBuilder,
             );
-          }),
+          }).toList(),
         ],
       ),
     );

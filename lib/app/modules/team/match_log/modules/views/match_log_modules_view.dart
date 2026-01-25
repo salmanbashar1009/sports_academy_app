@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../../match_log_details/modules/views/match_log_details_modules_view.dart';
 import '../../../trainig_log/modules/views/widgets/card.dart';
