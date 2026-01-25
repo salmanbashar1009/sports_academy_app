@@ -14,28 +14,96 @@ class AddFitnessTestDialog extends StatefulWidget {
 }
 
 class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
-  late TextEditingController disciplineController;
-  late TextEditingController testNameController;
   late TextEditingController scoreController;
   late TextEditingController noteController;
   late GlobalKey<FormState> formKey;
   late DateTime selectedDate;
+  String? selectedDiscipline;
+  String? selectedTestType;
+
+  final List<String> disciplines = [
+    'Speed',
+    'Agility',
+    'Power',
+    'Strength',
+    'Aerobic / Repeat Sprint',
+    'Flexibility / Mobility',
+    'Body Composition',
+    'Monitoring',
+    'Aerobic / Endurance',
+  ];
+
+  final Map<String, List<String>> testTypesByDiscipline = {
+    'Speed': [
+      '5m Sprint',
+      '10m Sprint',
+      '20m Sprint',
+      '30m Sprint',
+      '40m Sprint',
+      '50m Sprint',
+      '100m Sprint',
+    ],
+    'Agility': [
+      'Illinois Agility Test',
+      '505 Agility Test',
+      'Pro Agility (5-10-5) Test',
+      'GAA Agility Grid',
+    ],
+    'Power': [
+      'Countermovement Jump (CMJ)',
+      'Vertical Jump',
+      'Standing Broad Jump / Long Jump',
+      'Medicine Ball Throw',
+    ],
+    'Strength': [
+      '1RM Squat',
+      '1RM Bench Press',
+      '1RM Trap Bar Deadlift',
+      'Isometric Mid-Thigh Pull',
+    ],
+    'Aerobic / Repeat Sprint': [
+      'Yo-Yo Intermittent Recovery Test Level 1',
+      'Yo-Yo Intermittent Recovery Test Level 2',
+      'Repeated Sprint Ability Test',
+      'Sprint Interval Test',
+    ],
+    'Flexibility / Mobility': [
+      'Sit & Reach Test',
+      'Overhead Squat',
+      'Shoulder Flexibility Test',
+    ],
+    'Body Composition': [
+      'Skinfold / Body Fat %',
+      'DEXA Scan',
+      'Bioelectrical Impedance',
+    ],
+    'Monitoring': [
+      'GPS Load / Total Distance',
+      'Heart Rate Recovery Test',
+      'Plank Hold (Core Stability)',
+      'RPE (Rate of Perceived Exertion)',
+    ],
+    'Aerobic / Endurance': [
+      'Beep Test (Multi-Stage Shuttle Run)',
+      '12-Minute Cooper Run',
+      'Bronco Test',
+      'Pacer Test',
+    ],
+  };
 
   @override
   void initState() {
     super.initState();
-    disciplineController = TextEditingController();
-    testNameController = TextEditingController();
     scoreController = TextEditingController();
     noteController = TextEditingController();
     formKey = GlobalKey<FormState>();
     selectedDate = DateTime.now();
+    selectedDiscipline = null;
+    selectedTestType = null;
   }
 
   @override
   void dispose() {
-    disciplineController.dispose();
-    testNameController.dispose();
     scoreController.dispose();
     noteController.dispose();
     super.dispose();
@@ -43,136 +111,311 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(
-        'Add Fitness Test Result',
-        style: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w600,
-          fontSize: 18.sp,
-        ),
-      ),
-      content: SingleChildScrollView(
-        child: Form(
-          key: formKey,
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+      backgroundColor: Colors.white,
+      elevation: 0,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(24.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 16.h),
-              _buildDisciplineField(),
-              SizedBox(height: 12.h),
-              _buildTestNameField(),
-              SizedBox(height: 12.h),
-              _buildScoreField(),
-              SizedBox(height: 12.h),
-              _buildDateField(),
-              SizedBox(height: 12.h),
-              _buildNoteField(),
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Add Results',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w800,
+                      fontSize: 24.sp,
+                      color: AppColors.textColor,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: EdgeInsets.all(4.w),
+                      decoration: BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: AppColors.textColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 28.h),
+              // Form
+              Form(
+                key: formKey,
+                child: Column(
+                  children: [
+                    // Discipline Dropdown
+                    _buildDropdownField(
+                      label: 'Discipline',
+                      value: selectedDiscipline,
+                      items: disciplines,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedDiscipline = value;
+                          selectedTestType = null;
+                        });
+                      },
+                      hintText: 'Select Discipline',
+                    ),
+                    SizedBox(height: 18.h),
+                    // Test Type Dropdown
+                    if (selectedDiscipline != null)
+                      _buildDropdownField(
+                        label: 'Test Type',
+                        value: selectedTestType,
+                        items: testTypesByDiscipline[selectedDiscipline] ?? [],
+                        onChanged: (value) {
+                          setState(() {
+                            selectedTestType = value;
+                          });
+                        },
+                        hintText: 'Select Test Type',
+                      ),
+                    if (selectedDiscipline != null) SizedBox(height: 18.h),
+                    // Result Field
+                    _buildTextField(
+                      label: 'Result',
+                      controller: scoreController,
+                      hintText: 'Enter result',
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (value) {
+                        if (value?.isEmpty ?? true) {
+                          return 'Result is required';
+                        }
+                        if (double.tryParse(value!) == null) {
+                          return 'Result must be a number';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 18.h),
+                    // Test Date Field
+                    _buildDateField(),
+                    SizedBox(height: 18.h),
+                    // Notes Field
+                    _buildTextField(
+                      label: 'Notes(Optional)',
+                      controller: noteController,
+                      hintText: 'add any notes...',
+                      maxLines: 3,
+                    ),
+                    SizedBox(height: 28.h),
+                    // Save Button
+                    Obx(
+                      () => SizedBox(
+                        width: double.infinity,
+                        height: 52.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFF2F7FA6),
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                          ),
+                          onPressed: widget.controller.isAddingFitnessTest.value
+                              ? null
+                              : _handleAddFitnessTest,
+                          child: widget.controller.isAddingFitnessTest.value
+                              ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Save Result',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16.sp,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'Cancel',
-            style: TextStyle(fontFamily: 'Poppins', color: Colors.grey),
+    );
+  }
+
+  Widget _buildDropdownField({
+    required String label,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+    required String hintText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor,
           ),
         ),
-        Obx(
-          () => ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.secondaryColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.r),
+        SizedBox(height: 8.h),
+        Container(
+          height: 50.h,
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(color: Color(0xFFE0E0E0), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 4,
+                offset: Offset(0, 2),
               ),
-            ),
-            onPressed: widget.controller.isAddingFitnessTest.value
-                ? null
-                : _handleAddFitnessTest,
-            child: widget.controller.isAddingFitnessTest.value
-                ? SizedBox(
-                    width: 20.w,
-                    height: 20.h,
-                    child: const CircularProgressIndicator(color: Colors.white),
-                  )
-                : Text(
-                    'Add',
+            ],
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              hint: Text(
+                hintText,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 14.sp,
+                  color: Color(0xFFBDBDBD),
+                ),
+              ),
+              value: value,
+              isExpanded: true,
+              dropdownColor: Colors.white,
+              icon: Icon(
+                Icons.keyboard_arrow_down,
+                color: Color(0xFF2F7FA6),
+                size: 20.sp,
+              ),
+              items: items.map((String item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(
+                    item,
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                      color: AppColors.textColor,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
+                );
+              }).toList(),
+              onChanged: onChanged,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDisciplineField() {
-    return TextFormField(
-      controller: disciplineController,
-      decoration: InputDecoration(
-        labelText: 'Discipline',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      ),
-      validator: (value) {
-        if (value?.isEmpty ?? true) {
-          return 'Discipline is required';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget _buildTestNameField() {
-    return TextFormField(
-      controller: testNameController,
-      decoration: InputDecoration(
-        labelText: 'Test Name',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      ),
-      validator: (value) {
-        if (value?.isEmpty ?? true) {
-          return 'Test Name is required';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget _buildScoreField() {
-    return TextFormField(
-      controller: scoreController,
-      keyboardType: TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: 'Score',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      ),
-      validator: (value) {
-        if (value?.isEmpty ?? true) {
-          return 'Score is required';
-        }
-        if (double.tryParse(value!) == null) {
-          return 'Score must be a number';
-        }
-        return null;
-      },
+  Widget _buildTextField({
+    required String label,
+    required TextEditingController controller,
+    required String hintText,
+    TextInputType? keyboardType,
+    int? maxLines,
+    String? Function(String?)? validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          maxLines: maxLines ?? 1,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 14.sp,
+              color: Color(0xFFBDBDBD),
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.r),
+              borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 1.5),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.r),
+              borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.r),
+              borderSide: BorderSide(color: Color(0xFF2F7FA6), width: 2),
+            ),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 14.w,
+              vertical: 12.h,
+            ),
+          ),
+          validator: validator,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14.sp,
+            color: AppColors.textColor,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildDateField() {
-    return StatefulBuilder(
-      builder: (context, setState) {
-        return GestureDetector(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Test Date',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        GestureDetector(
           onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,
@@ -185,45 +428,60 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
             }
           },
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+            height: 50.h,
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8.r),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(color: Color(0xFFE0E0E0), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  _formatDate(selectedDate),
-                  style: TextStyle(fontFamily: 'Poppins'),
+                  _formatDateShort(selectedDate),
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textColor,
+                  ),
                 ),
-                Icon(Icons.calendar_today, size: 20.r),
+                Icon(
+                  Icons.calendar_today,
+                  size: 18.sp,
+                  color: Color(0xFF2F7FA6),
+                ),
               ],
             ),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildNoteField() {
-    return TextFormField(
-      controller: noteController,
-      maxLines: 3,
-      decoration: InputDecoration(
-        labelText: 'Note (Optional)',
-        labelStyle: TextStyle(fontFamily: 'Poppins'),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      ),
+        ),
+      ],
     );
   }
 
   Future<void> _handleAddFitnessTest() async {
     if (formKey.currentState?.validate() ?? false) {
+      if (selectedDiscipline == null || selectedTestType == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please select Discipline and Test Type'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
       final success = await widget.controller.addFitnessTestResult(
-        discipline: disciplineController.text,
-        testName: testNameController.text,
+        discipline: selectedDiscipline!,
+        testName: selectedTestType!,
         score: double.parse(scoreController.text),
         date: selectedDate.toIso8601String(),
         note: noteController.text,
@@ -233,10 +491,10 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
         if (success) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Fitness test result added successfully!'),
+            const SnackBar(
+              content: Text('Fitness test result added successfully!'),
               backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
+              duration: Duration(seconds: 2),
             ),
           );
         } else {
@@ -252,7 +510,7 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  String _formatDateShort(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 }

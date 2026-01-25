@@ -54,12 +54,24 @@ class AdminSignUpData extends SignUpCommonData {
     required this.sport,
   });
 
+  /// Convert display sport name to API format
+  static String _mapSportToApi(String displaySport) {
+    final sportMap = {
+      'Soccer': 'soccer',
+      'Rugby': 'rugby',
+      'Gaelic Football': 'gaelic',
+      'Hurling': 'hurling',
+      'Australian Football': 'australianFootball',
+    };
+    return sportMap[displaySport] ?? displaySport.toLowerCase();
+  }
+
   @override
   Map<String, dynamic> toMap() => {
     ...super.toMap(),
     'role': UserRole.admin.apiValue,
     'teamName': teamName,
-    'sport': sport.toLowerCase(),
+    'sport': _mapSportToApi(sport),
   };
 }
 

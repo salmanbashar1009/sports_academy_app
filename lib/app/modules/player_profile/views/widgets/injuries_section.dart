@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class InjuriesSection extends StatefulWidget {
   final dynamic profile;
@@ -155,11 +157,11 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                 child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: Color(0xFF2F7FA6),
+                    color: AppColors.statWinsText,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0xFF2F7FA6).withOpacity(0.3),
+                        color: AppColors.statWinsText.withOpacity(0.3),
                         blurRadius: 6,
                         offset: Offset(0, 2),
                       ),
@@ -175,11 +177,11 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                 child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: Color(0xFFE62644),
+                    color: AppColors.secondaryColor,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0xFFE62644).withOpacity(0.3),
+                        color: AppColors.secondaryColor.withOpacity(0.3),
                         blurRadius: 6,
                         offset: Offset(0, 2),
                       ),
@@ -272,19 +274,27 @@ class _InjuriesSectionState extends State<InjuriesSection> {
 
   Widget _buildEmptyState(String message) {
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(12.r),
         color: Colors.grey.shade50,
       ),
-      child: Text(
-        message,
-        style: TextStyle(
-          fontSize: 13.sp,
-          color: Colors.grey.shade600,
-          fontFamily: 'Poppins',
-        ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: Colors.grey.shade500, size: 20.sp),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: Colors.grey.shade600,
+                fontFamily: 'Poppins',
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -320,7 +330,7 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                 style: TextStyle(
                   color: Color(0xFF2F7FA6),
                   fontSize: 14.sp,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -333,9 +343,13 @@ class _InjuriesSectionState extends State<InjuriesSection> {
 
   Future<void> _deleteInjury(String injuryId) async {
     if (injuryId.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Error: Invalid injury ID')));
+      Fluttertoast.showToast(
+        msg: 'Error: Invalid injury ID',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
       return;
     }
 
@@ -346,8 +360,12 @@ class _InjuriesSectionState extends State<InjuriesSection> {
 
       if (token == null || token.isEmpty) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error: Authorization token not found')),
+        Fluttertoast.showToast(
+          msg: 'Error: Authorization token not found',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
         );
         return;
       }
@@ -356,8 +374,12 @@ class _InjuriesSectionState extends State<InjuriesSection> {
       final profileId = widget.profile.id?.toString() ?? '';
       if (profileId.isEmpty) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error: Profile ID not found')),
+        Fluttertoast.showToast(
+          msg: 'Error: Profile ID not found',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
         );
         return;
       }
@@ -385,23 +407,35 @@ class _InjuriesSectionState extends State<InjuriesSection> {
         // Trigger UI rebuild
         setState(() {});
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Injury deleted successfully')),
+        Fluttertoast.showToast(
+          msg: 'Injury deleted successfully',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
         );
 
         // Call refresh callback if provided
         widget.onRefresh?.call();
       } else {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${response.statusMessage}')),
+        Fluttertoast.showToast(
+          msg: 'Error: ${response.statusMessage}',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
         );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      Fluttertoast.showToast(
+        msg: 'Error: ${e.toString()}',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
     }
   }
 }
