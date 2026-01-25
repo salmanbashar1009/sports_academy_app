@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../routes/app_pages.dart';
 import '../services/validation_service.dart';
@@ -13,7 +14,7 @@ class SignUpController extends GetxController {
 
   /// Role dropdown controller
   final roleController = TextEditingController();
-  final RxString selectedRole = 'Select Role'.obs;
+  final RxString selectedRole = 'Admin'.obs;
   final List<String> roles = [
     'Select Role',
     'Admin',
@@ -142,12 +143,14 @@ class SignUpController extends GetxController {
 
       if (response!['success'] == true) {
         debugPrint("User created successfully");
-        Get.snackbar(
-          "Success",
-          response["message"] ?? "Account created successfully",
-          snackPosition: SnackPosition.BOTTOM,
+        Fluttertoast.showToast(
+          msg: response["message"] ?? "Account created successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
           backgroundColor: Colors.green,
-          colorText: Colors.white,
+          textColor: Colors.white,
+          fontSize: 16.0,
         );
 
         _clearFields();
@@ -155,22 +158,26 @@ class SignUpController extends GetxController {
       } else {
         debugPrint("Failed to create user");
         final message = response['message'] ?? 'Something went wrong';
-        Get.snackbar(
-          "Failed!",
-          message,
-          snackPosition: SnackPosition.BOTTOM,
+        Fluttertoast.showToast(
+          msg: message,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
           backgroundColor: Colors.red,
-          colorText: Colors.white,
+          textColor: Colors.white,
+          fontSize: 16.0,
         );
       }
     } catch (e) {
       debugPrint("Error: $e");
-      Get.snackbar(
-        "Error",
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
+      Fluttertoast.showToast(
+        msg: e.toString(),
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
         backgroundColor: Colors.red,
-        colorText: Colors.white,
+        textColor: Colors.white,
+        fontSize: 16.0,
       );
     } finally {
       isLoading.value = false;
@@ -213,7 +220,7 @@ class SignUpController extends GetxController {
     teamNameController.clear();
     dateOfBirthController.clear();
     inviteTokenController.clear();
-    selectedRole.value = 'Select Role';
+    selectedRole.value = 'Admin';
     selectedSport.value = 'Select Sport';
     selectGender.value = 'Select Gender';
   }

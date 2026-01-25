@@ -685,14 +685,113 @@ class _FitnessAnalyticsTabState extends State<FitnessAnalyticsTab> {
                 ),
               ),
               SizedBox(height: 10),
-              // Placeholder for player performance data
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Individual player performance data will be displayed here',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
+              // Player performance cards
+              if (tests[selectedTestIndex].playerResults.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: tests[selectedTestIndex].playerResults.length,
+                    separatorBuilder: (context, index) => SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final playerResult =
+                          tests[selectedTestIndex].playerResults[index];
+                      return Container(
+                        padding: EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Color(0xFFE0E0E0)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.03),
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  playerResult.playerName,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF1E546E),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  tests[selectedTestIndex].testName,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF999999),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  playerResult.score.toStringAsFixed(1),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF2F7FA6),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        (playerResult.score >=
+                                            tests[selectedTestIndex].average)
+                                        ? Color(0xFF52C41A).withOpacity(0.15)
+                                        : Color(0xFFFF4D4F).withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    (playerResult.score >=
+                                            tests[selectedTestIndex].average)
+                                        ? '+${(playerResult.score - tests[selectedTestIndex].average).toStringAsFixed(1)}'
+                                        : '-${(tests[selectedTestIndex].average - playerResult.score).toStringAsFixed(1)}',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          (playerResult.score >=
+                                              tests[selectedTestIndex].average)
+                                          ? Color(0xFF52C41A)
+                                          : Color(0xFFFF4D4F),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                )
+              else
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'No individual player data available',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
+                  ),
                 ),
-              ),
             ],
           ),
         );
