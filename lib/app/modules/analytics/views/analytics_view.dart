@@ -445,10 +445,10 @@ class AnalyticTab extends StatelessWidget {
                     ranking.gymAttendance!,
                     Color(0xFFFF9C6E),
                   ),
-                if (ranking.recoveryAttendance != null)
-                  _buildCategoryBadge(
-                    'Recovery',
-                    ranking.recoveryAttendance!,
+                if (ranking.personalSessions > 0)
+                  _buildPersonalBadge(
+                    'Personal',
+                    ranking.personalSessions,
                     Color(0xFF9254DE),
                   ),
               ],
@@ -478,6 +478,36 @@ class AnalyticTab extends StatelessWidget {
           SizedBox(width: 6),
           Text(
             '$label ${percentage.toStringAsFixed(0)}%',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPersonalBadge(String label, int count, Color color) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          SizedBox(width: 6),
+          Text(
+            '$label $count',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,

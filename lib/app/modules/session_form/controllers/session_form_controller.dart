@@ -34,7 +34,7 @@ class SessionFormController extends GetxController {
   /// SESSION TYPE
   /// =====================
   var selectedSessionType = 'Training'.obs;
-  final List<String> sessionTypes = ['Training', 'Match', 'Recovery', 'GYM'];
+  final List<String> sessionTypes = ['Training', 'Match', 'Recovery', 'GYM', 'PERSONAL'];
 
   var strengthSessionType = 'GYM'.obs;
   final List<String> gymCategories = [
