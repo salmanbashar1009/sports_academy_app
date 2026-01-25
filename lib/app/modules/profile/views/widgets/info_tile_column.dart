@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/views/player_request_view.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/bindings/match_binding.dart';
 import 'package:flutter/material.dart';
@@ -69,16 +70,16 @@ class InfoTileColumn extends StatelessWidget {
           //     );
           //   },
           // ),
-          // buildInfoTile(
-          //   context: context,
-          //   title: 'Request',
-          //   onTap: () {
-          //     Navigator.push(
-          //       context,
-          //       MaterialPageRoute(builder: (context) => RequestView()),
-          //     );
-          //   },
-          // ),
+          buildInfoTile( 
+            context: context,
+            title: 'Request',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => RequestView()),
+              );
+            },
+          ),
           if(user?.data?.role == 'admin')
           buildInfoTile(
             context: context,

@@ -7,6 +7,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import '../dialogs/edit_fitness_test_dialog.dart';
+import '../../controllers/player_profile_controller.dart';
 
 class FitnessTestResultsSection extends StatefulWidget {
   final dynamic profile;
@@ -651,7 +653,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                           widget.profile.fitnessTestResults![index];
                       final test = _parseTestData(testData);
                       final testId = testData['_id']?.toString() ?? '';
-                      return _buildHistoryTestCard(test, testId);
+                      return _buildHistoryTestCard(test, testId, testData);
                     },
                   )
                 else
@@ -668,7 +670,11 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
   }
 
   /// Build individual test card for history view
-  Widget _buildHistoryTestCard(Map<String, String> test, String testId) {
+  Widget _buildHistoryTestCard(
+    Map<String, String> test,
+    String testId,
+    dynamic testData,
+  ) {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
@@ -727,8 +733,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
             children: [
               GestureDetector(
                 onTap: () {
-                  // TODO: Implement edit functionality
-                  print('Edit test: ${test['testName']}');
+                  _showEditFitnessTestDialog(testData);
                 },
                 child: Container(
                   padding: EdgeInsets.all(6.w),
@@ -771,6 +776,24 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// Show edit fitness test dialog
+  void _showEditFitnessTestDialog(dynamic testData) {
+    final controller = Get.find<PlayerProfileController>();
+    final profileId = widget.profile.id?.toString() ?? '';
+
+    showDialog(
+      context: context,
+      builder: (context) => EditFitnessTestDialog(
+        controller: controller,
+        testData: testData,
+        profileId: profileId,
+        onSuccess: () {
+          widget.onRefresh?.call();
+        },
       ),
     );
   }
