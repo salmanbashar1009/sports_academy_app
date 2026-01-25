@@ -112,11 +112,7 @@ class EventCardWidget extends StatelessWidget {
 
             // Arrow
             const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: Colors.black,
-              size: 14.sp,
-            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.black, size: 14.sp),
           ],
         ),
       ),
