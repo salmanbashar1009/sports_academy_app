@@ -157,6 +157,14 @@ class SignInController extends GetxController {
       await storageService.saveRole(userRole);
       debugPrint('✅ Saved role to StorageService (GetStorage): $userRole');
 
+      // Save sport for dynamic session icons
+      if (loginRes.data.sport != null && loginRes.data.sport!.isNotEmpty) {
+        await storageService.saveSport(loginRes.data.sport!);
+        debugPrint('✅ Saved sport to StorageService: ${loginRes.data.sport}');
+      } else {
+        debugPrint('⚠️ No sport data in login response');
+      }
+
       // Verify role was saved
       final verifiedRole = storageService.userRole;
       debugPrint(
@@ -205,7 +213,6 @@ class SignInController extends GetxController {
       debugPrint('❌ UNEXPECTED EXCEPTION in login: $e');
       debugPrint('❌ Stack trace: ${StackTrace.current}');
 
-
       // Check if it's a "User not found" error
       String errorMessage = e.toString();
       if (errorMessage.contains('User not found')) {
@@ -218,7 +225,6 @@ class SignInController extends GetxController {
         Utils.showErrorMsg(msg: 'Login Error');
       }
       _handleLoginError('An unexpected error occurred. Please try again.');
-
     } finally {
       isLoading.value = false;
     }

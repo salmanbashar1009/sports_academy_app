@@ -66,8 +66,10 @@ class PlayerProfileView extends GetView<PlayerProfileController> {
                               profile: profile,
                               onAddFitnessTest: () =>
                                   _showAddFitnessTestDialog(context),
+                              onRefresh: () =>
+                                  controller.fetchUserProfile(playerId),
                             ),
-                            
+
                             SizedBox(height: 14.h),
                             InjuriesSection(
                               profile: profile,

@@ -17,13 +17,21 @@ EditProfileRequest _$EditProfileRequestFromJson(Map<String, dynamic> json) =>
       imageUrl: json['image_url'] as String?,
     );
 
-Map<String, dynamic> _$EditProfileRequestToJson(EditProfileRequest instance) =>
-    <String, dynamic>{
-      'first_name': ?instance.firstName,
-      'last_name': ?instance.lastName,
-      'phone': ?instance.phone,
-      'location': ?instance.location,
-      'position': ?instance.position,
-      'age': ?instance.age,
-      'image_url': ?instance.imageUrl,
-    };
+Map<String, dynamic> _$EditProfileRequestToJson(EditProfileRequest instance) {
+  final val = <String, dynamic>{};
+
+  void writeNotNull(String key, dynamic value) {
+    if (value != null) {
+      val[key] = value;
+    }
+  }
+
+  writeNotNull('first_name', instance.firstName);
+  writeNotNull('last_name', instance.lastName);
+  writeNotNull('phone', instance.phone);
+  writeNotNull('location', instance.location);
+  writeNotNull('position', instance.position);
+  writeNotNull('age', instance.age);
+  writeNotNull('image_url', instance.imageUrl);
+  return val;
+}
