@@ -1,6 +1,6 @@
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../routes/app_pages.dart';
 import '../services/validation_service.dart';
@@ -143,42 +143,45 @@ class SignUpController extends GetxController {
 
       if (response!['success'] == true) {
         debugPrint("User created successfully");
-        Fluttertoast.showToast(
-          msg: response["message"] ?? "Account created successfully",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: Colors.green,
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
+        // Fluttertoast.showToast(
+        //   msg: response["message"] ?? "Account created successfully",
+        //   toastLength: Toast.LENGTH_SHORT,
+        //   gravity: ToastGravity.BOTTOM,
+        //   timeInSecForIosWeb: 1,
+        //   backgroundColor: Colors.green,
+        //   textColor: Colors.white,
+        //   fontSize: 16.0,
+        // );
+        Utils.showSuccessMsg(msg: response['message'] ?? 'Account created successfully');
 
         _clearFields();
         Get.offAllNamed(Routes.signIn);
       } else {
         debugPrint("Failed to create user");
-        final message = response['message'] ?? 'Something went wrong';
-        Fluttertoast.showToast(
-          msg: message,
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
+        // final message = response['message'] ?? 'Something went wrong';
+        Utils.showErrorMsg(msg: 'Something went wrong');
+        // Fluttertoast.showToast(
+        //   msg: message,
+        //   toastLength: Toast.LENGTH_SHORT,
+        //   gravity: ToastGravity.BOTTOM,
+        //   timeInSecForIosWeb: 1,
+        //   backgroundColor: Colors.red,
+        //   textColor: Colors.white,
+        //   fontSize: 16.0,
+        // );
       }
     } catch (e) {
       debugPrint("Error: $e");
-      Fluttertoast.showToast(
-        msg: e.toString(),
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
+      Utils.showErrorMsg(msg: 'Error!, Try again');
+      // Fluttertoast.showToast(
+      //   msg: e.toString(),
+      //   toastLength: Toast.LENGTH_SHORT,
+      //   gravity: ToastGravity.BOTTOM,
+      //   timeInSecForIosWeb: 1,
+      //   backgroundColor: Colors.red,
+      //   textColor: Colors.white,
+      //   fontSize: 16.0,
+      // );
     } finally {
       isLoading.value = false;
     }
