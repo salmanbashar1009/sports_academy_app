@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/urls/urls.dart';
 import 'package:intl/intl.dart';
 import 'package:get/get.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -163,8 +163,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           ),
         ),
         SizedBox(height: 16.h),
-        // Chart Section
-        _buildTrendChart(),
       ],
     );
   }
@@ -372,105 +370,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     } catch (e) {
       return '-';
     }
-  }
-
-  /// Build trend chart showing test progression
-  Widget _buildTrendChart() {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Simple line chart using FL Chart
-          SizedBox(
-            height: 100.h,
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(show: false),
-                titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
-                          '${value.toInt()}',
-                          style: TextStyle(fontSize: 10.sp, color: Colors.grey),
-                        );
-                      },
-                      reservedSize: 40.w,
-                    ),
-                  ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 1.0,
-                      getTitlesWidget: (value, meta) {
-                        // Show only integer values
-                        if (value % 1 != 0) return SizedBox.shrink();
-                        return Text(
-                          '${value.toInt()}',
-                          style: TextStyle(fontSize: 10.sp, color: Colors.grey),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: _getChartSpots(),
-                    isCurved: true,
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF42A5F5), Color(0xFF26A69A)],
-                    ),
-                    barWidth: 2.w,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
-                          radius: 4.r,
-                          color: Color(0xFF42A5F5),
-                          strokeWidth: 0,
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // SizedBox(height: 12.h),
-          // Chart Label
-          Text(
-            'Overall',
-            style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Get chart data points from test results
-  List<FlSpot> _getChartSpots() {
-    final tests = widget.profile.fitnessTestResults ?? [];
-    if (tests.isEmpty) return [FlSpot(0, 0)];
-
-    return List.generate(tests.length, (index) {
-      final score =
-          double.tryParse(tests[index]['score']?.toString() ?? '0') ?? 0;
-      return FlSpot(index.toDouble(), score);
-    });
   }
 
   /// Parse test data into a readable Map
@@ -825,7 +724,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
 
       final dio = Dio();
       final response = await dio.delete(
-        'http://76.13.22.47:5100/api/v1/profile/$profileId/fitness-tests/$testId',
+        '${Urls.baseUrl}/profile/$profileId/fitness-tests/$testId',
         options: Options(headers: {'Authorization': token}),
       );
 
