@@ -1,7 +1,8 @@
+import 'package:adoptive_calendar/adoptive_calendar.dart' as adoptive_calendar;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'package:adoptive_calendar/adoptive_calendar.dart' as adoptive_calendar;
+
 import 'package:get/get.dart';
 import '../../controllers/session_form_controller.dart';
 import '../../../../core/constants/app_colors.dart';
