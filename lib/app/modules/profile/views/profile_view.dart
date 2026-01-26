@@ -205,7 +205,6 @@ class ProfileView extends GetView<ProfileController> {
     );
   }
 
-  //
   // Widget _buildErrorState(String? message) {
   //   return SizedBox(
   //     height: 350.h,
@@ -235,4 +234,5 @@ class ProfileView extends GetView<ProfileController> {
   //     ),
   //   );
   // }
+  
 }
