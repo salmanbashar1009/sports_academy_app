@@ -15,6 +15,7 @@ class StorageService {
   static const String _teamIdKey = 'team_id';
   static const String _playerIdKey = 'player_id';
   static const String _roleKey = 'role';
+  static const String _sportKey = 'sport';
 
   Future<void> init() async => await GetStorage.init();
 
@@ -22,7 +23,8 @@ class StorageService {
   String? get authToken => _box.read(_authTokenKey);
   String? get teamId => _box.read(_teamIdKey);
   String? get playerId => _box.read(_playerIdKey);
-  
+  String? get sport => _box.read(_sportKey);
+
   String get userRole {
     final role = _box.read(_roleKey) ?? 'coach';
     debugPrint('📖 StorageService.userRole → Reading from GetStorage: "$role"');
@@ -33,13 +35,17 @@ class StorageService {
       await _box.write(_authTokenKey, token);
 
   Future<void> saveTeamId(String id) async => await _box.write(_teamIdKey, id);
-  
-  Future<void> savePlayerId(String id) async => await _box.write(_playerIdKey, id);
-  
+
+  Future<void> savePlayerId(String id) async =>
+      await _box.write(_playerIdKey, id);
+
+  Future<void> saveSport(String sportName) async =>
+      await _box.write(_sportKey, sportName);
+
   Future<void> saveRole(String role) async {
     debugPrint('💾 StorageService.saveRole → Saving to GetStorage: "$role"');
     await _box.write(_roleKey, role);
-    
+
     // Verify it was saved
     final saved = _box.read(_roleKey);
     debugPrint('✅ StorageService.saveRole → Verified: "$saved"');

@@ -31,35 +31,47 @@ class NotesAndAttchMediaSection extends StatelessWidget {
         Column(
           spacing: 5.h,
           children: [
-            Row(
-              spacing: 3.w,
-              children: [
-                Icon(
-                  Icons.check_box_outline_blank_rounded,
-                  color: AppColors.greyColor,
-                  size: 15.r,
-                ),
-                Text(
-                  'Reschedule Notice',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.greyColor,
-                      ),
-                ),
-              ],
+            GestureDetector(
+              onTap: () {
+                controller.postReminderToNoticeBoard.value =
+                    !controller.postReminderToNoticeBoard.value;
+              },
+              child: Row(
+                spacing: 3.w,
+                children: [
+                  Obx(
+                    () => Icon(
+                      controller.postReminderToNoticeBoard.value
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      color: controller.postReminderToNoticeBoard.value
+                          ? AppColors.secondaryColor
+                          : AppColors.greyColor,
+                      size: 15.r,
+                    ),
+                  ),
+                  Text(
+                    'Reminder in Noticeboard',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.greyColor,
+                    ),
+                  ),
+                ],
+              ),
             ),
             Text(
-              'Turn on to auto-post reschedule notice on the noticeboard when saving.',
+              'Turn on to auto-post reminder on the noticeboard when saving.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 10.sp,
-                    color: AppColors.greyColor,
-                  ),
+                fontSize: 10.sp,
+                color: AppColors.greyColor,
+              ),
             ),
           ],
         ),
         SizedBox(height: 12.h),
         ButtonRow(
-          lastButtonOnTap: ()async{
+          lastButtonOnTap: () async {
             await controller.createSession();
           },
         ),

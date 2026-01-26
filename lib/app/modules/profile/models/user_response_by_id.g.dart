@@ -23,9 +23,9 @@ UserResponseByID _$UserResponseByIDFromJson(Map<String, dynamic> json) =>
       role: json['role'] as String,
       childOf: json['childOf'] as List<dynamic>,
       parentOf: json['parentOf'] as List<dynamic>,
-      myCreatedTeams: (json['myCreatedTeams'] as List<dynamic>)
-          .map((e) => e as String)
-          .toList(),
+      myCreatedTeams: List<String>.from(
+        json['myCreatedTeams'] as List<dynamic>,
+      ),
       sport: json['sport'] as String,
       teamName: json['teamName'] as String?,
       fitnessTestResults: json['fitnessTestResults'] as List<dynamic>,

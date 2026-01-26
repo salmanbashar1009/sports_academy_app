@@ -29,11 +29,13 @@ class LoginData {
   final String accessToken;
   final String refreshToken;
   final User user;
+  final String? sport;
 
   LoginData({
     required this.accessToken,
     required this.refreshToken,
     required this.user,
+    this.sport,
   });
 
   factory LoginData.fromJson(Map<String, dynamic> json) =>
@@ -43,7 +45,7 @@ class LoginData {
 
   @override
   String toString() =>
-      'LoginData(accessToken: $accessToken, refreshToken: $refreshToken, user: $user)';
+      'LoginData(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, sport: $sport)';
 }
 
 @JsonSerializable()
