@@ -16,6 +16,8 @@ class AddFitnessTestDialog extends StatefulWidget {
 class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
   late TextEditingController scoreController;
   late TextEditingController noteController;
+  late TextEditingController customDisciplineController;
+  late TextEditingController customTestTypeController;
   late GlobalKey<FormState> formKey;
   late DateTime selectedDate;
   String? selectedDiscipline;
@@ -31,6 +33,7 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
     'Body Composition',
     'Monitoring',
     'Aerobic / Endurance',
+    'Custom',
   ];
 
   final Map<String, List<String>> testTypesByDiscipline = {
@@ -89,6 +92,7 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
       'Bronco Test',
       'Pacer Test',
     ],
+    'Custom': ['Custom Test Type'],
   };
 
   @override
@@ -96,6 +100,8 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
     super.initState();
     scoreController = TextEditingController();
     noteController = TextEditingController();
+    customDisciplineController = TextEditingController();
+    customTestTypeController = TextEditingController();
     formKey = GlobalKey<FormState>();
     selectedDate = DateTime.now();
     selectedDiscipline = null;
@@ -106,6 +112,8 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
   void dispose() {
     scoreController.dispose();
     noteController.dispose();
+    customDisciplineController.dispose();
+    customTestTypeController.dispose();
     super.dispose();
   }
 
@@ -172,8 +180,37 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
                       hintText: 'Select Discipline',
                     ),
                     SizedBox(height: 18.h),
-                    // Test Type Dropdown
-                    if (selectedDiscipline != null)
+                    // Custom Discipline Input
+                    if (selectedDiscipline == 'Custom')
+                      _buildTextField(
+                        label: 'Custom Discipline',
+                        controller: customDisciplineController,
+                        hintText: 'Enter custom discipline',
+                        validator: (value) {
+                          if (value?.isEmpty ?? true) {
+                            return 'Custom discipline is required';
+                          }
+                          return null;
+                        },
+                      ),
+                    if (selectedDiscipline == 'Custom') SizedBox(height: 18.h),
+                    // Custom Test Type Input
+                    if (selectedDiscipline == 'Custom')
+                      _buildTextField(
+                        label: 'Custom Test Type',
+                        controller: customTestTypeController,
+                        hintText: 'Enter custom test type',
+                        validator: (value) {
+                          if (value?.isEmpty ?? true) {
+                            return 'Custom test type is required';
+                          }
+                          return null;
+                        },
+                      ),
+                    if (selectedDiscipline == 'Custom') SizedBox(height: 18.h),
+                    // Test Type Dropdown (only show for non-custom disciplines)
+                    if (selectedDiscipline != null &&
+                        selectedDiscipline != 'Custom')
                       _buildDropdownField(
                         label: 'Test Type',
                         value: selectedTestType,
@@ -469,19 +506,49 @@ class _AddFitnessTestDialogState extends State<AddFitnessTestDialog> {
 
   Future<void> _handleAddFitnessTest() async {
     if (formKey.currentState?.validate() ?? false) {
-      if (selectedDiscipline == null || selectedTestType == null) {
+      if (selectedDiscipline == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Please select Discipline and Test Type'),
+            content: Text('Please select Discipline'),
             backgroundColor: Colors.red,
           ),
         );
         return;
       }
 
+      // Validate custom inputs if Custom is selected
+      if (selectedDiscipline == 'Custom') {
+        if (customDisciplineController.text.isEmpty ||
+            customTestTypeController.text.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please enter custom discipline and test type'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+      } else if (selectedTestType == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please select Test Type'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Use custom values or selected values
+      final disciplineToSave = selectedDiscipline == 'Custom'
+          ? customDisciplineController.text
+          : selectedDiscipline!;
+      final testTypeToSave = selectedDiscipline == 'Custom'
+          ? customTestTypeController.text
+          : selectedTestType!;
+
       final success = await widget.controller.addFitnessTestResult(
-        discipline: selectedDiscipline!,
-        testName: selectedTestType!,
+        discipline: disciplineToSave,
+        testName: testTypeToSave,
         score: double.parse(scoreController.text),
         date: selectedDate.toIso8601String(),
         note: noteController.text,

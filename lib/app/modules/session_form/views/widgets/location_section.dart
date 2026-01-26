@@ -39,7 +39,6 @@ class LocationSection extends StatelessWidget {
                 color: AppColors.greyColor,
               ),
         ),
-        SizedBox(height: 20.h),
       ],
     );
   }

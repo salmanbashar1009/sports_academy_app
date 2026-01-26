@@ -17,6 +17,7 @@ class SessionFormController extends GetxController {
   /// BASIC STATES
   /// =====================
   RxBool repeatSession = false.obs;
+  RxBool postReminderToNoticeBoard = false.obs;
 
   Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
@@ -34,11 +35,18 @@ class SessionFormController extends GetxController {
   /// SESSION TYPE
   /// =====================
   var selectedSessionType = 'Training'.obs;
-  final List<String> sessionTypes = ['Training', 'Match', 'Recovery', 'GYM', 'PERSONAL'];
+  final List<String> sessionTypes = [
+    'Training',
+    'Match',
+    'Recovery',
+    'GYM',
+    'PERSONAL',
+  ];
 
   var strengthSessionType = 'GYM'.obs;
   final List<String> gymCategories = [
     'GYM',
+
     // 'Gym – Upper Body',
     // 'Gym – Lower Body',
     // 'Gym – Full Body',
@@ -49,7 +57,6 @@ class SessionFormController extends GetxController {
     // 'Crossfit',
     // 'Cardio',
     // 'Others',
-
   ];
 
   /// =====================
@@ -1060,9 +1067,6 @@ class SessionFormController extends GetxController {
     return map[competition] ?? competition.toLowerCase();
   }
 
-
-
-
   /// Unified method to create any type of session
   /// Unified method to create any type of session - UPDATED with LineoutController tagged players
   Future<void> createSession() async {
@@ -1110,12 +1114,20 @@ class SessionFormController extends GetxController {
               .toList();
 
           // Also add unassigned players IDs (fallback/complete list)
+
           // taggedPlayerIds.addAll(lineoutController.unassignedPlayers.values
           //     .map((player) => player.userId)
           //     .where((id) => id.isNotEmpty && id != 'unknown'));
           //
           // // Remove duplicates while preserving order
           // taggedPlayerIds = taggedPlayerIds.toSet().toList();
+
+          taggedPlayerIds.addAll(
+            lineoutController.unassignedPlayers.values
+                .map((player) => player.userId)
+                .where((id) => id.isNotEmpty && id != 'unknown'),
+          );
+
 
           // Also add unassigned players IDs (fallback/complete list)
           taggedPlayerIds.addAll(
@@ -1127,7 +1139,9 @@ class SessionFormController extends GetxController {
 // Remove duplicates while preserving order
           taggedPlayerIds = taggedPlayerIds.toSet().toList();
 
-          debugPrint('🏷️  Tagged players from LineoutController: ${taggedPlayerIds.length} players');
+          debugPrint(
+            '🏷️  Tagged players from LineoutController: ${taggedPlayerIds.length} players',
+          );
           debugPrint('🏷️  Player IDs: $taggedPlayerIds');
         } else {
           debugPrint('⚠️  LineoutController not found - no tagged players');
@@ -1161,7 +1175,9 @@ class SessionFormController extends GetxController {
         case 'gym':
         case 'strength & conditioning':
           if (players.isEmpty && taggedPlayerIds.isEmpty) {
-            _showError('Please select at least one player OR assign lineup first');
+            _showError(
+              'Please select at least one player OR assign lineup first',
+            );
             return;
           }
           if (selectedExercises.isEmpty) {
@@ -1177,11 +1193,19 @@ class SessionFormController extends GetxController {
         'dateTime': dateTimeStr,
         if (locationName.isNotEmpty) 'locationName': locationName,
         if (note.isNotEmpty) 'note': note,
-        'location': jsonEncode({'lat': 20.0, 'lng': 11.0}), // Dynamic location later
+        'location': jsonEncode({
+          'lat': 20.0,
+          'lng': 11.0,
+        }), // Dynamic location later
       });
 
       // Add coachId when needed (training, recovery, gym)
-      if (['training', 'recovery', 'gym', 'strength & conditioning'].contains(selectedType)) {
+      if ([
+        'training',
+        'recovery',
+        'gym',
+        'strength & conditioning',
+      ].contains(selectedType)) {
         if (coachId != null) {
           formData.fields.add(MapEntry('coachId', coachId));
         }
@@ -1189,10 +1213,11 @@ class SessionFormController extends GetxController {
 
       // ── 4. Type-specific fields ───────────────────────────────────────
       switch (selectedType) {
-      // TRAINING
+        // TRAINING
         case 'training':
           String intensity = selectedIntensity.value.trim().toLowerCase();
-          if (intensity == 'selected intensity (optional)' || intensity.isEmpty) {
+          if (intensity == 'selected intensity (optional)' ||
+              intensity.isEmpty) {
             intensity = 'light';
           }
           formData.fields.addAll([
@@ -1201,10 +1226,11 @@ class SessionFormController extends GetxController {
           ]);
           break;
 
-      // RECOVERY
+        // RECOVERY
         case 'recovery':
           String intensity = selectedIntensity.value.trim().toLowerCase();
-          if (intensity == 'selected intensity (optional)' || intensity.isEmpty) {
+          if (intensity == 'selected intensity (optional)' ||
+              intensity.isEmpty) {
             intensity = 'light';
           }
           formData.fields.addAll([
@@ -1213,50 +1239,68 @@ class SessionFormController extends GetxController {
           ]);
           break;
 
-      // GYM / Strength & Conditioning - ✅ UPDATED WITH LINEOUT TAGGED PLAYERS
+        // GYM / Strength & Conditioning - ✅ UPDATED WITH LINEOUT TAGGED PLAYERS
         case 'gym':
         case 'strength & conditioning':
-        // Priority 1: Use local players selection
+          // Priority 1: Use local players selection
           List<String> assignedPlayerIds = [];
           if (players.isNotEmpty) {
-            assignedPlayerIds = players.map((name) {
-              final player = allMockPlayers.firstWhere(
+            assignedPlayerIds = players
+                .map((name) {
+                  final player = allMockPlayers.firstWhere(
                     (p) => p['name'] == name,
-                orElse: () => {'id': ''},
-              );
-              return player['id']?.toString() ?? '';
-            }).where((id) => id.isNotEmpty).toList();
+                    orElse: () => {'id': ''},
+                  );
+                  return player['id']?.toString() ?? '';
+                })
+                .where((id) => id.isNotEmpty)
+                .toList();
           }
 
           // Priority 2: Fallback to LineoutController tagged players
           if (assignedPlayerIds.isEmpty && taggedPlayerIds.isNotEmpty) {
             assignedPlayerIds = taggedPlayerIds;
-            debugPrint('✅ Using LineoutController tagged players for gym session');
+            debugPrint(
+              '✅ Using LineoutController tagged players for gym session',
+            );
           }
 
           // FINAL VALIDATION
           if (assignedPlayerIds.isEmpty) {
-            _showError('No valid player IDs found. Please select players or assign lineup.');
+            _showError(
+              'No valid player IDs found. Please select players or assign lineup.',
+            );
             return;
           }
 
           formData.fields.addAll([
-            MapEntry('assignedPlayers', jsonEncode(assignedPlayerIds)), // ✅ From LineoutController
+            MapEntry(
+              'assignedPlayers',
+              jsonEncode(assignedPlayerIds),
+            ), // ✅ From LineoutController
             MapEntry('exercises', jsonEncode(selectedExercises)),
             // taggedPlayer - use first tagged or selected player (as per your curl)
             if (taggedPlayerIds.isNotEmpty)
-              MapEntry('taggedPlayer', taggedPlayerIds.first), // P4FSAMChw30PBBFMR style
+              MapEntry(
+                'taggedPlayer',
+                taggedPlayerIds.first,
+              ), // P4FSAMChw30PBBFMR style
           ]);
-          debugPrint('💪 Gym Session - Assigned Players: ${assignedPlayerIds.length}');
+          debugPrint(
+            '💪 Gym Session - Assigned Players: ${assignedPlayerIds.length}',
+          );
           break;
 
-      // MATCH
+        // MATCH
         case 'match':
           final opponent = opponentTeamController.text.trim();
           final competition = _mapCompetitionValue(selectedCompetition.value);
 
           formData.fields.addAll([
-            MapEntry('sport', 'soccer'), // Dynamic from LineoutController.selectedSport later
+            MapEntry(
+              'sport',
+              'soccer',
+            ), // Dynamic from LineoutController.selectedSport later
             MapEntry('competition', competition),
             MapEntry('opponentTeamName', opponent),
           ]);
@@ -1285,7 +1329,11 @@ class SessionFormController extends GetxController {
       debugPrint('📦 TeamID: $teamId');
       debugPrint('📦 DateTime: $dateTimeStr');
       if (coachId != null) debugPrint('📦 CoachID: $coachId');
-      if (taggedPlayerIds.isNotEmpty) debugPrint('🏷️  TaggedPlayers: ${taggedPlayerIds.take(3).toList()}...');
+      if (taggedPlayerIds.isNotEmpty) {
+        debugPrint(
+          '🏷️  TaggedPlayers: ${taggedPlayerIds.take(3).toList()}...',
+        );
+      }
 
       for (var f in formData.fields) {
         debugPrint('   [${f.key}]: ${f.value}');
@@ -1304,7 +1352,9 @@ class SessionFormController extends GetxController {
 
       if (response != null &&
           (response['success'] == true || response['success'] == 'true')) {
-        _showSuccess('${selectedType.toUpperCase()} session created successfully!');
+        _showSuccess(
+          '${selectedType.toUpperCase()} session created successfully!',
+        );
 
         // Reload sessions list
         if (Get.isRegistered<AddNewSessionController>()) {
@@ -1313,7 +1363,9 @@ class SessionFormController extends GetxController {
 
         Get.back();
       } else {
-        _showError(response?['message'] ?? 'Failed to create $selectedType session');
+        _showError(
+          response?['message'] ?? 'Failed to create $selectedType session',
+        );
       }
     } catch (e, stack) {
       debugPrint('❌ createSession error: $e\n$stack');
@@ -1324,7 +1376,7 @@ class SessionFormController extends GetxController {
     }
   }
 
-// ── Helper methods ─────────────────────────────────────────────────────
+  // ── Helper methods ─────────────────────────────────────────────────────
 
   String _getSessionEndpoint(String type) {
     switch (type.toLowerCase()) {
@@ -1347,7 +1399,12 @@ class SessionFormController extends GetxController {
   }
 
   void _showSuccess(String message) {
-    Get.snackbar('Success', message, backgroundColor: Colors.green,colorText: AppColors.primaryColor);
+    Get.snackbar(
+      'Success',
+      message,
+      backgroundColor: Colors.green,
+      colorText: AppColors.primaryColor,
+    );
   }
 
   // String _mapCompetitionValue(String value) {
@@ -1360,7 +1417,6 @@ class SessionFormController extends GetxController {
   //   };
   //   return map[value] ?? value.toLowerCase();
   // }
-
 
   /// =====================
   /// CLEANUP

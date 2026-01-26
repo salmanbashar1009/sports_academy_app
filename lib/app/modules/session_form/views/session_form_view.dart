@@ -23,11 +23,11 @@ class SessionFormView extends StatelessWidget {
       () => Column(
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: EdgeInsets.symmetric(horizontal: 22.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 30.h),
+                SizedBox(height: 10.h),
                 CommonInputSection(),
                 controller.selectedSessionType.value == 'Match'
                     ? MatchSection()

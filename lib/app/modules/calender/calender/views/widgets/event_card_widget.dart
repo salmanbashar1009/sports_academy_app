@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../core/constants/app_colors.dart';
 
 class EventCardWidget extends StatelessWidget {
   final IconData icon;
@@ -45,7 +46,7 @@ class EventCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFD6A780).withAlpha(10),
+          color: Colors.white, 
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFD6A780), width: 1),
           boxShadow: [
@@ -60,7 +61,7 @@ class EventCardWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // Icon
-            Icon(_getSessionIcon(), color: Colors.black, size: 20.sp),
+            Icon(_getSessionIcon(), color: AppColors.textColor, size: 20.sp),
             const SizedBox(width: 12),
 
             // Title
@@ -69,7 +70,7 @@ class EventCardWidget extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  color: Colors.black,
+                  color: AppColors.textColor,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                 ),
@@ -84,7 +85,7 @@ class EventCardWidget extends StatelessWidget {
               child: Text(
                 time,
                 style: TextStyle(
-                  color: Colors.black,
+                  color: AppColors.textColor,
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w400,
                 ),
@@ -100,7 +101,7 @@ class EventCardWidget extends StatelessWidget {
               child: Text(
                 location,
                 style: TextStyle(
-                  color: Colors.black,
+                  color: AppColors.textColor,
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w400,
                 ),
@@ -112,7 +113,11 @@ class EventCardWidget extends StatelessWidget {
 
             // Arrow
             const SizedBox(width: 8),
-            Icon(Icons.arrow_forward_ios, color: Colors.black, size: 14.sp),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: AppColors.textColor,
+              size: 14.sp,
+            ),
           ],
         ),
       ),
