@@ -39,14 +39,14 @@ class InfoTileColumn extends StatelessWidget {
               valueText: displayEmail,
             ),
           // SportsDropdown(),
-          // buildInfoTile(
-          //   context: context,
-          //   title: 'Sports',
-          //   valueText: user?.data?.sport,
-          //   onTap: () {
-          //     Get.to(() => const MatchView(), binding: MatchBinding());
-          //   },
-          // ),
+          buildInfoTile(
+            context: context,
+            title: 'Sports',
+            valueText: user?.data?.sport,
+            onTap: () {
+              Get.to(() => const MatchView(), binding: MatchBinding());
+            },
+          ),
 
           // controller.navigateToSportsPage(sport);
           //  Approval navigates to PlayerRequestView()
@@ -70,7 +70,7 @@ class InfoTileColumn extends StatelessWidget {
           //     );
           //   },
           // ),
-          buildInfoTile( 
+          buildInfoTile(
             context: context,
             title: 'Request',
             onTap: () {
@@ -80,12 +80,12 @@ class InfoTileColumn extends StatelessWidget {
               );
             },
           ),
-          if(user?.data?.role == 'admin')
-          buildInfoTile(
-            context: context,
-            title: 'Subscription',
-            valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
-          ),
+          if (user?.data?.role == 'admin')
+            buildInfoTile(
+              context: context,
+              title: 'Subscription',
+              valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
+            ),
           // buildInfoTile(context: context, title: 'Change Password'),
           buildInfoTile(
             context: context,
