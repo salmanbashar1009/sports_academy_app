@@ -47,21 +47,27 @@ class ProfileController extends GetxController {
       final profileImageUrl = await storage.read(key: 'profileImageUrl');
       final email = await storage.read(key: 'email');
       final role = await storage.read(key: 'role');
-      
+      final teamName = await storage.read(key: 'teamName');
+      final sport = await storage.read(key: 'sport');
+
       debugPrint('📱 Loading from storage:');
       debugPrint('   firstName: $firstName');
       debugPrint('   lastName: $lastName');
       debugPrint('   profileImageUrl: $profileImageUrl');
       debugPrint('   email: $email');
       debugPrint('   role: $role');
-      
+      debugPrint('   teamName: $teamName');
+      debugPrint('   sport: $sport');
+
       // Update observable variables for immediate UI display
       if (firstName != null) storageFirstName.value = firstName;
       if (lastName != null) storageLastName.value = lastName;
       if (profileImageUrl != null) storageImageUrl.value = profileImageUrl;
       if (email != null) storageEmail.value = email;
       if (role != null) storageRole.value = role;
-      
+      if (teamName != null) storageTeamName.value = teamName;
+      if (sport != null) storageSport.value = sport;
+
       debugPrint('✅ Loaded user data from storage and updated observables');
     } catch (e) {
       debugPrint('❌ Error loading from storage: $e');
@@ -71,7 +77,7 @@ class ProfileController extends GetxController {
   /// get user controller
   final ApiService apiService = ApiService();
 
-// Full API response (useful for success/message handling)
+  // Full API response (useful for success/message handling)
   final userResponse = Rx<ApiResponse<UserResponseByID>?>(null);
 
   // Separated observable just for the user data (easier UI binding)
@@ -87,6 +93,8 @@ class ProfileController extends GetxController {
   final storageImageUrl = ''.obs;
   final storageEmail = ''.obs;
   final storageRole = ''.obs;
+  final storageTeamName = ''.obs;
+  final storageSport = ''.obs;
 
   // get user by id
   Future<ApiResponse<UserResponseByID>?> getUserById() async {
@@ -123,7 +131,9 @@ class ProfileController extends GetxController {
 
       // === DEBUG: Check raw response ===
       debugPrint('=== RAW RESPONSE TYPE: ${rawResponse.runtimeType}');
-      debugPrint('=== RAW RESPONSE BODY: ${jsonEncode(rawResponse)}'); // Safe pretty print
+      debugPrint(
+        '=== RAW RESPONSE BODY: ${jsonEncode(rawResponse)}',
+      ); // Safe pretty print
 
       if (rawResponse == null) {
         debugPrint('ERROR: rawResponse is null');
@@ -135,7 +145,9 @@ class ProfileController extends GetxController {
       }
 
       if (rawResponse is! Map<String, dynamic>) {
-        debugPrint('ERROR: Expected Map<String, dynamic>, got ${rawResponse.runtimeType}');
+        debugPrint(
+          'ERROR: Expected Map<String, dynamic>, got ${rawResponse.runtimeType}',
+        );
         return ApiResponse<UserResponseByID>(
           success: false,
           message: 'Invalid response format: not a JSON object',
@@ -146,19 +158,20 @@ class ProfileController extends GetxController {
       debugPrint('Raw response is valid Map - proceeding to deserialize...');
 
       // Deserialize the generic ApiResponse
-      final apiResponse = ApiResponse<UserResponseByID>.fromJson(
-        rawResponse,
-            (json) {
-          debugPrint('Inner "data" field type: ${json.runtimeType}');
-          debugPrint('Inner "data" value: ${jsonEncode(json)}');
+      final apiResponse = ApiResponse<UserResponseByID>.fromJson(rawResponse, (
+        json,
+      ) {
+        debugPrint('Inner "data" field type: ${json.runtimeType}');
+        debugPrint('Inner "data" value: ${jsonEncode(json)}');
 
-          if (json is Map<String, dynamic>) {
-            return UserResponseByID.fromJson(json);
-          }
+        if (json is Map<String, dynamic>) {
+          return UserResponseByID.fromJson(json);
+        }
 
-          throw FormatException('Expected data to be a Map or null, got ${json.runtimeType}');
-        },
-      );
+        throw FormatException(
+          'Expected data to be a Map or null, got ${json.runtimeType}',
+        );
+      });
 
       // === SUCCESS: Data parsed correctly ===
       debugPrint('==========>> API Response Success: ${apiResponse.success}');
@@ -203,5 +216,4 @@ class ProfileController extends GetxController {
       isLoading.value = false;
     }
   }
-
 }

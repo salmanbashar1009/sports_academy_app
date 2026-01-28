@@ -90,34 +90,6 @@ class ProfileView extends GetView<ProfileController> {
                                               : user?.imageUrl,
                                         ),
                                         SizedBox(height: 12.h),
-                                        // Show role from storage first, then API - only if data exists
-                                        if (controller
-                                                .storageRole
-                                                .value
-                                                .isNotEmpty ||
-                                            user?.role != null)
-                                          Text(
-                                            controller
-                                                    .storageRole
-                                                    .value
-                                                    .isNotEmpty
-                                                ? controller
-                                                          .storageRole
-                                                          .value
-                                                          .capitalizeFirst ??
-                                                      controller
-                                                          .storageRole
-                                                          .value
-                                                : (user?.role.capitalizeFirst ??
-                                                      ''),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          ),
-                                        SizedBox(height: 6.h),
                                         // Show name from storage first, then API - only if data exists
                                         if (controller
                                                 .storageFirstName
@@ -144,9 +116,61 @@ class ProfileView extends GetView<ProfileController> {
                                                       .trim(),
                                             style: Theme.of(context)
                                                 .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        SizedBox(height: 6.h),
+                                        // Show role from storage first, then API - only if data exists
+                                        if (controller
+                                                .storageRole
+                                                .value
+                                                .isNotEmpty ||
+                                            user?.role != null)
+                                          Text(
+                                            controller
+                                                    .storageRole
+                                                    .value
+                                                    .isNotEmpty
+                                                ? controller
+                                                          .storageRole
+                                                          .value
+                                                          .capitalizeFirst ??
+                                                      controller
+                                                          .storageRole
+                                                          .value
+                                                : (user?.role.capitalizeFirst ??
+                                                      ''),
+                                            style: Theme.of(context)
+                                                .textTheme
                                                 .bodyLarge
                                                 ?.copyWith(
                                                   fontWeight: FontWeight.w500,
+                                                  color: AppColors.greyColor,
+                                                ),
+                                          ),
+                                        SizedBox(height: 4.h),
+                                        // Show team name from storage first, then API - only if data exists
+                                        if (controller
+                                                .storageTeamName
+                                                .value
+                                                .isNotEmpty ||
+                                            user?.teamName != null)
+                                          Text(
+                                            controller
+                                                    .storageTeamName
+                                                    .value
+                                                    .isNotEmpty
+                                                ? controller
+                                                      .storageTeamName
+                                                      .value
+                                                : (user?.teamName ?? ''),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w400,
                                                   color: AppColors.greyColor,
                                                 ),
                                           ),
@@ -234,5 +258,4 @@ class ProfileView extends GetView<ProfileController> {
   //     ),
   //   );
   // }
-  
 }

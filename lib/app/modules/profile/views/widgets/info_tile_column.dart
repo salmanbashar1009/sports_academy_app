@@ -1,6 +1,4 @@
 import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/views/player_request_view.dart';
-import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
-import 'package:bikelog_strive_app/app/modules/sports/match/bindings/match_binding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -21,31 +19,20 @@ class InfoTileColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = controller.userResponse.value;
     // final isPlayer = controller.userResponse.value?.data?.role == 'player';
     return Obx(() {
+      final user = controller.userResponse.value;
       // Get email from storage first, then fallback to API, no hardcoded data
-      final displayEmail = controller.storageEmail.value.isNotEmpty
-          ? controller.storageEmail.value
-          : (user?.data?.email ?? '');
 
       return Column(
         children: [
-          // Only show email if we have data
-          if (displayEmail.isNotEmpty)
-            buildInfoTile(
-              context: context,
-              title: 'Email',
-              valueText: displayEmail,
-            ),
-          // SportsDropdown(),
+          // Sports - just display the sport name
           buildInfoTile(
             context: context,
             title: 'Sports',
-            valueText: user?.data?.sport,
-            onTap: () {
-              Get.to(() => const MatchView(), binding: MatchBinding());
-            },
+            valueText: controller.storageSport.value.isNotEmpty
+                ? controller.storageSport.value
+                : user?.data?.sport,
           ),
 
           // controller.navigateToSportsPage(sport);
