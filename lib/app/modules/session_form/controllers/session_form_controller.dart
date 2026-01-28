@@ -43,20 +43,19 @@ class SessionFormController extends GetxController {
     'PERSONAL',
   ];
 
-  var strengthSessionType = 'GYM'.obs;
+  var strengthSessionType = 'Select Type'.obs;
   final List<String> gymCategories = [
-    'GYM',
-
-    // 'Gym – Upper Body',
-    // 'Gym – Lower Body',
-    // 'Gym – Full Body',
-    // 'Yoga',
-    // 'Stretching',
-    // 'Running',
-    // 'Hyrox',
-    // 'Crossfit',
-    // 'Cardio',
-    // 'Others',
+    'Select Type',
+    'Gym – Upper Body',
+    'Gym – Lower Body',
+    'Gym – Full Body',
+    'Yoga',
+    'Stretching',
+    'Running',
+    'Cardio',
+    'Hydrox',
+    'Crossfit',
+    'Others',
   ];
 
   /// =====================
@@ -1128,15 +1127,14 @@ class SessionFormController extends GetxController {
                 .where((id) => id.isNotEmpty && id != 'unknown'),
           );
 
-
           // Also add unassigned players IDs (fallback/complete list)
           taggedPlayerIds.addAll(
-              lineoutController.lineupManager.unassignedPlayers
-                  .map((player) => player.userId)
-                  .where((id) => id.isNotEmpty && id != 'unknown')
+            lineoutController.lineupManager.unassignedPlayers
+                .map((player) => player.userId)
+                .where((id) => id.isNotEmpty && id != 'unknown'),
           );
 
-// Remove duplicates while preserving order
+          // Remove duplicates while preserving order
           taggedPlayerIds = taggedPlayerIds.toSet().toList();
 
           debugPrint(
