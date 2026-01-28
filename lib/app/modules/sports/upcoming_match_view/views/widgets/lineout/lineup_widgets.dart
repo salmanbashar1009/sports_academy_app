@@ -393,7 +393,7 @@ class SportFieldWidget extends StatelessWidget {
               onReserveSwapped: onReserveSwapped!,
               playerWidgetBuilder: playerWidgetBuilder,
             );
-          }).toList(),
+          }),
         ],
       ),
     );
