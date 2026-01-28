@@ -278,6 +278,47 @@ class CalenderController extends GetxController {
     }
   }
 
+  /// Get active session types for the current month with their colors
+  /// Only includes session types that have at least one session in the current period
+  Map<String, Color> getActiveSessionTypes() {
+    const sessionTypeColors = {
+      'training': Color(0xFF4CAF50),
+      'match': Color(0xFF2196F3),
+      'gym': Color(0xFFFFC107),
+      'recovery': Color(0xFF9C27B0),
+    };
+
+    final activeTypes = <String, Color>{};
+
+    // Get all sessions for current month
+    final monthSessions = sessions.where(
+      (session) =>
+          session.date.month == currentDate.value.month &&
+          session.date.year == currentDate.value.year,
+    );
+
+    // Check which types have sessions
+    for (final session in monthSessions) {
+      final type = session.type.toLowerCase();
+      if (sessionTypeColors.containsKey(type) &&
+          !activeTypes.containsKey(_formatSessionTitle(type))) {
+        activeTypes[_formatSessionTitle(type)] = sessionTypeColors[type]!;
+      }
+    }
+
+    // If no sessions found, return all types as default
+    if (activeTypes.isEmpty) {
+      return {
+        'Training': sessionTypeColors['training']!,
+        'Match': sessionTypeColors['match']!,
+        'Gym': sessionTypeColors['gym']!,
+        'Recovery': sessionTypeColors['recovery']!,
+      };
+    }
+
+    return activeTypes;
+  }
+
   // Toggle between month and week view
   void setViewMode(bool isMonth) {
     isMonthView.value = isMonth;

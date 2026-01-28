@@ -17,8 +17,8 @@ class PlayerProfileCardleader extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        padding: EdgeInsets.all(20.w),
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -28,7 +28,7 @@ class PlayerProfileCardleader extends StatelessWidget {
               Color(0x0D2F7FA6), // #2F7FA60D
             ],
           ),
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,8 +37,8 @@ class PlayerProfileCardleader extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  height: 60.h,
-                  width: 60.h,
+                  height: 50.h,
+                  width: 50.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
@@ -69,23 +69,23 @@ class PlayerProfileCardleader extends StatelessWidget {
                         )
                       : null,
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         player.name,
-                        style: theme.titleLarge?.copyWith(
+                        style: theme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 18.sp,
+                          fontSize: 16.sp,
                           color: AppColors.textColor, // from theme
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 2.h),
                       Text(
-                        '${player.position} • Active Roster',
-                        style: theme.bodyMedium?.copyWith(
+                        player.position,
+                        style: theme.bodySmall?.copyWith(
                           color: AppColors.greyColor, // from theme
                         ),
                       ),
@@ -94,18 +94,10 @@ class PlayerProfileCardleader extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 10.h),
 
             // Statistics
-            _buildStatRow(
-              context,
-              'Training Attendance',
-              '${player.attendance}%',
-            ),
-            SizedBox(height: 8.h),
-            _buildStatRow(context, 'Match Attendance', '${player.attendance}%'),
-            SizedBox(height: 8.h),
-            _buildStatRow(context, 'Personal Sessions', '14'),
+            _buildStatRow(context, 'Attendance', '${player.attendance}%'),
           ],
         ),
       ),

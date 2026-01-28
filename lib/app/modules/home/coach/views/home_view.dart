@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/home_app
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approvals_pending_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/attendance_summary_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/upcoming_session_section_coach.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/controllers/player_request_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/widgets/tab_view_matches.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,6 +16,11 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize PlayerRequestController if not already initialized
+    if (!Get.isRegistered<PlayerRequestController>()) {
+      Get.put(PlayerRequestController());
+    }
+    Get.find<PlayerRequestController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

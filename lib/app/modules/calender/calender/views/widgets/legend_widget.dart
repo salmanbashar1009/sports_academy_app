@@ -1,18 +1,37 @@
 import 'package:flutter/material.dart';
 
 class LegendWidget extends StatelessWidget {
-  const LegendWidget({super.key});
+  final Map<String, Color> sessionTypes;
+
+  const LegendWidget({
+    super.key,
+    this.sessionTypes = const {
+      'Training': Color(0xFF4CAF50),
+      'Match': Color(0xFF2196F3),
+      'Gym': Color(0xFFFFC107),
+      'Recovery': Color(0xFF9C27B0),
+    },
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _buildLegendItem(const Color(0xFF4CAF50), 'Training'),
-        const SizedBox(width: 60),
-        _buildLegendItem(const Color(0xFF2196F3), 'Match'),
-        const SizedBox(width: 60),
-        _buildLegendItem(const Color(0xFFFFC107), 'Gym'),
-      ],
+    if (sessionTypes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(sessionTypes.length, (index) {
+          final entry = sessionTypes.entries.toList()[index];
+          return Padding(
+            padding: EdgeInsets.only(
+              right: index < sessionTypes.length - 1 ? 40 : 0,
+            ),
+            child: _buildLegendItem(entry.value, entry.key),
+          );
+        }),
+      ),
     );
   }
 
@@ -28,13 +47,7 @@ class LegendWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey[700],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[700])),
       ],
     );
   }

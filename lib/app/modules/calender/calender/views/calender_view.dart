@@ -38,9 +38,10 @@ class CalenderView extends GetView<CalenderController> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Column(
             children: [
+              SizedBox(height: 16.h),
               // Toggle Button (Always Visible)
               Center(child: ToggleButtonWidget(controller: controller)),
               const SizedBox(height: 24),
@@ -50,7 +51,15 @@ class CalenderView extends GetView<CalenderController> {
                   // Month View
                   return Column(
                     children: [
-                      const LegendWidget(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: LegendWidget(
+                            sessionTypes: controller.getActiveSessionTypes(),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       CalendarHeaderWidget(controller: controller),
                       const SizedBox(height: 16),

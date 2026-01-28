@@ -221,19 +221,30 @@ class AnalyticTab extends StatelessWidget {
                               );
                             },
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
-                                color: Color(0xFF2F7FA6).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(16),
+                                color: Color(0xFF2F7FA6).withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Color(0xFF2F7FA6).withOpacity(0.15),
+                                  width: 1,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 10),
+                                    color: Colors.black.withOpacity(0.06),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
                               child: ListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
                                 leading: CircleAvatar(
                                   backgroundColor: Color(0xFF2F7FA6),
                                   backgroundImage:
@@ -269,7 +280,7 @@ class AnalyticTab extends StatelessWidget {
                           );
                         },
                         separatorBuilder: (context, index) {
-                          return SizedBox(height: 10);
+                          return SizedBox(height: 6);
                         },
                         itemCount: controller.playerList.length,
                       ),
