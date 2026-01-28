@@ -1,110 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../core/constants/app_colors.dart';
 import '../../../../../data/models/home/player_model.dart';
 
 class PlayerProfileCardleader extends StatelessWidget {
-  const PlayerProfileCardleader({
-    super.key,
-    required this.player,
-    this.onTap,
-    this.position,
-    this.trainingAttendance,
-    this.matchAttendance,
-    this.gymAttendance,
-  });
+  const PlayerProfileCardleader({super.key, required this.player, this.onTap});
 
   final Player player;
   final VoidCallback? onTap;
-  final int? position;
-  final double? trainingAttendance;
-  final double? matchAttendance;
-  final double? gymAttendance;
 
   @override
   Widget build(BuildContext context) {
-    final colors = [Color(0xFFFFD700), Color(0xFFC0C0C0), Color(0xFFCD7F32)];
-    final badgeColor = position != null && position! <= 3
-        ? colors[position! - 1]
-        : Color(0xFFE8E8E8);
+    final theme = Theme.of(context).textTheme;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x332F7FA6), Color(0x0D2F7FA6)],
+          ),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: Color.fromARGB(113, 47, 126, 166)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0xFF2F7FA6).withOpacity(0.1),
-              blurRadius: 10,
-              offset: Offset(0, 3),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top row: rank badge, name, overall score
             Row(
               children: [
-                // Rank badge
-                if (position != null)
-                  position! <= 3
-                      ? Image.asset(
-                          position == 1
-                              ? 'assets/analytics/rank_1.png'
-                              : position == 2
-                              ? 'assets/analytics/rank_2.png'
-                              : 'assets/analytics/rank_3.png',
-                          width: 42.w,
-                          height: 42.h,
-                        )
-                      : Container(
-                          width: 42.w,
-                          height: 42.h,
-                          decoration: BoxDecoration(
-                            color: badgeColor,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: badgeColor.withOpacity(0.3),
-                                blurRadius: 6,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              '$position',
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF666666),
-                              ),
-                            ),
-                          ),
-                        ),
-                SizedBox(width: 12.w),
-                // Player avatar
-                CircleAvatar(
-                  radius: 20.r,
-                  backgroundColor: Color(0xFF2F7FA6),
-                  backgroundImage:
-                      player.imageUrl != null && player.imageUrl!.isNotEmpty
-                      ? NetworkImage(player.imageUrl!)
-                      : null,
-                  child: player.imageUrl == null || player.imageUrl!.isEmpty
-                      ? Text(
-                          _getInitials(player.name),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 11.sp,
-                          ),
+                Container(
+                  height: 50.h,
+                  width: 50.h,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.primaryColor,
+                      width: 2.w,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        spreadRadius: 1,
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                    color: Colors.grey.shade200,
+                    image: player.imageUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(player.imageUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
+                  ),
+                  child: player.imageUrl == null
+                      ? Icon(
+                          Icons.person,
+                          size: 30.sp,
+                          color: Colors.grey.shade400,
                         )
                       : null,
                 ),
@@ -115,89 +72,54 @@ class PlayerProfileCardleader extends StatelessWidget {
                     children: [
                       Text(
                         player.name,
-                        style: TextStyle(
-                          fontSize: 16.sp,
+                        style: theme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E546E),
+                          fontSize: 16.sp,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        player.position,
+                        style: theme.bodySmall?.copyWith(
+                          color: AppColors.greyColor,
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Overall percentage
-                Column(
-                  children: [
-                    Text(
-                      '${player.attendance.toStringAsFixed(0)}%',
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2F7FA6),
-                      ),
-                    ),
-                    Text(
-                      'Overall',
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF2F7FA6).withOpacity(0.6),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
             SizedBox(height: 10.h),
-            // Category badges
-            Wrap(
-              spacing: 8.w,
-              runSpacing: 6.h,
-              children: [
-                if (trainingAttendance != null)
-                  _buildCategoryBadge(
-                    'Training',
-                    trainingAttendance!,
-                    Color(0xFFE5D94D),
-                  ),
-                if (matchAttendance != null)
-                  _buildCategoryBadge(
-                    'Matches',
-                    matchAttendance!,
-                    Color(0xFFB8E6F5),
-                  ),
-                if (gymAttendance != null)
-                  _buildCategoryBadge('Gym', gymAttendance!, Color(0xFFFFC107)),
-              ],
-            ),
+            _buildStatRow(context, 'Attendance', '${player.attendance}%'),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCategoryBadge(String label, double percentage, Color bgColor) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-      decoration: BoxDecoration(
-        color: bgColor.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: bgColor, width: 1),
-      ),
-      child: Text(
-        '$label ${percentage.toStringAsFixed(0)}%',
-        style: TextStyle(
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF333333),
-        ),
-      ),
-    );
-  }
+  Widget _buildStatRow(BuildContext context, String label, String value) {
+    final theme = Theme.of(context).textTheme;
 
-  String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: theme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: AppColors.greyColor,
+          ),
+        ),
+        Text(
+          value,
+          style: theme.titleMedium?.copyWith(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textColor,
+          ),
+        ),
+      ],
+    );
   }
 }

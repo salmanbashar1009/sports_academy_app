@@ -23,9 +23,8 @@ class AllSessionsView extends GetView<HomeController> {
           // Sessions list
           Expanded(
             child: Obx(() {
-              // Combine match, gym, and recovery sessions
+              // Combine gym and recovery sessions only (exclude match sessions)
               final allSessions = [
-                ...controller.upcomingSessions,
                 ...controller.gymSessions,
                 ...controller.recoverySessions,
               ];
