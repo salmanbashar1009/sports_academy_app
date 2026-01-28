@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:get/get.dart';
-import '../../controllers/session_form_controller.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/utils.dart';
+import '../core/constants/app_colors.dart';
+import '../core/utils/utils.dart';
 
 class ButtonRow extends StatelessWidget {
   const ButtonRow({
@@ -76,32 +74,14 @@ class ButtonRow extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Obx(() {
-              final controller = Get.find<SessionFormController>();
-              return controller.isLoading.value
-                  ? Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(12.r),
-                        child: SizedBox(
-                          height: 20.r,
-                          width: 20.r,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.secondaryColor,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Utils.primaryButton(
-                      context: context,
-                      backgroundColor: lastBgColor ?? AppColors.secondaryColor,
-                      radius: radius ?? 8.r,
-                      title: lastButtonTitle ?? 'Save Changes',
-                      textColor: lastTitleColor,
-                      fontSize: fontSize ?? 16.sp,
-                      onTap: lastButtonOnTap ?? (){}
-                    );
-            }),
+            child: Utils.primaryButton(
+              context: context,
+              backgroundColor: lastBgColor ?? AppColors.secondaryColor,
+              radius: radius ?? 8.r,
+              title: lastButtonTitle ?? 'Save Changes',
+              textColor: lastTitleColor,
+              onTap: lastButtonOnTap ?? () {},
+            ),
           ),
         ),
       ],

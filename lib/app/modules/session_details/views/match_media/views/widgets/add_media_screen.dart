@@ -1,7 +1,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/session_details/views/match_media/views/widgets/tag_player_container.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
+import 'package:bikelog_strive_app/app/shared_widgets/button_row.dart';
 
 import 'package:bikelog_strive_app/app/shared_widgets/file_picker_conteiner.dart';
 
@@ -42,13 +42,14 @@ class AddMediaScreen extends StatelessWidget {
                 firstTitleColor: AppColors.textColor,
                 firstBgColor: Color(0xFFFFD700).withAlpha(28),
                 firstButtonBottomColor: AppColors.textColor,
-                firstButtonOnTap: (){},
+                firstButtonOnTap: () {},
+
                 /// seconde button
                 lastButtonTitle: 'Cancel',
                 lastTitleColor: Color(0xFFE62644),
                 lastBgColor: Color(0xFFE62644).withAlpha(28),
                 lastButtonBottomColor: Color(0xFFE62644),
-                lastButtonOnTap: (){},
+                lastButtonOnTap: () {},
               ),
             ],
           ),

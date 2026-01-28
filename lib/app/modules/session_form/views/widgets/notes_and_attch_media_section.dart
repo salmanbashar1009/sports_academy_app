@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../../controllers/session_form_controller.dart';
-import 'button_row.dart';
 import '../../../../shared_widgets/file_picker_conteiner.dart';
 
 class NotesAndAttchMediaSection extends StatelessWidget {
@@ -70,12 +69,74 @@ class NotesAndAttchMediaSection extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.h),
-        ButtonRow(
-          lastButtonOnTap: () async {
-            await controller.createSession();
-          },
-        ),
+        _buildButtonRow(context),
         SizedBox(height: 12.h),
+      ],
+    );
+  }
+
+  /// Save/Cancel Button Row
+  Widget _buildButtonRow(BuildContext context) {
+    return Row(
+      spacing: 8.w,
+      children: [
+        Expanded(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE62644), width: 2.r),
+              ),
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            child: Utils.primaryButton(
+              context: context,
+              backgroundColor: Color(0xFFE62644).withAlpha(28),
+              radius: 8.r,
+              title: 'Cancel',
+              fontSize: 16.sp,
+              textColor: Color(0xFFE62644),
+              onTap: () => Get.back(),
+            ),
+          ),
+        ),
+        Expanded(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
+              ),
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            child: Obx(() {
+              return controller.isLoading.value
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(12.r),
+                        child: SizedBox(
+                          height: 20.r,
+                          width: 20.r,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.secondaryColor,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Utils.primaryButton(
+                      context: context,
+                      backgroundColor: AppColors.secondaryColor,
+                      radius: 8.r,
+                      title: 'Save Session',
+                      textColor: Colors.white,
+                      onTap: () async {
+                        await controller.createSession();
+                      },
+                    );
+            }),
+          ),
+        ),
       ],
     );
   }
