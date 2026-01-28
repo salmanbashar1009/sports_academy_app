@@ -9,7 +9,14 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class CompletedMatchContent extends StatelessWidget {
-  const CompletedMatchContent({super.key});
+  final bool showViewAll;
+  final int? maxItems;
+
+  const CompletedMatchContent({
+    super.key,
+    this.showViewAll = false,
+    this.maxItems,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,18 +27,37 @@ class CompletedMatchContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// TITLE
-          Text(
-            "✅ Completed Matches",
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.blackOpacity,
-            ),
+          /// TITLE WITH VIEW ALL BUTTON
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "✅ Completed Matches",
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.blackOpacity,
+                ),
+              ),
+              if (showViewAll)
+                TextButton(
+                  onPressed: () {
+                    Get.toNamed('/match');
+                  },
+                  child: Text(
+                    'View all',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.secondaryColor,
+                    ),
+                  ),
+                ),
+            ],
           ),
-    
+
           SizedBox(height: 5.h),
-    
+
           /// SUBTITLE
           Text(
             "Completed matches from your team",
@@ -41,9 +67,9 @@ class CompletedMatchContent extends StatelessWidget {
               color: AppColors.blackOpacity.withOpacity(0.7),
             ),
           ),
-    
+
           SizedBox(height: 12.h),
-    
+
           /// MATCH LIST
           Obx(() {
             if (controller.completedMatches.isEmpty) {
@@ -58,12 +84,16 @@ class CompletedMatchContent extends StatelessWidget {
                 ),
               );
             }
-    
+
+            final displayMatches = maxItems != null
+                ? controller.completedMatches.take(maxItems!).toList()
+                : controller.completedMatches;
+
             return Column(
-              children: controller.completedMatches.map((match) {
+              children: displayMatches.map((match) {
                 final dateFormatter = DateFormat('EEE, MMM d \'at\' HH:mm');
                 final formattedDate = dateFormatter.format(match.date);
-    
+
                 return Padding(
                   padding: EdgeInsets.only(bottom: 10.h),
                   child: MatchCard(

@@ -32,7 +32,7 @@ class MatchView extends GetView<MatchController> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Obx(
-                      () => Skeletonizer(
+                  () => Skeletonizer(
                     enabled: controller.isLoading.value,
                     justifyMultiLineText: true,
                     effect: const ShimmerEffect(
@@ -60,8 +60,6 @@ class MatchView extends GetView<MatchController> {
   }
 }
 
-
-
 // ──────────────────────────────────────────────
 // New separate widget: Stats Grid
 // ──────────────────────────────────────────────
@@ -73,7 +71,7 @@ class StatsGrid extends GetView<MatchController> {
     return SizedBox(
       height: 260.h,
       child: Obx(
-            () => GridView.builder(
+        () => GridView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -104,34 +102,41 @@ class StatsGrid extends GetView<MatchController> {
 // New separate widget: Tab Content
 // ──────────────────────────────────────────────
 class TabContent extends GetView<MatchController> {
-  const TabContent({super.key});
+  final bool showViewAll;
+
+  const TabContent({super.key, this.showViewAll = false});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       switch (controller.selectedTab.value) {
         case MatchTab.upcoming:
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 0),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 0),
             child: Column(
               children: [
-                SizedBox(height: 5),
-                UpcomingMatchContent(),
+                const SizedBox(height: 5),
+                UpcomingMatchContent(
+                  showViewAll: showViewAll,
+                  maxItems: showViewAll ? 3 : null,
+                ),
               ],
             ),
           );
 
         case MatchTab.completed:
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 1),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1),
             child: Column(
               children: [
-                SizedBox(height: 5),
-                CompletedMatchContent(),
+                const SizedBox(height: 5),
+                CompletedMatchContent(
+                  showViewAll: showViewAll,
+                  maxItems: showViewAll ? 3 : null,
+                ),
               ],
             ),
           );
-
       }
     });
   }
@@ -158,7 +163,8 @@ void showCreateMatchDialog(BuildContext context) {
           notesController: notesController,
           dateController: dateController,
           selectedMatchType: selectedMatchType,
-          onMatchTypeChanged: (value) => setState(() => selectedMatchType = value),
+          onMatchTypeChanged: (value) =>
+              setState(() => selectedMatchType = value),
           selectedDate: selectedDateTime,
           onDatePick: () => _pickDateAndTime(
             context: context,
@@ -168,7 +174,7 @@ void showCreateMatchDialog(BuildContext context) {
             onDateTimeSelected: (dateTime) {
               selectedDateTime = dateTime;
               dateController.text =
-              "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
+                  "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
             },
           ),
           onCancel: () => Navigator.pop(context),
@@ -237,13 +243,13 @@ Future<void> _pickDateAndTime({
 }
 
 bool _validateInputs(
-    BuildContext context,
-    String opponent,
-    String venue,
-    String notes,
-    DateTime? dateTime,
-    String? matchType,
-    ) {
+  BuildContext context,
+  String opponent,
+  String venue,
+  String notes,
+  DateTime? dateTime,
+  String? matchType,
+) {
   if (opponent.trim().isEmpty) {
     _showSnackBar(context, 'Please enter opponent team name');
     return false;
@@ -268,10 +274,5 @@ bool _validateInputs(
 }
 
 void _showSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message)),
-  );
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
-
-
-

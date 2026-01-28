@@ -46,7 +46,9 @@ class TeamRosterSection extends StatelessWidget {
                           ? 3
                           : controller.players.length),
                 itemBuilder: (context, index) {
-                  final player = controller.players[index];
+                  final sortedPlayers = List.from(controller.players);
+                  sortedPlayers.sort((a, b) => a.name.compareTo(b.name));
+                  final player = sortedPlayers[index];
 
                   return TeamRoasterCard(
                     player: player,

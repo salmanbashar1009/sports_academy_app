@@ -53,7 +53,7 @@ class HomeView extends StatelessWidget {
                 SizedBox(height: 30.h),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: TabViewMatches(),
+                  child: const TabViewMatches(showViewAll: true),
                 ),
                 SizedBox(height: 30.h),
                 PendingApprovalsPendingSection(),
