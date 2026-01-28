@@ -39,14 +39,14 @@ class InfoTileColumn extends StatelessWidget {
               valueText: displayEmail,
             ),
           // SportsDropdown(),
-          buildInfoTile(
-            context: context,
-            title: 'Sports',
-            valueText: user?.data?.sport,
-            onTap: () {
-              Get.to(() => const MatchView(), binding: MatchBinding());
-            },
-          ),
+          // buildInfoTile(
+          //   context: context,
+          //   title: 'Sports',
+          //   valueText: user?.data?.sport,
+          //   onTap: () {
+          //     Get.to(() => const MatchView(), binding: MatchBinding());
+          //   },
+          // ),
 
           // controller.navigateToSportsPage(sport);
           //  Approval navigates to PlayerRequestView()
