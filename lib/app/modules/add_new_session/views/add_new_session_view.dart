@@ -249,7 +249,7 @@ class AddNewSessionView extends GetView<AddNewSessionController> {
               ),
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
