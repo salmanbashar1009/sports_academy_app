@@ -6,6 +6,8 @@ import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import '../../../../data/models/calendar/EventWeekModel.dart';
 import '../controllers/WeeklyScheduleController.dart';
+import '../controllers/calender_controller.dart';
+import 'widgets/legend_widget.dart';
 
 class WeeklyScheduleScreen extends StatelessWidget {
   const WeeklyScheduleScreen({super.key});
@@ -13,20 +15,15 @@ class WeeklyScheduleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(WeeklyScheduleController());
+    final calendarController = Get.find<CalenderController>();
 
     return Obx(
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Legend
-          Row(
-            children: [
-              _buildLegendItem(Colors.green, 'Training'),
-              const SizedBox(width: 16),
-              _buildLegendItem(Colors.blue, 'Match'),
-              const SizedBox(width: 16),
-              _buildLegendItem(Colors.orange, 'Personal'),
-            ],
+          // Dynamic Legend
+          LegendWidget(
+            sessionTypes: calendarController.getActiveSessionTypes(),
           ),
           const SizedBox(height: 24),
 
@@ -72,30 +69,6 @@ class WeeklyScheduleScreen extends StatelessWidget {
           SizedBox(height: 70.h),
         ],
       ),
-    );
-  }
-  
-  Widget _buildLegendItem(Color color, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-      ],
     );
   }
 }

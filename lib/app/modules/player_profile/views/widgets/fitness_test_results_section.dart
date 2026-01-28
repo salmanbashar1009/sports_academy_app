@@ -312,7 +312,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
       icon = Icons.fitness_center;
       color = AppColors.secondaryColor;
     }
-
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
@@ -327,7 +326,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
   String _calculateImprovementPercentage(String testName) {
     final tests = widget.profile.fitnessTestResults ?? [];
     if (tests.isEmpty) return '-';
-
     try {
       // Get all tests of this type
       final testsOfType = <Map<String, dynamic>>[];
@@ -336,9 +334,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           testsOfType.add(test);
         }
       }
-
       if (testsOfType.length < 2) return '-';
-
       // Sort by date (assuming latest first or we take the most recent)
       testsOfType.sort((a, b) {
         try {
@@ -349,21 +345,16 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           return 0;
         }
       });
-
       // Get latest and previous scores
       final latestScore =
           double.tryParse(testsOfType[0]['score']?.toString() ?? '0') ?? 0;
       final previousScore =
           double.tryParse(testsOfType[1]['score']?.toString() ?? '0') ?? 0;
-
       if (previousScore == 0) return '-';
-
       // Calculate improvement percentage
       final improvement = ((latestScore - previousScore) / previousScore) * 100;
-
       // Clamp improvement to range -100 to 100
       final clampedImprovement = improvement.clamp(-100.0, 100.0);
-
       // Format with sign
       final sign = clampedImprovement > 0 ? '+' : '';
       return '$sign${clampedImprovement.toStringAsFixed(1)}%';
@@ -381,7 +372,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     String change = '-';
     String date = 'N/A';
     String notes = 'N/A';
-
     if (testData is Map<String, dynamic>) {
       discipline = testData['discipline']?.toString() ?? 'N/A';
       testName = testData['testName']?.toString() ?? 'N/A';
@@ -395,7 +385,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           testData['notes']?.toString() ??
           'N/A';
     }
-
     return {
       'discipline': discipline,
       'testName': testName,

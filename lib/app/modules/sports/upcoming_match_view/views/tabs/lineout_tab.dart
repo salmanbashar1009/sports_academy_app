@@ -1,10 +1,7 @@
 // lib/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart
-
-import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../shared_widgets/available_players_widget.dart';
 import '../../../../../shared_widgets/reserve_card.dart';

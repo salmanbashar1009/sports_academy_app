@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:share_plus/share_plus.dart';
 import 'dart:convert';
 import '../../../core/urls/urls.dart';
 
@@ -12,6 +14,10 @@ class InviteMembersController extends GetxController {
   var selectedAccess = 'Coach'.obs;
   var emailController = TextEditingController().obs;
   var isLoading = false.obs;
+  var teamInviteCode = ''.obs;
+  var parentInviteCode = ''.obs;
+  var selectedInviteType = 'Team'.obs; // Team or Parents
+  var codeCopied = false.obs;
 
   final List<String> roles = [
     'Coach',
@@ -26,9 +32,54 @@ class InviteMembersController extends GetxController {
   /// tab bar state managers
   var tabBarSelectedIndex = 0.obs;
 
+  @override
+  void onInit() {
+    super.onInit();
+    generateInviteCodes();
+  }
+
   void onTabSelected(int index) {
     tabBarSelectedIndex.value = index;
     debugPrint('Selected Invite Mebmer Tab: $index');
+  }
+
+  /// Generate invite codes for team and parents
+  void generateInviteCodes() {
+    teamInviteCode.value = _generateRandomCode();
+    parentInviteCode.value = _generateRandomCode();
+  }
+
+  String _generateRandomCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = List.generate(
+      8,
+      (index) => chars[DateTime.now().millisecondsSinceEpoch % chars.length],
+    );
+    return random.join();
+  }
+
+  String get currentInviteCode => selectedInviteType.value == 'Team'
+      ? teamInviteCode.value
+      : parentInviteCode.value;
+
+  Future<void> copyToClipboard() async {
+    await Clipboard.setData(ClipboardData(text: currentInviteCode));
+    codeCopied.value = true;
+    Future.delayed(Duration(seconds: 2), () {
+      codeCopied.value = false;
+    });
+    Get.snackbar(
+      'Success',
+      'Code copied to clipboard!',
+      duration: Duration(seconds: 2),
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  Future<void> shareInviteCode() async {
+    final message =
+        'Join our team with this code: $currentInviteCode\n\nInstall the app and use this code to join.';
+    await Share.share(message);
   }
 
   /// API call to send invite

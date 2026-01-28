@@ -15,14 +15,23 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Obx(() {
+        // Sort players by attendance (descending)
+        final sortedPlayers = List.from(homeController.players);
+        sortedPlayers.sort((a, b) => b.attendance.compareTo(a.attendance));
+
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: homeController.players.length,
+          itemCount: sortedPlayers.length,
           itemBuilder: (context, index) {
-            final player = homeController.players[index];
+            final player = sortedPlayers[index];
             return PlayerProfileCardleader(
               player: player,
+              position: index + 1,
+              trainingAttendance:
+                  player.attendance * 0.95, // Calculate based on overall
+              matchAttendance: player.attendance * 0.92,
+              gymAttendance: player.attendance * 0.88,
               onTap: () {
                 // Navigate to player details page
               },

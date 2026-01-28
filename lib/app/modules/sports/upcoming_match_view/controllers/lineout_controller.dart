@@ -1,15 +1,10 @@
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
-
-
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-
-import '../../../../core/services/api_services/api_exception.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
-import '../views/models/set_lineup_request.dart';
 import '../views/widgets/lineout/formation_model.dart';
 import '../views/widgets/lineout/lineup_manager.dart';
 import '../views/widgets/lineout/player_lineup_models.dart';
@@ -145,7 +140,7 @@ class LineoutController extends GetxController {
       assignedPlayers: {for (int i = 1; i <= formation.playerCount; i++) i: null},
       reservePlayers: [null, null, null],
       availablePlayers: availablePlayers,
-      positionNames: formation.positionNames ?? {},
+      positionNames: formation.positionNames,
     );
 
     lineupManager.addListener(() {
