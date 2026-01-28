@@ -94,6 +94,19 @@ class SignInController extends GetxController {
         value: loginRes.data.user.imageUrl,
       );
       await storage.write(key: "email", value: loginRes.data.user.email);
+      if (loginRes.data.user.teamName != null) {
+        await storage.write(
+          key: "teamName",
+          value: loginRes.data.user.teamName!,
+        );
+      }
+      if (loginRes.data.user.sport != null &&
+          loginRes.data.user.sport!.isNotEmpty) {
+        await storage.write(key: "sport", value: loginRes.data.user.sport!);
+      } else if (loginRes.data.sport != null &&
+          loginRes.data.sport!.isNotEmpty) {
+        await storage.write(key: "sport", value: loginRes.data.sport!);
+      }
 
       // Verify role was saved
       final savedRoleCheck = await storage.read(key: "role");
