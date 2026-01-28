@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'match_tab_slider.dart';
 
 class TabViewMatches extends StatelessWidget {
-  const TabViewMatches({
-    super.key,
-  });
+  final bool showViewAll;
+
+  const TabViewMatches({super.key, this.showViewAll = false});
 
   @override
   Widget build(BuildContext context) {
@@ -16,15 +16,15 @@ class TabViewMatches extends StatelessWidget {
       borderRadius: BorderRadius.circular(15),
       child: Container(
         decoration: BoxDecoration(
-            color: AppColors.primaryColor,
-            borderRadius: BorderRadius.circular(15),
-          ),
+          color: AppColors.primaryColor,
+          borderRadius: BorderRadius.circular(15),
+        ),
         child: Column(
           children: [
-             const SizedBox(height: 12),
+            const SizedBox(height: 12),
             const MatchTabSlider(),
             const SizedBox(height: 12),
-            const TabContent(),
+            TabContent(showViewAll: showViewAll),
           ],
         ),
       ),

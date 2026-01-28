@@ -30,9 +30,8 @@ class UpcomingSessionSection extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Obx(() {
-              // Combine match, gym, and recovery sessions
+              // Combine gym and recovery sessions only (exclude match sessions)
               final allSessions = [
-                ...controller.upcomingSessions,
                 ...controller.gymSessions,
                 ...controller.recoverySessions,
               ];
