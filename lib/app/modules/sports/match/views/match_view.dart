@@ -104,30 +104,36 @@ class StatsGrid extends GetView<MatchController> {
 // New separate widget: Tab Content -
 // ──────────────────────────────────────────────
 class TabContent extends GetView<MatchController> {
-  const TabContent({super.key, required bool showViewAll});
+
+  final bool showViewAll;
+  const TabContent({super.key, required this.showViewAll});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       switch (controller.selectedTab.value) {
         case MatchTab.upcoming:
-          return const Padding(
+          return  Padding(
             padding: EdgeInsets.symmetric(horizontal: 0),
             child: Column(
               children: [
                 SizedBox(height: 5),
-                UpcomingMatchContent(),
+                UpcomingMatchContent(
+                  showViewAll: showViewAll
+                ),
               ],
             ),
           );
 
         case MatchTab.completed:
-          return const Padding(
+          return  Padding(
             padding: EdgeInsets.symmetric(horizontal: 1),
             child: Column(
               children: [
                 SizedBox(height: 5),
-                CompletedMatchContent(),
+                CompletedMatchContent(
+                  showViewAll:showViewAll,
+                ),
               ],
             ),
           );

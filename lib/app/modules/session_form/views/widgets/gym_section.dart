@@ -6,32 +6,42 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
-import 'exercises_selection_container.dart';
 
 class GymSection extends StatelessWidget {
-   GymSection({super.key});
+  GymSection({super.key});
 
-   final controller = Get.find<SessionFormController>();
+  final controller = Get.find<SessionFormController>();
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: 20.h,  // Using spacing property for cleaner code if supported, else SizedBox
+      spacing: 20.h,
       children: [
         Utils.customTextFieldWithLabel(
           context: context,
           title: 'Duration (minutes)',
           hintText: 'Enter Duration in minute',
-          suffixIcon: Icon(Icons.access_time_outlined,color: AppColors.greyColor,size: 16.r,),
+          suffixIcon: Icon(
+            Icons.access_time_outlined,
+            color: AppColors.greyColor,
+            size: 16.r,
+          ),
         ),
-        // Utils.customTextFieldWithLabel(
-        //   context: context,
-        //   title: 'Tag Player (Tag someone with you)',
-        //   hintText: 'Enter ...',
-        // ),
         PlayerSelectionContainer(),
-        ExercisesSelectionContainer(),
-
-      ],);
+        // Gym Type Dropdown
+        Obx(
+          () => Utils.customDropdownContainer(
+            context: context,
+            width: MediaQuery.of(context).size.width * 0.9,
+            title: 'Gym Type',
+            value: controller.strengthSessionType.value,
+            items: controller.gymCategories,
+            onChanged: (value) {
+              controller.strengthSessionType.value = value!;
+            },
+          ),
+        ),
+      ],
+    );
   }
 }

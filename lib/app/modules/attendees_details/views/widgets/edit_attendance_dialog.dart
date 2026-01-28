@@ -1,5 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/views/widgets/button_row.dart';
+import 'package:bikelog_strive_app/app/shared_widgets/button_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -110,18 +110,18 @@ class _EditAttendanceDialogState extends State<EditAttendanceDialog> {
             SizedBox(height: 16.h),
 
             // Buttons
-           Align(
-             alignment: Alignment.centerRight,
-             child: SizedBox(
-               height: 32.h,
-               width: 200.w,
-               child: ButtonRow(
-                 fontSize: 14.sp,
-                 radius: 10.r,
-                 lastButtonTitle: 'Save',
-               ),
-             ),
-           )
+            Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                height: 32.h,
+                width: 200.w,
+                child: ButtonRow(
+                  fontSize: 14.sp,
+                  radius: 10.r,
+                  lastButtonTitle: 'Save',
+                ),
+              ),
+            ),
           ],
         ),
       ),
