@@ -7,10 +7,10 @@ class CustomDurationPicker extends StatefulWidget {
   final int initialMinutes;
 
   const CustomDurationPicker({
-    Key? key,
+    super.key,
     this.initialHours = 1,
     this.initialMinutes = 0,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomDurationPicker> createState() => _CustomDurationPickerState();
@@ -121,7 +121,7 @@ class _CustomDurationPickerState extends State<CustomDurationPicker> {
                               minuteController.selectedItem == index;
                           return Center(
                             child: Text(
-                              '${index.toString().padLeft(2, '0')}',
+                              index.toString().padLeft(2, '0'),
                               style: TextStyle(
                                 fontSize: isSelected ? 28.sp : 18.sp,
                                 fontWeight: isSelected

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
-
+import '../../../../core/urls/urls.dart';
 
 class ForgetPasswordController extends GetxController {
   final email = ''.obs;
@@ -34,12 +34,11 @@ class ForgetPasswordController extends GetxController {
       isLoading.value = true;
 
       final response = await ApiService().post(
-        path: "/auth/send-otp",
+        path: Urls.sendOtp,
         data: {"email": email.value},
       );
 
       print("📩 OTP Sent Response → $response");
-
     } catch (e) {
       print("❌ OTP Send Error → $e");
       emailError.value = 'Failed to send OTP. Please try again.';

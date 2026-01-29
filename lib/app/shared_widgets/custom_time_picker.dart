@@ -5,8 +5,7 @@ import '../core/constants/app_colors.dart';
 class CustomTimePicker extends StatefulWidget {
   final TimeOfDay initialTime;
 
-  const CustomTimePicker({Key? key, required this.initialTime})
-    : super(key: key);
+  const CustomTimePicker({super.key, required this.initialTime});
 
   @override
   State<CustomTimePicker> createState() => _CustomTimePickerState();

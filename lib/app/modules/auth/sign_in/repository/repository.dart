@@ -1,4 +1,5 @@
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 import '../views/models/login_response_model.dart';
 
 class LoginAuthRepository {
@@ -6,11 +7,8 @@ class LoginAuthRepository {
 
   Future<LoginResponse> login(String email, String password) async {
     final response = await _api.post<Map<String, dynamic>>(
-      path: "/auth/login",
-      data: {
-        "email": email,
-        "password": password,
-      },
+      path: Urls.userLogin,
+      data: {"email": email, "password": password},
     );
 
     return LoginResponse.fromJson(response!);

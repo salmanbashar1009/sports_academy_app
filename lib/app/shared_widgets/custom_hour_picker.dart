@@ -5,7 +5,7 @@ import '../core/constants/app_colors.dart';
 class CustomHourPicker extends StatefulWidget {
   final int initialHours;
 
-  const CustomHourPicker({Key? key, this.initialHours = 24}) : super(key: key);
+  const CustomHourPicker({super.key, this.initialHours = 24});
 
   @override
   State<CustomHourPicker> createState() => _CustomHourPickerState();

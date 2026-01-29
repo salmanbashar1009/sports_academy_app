@@ -8,11 +8,11 @@ class CustomDatePicker extends StatefulWidget {
   final DateTime lastDate;
 
   const CustomDatePicker({
-    Key? key,
+    super.key,
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomDatePicker> createState() => _CustomDatePickerState();

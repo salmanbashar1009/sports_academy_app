@@ -24,14 +24,12 @@ LoginData _$LoginDataFromJson(Map<String, dynamic> json) => LoginData(
   accessToken: json['accessToken'] as String,
   refreshToken: json['refreshToken'] as String,
   user: User.fromJson(json['user'] as Map<String, dynamic>),
-  sport: json['sport'] as String?,
 );
 
 Map<String, dynamic> _$LoginDataToJson(LoginData instance) => <String, dynamic>{
   'accessToken': instance.accessToken,
   'refreshToken': instance.refreshToken,
   'user': instance.user,
-  'sport': instance.sport,
 };
 
 User _$UserFromJson(Map<String, dynamic> json) => User(
@@ -43,40 +41,19 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   lastName: json['lastName'] as String?,
   dateOfBirth: json['dateOfBirth'] as String?,
   gender: json['gender'] as String?,
-  phone: json['phone'],
-  location: json['location'],
+  phone: json['phone'] == null
+      ? null
+      : Phone.fromJson(json['phone'] as Map<String, dynamic>),
+  location: json['location'] == null
+      ? null
+      : Location.fromJson(json['location'] as Map<String, dynamic>),
   otp: json['otp'] as String?,
   otpExpiresIn: json['otpExpiresIn'] as String?,
   role: json['role'] as String,
-  coachPermissions: json['coachPermissions'] as String?,
-  coachInvitationToken: json['coachInvitationToken'] as String?,
-  strengthCoachPermissions: json['strengthCoachPermissions'] as String?,
-  strengthCoachInvitationToken: json['strengthCoachInvitationToken'] as String?,
-  statsPermissions: json['statsPermissions'] as String?,
-  statsInvitationToken: json['statsInvitationToken'] as String?,
-  selectorPermissions: json['selectorPermissions'] as String?,
-  selectorInvitationToken: json['selectorInvitationToken'] as String?,
-  kitManPermissions: json['kitManPermissions'] as String?,
-  kitManInvitationToken: json['kitManInvitationToken'] as String?,
-  teamId: json['teamId'] as String?,
-  childOf: json['childOf'] as List<dynamic>?,
-  playerInvitationToken: json['playerInvitationToken'] as String?,
-  position: json['position'] as String?,
-  matchAttendance: json['matchAttendance'] as String?,
-  trainingAttendance: json['trainingAttendance'] as String?,
-  gymAttendance: json['gymAttendance'] as String?,
-  recoveryAttendance: json['recoveryAttendance'] as String?,
-  personalSessions: json['personalSessions'] as String?,
-  fitnessTestResults: json['fitnessTestResults'] as List<dynamic>?,
-  injuries: json['injuries'] as List<dynamic>?,
+  team: json['team'] == null
+      ? null
+      : Team.fromJson(json['team'] as Map<String, dynamic>),
   parentInvitationToken: json['parentInvitationToken'] as String?,
-  parentOf: json['parentOf'] as List<dynamic>?,
-  myCreatedTeams: (json['myCreatedTeams'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
-  sport: json['sport'] as String?,
-  teamName: json['teamName'] as String?,
-  stripeCustomerId: json['stripeCustomerId'] as String?,
   isPremium: json['isPremium'] as bool?,
   premiumExpiresAt: json['premiumExpiresAt'] as String?,
   createdAt: json['createdAt'] as String?,
@@ -97,35 +74,72 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'otp': instance.otp,
   'otpExpiresIn': instance.otpExpiresIn,
   'role': instance.role,
-  'coachPermissions': instance.coachPermissions,
-  'coachInvitationToken': instance.coachInvitationToken,
-  'strengthCoachPermissions': instance.strengthCoachPermissions,
-  'strengthCoachInvitationToken': instance.strengthCoachInvitationToken,
-  'statsPermissions': instance.statsPermissions,
-  'statsInvitationToken': instance.statsInvitationToken,
-  'selectorPermissions': instance.selectorPermissions,
-  'selectorInvitationToken': instance.selectorInvitationToken,
-  'kitManPermissions': instance.kitManPermissions,
-  'kitManInvitationToken': instance.kitManInvitationToken,
-  'teamId': instance.teamId,
-  'childOf': instance.childOf,
-  'playerInvitationToken': instance.playerInvitationToken,
-  'position': instance.position,
-  'matchAttendance': instance.matchAttendance,
-  'trainingAttendance': instance.trainingAttendance,
-  'gymAttendance': instance.gymAttendance,
-  'recoveryAttendance': instance.recoveryAttendance,
-  'personalSessions': instance.personalSessions,
-  'fitnessTestResults': instance.fitnessTestResults,
-  'injuries': instance.injuries,
+  'team': instance.team,
   'parentInvitationToken': instance.parentInvitationToken,
-  'parentOf': instance.parentOf,
-  'myCreatedTeams': instance.myCreatedTeams,
-  'sport': instance.sport,
-  'teamName': instance.teamName,
-  'stripeCustomerId': instance.stripeCustomerId,
   'isPremium': instance.isPremium,
   'premiumExpiresAt': instance.premiumExpiresAt,
   'createdAt': instance.createdAt,
   'updatedAt': instance.updatedAt,
+};
+
+Team _$TeamFromJson(Map<String, dynamic> json) => Team(
+  id: json['_id'] as String,
+  creatorId: json['creatorId'] as String,
+  teamName: json['teamName'] as String,
+  sport: json['sport'] as String,
+  invitationToken: json['invitationToken'] as String,
+  members: (json['members'] as List<dynamic>?)
+      ?.map((e) => Members.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  createdAt: json['createdAt'] as String?,
+  updatedAt: json['updatedAt'] as String?,
+  version: (json['__v'] as num?)?.toInt(),
+);
+
+Map<String, dynamic> _$TeamToJson(Team instance) => <String, dynamic>{
+  '_id': instance.id,
+  'creatorId': instance.creatorId,
+  'teamName': instance.teamName,
+  'sport': instance.sport,
+  'invitationToken': instance.invitationToken,
+  'members': instance.members,
+  'createdAt': instance.createdAt,
+  'updatedAt': instance.updatedAt,
+  '__v': instance.version,
+};
+
+Members _$MembersFromJson(Map<String, dynamic> json) => Members(
+  userId: json['userId'] as String,
+  status: json['status'] as String,
+  joinedAt: json['joinedAt'] as String?,
+  position: json['position'] as String?,
+);
+
+Map<String, dynamic> _$MembersToJson(Members instance) => <String, dynamic>{
+  'userId': instance.userId,
+  'status': instance.status,
+  'joinedAt': instance.joinedAt,
+  'position': instance.position,
+};
+
+Phone _$PhoneFromJson(Map<String, dynamic> json) => Phone(
+  flag: json['flag'] as String?,
+  code: json['code'] as String?,
+  number: json['number'] as String?,
+);
+
+Map<String, dynamic> _$PhoneToJson(Phone instance) => <String, dynamic>{
+  'flag': instance.flag,
+  'code': instance.code,
+  'number': instance.number,
+};
+
+Location _$LocationFromJson(Map<String, dynamic> json) => Location(
+  lat: (json['lat'] as num?)?.toInt(),
+  lng: (json['lng'] as num?)?.toInt(),
+);
+
+Map<String, dynamic> _$LocationToJson(Location instance) => <String, dynamic>{
+  'lat': instance.lat,
+  'lng': instance.lng,
 };
