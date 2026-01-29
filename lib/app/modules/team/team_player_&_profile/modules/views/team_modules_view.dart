@@ -45,7 +45,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
               SizedBox(height: 12.h),
 
               /// -------------------- Search Bar --------------------
-              if (isMonthView.value)
+              if (!isMonthView.value)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: TextField(
@@ -106,9 +106,12 @@ class TeamModulesView extends GetView<TeamModulesController> {
 
               SizedBox(height: 12.h),
 
-              /// If Month View → Show Team Roster
-              /// If Toggle Off → Show Leaderboard
+              /// If Month View → Show Leaderboard
+              /// If Toggle Off → Show Team Roster
               if (isMonthView.value) ...[
+                /// -------------------- Leaderboard Page --------------------
+                LeaderBoardModulesView(),
+              ] else ...[
                 /// -------------------- Player List --------------------
                 ListView.builder(
                   shrinkWrap: true,
@@ -146,9 +149,6 @@ class TeamModulesView extends GetView<TeamModulesController> {
                     );
                   },
                 ),
-              ] else ...[
-                /// -------------------- Leaderboard Page --------------------
-                LeaderBoardModulesView(),
               ],
 
               SizedBox(height: 95.h),
