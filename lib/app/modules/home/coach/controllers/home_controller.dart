@@ -418,7 +418,7 @@ class HomeController extends GetxController {
       debugPrint('🏟️ Fetching match sessions for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: '/matchSession?teamId=$teamId',
       );
 
       debugPrint('📥 Match Session Response received');
@@ -477,7 +477,7 @@ class HomeController extends GetxController {
       debugPrint('🏋️ Fetching gym sessions for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/gymSession/byTeamId/$teamId',
+        path: '/gymSession?teamId=$teamId',
       );
 
       debugPrint('📥 Gym Session Response received');
@@ -548,7 +548,7 @@ class HomeController extends GetxController {
       debugPrint('🏥 Fetching recovery sessions for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/recoverySession/team/$teamId',
+        path: '/recoverySession?teamId=$teamId',
       );
 
       debugPrint('📥 Recovery Session Response received');

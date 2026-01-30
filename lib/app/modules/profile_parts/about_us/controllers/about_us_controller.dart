@@ -15,38 +15,38 @@ class AboutUsController extends GetxController {
   """;
 
   // List of about us items (fallback)
-  final RxList<AboutUsItem> aboutItems = <AboutUsItem>[].obs;
+  // final RxList<AboutUsItem> aboutItems = <AboutUsItem>[].obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    loadAboutUsData();
-  }
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   loadAboutUsData();
+  // }
 
   // Load about us data
-  void loadAboutUsData() {
-    isLoading.value = true;
-
-    // Fallback data for consistency with previous item structure if needed
-    aboutItems.value = [
-      AboutUsItem(
-        number: '1.',
-        text: 'Built for Teams Who Want to Win — On and Off the Field',
-      ),
-    ];
-
-    isLoading.value = false;
-  }
+  // void loadAboutUsData() {
+  //   isLoading.value = true;
+  //
+  //   // Fallback data for consistency with previous item structure if needed
+  //   // aboutItems.value = [
+  //   //   // AboutUsItem(
+  //   //   //   number: '1.',
+  //   //   //   text: 'Built for Teams Who Want to Win — On and Off the Field',
+  //   //   // ),
+  //   // ];
+  //
+  //   isLoading.value = false;
+  // }
 
 }
 
 // Model class for About Us items
-class AboutUsItem {
-  final String number;
-  final String text;
-
-  AboutUsItem({
-    required this.number,
-    required this.text,
-  });
-}
+// class AboutUsItem {
+//   final String number;
+//   final String text;
+//
+//   AboutUsItem({
+//     required this.number,
+//     required this.text,
+//   });
+// }

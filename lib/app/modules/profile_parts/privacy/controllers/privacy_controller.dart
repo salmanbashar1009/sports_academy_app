@@ -102,36 +102,36 @@ class PrivacyController extends GetxController {
     <p>This Privacy Policy is governed by the laws of Ireland.</p>
   """;
 
-  // List of privacy policy items (fallback)
-  final RxList<PrivacyItem> privacyItems = <PrivacyItem>[].obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    loadPrivacyData();
-  }
-
-  // Load privacy policy data
-  void loadPrivacyData() {
-    isLoading.value = true;
-    
-    // Fallback data for consistency with Terms item structure if needed
-    privacyItems.value = [
-       PrivacyItem(number: '1.', text: 'Strive is the data controller...'),
-       // ... existing mock data can be replaced or kept as fallback
-    ];
-
-    isLoading.value = false;
-  }
+  // // List of privacy policy items (fallback)
+  // final RxList<PrivacyItem> privacyItems = <PrivacyItem>[].obs;
+  //
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   loadPrivacyData();
+  // }
+  //
+  // // Load privacy policy data
+  // void loadPrivacyData() {
+  //   isLoading.value = true;
+  //
+  //   // Fallback data for consistency with Terms item structure if needed
+  //   privacyItems.value = [
+  //      PrivacyItem(number: '1.', text: 'Strive is the data controller...'),
+  //      // ... existing mock data can be replaced or kept as fallback
+  //   ];
+  //
+  //   isLoading.value = false;
+  // }
 }
 
 // Model class for Privacy items
-class PrivacyItem {
-  final String number;
-  final String text;
-
-  PrivacyItem({
-    required this.number,
-    required this.text,
-  });
-}
+// class PrivacyItem {
+//   final String number;
+//   final String text;
+//
+//   PrivacyItem({
+//     required this.number,
+//     required this.text,
+//   });
+// }

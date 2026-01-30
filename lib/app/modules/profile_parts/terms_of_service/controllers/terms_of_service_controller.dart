@@ -85,46 +85,46 @@ class TermsOfServiceController extends GetxController {
     <p>These Terms are governed by the laws of Ireland.</p>
   """;
 
-  final RxList<TermsItem> termsItems = <TermsItem>[].obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    loadTermsData();
-  }
-
-  void loadTermsData() {
-    isLoading.value = true;
-    
-    // Fallback structured data if HTML rendering is not used
-    termsItems.value = [
-      TermsItem(number: '1.', title: 'Definitions', text: 'Application – the Strive website, mobile applications, and services.\nInformation – all content, data, messages, images, videos, and materials uploaded or generated through use of the Application.\nGroup – a team, club, school, or organisation created within the Application.\nAdmin – a User with authority to create and manage a Group.'),
-      TermsItem(number: '2.', title: 'Registration and Accounts', text: '2.1 Eligibility: You confirm that you are legally capable of entering into a binding agreement, or that valid parental or guardian consent has been obtained where required.\n\n2.2 Organisational Accounts: If you register on behalf of a club, school, or organisation, you confirm that you are authorised to accept these Terms on its behalf.\n\n2.3 Account Security: You are responsible for maintaining the confidentiality of your login credentials and for all activity carried out under your account.'),
-      TermsItem(number: '3.', title: 'User Roles and Groups', text: '3.1 User Types: The Application supports multiple user roles, including Admins, coaches, managers, players, parents/guardians, and other members.\n\n3.2 Admin Responsibilities: Admins are responsible for creating, managing, and maintaining Groups, assigning roles, and controlling permissions within their Group.\n\n3.3 Authority and Responsibility: Users may act within the scope of their assigned roles. Strive is not responsible for actions taken by Users who have been granted access by an Admin.\n\n3.4 Disputed Control: Where Admin access is found to be unauthorised, Strive reserves the right to revoke or reassign control to an authorised representative.'),
-      TermsItem(number: '4.', title: 'Intellectual Property', text: '4.1 Strive Property: All software, branding, trademarks, designs, and systems remain the exclusive property of Strive or its licensors.\n\n4.2 User Content: You confirm that you have the necessary rights to upload or share Information. You must not upload content that is unlawful, misleading, offensive, infringing, or harmful.\n\n4.3 Licence to Strive: By uploading Information, you grant Strive a worldwide, royalty-free, non-exclusive licence to use, store, process, and display such Information for the purpose of operating and improving the Application.'),
-      TermsItem(number: '5.', title: 'Acceptable Use', text: '• Do not harass, abuse, or harm other Users\n• Do not upload unlawful or infringing content\n• Do not interfere with security or functionality\n• Use the Application only in compliance with applicable law'),
-      TermsItem(number: '6.', title: 'Youth Users and Parental Consent', text: 'The Application may be used by minors (“Youth Users”) where access is approved by a parent, legal guardian, or authorised adult.\n\nParents or guardians confirm that they have legal authority to provide consent and accept responsibility for the Youth User’s activity. Admins and organisations are responsible for ensuring that appropriate consent has been obtained.'),
-      TermsItem(number: '7.', title: 'Subscriptions, Free Trial, Billing and Cancellation', text: '7.1 Paid Features: All features of the Application are available only through a paid subscription, except during an active free trial.\n\n7.2 Free Trial: Strive may offer a one-time fourteen (14) day free trial with full access to paid features.\n\n7.3 Billing: Subscriptions are billed in advance on a recurring basis.\n\n7.4 EU Consumer Rights: By continuing into a paid subscription, you acknowledge that your statutory right of withdrawal may no longer apply.\n\n7.5 Cancellation: You may cancel at any time via your account.'),
-      TermsItem(number: '8.', title: 'Dormant Accounts', text: 'If your subscription account remains inactive for a continuous period of six (6) months, your account may be permanently deleted.'),
-      TermsItem(number: '9.', title: 'Limitation of Liability', text: 'To the maximum extent permitted by law, Strive shall not be liable for indirect, incidental, or consequential damages.'),
-      TermsItem(number: '10.', title: 'No Warranties', text: 'The Application is provided “as is” and “as available” without warranties of any kind.'),
-      TermsItem(number: '11.', title: 'Termination', text: 'Strive may suspend or terminate accounts that breach these Terms.'),
-      TermsItem(number: '12.', title: 'Privacy', text: 'Use of the Application is subject to Strive’s Privacy Policy.'),
-      TermsItem(number: '13.', title: 'Governing Law and Jurisdiction', text: 'These Terms are governed by the laws of Ireland.'),
-    ];
-
-    isLoading.value = false;
-  }
+  // final RxList<TermsItem> termsItems = <TermsItem>[].obs;
+  //
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   loadTermsData();
+  // }
+  //
+  // void loadTermsData() {
+  //   isLoading.value = true;
+  //
+  //   // Fallback structured data if HTML rendering is not used
+  //   termsItems.value = [
+  //     TermsItem(number: '1.', title: 'Definitions', text: 'Application – the Strive website, mobile applications, and services.\nInformation – all content, data, messages, images, videos, and materials uploaded or generated through use of the Application.\nGroup – a team, club, school, or organisation created within the Application.\nAdmin – a User with authority to create and manage a Group.'),
+  //     TermsItem(number: '2.', title: 'Registration and Accounts', text: '2.1 Eligibility: You confirm that you are legally capable of entering into a binding agreement, or that valid parental or guardian consent has been obtained where required.\n\n2.2 Organisational Accounts: If you register on behalf of a club, school, or organisation, you confirm that you are authorised to accept these Terms on its behalf.\n\n2.3 Account Security: You are responsible for maintaining the confidentiality of your login credentials and for all activity carried out under your account.'),
+  //     TermsItem(number: '3.', title: 'User Roles and Groups', text: '3.1 User Types: The Application supports multiple user roles, including Admins, coaches, managers, players, parents/guardians, and other members.\n\n3.2 Admin Responsibilities: Admins are responsible for creating, managing, and maintaining Groups, assigning roles, and controlling permissions within their Group.\n\n3.3 Authority and Responsibility: Users may act within the scope of their assigned roles. Strive is not responsible for actions taken by Users who have been granted access by an Admin.\n\n3.4 Disputed Control: Where Admin access is found to be unauthorised, Strive reserves the right to revoke or reassign control to an authorised representative.'),
+  //     TermsItem(number: '4.', title: 'Intellectual Property', text: '4.1 Strive Property: All software, branding, trademarks, designs, and systems remain the exclusive property of Strive or its licensors.\n\n4.2 User Content: You confirm that you have the necessary rights to upload or share Information. You must not upload content that is unlawful, misleading, offensive, infringing, or harmful.\n\n4.3 Licence to Strive: By uploading Information, you grant Strive a worldwide, royalty-free, non-exclusive licence to use, store, process, and display such Information for the purpose of operating and improving the Application.'),
+  //     TermsItem(number: '5.', title: 'Acceptable Use', text: '• Do not harass, abuse, or harm other Users\n• Do not upload unlawful or infringing content\n• Do not interfere with security or functionality\n• Use the Application only in compliance with applicable law'),
+  //     TermsItem(number: '6.', title: 'Youth Users and Parental Consent', text: 'The Application may be used by minors (“Youth Users”) where access is approved by a parent, legal guardian, or authorised adult.\n\nParents or guardians confirm that they have legal authority to provide consent and accept responsibility for the Youth User’s activity. Admins and organisations are responsible for ensuring that appropriate consent has been obtained.'),
+  //     TermsItem(number: '7.', title: 'Subscriptions, Free Trial, Billing and Cancellation', text: '7.1 Paid Features: All features of the Application are available only through a paid subscription, except during an active free trial.\n\n7.2 Free Trial: Strive may offer a one-time fourteen (14) day free trial with full access to paid features.\n\n7.3 Billing: Subscriptions are billed in advance on a recurring basis.\n\n7.4 EU Consumer Rights: By continuing into a paid subscription, you acknowledge that your statutory right of withdrawal may no longer apply.\n\n7.5 Cancellation: You may cancel at any time via your account.'),
+  //     TermsItem(number: '8.', title: 'Dormant Accounts', text: 'If your subscription account remains inactive for a continuous period of six (6) months, your account may be permanently deleted.'),
+  //     TermsItem(number: '9.', title: 'Limitation of Liability', text: 'To the maximum extent permitted by law, Strive shall not be liable for indirect, incidental, or consequential damages.'),
+  //     TermsItem(number: '10.', title: 'No Warranties', text: 'The Application is provided “as is” and “as available” without warranties of any kind.'),
+  //     TermsItem(number: '11.', title: 'Termination', text: 'Strive may suspend or terminate accounts that breach these Terms.'),
+  //     TermsItem(number: '12.', title: 'Privacy', text: 'Use of the Application is subject to Strive’s Privacy Policy.'),
+  //     TermsItem(number: '13.', title: 'Governing Law and Jurisdiction', text: 'These Terms are governed by the laws of Ireland.'),
+  //   ];
+  //
+  //   isLoading.value = false;
+  // }
 }
 
-class TermsItem {
-  final String number;
-  final String title;
-  final String text;
-
-  TermsItem({
-    required this.number,
-    required this.title,
-    required this.text,
-  });
-}
+// class TermsItem {
+//   final String number;
+//   final String title;
+//   final String text;
+//
+//   TermsItem({
+//     required this.number,
+//     required this.title,
+//     required this.text,
+//   });
+// }
