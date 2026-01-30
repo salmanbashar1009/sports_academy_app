@@ -1,9 +1,9 @@
 class Urls {
   // static const String baseUrl = 'https://secludedly-centralistic-sina.ngrok-free.dev/api/v1';
-  static const String baseUrl = 'http://76.13.22.47:5100/api/v1';
+  static const String baseUrl = 'http://76.13.22.47:5000/api/v1';
   static const String createAccount = '$baseUrl/user';
-  static const String userLogin = '$baseUrl/auth/login';
-  static String getUserById(String? userId) => '$baseUrl/user/$userId';
+  static const String userLogin = '/auth/login';
+  static String getUserById(String? userId) => '/user/$userId';
   static String getMatchById(String? matchId) => '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
   static String setupLineUp(String? matchId) => 'matchSession/$matchId/line-up';

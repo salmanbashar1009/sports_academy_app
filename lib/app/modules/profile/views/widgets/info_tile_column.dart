@@ -19,10 +19,8 @@ class InfoTileColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final isPlayer = controller.userResponse.value?.data?.role == 'player';
     return Obx(() {
       final user = controller.userResponse.value;
-      // Get email from storage first, then fallback to API, no hardcoded data
 
       return Column(
         children: [
@@ -35,8 +33,6 @@ class InfoTileColumn extends StatelessWidget {
                 : user?.data?.sport,
           ),
 
-          // controller.navigateToSportsPage(sport);
-          //  Approval navigates to PlayerRequestView()
           buildInfoTile(
             context: context,
             title: 'Chat',
@@ -47,16 +43,6 @@ class InfoTileColumn extends StatelessWidget {
               );
             },
           ),
-          // buildInfoTile(
-          //   context: context,
-          //   title: 'Attendance',
-          //   onTap: () {
-          //     Get.to(
-          //       () => AttendeesDetailsView(),
-          //       binding: AttendeesDetailsBinding(),
-          //     );
-          //   },
-          // ),
           buildInfoTile(
             context: context,
             title: 'Request',
@@ -73,7 +59,6 @@ class InfoTileColumn extends StatelessWidget {
               title: 'Subscription',
               valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
             ),
-          // buildInfoTile(context: context, title: 'Change Password'),
           buildInfoTile(
             context: context,
             title: 'Terms Of Service',
@@ -160,7 +145,6 @@ class InfoTileColumn extends StatelessWidget {
     });
   }
 
-  // ✅ FIXED: Whole tile is now clickable
   Widget buildInfoTile({
     required BuildContext context,
     required String title,
@@ -169,7 +153,7 @@ class InfoTileColumn extends StatelessWidget {
   }) {
     return GestureDetector(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque, // ensures full tile tap detection
+      behavior: HitTestBehavior.opaque,
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
         padding: EdgeInsets.all(12.r),
