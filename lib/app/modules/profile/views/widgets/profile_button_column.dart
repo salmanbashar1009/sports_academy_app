@@ -30,7 +30,7 @@ class ProfileButtonColumn extends StatelessWidget {
             fontSize: 16.sp,
             textColor: AppColors.primaryColor,
             onTap: () {
-              Get.toNamed(Routes.profileDetails);
+              Get.toNamed(Routes.editProfile);
             },
           ),
         ),
@@ -54,7 +54,7 @@ class ProfileButtonColumn extends StatelessWidget {
           borderColor: Color(0xFFDB8B03),
           fontSize: 16.sp,
           onTap: () {
-            Get.offAllNamed(Routes.ARCHIVE_SEASON);
+            Get.toNamed(Routes.ARCHIVE_SEASON);
           },
         ),
       ],

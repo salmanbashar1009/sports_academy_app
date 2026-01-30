@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../controllers/player_profile_controller.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/urls/urls.dart';
 
 class EditFitnessTestDialog extends StatefulWidget {
   final PlayerProfileController controller;
@@ -560,7 +561,7 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
         final testId = widget.testData['_id']?.toString() ?? '';
 
         final response = await dio.patch(
-          'http://76.13.22.47:5100/api/v1/profile/${widget.profileId}/fitness-tests/$testId',
+          '${Urls.baseUrl}/profile/${widget.profileId}/fitness-tests/$testId',
           options: Options(
             headers: {
               'Authorization': token,

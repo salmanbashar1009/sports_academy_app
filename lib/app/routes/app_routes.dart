@@ -25,7 +25,6 @@ abstract class Routes {
   static const editSession = _Paths.editSession;
   static const sessionDetails = _Paths.sessionDetails;
   static const profile = _Paths.profile;
-  static const profileDetails = _Paths.profileDetails;
   static const editProfile = _Paths.editProfile;
   static const inviteMembers = _Paths.inviteMembers;
   static const MATCH = _Paths.MATCH;
@@ -84,7 +83,6 @@ abstract class _Paths {
   static const editSession = '/edit-session';
   static const sessionDetails = '/session-page';
   static const profile = '/profile';
-  static const profileDetails = '/profile-details';
   static const editProfile = '/edit-profile';
   static const inviteMembers = '/invite-members';
   static const MATCH = '/match';

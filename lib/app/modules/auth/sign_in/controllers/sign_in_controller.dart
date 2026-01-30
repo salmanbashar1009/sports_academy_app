@@ -94,61 +94,39 @@ class SignInController extends GetxController {
         value: loginRes.data.user.imageUrl,
       );
       await storage.write(key: "email", value: loginRes.data.user.email);
-      if (loginRes.data.user.teamName != null) {
+      if (loginRes.data.user.team?.teamName != null) {
         await storage.write(
           key: "teamName",
-          value: loginRes.data.user.teamName!,
+          value: loginRes.data.user.team!.teamName,
         );
       }
-      if (loginRes.data.user.sport != null &&
-          loginRes.data.user.sport!.isNotEmpty) {
-        await storage.write(key: "sport", value: loginRes.data.user.sport!);
-      } else if (loginRes.data.sport != null &&
-          loginRes.data.sport!.isNotEmpty) {
-        await storage.write(key: "sport", value: loginRes.data.sport!);
+      if (loginRes.data.user.team?.sport != null &&
+          loginRes.data.user.team!.sport.isNotEmpty) {
+        await storage.write(
+          key: "sport",
+          value: loginRes.data.user.team!.sport,
+        );
       }
 
       // Verify role was saved
       final savedRoleCheck = await storage.read(key: "role");
       debugPrint('💾 Role saved: "$userRole" → Verified: "$savedRoleCheck"');
 
-      final myCreatedTeams = loginRes.data.user.myCreatedTeams;
-      debugPrint("Status: Storing myCreatedTeams -> $myCreatedTeams");
-      await storage.write(
-        key: "myCreatedTeams",
-        value: jsonEncode(myCreatedTeams ?? []),
-      );
-
-      final userTeamId = loginRes.data.user.teamId;
-      final userMyCreatedTeams = loginRes.data.user.myCreatedTeams;
+      final userTeam = loginRes.data.user.team;
 
       debugPrint('🔍 User Details:');
       debugPrint('   Role: $userRole');
-      debugPrint('   TeamId: $userTeamId');
-      debugPrint('   MyCreatedTeams: $userMyCreatedTeams');
-      debugPrint(
-        '   MyCreatedTeams is empty?: ${userMyCreatedTeams?.isEmpty ?? true}',
-      );
+      debugPrint('   Team: ${userTeam?.teamName}');
+      debugPrint('   TeamId: ${userTeam?.id}');
 
       String? teamIdToSave;
 
-      // Extract teamId based on role
-      if (userRole == 'admin') {
-        // Admin: Get first team from myCreatedTeams array
-        if (userMyCreatedTeams != null && userMyCreatedTeams.isNotEmpty) {
-          teamIdToSave = userMyCreatedTeams[0];
-          debugPrint('✅ Admin with myCreatedTeams[0]: $teamIdToSave');
-        } else {
-          debugPrint('⚠️ Admin has no myCreatedTeams');
-        }
-      } else if (userRole == 'coach' || userRole == 'player') {
-        // Coach & Player: Get from direct teamId field
-        if (userTeamId != null && userTeamId.isNotEmpty) {
-          teamIdToSave = userTeamId;
-          debugPrint('✅ $userRole with teamId: $teamIdToSave');
-        } else {
-          debugPrint('⚠️ $userRole has no teamId assigned');
-        }
+      // Extract teamId from team object
+      if (userTeam != null && userTeam.id.isNotEmpty) {
+        teamIdToSave = userTeam.id;
+        debugPrint('✅ User with team: $teamIdToSave (${userTeam.teamName})');
+      } else {
+        debugPrint('⚠️ User has no team assigned');
       }
 
       // Save teamId if available
@@ -171,11 +149,11 @@ class SignInController extends GetxController {
       debugPrint('✅ Saved role to StorageService (GetStorage): $userRole');
 
       // Save sport for dynamic session icons
-      if (loginRes.data.sport != null && loginRes.data.sport!.isNotEmpty) {
-        await storageService.saveSport(loginRes.data.sport!);
-        debugPrint('✅ Saved sport to StorageService: ${loginRes.data.sport}');
+      if (userTeam?.sport != null && userTeam!.sport.isNotEmpty) {
+        await storageService.saveSport(userTeam.sport);
+        debugPrint('✅ Saved sport to StorageService: ${userTeam.sport}');
       } else {
-        debugPrint('⚠️ No sport data in login response');
+        debugPrint('⚠️ No sport data in team');
       }
 
       // Verify role was saved

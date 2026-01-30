@@ -27,16 +27,17 @@ class UserResponseByID {
   final String firstName;
   final String? lastName;
   final String role;
-  final List<dynamic> childOf;
-  final List<dynamic> parentOf;
-  final List<String> myCreatedTeams;
+  final List<dynamic>? childOf;
+  final List<dynamic>? parentOf;
+  final List<String>? myCreatedTeams;
   final String sport;
   final String? teamName;
-  final List<dynamic> fitnessTestResults;
-  final List<dynamic> injuries;
+  final List<dynamic>? fitnessTestResults;
+  final List<dynamic>? injuries;
+  final Map<String, dynamic>? team;
 
   @JsonKey(name: 'createdAt')
-  final DateTime? createdAt;  // Also make these nullable if API might omit
+  final DateTime? createdAt; // Also make these nullable if API might omit
 
   @JsonKey(name: 'updatedAt')
   final DateTime? updatedAt;
@@ -49,6 +50,8 @@ class UserResponseByID {
   final Map<String, dynamic>? phone;
   final String? position;
   final String? location;
+  final String? parentInvitationToken;
+  final String? teamId;
 
   UserResponseByID({
     required this.isPremium,
@@ -64,13 +67,14 @@ class UserResponseByID {
     required this.firstName,
     this.lastName,
     required this.role,
-    required this.childOf,
-    required this.parentOf,
-    required this.myCreatedTeams,
+    this.childOf,
+    this.parentOf,
+    this.myCreatedTeams,
     required this.sport,
     this.teamName,
-    required this.fitnessTestResults,
-    required this.injuries,
+    this.fitnessTestResults,
+    this.injuries,
+    this.team,
     this.createdAt,
     this.updatedAt,
     this.v,
@@ -78,6 +82,8 @@ class UserResponseByID {
     this.phone,
     this.position,
     this.location,
+    this.parentInvitationToken,
+    this.teamId,
   });
 
   factory UserResponseByID.fromJson(Map<String, dynamic> json) =>
@@ -105,4 +111,3 @@ class UserResponseByID {
         ')';
   }
 }
-

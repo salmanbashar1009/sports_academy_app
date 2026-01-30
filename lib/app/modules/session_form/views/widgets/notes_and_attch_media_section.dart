@@ -131,7 +131,7 @@ class NotesAndAttchMediaSection extends StatelessWidget {
                       title: 'Save Session',
                       textColor: Colors.white,
                       onTap: () async {
-                        await controller.createSession();
+                        await controller.submitTrainingSession();
                       },
                     );
             }),

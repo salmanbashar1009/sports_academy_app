@@ -1,4 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/views/player_request_view.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/hand_over/views/hand_over_view.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/views/management_members_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -64,6 +66,28 @@ class InfoTileColumn extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => RequestView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Hand Over',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const HandOverView()),
+              );
+            },
+          ),
+          buildInfoTile(
+            context: context,
+            title: 'Management Members',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ManagementMembersView(),
+                ),
               );
             },
           ),

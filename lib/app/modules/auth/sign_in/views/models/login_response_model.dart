@@ -29,13 +29,11 @@ class LoginData {
   final String accessToken;
   final String refreshToken;
   final User user;
-  final String? sport;
 
   LoginData({
     required this.accessToken,
     required this.refreshToken,
     required this.user,
-    this.sport,
   });
 
   factory LoginData.fromJson(Map<String, dynamic> json) =>
@@ -45,7 +43,7 @@ class LoginData {
 
   @override
   String toString() =>
-      'LoginData(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, sport: $sport)';
+      'LoginData(accessToken: $accessToken, refreshToken: $refreshToken, user: $user)';
 }
 
 @JsonSerializable()
@@ -59,38 +57,13 @@ class User {
   final String? lastName;
   final String? dateOfBirth;
   final String? gender;
-  final dynamic phone;
-  final dynamic location;
+  final Phone? phone;
+  final Location? location;
   final String? otp;
   final String? otpExpiresIn;
   final String role;
-  final String? coachPermissions;
-  final String? coachInvitationToken;
-  final String? strengthCoachPermissions;
-  final String? strengthCoachInvitationToken;
-  final String? statsPermissions;
-  final String? statsInvitationToken;
-  final String? selectorPermissions;
-  final String? selectorInvitationToken;
-  final String? kitManPermissions;
-  final String? kitManInvitationToken;
-  final String? teamId;
-  final List<dynamic>? childOf;
-  final String? playerInvitationToken;
-  final String? position;
-  final String? matchAttendance;
-  final String? trainingAttendance;
-  final String? gymAttendance;
-  final String? recoveryAttendance;
-  final String? personalSessions;
-  final List<dynamic>? fitnessTestResults;
-  final List<dynamic>? injuries;
+  final Team? team;
   final String? parentInvitationToken;
-  final List<dynamic>? parentOf;
-  final List<String>? myCreatedTeams;
-  final String? sport;
-  final String? teamName;
-  final String? stripeCustomerId;
   final bool? isPremium;
   final String? premiumExpiresAt;
   final String? createdAt;
@@ -110,33 +83,8 @@ class User {
     this.otp,
     this.otpExpiresIn,
     required this.role,
-    this.coachPermissions,
-    this.coachInvitationToken,
-    this.strengthCoachPermissions,
-    this.strengthCoachInvitationToken,
-    this.statsPermissions,
-    this.statsInvitationToken,
-    this.selectorPermissions,
-    this.selectorInvitationToken,
-    this.kitManPermissions,
-    this.kitManInvitationToken,
-    this.teamId,
-    this.childOf,
-    this.playerInvitationToken,
-    this.position,
-    this.matchAttendance,
-    this.trainingAttendance,
-    this.gymAttendance,
-    this.recoveryAttendance,
-    this.personalSessions,
-    this.fitnessTestResults,
-    this.injuries,
+    this.team,
     this.parentInvitationToken,
-    this.parentOf,
-    this.myCreatedTeams,
-    this.sport,
-    this.teamName,
-    this.stripeCustomerId,
     this.isPremium,
     this.premiumExpiresAt,
     this.createdAt,
@@ -149,5 +97,96 @@ class User {
 
   @override
   String toString() =>
-      'User(id: $id, email: $email, role: $role, firstName: $firstName, lastName: $lastName, teamName: $teamName)';
+      'User(id: $id, email: $email, role: $role, firstName: $firstName, lastName: $lastName, team: $team)';
+}
+
+@JsonSerializable()
+class Team {
+  @JsonKey(name: '_id')
+  final String id;
+  final String creatorId;
+  final String teamName;
+  final String sport;
+  final String invitationToken;
+  final List<Members>? members;
+  final String? createdAt;
+  final String? updatedAt;
+  @JsonKey(name: '__v')
+  final int? version;
+
+  Team({
+    required this.id,
+    required this.creatorId,
+    required this.teamName,
+    required this.sport,
+    required this.invitationToken,
+    this.members,
+    this.createdAt,
+    this.updatedAt,
+    this.version,
+  });
+
+  factory Team.fromJson(Map<String, dynamic> json) => _$TeamFromJson(json);
+
+  Map<String, dynamic> toJson() => _$TeamToJson(this);
+
+  @override
+  String toString() =>
+      'Team(id: $id, teamName: $teamName, sport: $sport, creatorId: $creatorId)';
+}
+
+@JsonSerializable()
+class Members {
+  final String userId;
+  final String status;
+  final String? joinedAt;
+  final String? position;
+
+  Members({
+    required this.userId,
+    required this.status,
+    this.joinedAt,
+    this.position,
+  });
+
+  factory Members.fromJson(Map<String, dynamic> json) =>
+      _$MembersFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MembersToJson(this);
+
+  @override
+  String toString() =>
+      'Members(userId: $userId, status: $status, position: $position)';
+}
+
+@JsonSerializable()
+class Phone {
+  final String? flag;
+  final String? code;
+  final String? number;
+
+  Phone({this.flag, this.code, this.number});
+
+  factory Phone.fromJson(Map<String, dynamic> json) => _$PhoneFromJson(json);
+
+  Map<String, dynamic> toJson() => _$PhoneToJson(this);
+
+  @override
+  String toString() => 'Phone(flag: $flag, code: $code, number: $number)';
+}
+
+@JsonSerializable()
+class Location {
+  final int? lat;
+  final int? lng;
+
+  Location({this.lat, this.lng});
+
+  factory Location.fromJson(Map<String, dynamic> json) =>
+      _$LocationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$LocationToJson(this);
+
+  @override
+  String toString() => 'Location(lat: $lat, lng: $lng)';
 }

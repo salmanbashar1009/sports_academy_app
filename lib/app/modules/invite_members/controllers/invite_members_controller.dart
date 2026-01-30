@@ -14,10 +14,12 @@ class InviteMembersController extends GetxController {
   var selectedAccess = 'Coach'.obs;
   var emailController = TextEditingController().obs;
   var isLoading = false.obs;
-  var teamInviteCode = ''.obs;
-  var parentInviteCode = ''.obs;
   var selectedInviteType = 'Team'.obs; // Team or Parents
   var codeCopied = false.obs;
+
+  // Invitation tokens from team
+  var teamInvitationToken = ''.obs;
+  var parentInviteCode = ''.obs;
 
   final List<String> roles = [
     'Coach',
@@ -35,7 +37,7 @@ class InviteMembersController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    generateInviteCodes();
+    fetchInvitationTokens();
   }
 
   void onTabSelected(int index) {
@@ -43,24 +45,56 @@ class InviteMembersController extends GetxController {
     debugPrint('Selected Invite Mebmer Tab: $index');
   }
 
-  /// Generate invite codes for team and parents
-  void generateInviteCodes() {
-    teamInviteCode.value = _generateRandomCode();
-    parentInviteCode.value = _generateRandomCode();
-  }
-
-  String _generateRandomCode() {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    final random = List.generate(
-      8,
-      (index) => chars[DateTime.now().millisecondsSinceEpoch % chars.length],
-    );
-    return random.join();
-  }
-
   String get currentInviteCode => selectedInviteType.value == 'Team'
-      ? teamInviteCode.value
+      ? teamInvitationToken.value
       : parentInviteCode.value;
+
+  /// Fetch invitation tokens from admin login/user profile
+  Future<void> fetchInvitationTokens() async {
+    try {
+      // Get token from secure storage
+      final authToken = await storage.read(key: 'auth_token');
+      final teamId = await storage.read(key: 'teamId');
+
+      if (authToken == null || authToken.isEmpty) {
+        debugPrint('Error: No authentication token found');
+        return;
+      }
+
+      if (teamId == null || teamId.isEmpty) {
+        debugPrint('Error: No team ID found');
+        return;
+      }
+
+      var headers = {
+        'Authorization': 'Bearer $authToken',
+        'Content-Type': 'application/json',
+      };
+
+      var dio = Dio();
+      var response = await dio.request(
+        '${Urls.baseUrl}/team/$teamId',
+        options: Options(method: 'GET', headers: headers),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data['team'];
+
+        // Extract and save team invitation token
+        teamInvitationToken.value = data['invitationToken'] ?? '';
+
+        debugPrint('✅ Team invitation token fetched successfully');
+        debugPrint('Team Token: ${teamInvitationToken.value}');
+      } else {
+        debugPrint('Error fetching tokens: ${response.statusMessage}');
+      }
+    } catch (e) {
+      debugPrint('Exception while fetching tokens: $e');
+    }
+  }
+
+  /// Get current team token
+  String get currentTeamToken => teamInvitationToken.value;
 
   Future<void> copyToClipboard() async {
     await Clipboard.setData(ClipboardData(text: currentInviteCode));
