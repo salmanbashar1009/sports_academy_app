@@ -48,8 +48,6 @@ import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/onboarding/views/widgets/onboarding_final_page.dart';
 import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
-import '../modules/profile_details/bindings/profile_details_binding.dart';
-import '../modules/profile_details/views/profile_details_view.dart';
 import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
@@ -187,12 +185,6 @@ class AppPages {
       name: _Paths.profile,
       page: () => ProfileView(),
       binding: ProfileBinding(),
-      transition: Transition.rightToLeft,
-    ),
-    GetPage(
-      name: _Paths.profileDetails,
-      page: () => ProfileDetailsView(),
-      binding: ProfileDetailsBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

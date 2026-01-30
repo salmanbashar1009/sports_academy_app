@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/urls/urls.dart';
 
 class InjuriesSection extends StatefulWidget {
   final dynamic profile;
@@ -374,7 +375,7 @@ class _InjuriesSectionState extends State<InjuriesSection> {
 
       var dio = Dio();
       var response = await dio.request(
-        'http://76.13.22.47:5100/api/v1/profile/$profileId/injuries/$injuryId',
+        '${Urls.baseUrl}/profile/$profileId/injuries/$injuryId',
         options: Options(method: 'DELETE', headers: headers),
         data: '',
       );

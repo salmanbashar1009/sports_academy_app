@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 
 class VerifyAccountController extends GetxController {
   var countdown = 60.obs;
@@ -38,7 +39,7 @@ class VerifyAccountController extends GetxController {
       isLoading.value = true;
 
       final response = await ApiService().post(
-        path: "/auth/verify-otp",
+        path: Urls.verifyOtp,
         data: {"email": email.value, "otp": otp.value},
       );
 
@@ -80,7 +81,7 @@ class VerifyAccountController extends GetxController {
 
     try {
       final response = await ApiService().post(
-        path: "/auth/send-otp",
+        path: Urls.sendOtp,
         data: {"email": email.value},
       );
 

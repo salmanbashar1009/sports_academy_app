@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import '../../../../core/utils/utils.dart';
 import '../controllers/terms_of_service_controller.dart';
 
 class TermsOfServiceView extends GetView<TermsOfServiceController> {
-   TermsOfServiceView({super.key});
-@override
-  final controller = Get.put(TermsOfServiceController());
+  const TermsOfServiceView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +17,6 @@ class TermsOfServiceView extends GetView<TermsOfServiceController> {
         child: Utils.buildAppBarTitle(
           context: context,
           title: "Terms of service",
-          iconPath: 'assets/icons/aboutus.png',
         ),
       ),
       body: Obx(() {
@@ -29,68 +27,65 @@ class TermsOfServiceView extends GetView<TermsOfServiceController> {
         }
 
         return Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(20.r),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withAlpha(13),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: List.generate(controller.termsItems.length, (index) {
-                  final item = controller.termsItems[index];
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index == controller.termsItems.length - 1 ? 0 : 20,
-                    ),
-                    child: _buildTermsItem(
-                      number: item.number,
-                      text: item.text,
-                    ),
-                  );
-                }),
+              padding: EdgeInsets.all(20.r),
+              child: HtmlWidget(
+                controller.htmlContent,
+                textStyle: TextStyle(
+                  fontSize: 14.sp,
+                  color: const Color(0xFF757575),
+                  height: 1.6,
+                  fontFamily: 'Poppins',
+                ),
+                customStylesBuilder: (element) {
+                  if (element.localName == 'h2') {
+                    return {
+                      'font-weight': 'bold',
+                      'font-size': '16px',
+                      'color': '#2F7FA6',
+                      'margin-top': '24px',
+                      'margin-bottom': '12px',
+                    };
+                  }
+                  if (element.localName == 'h3') {
+                    return {
+                      'font-weight': '600',
+                      'font-size': '14px',
+                      'color': '#333333',
+                      'margin-top': '16px',
+                      'margin-bottom': '8px',
+                    };
+                  }
+                  if (element.localName == 'p') {
+                    return {
+                      'margin-bottom': '12px',
+                    };
+                  }
+                  if (element.localName == 'li') {
+                    return {
+                      'margin-bottom': '8px',
+                    };
+                  }
+                  return null;
+                },
               ),
             ),
           ),
         );
       }),
-    );
-  }
-
-  Widget _buildTermsItem({required String number, required String text}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          number,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Color(0xFF757575),
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF757575),
-              fontWeight: FontWeight.w400,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

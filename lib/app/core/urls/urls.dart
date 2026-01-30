@@ -3,6 +3,11 @@ class Urls {
   static const String baseUrl = 'http://76.13.22.47:5000/api/v1';
   static const String createAccount = '$baseUrl/user';
   static const String userLogin = '/auth/login';
+
+  static const String sendOtp = '/auth/send-otp';
+  static const String verifyOtp = '/auth/verify-otp';
+  static const String resetPassword = '/auth/reset-password';
+
   static String getUserById(String? userId) => '/user/$userId';
   static String getMatchById(String? matchId) => '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
@@ -14,5 +19,7 @@ class Urls {
   // Notifications API
   static const String notifications = '$baseUrl/notifications';
   static const String markNotificationsRead = '$baseUrl/notifications/marked-as-read';
+
+
 
 }

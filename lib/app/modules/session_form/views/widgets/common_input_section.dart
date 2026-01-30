@@ -1,4 +1,3 @@
-import 'package:adoptive_calendar/adoptive_calendar.dart' as adoptive_calendar;
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/controllers/session_form_controller.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +67,78 @@ class CommonInputSection extends StatelessWidget {
 
         SizedBox(height: 20.h),
 
+        /// GYM TYPE DROPDOWN (Only show for GYM sessions)
+        Obx(
+          () => controller.selectedSessionType.value == 'GYM'
+              ? Column(
+                  children: [
+                    Utils.customDropdownContainer(
+                      context: context,
+                      width: MediaQuery.of(context).size.width * 0.9,
+                      title: 'Gym Type',
+                      value: controller.strengthSessionType.value,
+                      items: controller.gymCategories,
+                      onChanged: isEditing
+                          ? (_) {}
+                          : (value) {
+                              controller.strengthSessionType.value = value!;
+                            },
+                    ),
+                    SizedBox(height: 20.h),
+                  ],
+                )
+              : SizedBox.shrink(),
+        ),
+
+        /// CUSTOM GYM TYPE FIELD (show when "Others" is selected and it's GYM session)
+        Obx(() {
+          if (controller.strengthSessionType.value == 'Others' &&
+              controller.selectedSessionType.value == 'GYM') {
+            return Column(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Custom Type',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 16.sp,
+                        color: AppColors.greyColor,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Container(
+                      height: 46.h,
+                      padding: EdgeInsets.symmetric(horizontal: 14.w),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.strokeColor),
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: TextField(
+                        onChanged: (value) {
+                          controller.customGymType.value = value;
+                        },
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: 'Enter custom gym type',
+                          contentPadding: EdgeInsets.symmetric(vertical: 12.h),
+                          hintStyle: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: AppColors.textColor.withAlpha(125),
+                              ),
+                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+              ],
+            );
+          }
+          return SizedBox.shrink();
+        }),
+
         /// DATE TIME PICKER
         _buildDateTimePicker(context),
 
@@ -89,22 +160,8 @@ class CommonInputSection extends StatelessWidget {
           ),
         ),
         InkWell(
-          onTap: () async {
-            final dateTime = await showDialog<DateTime>(
-              context: context,
-              builder: (BuildContext context) {
-                return adoptive_calendar.AdoptiveCalendar(
-                  initialDate: DateTime.now(),
-                  use24hFormat: false,
-                );
-              },
-            );
-            if (!context.mounted) return;
-            if (dateTime != null) {
-              controller.selectedDate.value = dateTime;
-              controller.selectedTime.value = TimeOfDay.fromDateTime(dateTime);
-              controller.form.update((f) => f?.dateTime = dateTime);
-            }
+          onTap: () {
+            controller.pickDateTime(context);
           },
           child: Container(
             height: 46.h,
@@ -128,7 +185,7 @@ class CommonInputSection extends StatelessWidget {
                       time.hour,
                       time.minute,
                     );
-                    display = DateFormat('MM/dd/yyyy HH:mm').format(dt);
+                    display = DateFormat('MM/dd/yyyy hh:mm a').format(dt);
                   }
                   return Text(
                     display,
