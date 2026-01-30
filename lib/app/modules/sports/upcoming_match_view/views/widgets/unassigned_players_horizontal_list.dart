@@ -12,7 +12,7 @@ class UnassignedPlayersHorizontalList extends StatelessWidget {
   const UnassignedPlayersHorizontalList({
     super.key,
     required this.unassignedPlayers,
-    this.height = 100,
+    this.height = 80,
   });
 
   @override
