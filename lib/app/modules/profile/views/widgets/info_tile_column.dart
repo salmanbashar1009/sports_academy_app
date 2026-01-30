@@ -103,10 +103,7 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'About us',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AboutUsView()),
-              );
+             Get.toNamed(Routes.ABOUT_US);
             },
           ),
           buildInfoTile(
