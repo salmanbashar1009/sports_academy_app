@@ -1,6 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/views/player_request_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/hand_over/views/hand_over_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/views/management_members_view.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -21,10 +22,8 @@ class InfoTileColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final isPlayer = controller.userResponse.value?.data?.role == 'player';
     return Obx(() {
       final user = controller.userResponse.value;
-      // Get email from storage first, then fallback to API, no hardcoded data
 
       return Column(
         children: [
@@ -37,58 +36,50 @@ class InfoTileColumn extends StatelessWidget {
                 : user?.data?.sport,
           ),
 
-          // controller.navigateToSportsPage(sport);
-          //  Approval navigates to PlayerRequestView()
           buildInfoTile(
             context: context,
             title: 'Chat',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ChatModulesView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => ChatModulesView()),
+              // );
+              Get.toNamed(Routes.CHAT_MODULES);
             },
           ),
-          // buildInfoTile(
-          //   context: context,
-          //   title: 'Attendance',
-          //   onTap: () {
-          //     Get.to(
-          //       () => AttendeesDetailsView(),
-          //       binding: AttendeesDetailsBinding(),
-          //     );
-          //   },
-          // ),
           buildInfoTile(
             context: context,
             title: 'Request',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => RequestView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => RequestView()),
+              // );
+              Get.toNamed(Routes.PLAYER_REQUEST);
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Hand Over',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const HandOverView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => const HandOverView()),
+              // );
+              Get.to(()=> const HandOverView());
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Management Members',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ManagementMembersView(),
-                ),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (context) => const ManagementMembersView(),
+              //   ),
+              // );
+              Get.to(()=> const ManagementMembersView());
             },
           ),
           if (user?.data?.role == 'admin')
@@ -97,25 +88,18 @@ class InfoTileColumn extends StatelessWidget {
               title: 'Subscription',
               valueText: user?.data?.isPremium == true ? 'Active' : 'Inactive',
             ),
-          // buildInfoTile(context: context, title: 'Change Password'),
           buildInfoTile(
             context: context,
             title: 'Terms Of Service',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => TermsOfServiceView()),
-              );
+              Get.toNamed(Routes.TERMS_OF_SERVICE);
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Privacy Policy',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => PrivacyView()),
-              );
+              Get.toNamed(Routes.PRIVACY);
             },
           ),
 
@@ -123,20 +107,18 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'About us',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AboutUsView()),
-              );
+             Get.toNamed(Routes.ABOUT_US);
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Setting',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => SettingModulesView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => SettingModulesView()),
+              // );
+              Get.toNamed(Routes.SETTING_MODULES);
             },
           ),
 
@@ -184,7 +166,6 @@ class InfoTileColumn extends StatelessWidget {
     });
   }
 
-  // ✅ FIXED: Whole tile is now clickable
   Widget buildInfoTile({
     required BuildContext context,
     required String title,
@@ -193,7 +174,7 @@ class InfoTileColumn extends StatelessWidget {
   }) {
     return GestureDetector(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque, // ensures full tile tap detection
+      behavior: HitTestBehavior.opaque,
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
         padding: EdgeInsets.all(12.r),

@@ -20,7 +20,7 @@ class GpsScreen extends GetView<SettingModulesController> {
             title: 'GPS Requirement',
             textColor: AppColors.secondaryColor,
             backgroundColor: AppColors.primaryColor,
-            iconPath: AppIcons.profileHeaderIcon,
+            // iconPath: AppIcons.profileHeaderIcon,
           ),
           Expanded(
             child: SingleChildScrollView(

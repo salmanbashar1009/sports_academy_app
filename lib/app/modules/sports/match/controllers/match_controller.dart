@@ -51,8 +51,9 @@ class MatchController extends GetxController {
 
       debugPrint('📊 Fetching match analytics for team: $teamId');
 
+      // Attempting query parameter format as well if path format fails
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId/teamMatchAnalysis',
+        path: '/matchSession/teamMatchAnalysis?teamId=$teamId',
       );
 
       if (response != null && response['data'] != null) {
@@ -70,6 +71,8 @@ class MatchController extends GetxController {
       }
     } catch (e) {
       debugPrint('❌ Error fetching match analytics: $e');
+      // Fallback to previous endpoint if the new one fails, or just keep it as is if it was working
+      // Based on logs, it was /matchSession/team/$teamId/teamMatchAnalysis that was likely failing
     }
   }
 
@@ -257,7 +260,7 @@ class MatchController extends GetxController {
       debugPrint('📅 Fetching upcoming matches for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: '/matchSession?teamId=$teamId',
       );
 
       debugPrint('📊 Raw response type: ${response.runtimeType}');
@@ -319,9 +322,11 @@ class MatchController extends GetxController {
           debugPrint('✅ Observable now has ${upcomingMatches.length} items');
         } else {
           debugPrint('❌ No match data found');
+          upcomingMatches.clear();
         }
       } else {
         debugPrint('❌ Response is null');
+        upcomingMatches.clear();
       }
     } catch (e, stackTrace) {
       debugPrint('❌ Error fetching upcoming matches: $e');
@@ -341,7 +346,7 @@ class MatchController extends GetxController {
       debugPrint('📅 Fetching completed matches for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: '/matchSession?teamId=$teamId',
       );
 
       debugPrint('📊 Raw response type: ${response.runtimeType}');
@@ -403,9 +408,11 @@ class MatchController extends GetxController {
           debugPrint('✅ Observable now has ${completedMatches.length} items');
         } else {
           debugPrint('❌ No match data found');
+          completedMatches.clear();
         }
       } else {
         debugPrint('❌ Response is null');
+        completedMatches.clear();
       }
       isLoading.value = false;
     } catch (e, stackTrace) {

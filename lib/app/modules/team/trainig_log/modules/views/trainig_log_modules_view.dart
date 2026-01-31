@@ -29,7 +29,7 @@ class TrainigLogModulesView extends GetView<TrainigLogModulesController> {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    FitnessTestCarda(
+                    FitnessTestCard(
                       iconWidget: Image.asset(
                         'assets/icons/beepTest.png',
                         width: 32,
@@ -46,7 +46,7 @@ class TrainigLogModulesView extends GetView<TrainigLogModulesController> {
                       },
                     ),
                     SizedBox(height: 16),
-                    FitnessTestCarda(
+                    FitnessTestCard(
                       iconWidget: Image.asset(
                         'assets/icons/sprinta.png',
                         width: 32,
@@ -63,7 +63,7 @@ class TrainigLogModulesView extends GetView<TrainigLogModulesController> {
                       },
                     ),
                     SizedBox(height: 16),
-                    FitnessTestCarda(
+                    FitnessTestCard(
                       iconWidget: Image.asset(
                         'assets/icons/run_icon.png',
                         width: 32,

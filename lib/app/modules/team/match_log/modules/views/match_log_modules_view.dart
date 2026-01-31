@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/team/match_log_details/modules/views/widgets/custom_card.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -31,7 +32,7 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    FitnessTestCarda(
+                    FitnessTestCard(
                       iconWidget: Image.asset(
                         'assets/icons/sprinta.png',
                         width: 32,
@@ -47,81 +48,97 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                         Get.to(() => MatchLogDetailsModulesView());
                       },
                     ),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      title: 'Match vs Stapleton',
-                      date: 'January 15, 2026',
-                      time: '7:00 PM. Riverside Stadium',
-                      statusLabel: 'Missed',
-                      statusColor: const Color(0xFFFF0000),
-                      onTap: () {
-                        Get.to(() => MatchLogDetailsModulesView());
-                      },
+                    MatchCardWidget(
+                      // iconWidget: Image.asset(
+                      //   'assets/icons/sprinta.png',
+                      //   width: 32,
+                      //   height: 32,
+                      // ),
+                      // title: 'Match vs Stapleton',
+                      // date: 'January 15, 2026',
+                      // time: '7:00 PM. Riverside Stadium',
+                      // statusLabel: 'Completed',
+                      // statusColor: const Color(0xFF4CAF50),
+                      // iconBackground: const Color(0xFFFFDECC),
+                      // onTap: () {
+                      //   Get.to(() => MatchLogDetailsModulesView());
+                      // },
                     ),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      title: 'Match vs Stapleton',
-                      date: 'January 15, 2026',
-                      time: '7:00 PM. Riverside Stadium',
-                      statusLabel: 'Completed',
-                      statusColor: const Color(0xFF4CAF50),
-                      onTap: () {
-                        Get.to(() => MatchLogDetailsModulesView());
-                      },
-                    ),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      title: 'Match vs Stapleton',
-                      date: 'January 15, 2026',
-                      time: '7:00 PM. Riverside Stadium',
-                      statusLabel: 'Missed',
-                      statusColor: const Color(0xFFFF0000),
-                      onTap: () {
-                        Get.to(() => MatchLogDetailsModulesView());
-                      },
-                    ),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      title: 'Match vs Stapleton',
-                      date: 'January 15, 2026',
-                      time: '7:00 PM. Riverside Stadium',
-                      statusLabel: 'Completed',
-                      statusColor: const Color(0xFF4CAF50),
-                      onTap: () {
-                        print('Beep Test');
-                      },
-                    ),
-                    FitnessTestCarda(
-                      iconWidget: Image.asset(
-                        'assets/icons/sprinta.png',
-                        width: 32,
-                        height: 32,
-                      ),
-                      title: 'Match vs Stapleton',
-                      date: 'January 15, 2026',
-                      time: '7:00 PM. Riverside Stadium',
-                      statusLabel: 'Missed',
-                      statusColor: const Color(0xFFFF0000),
-                      onTap: () {
-                        print('Beep Test');
-                      },
-                    ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Completed',
+                    //   statusColor: const Color(0xFF4CAF50),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Completed',
+                    //   statusColor: const Color(0xFF4CAF50),
+                    //   onTap: () {
+                    //     print('Beep Test');
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     print('Beep Test');
+                    //   },
+                    // ),
 
                   ],
                 ),

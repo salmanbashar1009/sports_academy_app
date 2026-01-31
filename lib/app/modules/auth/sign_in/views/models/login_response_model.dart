@@ -1,8 +1,3 @@
-import 'package:json_annotation/json_annotation.dart';
-
-part 'login_response_model.g.dart';
-
-@JsonSerializable()
 class LoginResponse {
   final bool success;
   final String message;
@@ -14,60 +9,82 @@ class LoginResponse {
     required this.data,
   });
 
-  factory LoginResponse.fromJson(Map<String, dynamic> json) =>
-      _$LoginResponseFromJson(json);
+  factory LoginResponse.fromJson(Map<String, dynamic> json) {
+    return LoginResponse(
+      success: json['success'] ?? false,
+      message: json['message'] ?? '',
+      data: LoginData.fromJson(json['data'] ?? {}),
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$LoginResponseToJson(this);
-
-  @override
-  String toString() =>
-      'LoginResponse(success: $success, message: $message, data: $data)';
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'message': message,
+      'data': data.toJson(),
+    };
+  }
 }
 
-@JsonSerializable()
 class LoginData {
   final String accessToken;
   final String refreshToken;
   final User user;
+  final String? sport;
 
   LoginData({
     required this.accessToken,
     required this.refreshToken,
     required this.user,
+    this.sport,
   });
 
-  factory LoginData.fromJson(Map<String, dynamic> json) =>
-      _$LoginDataFromJson(json);
+  factory LoginData.fromJson(Map<String, dynamic> json) {
+    return LoginData(
+      accessToken: json['accessToken'] ?? '',
+      refreshToken: json['refreshToken'] ?? '',
+      user: User.fromJson(json['user'] ?? {}),
+      sport: json['sport'],
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$LoginDataToJson(this);
-
-  @override
-  String toString() =>
-      'LoginData(accessToken: $accessToken, refreshToken: $refreshToken, user: $user)';
+  Map<String, dynamic> toJson() {
+    return {
+      'accessToken': accessToken,
+      'refreshToken': refreshToken,
+      'user': user.toJson(),
+      'sport': sport,
+    };
+  }
 }
 
-@JsonSerializable()
 class User {
-  @JsonKey(name: '_id')
   final String id;
   final String email;
   final String signInMethod;
   final String? imageUrl;
   final String firstName;
-  final String? lastName;
+  final String lastName;
   final String? dateOfBirth;
   final String? gender;
   final Phone? phone;
-  final Location? location;
+  final String? location;
   final String? otp;
   final String? otpExpiresIn;
   final String role;
   final Team? team;
   final String? parentInvitationToken;
-  final bool? isPremium;
+  final bool isPremium;
   final String? premiumExpiresAt;
-  final String? createdAt;
-  final String? updatedAt;
+
+  // Convenience fields for controller
+  final String? teamName;
+  final String? sport;
+  final String? teamId;
+  final List<dynamic>? myCreatedTeams;
+
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   User({
     required this.id,
@@ -75,7 +92,7 @@ class User {
     required this.signInMethod,
     this.imageUrl,
     required this.firstName,
-    this.lastName,
+    required this.lastName,
     this.dateOfBirth,
     this.gender,
     this.phone,
@@ -85,81 +102,77 @@ class User {
     required this.role,
     this.team,
     this.parentInvitationToken,
-    this.isPremium,
+    required this.isPremium,
     this.premiumExpiresAt,
-    this.createdAt,
-    this.updatedAt,
+    this.teamName,
+    this.sport,
+    this.teamId,
+    this.myCreatedTeams,
+    required this.createdAt,
+    required this.updatedAt,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['_id'] ?? '',
+      email: json['email'] ?? '',
+      signInMethod: json['signInMethod'] ?? '',
+      imageUrl: json['imageUrl'],
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      dateOfBirth: json['dateOfBirth'],
+      gender: json['gender'],
+      phone: json['phone'] != null ? Phone.fromJson(json['phone']) : null,
+      location: json['location'],
+      otp: json['otp'],
+      otpExpiresIn: json['otpExpiresIn'],
+      role: json['role'] ?? '',
+      team: json['team'] != null ? Team.fromJson(json['team']) : null,
+      parentInvitationToken: json['parentInvitationToken'],
+      isPremium: json['isPremium'] ?? false,
+      premiumExpiresAt: json['premiumExpiresAt'],
+      teamName: json['teamName'],
+      sport: json['sport'],
+      teamId: json['teamId'],
+      myCreatedTeams: json['myCreatedTeams'],
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : DateTime.now(),
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$UserToJson(this);
-
-  @override
-  String toString() =>
-      'User(id: $id, email: $email, role: $role, firstName: $firstName, lastName: $lastName, team: $team)';
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'email': email,
+      'signInMethod': signInMethod,
+      'imageUrl': imageUrl,
+      'firstName': firstName,
+      'lastName': lastName,
+      'dateOfBirth': dateOfBirth,
+      'gender': gender,
+      'phone': phone?.toJson(),
+      'location': location,
+      'otp': otp,
+      'otpExpiresIn': otpExpiresIn,
+      'role': role,
+      'team': team?.toJson(),
+      'parentInvitationToken': parentInvitationToken,
+      'isPremium': isPremium,
+      'premiumExpiresAt': premiumExpiresAt,
+      'teamName': teamName,
+      'sport': sport,
+      'teamId': teamId,
+      'myCreatedTeams': myCreatedTeams,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+    };
+  }
 }
 
-@JsonSerializable()
-class Team {
-  @JsonKey(name: '_id')
-  final String id;
-  final String creatorId;
-  final String teamName;
-  final String sport;
-  final String invitationToken;
-  final List<Members>? members;
-  final String? createdAt;
-  final String? updatedAt;
-  @JsonKey(name: '__v')
-  final int? version;
-
-  Team({
-    required this.id,
-    required this.creatorId,
-    required this.teamName,
-    required this.sport,
-    required this.invitationToken,
-    this.members,
-    this.createdAt,
-    this.updatedAt,
-    this.version,
-  });
-
-  factory Team.fromJson(Map<String, dynamic> json) => _$TeamFromJson(json);
-
-  Map<String, dynamic> toJson() => _$TeamToJson(this);
-
-  @override
-  String toString() =>
-      'Team(id: $id, teamName: $teamName, sport: $sport, creatorId: $creatorId)';
-}
-
-@JsonSerializable()
-class Members {
-  final String userId;
-  final String status;
-  final String? joinedAt;
-  final String? position;
-
-  Members({
-    required this.userId,
-    required this.status,
-    this.joinedAt,
-    this.position,
-  });
-
-  factory Members.fromJson(Map<String, dynamic> json) =>
-      _$MembersFromJson(json);
-
-  Map<String, dynamic> toJson() => _$MembersToJson(this);
-
-  @override
-  String toString() =>
-      'Members(userId: $userId, status: $status, position: $position)';
-}
-
-@JsonSerializable()
 class Phone {
   final String? flag;
   final String? code;
@@ -167,26 +180,73 @@ class Phone {
 
   Phone({this.flag, this.code, this.number});
 
-  factory Phone.fromJson(Map<String, dynamic> json) => _$PhoneFromJson(json);
+  factory Phone.fromJson(Map<String, dynamic> json) {
+    return Phone(
+      flag: json['flag'],
+      code: json['code'],
+      number: json['number'],
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$PhoneToJson(this);
-
-  @override
-  String toString() => 'Phone(flag: $flag, code: $code, number: $number)';
+  Map<String, dynamic> toJson() => {
+        'flag': flag,
+        'code': code,
+        'number': number,
+      };
 }
 
-@JsonSerializable()
-class Location {
-  final int? lat;
-  final int? lng;
+class Team {
+  final String id;
+  final String creatorId;
+  final String teamName;
+  final String sport;
+  final String invitationToken;
+  final List<dynamic> members;
+  final int? v;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
-  Location({this.lat, this.lng});
+  Team({
+    required this.id,
+    required this.creatorId,
+    required this.teamName,
+    required this.sport,
+    required this.invitationToken,
+    required this.members,
+    this.v,
+    required this.createdAt,
+    required this.updatedAt,
+  });
 
-  factory Location.fromJson(Map<String, dynamic> json) =>
-      _$LocationFromJson(json);
+  factory Team.fromJson(Map<String, dynamic> json) {
+    return Team(
+      id: json['_id'] ?? '',
+      creatorId: json['creatorId'] ?? '',
+      teamName: json['teamName'] ?? '',
+      sport: json['sport'] ?? '',
+      invitationToken: json['invitationToken'] ?? '',
+      members: json['members'] ?? [],
+      v: json['__v'],
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : DateTime.now(),
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$LocationToJson(this);
-
-  @override
-  String toString() => 'Location(lat: $lat, lng: $lng)';
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'creatorId': creatorId,
+      'teamName': teamName,
+      'sport': sport,
+      'invitationToken': invitationToken,
+      'members': members,
+      '__v': v,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+    };
+  }
 }

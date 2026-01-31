@@ -335,6 +335,7 @@ class ApiService {
   // --------------------------------------------------------------
   Future<T?> delete<T>({
     required String path,
+    dynamic data,
     String? token,
     bool rawToken = false,
   }) async {
@@ -349,7 +350,7 @@ class ApiService {
       }
 
       debugPrint("🗑️ DELETE request to: $path");
-      return (await _dio.delete<T>(path, options: options)).data;
+      return (await _dio.delete<T>(path, data: data, options: options)).data;
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -499,4 +500,3 @@ class ApiService {
     }
   }
 }
-

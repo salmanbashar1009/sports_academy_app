@@ -8,7 +8,10 @@ class LoginAuthRepository {
   Future<LoginResponse> login(String email, String password) async {
     final response = await _api.post<Map<String, dynamic>>(
       path: Urls.userLogin,
-      data: {"email": email, "password": password},
+      data: {
+        "email": email.trim().toLowerCase(),
+        "password": password.toString().trim(),
+      },
     );
 
     return LoginResponse.fromJson(response!);
