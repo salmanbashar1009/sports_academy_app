@@ -199,7 +199,17 @@ class PlayerRequestController extends GetxController {
           }
         }
 
-        requests.assignAll(uniqueRequests.values.toList());
+        final allList = uniqueRequests.values.toList();
+        requests.assignAll(allList);
+        
+        // Populate category lists for backward compatibility in RequestView
+        pendingMembers.assignAll(allList.where((r) => r.role.toLowerCase() == 'player' || r.role.toLowerCase() == 'member').toList());
+        pendingCoaches.assignAll(allList.where((r) => r.role.toLowerCase() == 'coach').toList());
+        pendingStats.assignAll(allList.where((r) => r.role.toLowerCase() == 'stat' || r.role.toLowerCase() == 'statistician').toList());
+        pendingSelectors.assignAll(allList.where((r) => r.role.toLowerCase() == 'selector').toList());
+        pendingKitman.assignAll(allList.where((r) => r.role.toLowerCase() == 'kitman' || r.role.toLowerCase() == 'kitmanager').toList());
+        pendingStrengthCoach.assignAll(allList.where((r) => r.role.toLowerCase() == 'strengthcoach').toList());
+        
         debugPrint('✅ Total pending requests loaded: ${requests.length}');
       }
     } catch (e) {
