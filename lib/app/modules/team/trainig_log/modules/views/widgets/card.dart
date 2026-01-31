@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class FitnessTestCarda extends StatelessWidget {
+class FitnessTestCard extends StatelessWidget {
   final Widget? iconWidget;           // Custom icon widget (image/icon)
   final Color? iconBackground;        // Icon background color
   final String title;                 // Card title (e.g., "Training")
@@ -11,7 +11,7 @@ class FitnessTestCarda extends StatelessWidget {
   final Color? statusColor;           // Status indicator color
   final VoidCallback? onTap;          // Optional tap callback
 
-  const FitnessTestCarda({
+  const FitnessTestCard({
     super.key,
     this.iconWidget,
     this.iconBackground,
