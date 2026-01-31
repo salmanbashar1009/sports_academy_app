@@ -315,7 +315,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.SETTING_MODULES,
-      page: () => const SettingModulesView(),
+      page: () => SettingModulesView(),
       binding: SettingModulesBinding(),
     ),
     GetPage(

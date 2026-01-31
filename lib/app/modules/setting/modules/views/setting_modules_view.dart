@@ -8,7 +8,12 @@ import '../../../../routes/app_pages.dart';
 import '../controllers/setting_modules_controller.dart';
 
 class SettingModulesView extends GetView<SettingModulesController> {
-  const SettingModulesView({super.key});
+  SettingModulesView({super.key});
+
+  @override
+  final SettingModulesController controller = Get.put(
+    SettingModulesController(),
+  );
 
   @override
   Widget build(BuildContext context) {

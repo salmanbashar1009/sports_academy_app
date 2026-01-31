@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
+import '../../../home/coach/views/widgets/coach_parts/pending_member_tile.dart';
 import '../controllers/player_request_controller.dart';
 
 extension on String {
@@ -203,164 +204,28 @@ class RequestView extends GetView<PlayerRequestController> {
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.w700,
-              color: Colors.grey[800],
+              color: const Color(0xFF101727),
             ),
           ),
         ),
-        ...List.generate(categoryRequests.length, (index) {
-          final request = categoryRequests[index];
-          final roleColor = request.role.roleColor;
-          final roleDisplayName = request.role.roleDisplay;
-
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: Colors.grey[300]!),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 28.r,
-                          backgroundColor: roleColor.withOpacity(0.2),
-                          child: Icon(
-                            request.role.roleIcon,
-                            color: roleColor,
-                            size: 24,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                request.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15.sp,
-                                ),
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                request.email,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                              SizedBox(height: 3.h),
-                              Text(
-                                request.formattedDate,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  color: Colors.grey[500],
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                              SizedBox(height: 6.h),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w,
-                                  vertical: 4.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: roleColor.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                                child: Text(
-                                  roleDisplayName,
-                                  style: TextStyle(
-                                    fontSize: 11.sp,
-                                    color: roleColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              controller.initiateApproval(request);
-                              // Show permissions sheet if needed
-                              if ([
-                                'coach',
-                                'stat',
-                                'selector',
-                                'kitman',
-                                'strengthcoach',
-                              ].contains(request.role.toLowerCase())) {
-                                _showPermissionsBottomSheet(Get.context!);
-                              }
-                            },
-                            icon: Icon(Icons.check, size: 18.sp),
-                            label: Text(
-                              'Approve',
-                              style: TextStyle(fontSize: 12.sp),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4CAF50),
-                              foregroundColor: Colors.white,
-                              padding: EdgeInsets.symmetric(vertical: 10.h),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                              ),
-                              elevation: 0,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              controller.rejectRequest(
-                                request.id,
-                                request.role,
-                              );
-                            },
-                            icon: Icon(Icons.close, size: 18.sp),
-                            label: Text(
-                              'Reject',
-                              style: TextStyle(fontSize: 12.sp),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFFF44336),
-                              padding: EdgeInsets.symmetric(vertical: 10.h),
-                              side: const BorderSide(color: Color(0xFFF44336)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
+        ...categoryRequests.map((request) => PendingMemberTile(
+              member: request,
+              onApprove: () {
+                controller.selectedRequest.value = request;
+                controller.initiateApproval(request);
+                
+                // If the role needs permissions, show the bottom sheet
+                final rolesNeedingPermissions = [
+                  'coach', 'stat', 'selector', 'kitman', 'strengthcoach'
+                ];
+                if (rolesNeedingPermissions.contains(request.role.toLowerCase())) {
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    _showPermissionsBottomSheet(Get.context!);
+                  });
+                }
+              },
+              onReject: () => controller.rejectRequest(request.id, request.role),
+            )),
       ],
     );
   }
