@@ -95,7 +95,7 @@ class PendingApprovalsPendingSection extends StatelessWidget {
 
       return Column(
         children: [
-          ...requestController.requests.map(
+          ...requestController.requests.take(5).map(
             (request) => PendingMemberTile(
               member: request,
               onApprove: () {
@@ -120,8 +120,6 @@ class PendingApprovalsPendingSection extends StatelessWidget {
               onReject: () => requestController.rejectRequest(request.id, request.role),
             ),
           ),
-          SizedBox(height: 12.h),
-          Center(child: _buildInviteButton()),
           SizedBox(height: 16.h),
         ],
       );
