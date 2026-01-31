@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 
 class PlayerRequest {
   final String id;
@@ -32,6 +33,18 @@ class PlayerRequest {
         return null;
       }
       return null;
+    }
+
+    // Handle nested userId object if present (from /team/:id endpoint)
+    if (json.containsKey('userId') && json['userId'] is Map<String, dynamic>) {
+      final userData = json['userId'] as Map<String, dynamic>;
+      return PlayerRequest(
+        id: userData['_id'] ?? '',
+        name: '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'.trim(),
+        email: userData['email'] ?? '',
+        role: userData['role'] ?? 'player',
+        createdAt: parseDate(json['joinedAt'] ?? json['createdAt']),
+      );
     }
 
     return PlayerRequest(
@@ -70,7 +83,7 @@ class PlayerRequestController extends GetxController {
   // Observable list of all pending requests
   final RxList<PlayerRequest> requests = <PlayerRequest>[].obs;
 
-  // Pending lists by type
+  // Pending lists by type (preserved for backward compatibility if needed)
   final RxList<PlayerRequest> pendingMembers = <PlayerRequest>[].obs;
   final RxList<PlayerRequest> pendingCoaches = <PlayerRequest>[].obs;
   final RxList<PlayerRequest> pendingStats = <PlayerRequest>[].obs;
@@ -97,24 +110,30 @@ class PlayerRequestController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Get team ID from storage
-      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+      // Try to get teamId from storage
+      String? teamId = await storage.read(key: "teamId");
+      
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) {
+              teamId = teamIds[0];
+            }
+          } catch (e) {
+            debugPrint('❌ Error parsing teamIds: $e');
+          }
+        }
+      }
 
-      if (myCreatedTeamsString == null || myCreatedTeamsString.isEmpty) {
+      if (teamId == null || teamId.isEmpty) {
         debugPrint('❌ Team ID not found in storage');
         isLoading.value = false;
         return;
       }
 
-      List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
-      if (teamIds.isEmpty) {
-        debugPrint('❌ Team IDs list is empty');
-        isLoading.value = false;
-        return;
-      }
-
-      String teamId = teamIds[0];
-      debugPrint('📡 Fetching team details and pending requests for: $teamId');
+      debugPrint('📡 Fetching team details for pending members: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
         path: "/team/$teamId",
@@ -130,78 +149,61 @@ class PlayerRequestController extends GetxController {
           responseData = response['data'];
         }
 
-        // Get team name
+        // Update team name
         teamName.value = responseData['teamName'] ?? 'Team';
 
-        // Parse pending members
-        if (responseData['pendingMembers'] is List) {
-          pendingMembers.assignAll(
-            (responseData['pendingMembers'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
+        // Create a list to hold all found pending requests
+        final List<PlayerRequest> allPendingRequests = [];
+
+        // Helper to parse a list and filter for pending status
+        void parseAndAddPending(dynamic listData) {
+          if (listData is List) {
+            for (var item in listData) {
+              if (item is Map<String, dynamic>) {
+                // If the item has a 'status' field, check if it's pending
+                if (item.containsKey('status')) {
+                  if (item['status'].toString().toLowerCase() == 'pending') {
+                    allPendingRequests.add(PlayerRequest.fromJson(item));
+                  }
+                } 
+                // If it's a direct user object (like in pendingCoaches), it's implicitly pending
+                else {
+                  allPendingRequests.add(PlayerRequest.fromJson(item));
+                }
+              }
+            }
+          }
         }
 
-        // Parse pending coaches
-        if (responseData['pendingCoaches'] is List) {
-          pendingCoaches.assignAll(
-            (responseData['pendingCoaches'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
-        }
+        // 1. Check the general 'members' list (used in newest API)
+        parseAndAddPending(responseData['members']);
 
-        // Parse pending stats
-        if (responseData['pendingStats'] is List) {
-          pendingStats.assignAll(
-            (responseData['pendingStats'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
-        }
-
-        // Parse pending selectors
-        if (responseData['pendingSelectors'] is List) {
-          pendingSelectors.assignAll(
-            (responseData['pendingSelectors'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
-        }
-
-        // Parse pending kitman
-        if (responseData['pendingKitman'] is List) {
-          pendingKitman.assignAll(
-            (responseData['pendingKitman'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
-        }
-
-        // Parse pending strength coach
-        if (responseData['pendingStrengthCoach'] is List) {
-          pendingStrengthCoach.assignAll(
-            (responseData['pendingStrengthCoach'] as List)
-                .map((e) => PlayerRequest.fromJson(e))
-                .toList(),
-          );
-        }
-
-        // Combine all pending requests for display
-        final allRequests = [
-          ...pendingMembers,
-          ...pendingCoaches,
-          ...pendingStats,
-          ...pendingSelectors,
-          ...pendingKitman,
-          ...pendingStrengthCoach,
+        // 2. Check category-specific pending lists (used in some API versions)
+        final categoryKeys = [
+          'pendingMembers',
+          'pendingCoaches',
+          'pendingStats',
+          'pendingSelectors',
+          'pendingKitman',
+          'pendingStrengthCoach'
         ];
-        requests.assignAll(allRequests);
+        for (var key in categoryKeys) {
+          parseAndAddPending(responseData[key]);
+        }
 
-        debugPrint('✅ Loaded ${requests.length} total pending requests');
+        // Remove duplicates (by ID) just in case an item appears in multiple lists
+        final Map<String, PlayerRequest> uniqueRequests = {};
+        for (var req in allPendingRequests) {
+          if (req.id.isNotEmpty) {
+            uniqueRequests[req.id] = req;
+          }
+        }
+
+        requests.assignAll(uniqueRequests.values.toList());
+        debugPrint('✅ Total pending requests loaded: ${requests.length}');
       }
     } catch (e) {
-      debugPrint('❌ Error loading requests: $e');
+      debugPrint('❌ Error loading team requests: $e');
     } finally {
       isLoading.value = false;
     }
@@ -259,14 +261,25 @@ class PlayerRequestController extends GetxController {
   }
 
   Future<void> _performApproval(
-    String requestId,
-    String role,
-    String? permissions,
-  ) async {
+      String requestId,
+      String role,
+      String? permissions,
+      ) async {
     try {
-      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+      // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
+      String? teamId = await storage.read(key: "teamId");
 
-      if (myCreatedTeamsString == null || myCreatedTeamsString.isEmpty) {
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+          if (teamIds.isNotEmpty) {
+            teamId = teamIds[0];
+          }
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) {
         Get.snackbar(
           'Error',
           'Team ID not found',
@@ -276,9 +289,6 @@ class PlayerRequestController extends GetxController {
         );
         return;
       }
-
-      List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
-      String teamId = teamIds[0];
 
       final url = "/team/$teamId/$requestId";
       final body = {
@@ -330,9 +340,20 @@ class PlayerRequestController extends GetxController {
   // Reject player request
   Future<void> rejectRequest(String requestId, String role) async {
     try {
-      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+      // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
+      String? teamId = await storage.read(key: "teamId");
 
-      if (myCreatedTeamsString == null || myCreatedTeamsString.isEmpty) {
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+          if (teamIds.isNotEmpty) {
+            teamId = teamIds[0];
+          }
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) {
         Get.snackbar(
           'Error',
           'Team ID not found',
@@ -342,9 +363,6 @@ class PlayerRequestController extends GetxController {
         );
         return;
       }
-
-      List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
-      String teamId = teamIds[0];
 
       final url = "/team/$teamId/$requestId";
       final body = {"action": "reject", "targetsRole": role};
