@@ -40,42 +40,46 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'Chat',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ChatModulesView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => ChatModulesView()),
+              // );
+              Get.toNamed(Routes.CHAT_MODULES);
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Request',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => RequestView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => RequestView()),
+              // );
+              Get.toNamed(Routes.PLAYER_REQUEST);
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Hand Over',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const HandOverView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => const HandOverView()),
+              // );
+              Get.to(()=> const HandOverView());
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Management Members',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ManagementMembersView(),
-                ),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (context) => const ManagementMembersView(),
+              //   ),
+              // );
+              Get.to(()=> const ManagementMembersView());
             },
           ),
           if (user?.data?.role == 'admin')
@@ -110,10 +114,11 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'Setting',
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => SettingModulesView()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => SettingModulesView()),
+              // );
+              Get.toNamed(Routes.SETTING_MODULES);
             },
           ),
 

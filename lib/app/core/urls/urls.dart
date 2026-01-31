@@ -3,6 +3,7 @@ class Urls {
   static const String baseUrl = 'http://76.13.22.47:5000/api/v1';
   static const String createAccount = '$baseUrl/user';
   static const String userLogin = '/auth/login';
+  static String deleteAccount(String? userId) => '/user/$userId';
 
   static const String sendOtp = '/auth/send-otp';
   static const String verifyOtp = '/auth/verify-otp';

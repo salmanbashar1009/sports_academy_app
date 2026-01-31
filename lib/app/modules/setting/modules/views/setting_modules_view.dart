@@ -3,11 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_icons.dart';
 import '../../../../core/utils/utils.dart';
-import '../../../profile_parts/privacy/views/privacy_view.dart';
+import '../../../../routes/app_pages.dart';
 import '../controllers/setting_modules_controller.dart';
-import 'gps_screen.dart';
 
 class SettingModulesView extends GetView<SettingModulesController> {
   const SettingModulesView({super.key});
@@ -22,53 +20,108 @@ class SettingModulesView extends GetView<SettingModulesController> {
             title: 'Setting',
             textColor: AppColors.secondaryColor,
             backgroundColor: AppColors.primaryColor,
-            iconPath: AppIcons.profileHeaderIcon,
           ),
-
           Expanded(
             child: Padding(
               padding: EdgeInsets.all(16.r),
               child: Column(
                 children: [
-
                   buildInfoTile(
                     context: context,
                     title: '📍 GPS Requirement',
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) =>  GpsScreen()),
-                      );
+                      Get.toNamed(Routes.GPS_SCREEN);
                     },
                   ),
-
                   buildInfoTile(
                     context: context,
                     title: '🔑  Change Password',
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) =>  PrivacyView()),
-                      );
+                      Get.toNamed(Routes.forgetPassword);
                     },
                   ),
                   buildInfoTile(
                     context: context,
                     title: '  Delete account',
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) =>  PrivacyView()),
-                      );
+                      _showDeleteAccountDialog(context);
                     },
                   ),
-
-
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    Get.dialog(
+      Obx(
+        () => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(20.r),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.locationColor,
+                  size: 50.r,
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  'Delete Account',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.locationColor,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Text(
+                  'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.greyColor,
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Utils.primaryButton(
+                        context: context,
+                        title: 'Cancel',
+                        backgroundColor: AppColors.secondaryColor,
+                        borderColor: AppColors.secondaryColor,
+                        textColor: Colors.white,
+                        onTap: () => Get.back(),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Utils.primaryButton(
+                        context: context,
+                        title: 'Delete',
+                        isLoading: controller.isLoading,
+                        backgroundColor: AppColors.locationColor,
+                        borderColor: AppColors.locationColor,
+                        textColor: Colors.white,
+                        onTap: () {
+                          controller.deleteAccount();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -95,23 +148,22 @@ Widget buildInfoTile({
         children: [
           Text(
             title,
-            style: Theme.of(context)
-                .textTheme
-                .bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           valueText != null
               ? Text(
-            valueText,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w400,
-            ),
-          )
+                valueText,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w400,
+                ),
+              )
               : Icon(
-            Icons.arrow_forward_ios_outlined,
-            size: 14.r,
-            color: Colors.black.withAlpha(178),
-          ),
+                Icons.arrow_forward_ios_outlined,
+                size: 14.r,
+                color: Colors.black.withAlpha(178),
+              ),
         ],
       ),
     ),

@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
 
+import 'package:bikelog_strive_app/app/modules/setting/modules/views/gps_screen.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/bindings/team_modules_binding.dart';
 import 'package:get/get.dart';
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
@@ -315,6 +316,11 @@ class AppPages {
     GetPage(
       name: _Paths.SETTING_MODULES,
       page: () => const SettingModulesView(),
+      binding: SettingModulesBinding(),
+    ),
+    GetPage(
+      name: _Paths.GPS_SCREEN,
+      page: () => const GpsScreen(),
       binding: SettingModulesBinding(),
     ),
     GetPage(
