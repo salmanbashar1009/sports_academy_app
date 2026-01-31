@@ -20,10 +20,7 @@ class AttendanceSummaryWidget extends StatelessWidget {
       }
 
       final data = controller.attendanceData.value;
-      if (data == null) {
-        return const SizedBox.shrink();
-      }
-
+      
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
@@ -33,7 +30,7 @@ class AttendanceSummaryWidget extends StatelessWidget {
               child: Utils.statCard(
                 context: context,
                 title: 'Matches',
-                value: '${data.matchAverage.toStringAsFixed(0)}%',
+                value: data != null ? '${data.matchAverage.toStringAsFixed(0)}%' : '--%',
                 imagePath: AppIcons.rebelsIcon,
                 gradient: _getGradientColor('Matches'),
                 textColor: _getTextColor('Matches'),
@@ -47,7 +44,7 @@ class AttendanceSummaryWidget extends StatelessWidget {
             Expanded(
               child: Utils.statCard(
                 title: 'Training',
-                value: '${data.trainingAverage.toStringAsFixed(0)}%',
+                value: data != null ? '${data.trainingAverage.toStringAsFixed(0)}%' : '--%',
                 imagePath: AppIcons.trainingIcon,
                 context: context,
                 gradient: _getGradientColor("Training"),
@@ -62,7 +59,7 @@ class AttendanceSummaryWidget extends StatelessWidget {
             Expanded(
               child: Utils.statCard(
                 title: 'Overall',
-                value: '${data.overallAverage.toStringAsFixed(0)}%',
+                value: data != null ? '${data.overallAverage.toStringAsFixed(0)}%' : '--%',
                 imagePath: AppIcons.personal,
                 context: context,
                 gradient: _getGradientColor('Overall'),

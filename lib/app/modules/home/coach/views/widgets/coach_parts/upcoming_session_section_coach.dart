@@ -30,17 +30,7 @@ class UpcomingSessionSection extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Obx(() {
-              // Combine gym and recovery sessions only (exclude match sessions)
-              final allSessions = [
-                ...controller.gymSessions,
-                ...controller.recoverySessions,
-              ];
-
-              // Sort by date (closest first)
-              allSessions.sort((a, b) => a.dateTime.compareTo(b.dateTime));
-
-              // Limit to 2-3 sessions on home page
-              final displaySessions = allSessions.take(3).toList();
+              final displaySessions = controller.upcomingSessions.take(3).toList();
 
               if (displaySessions.isEmpty) {
                 return Padding(
