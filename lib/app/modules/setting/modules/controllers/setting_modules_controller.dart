@@ -1,5 +1,4 @@
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
-import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -69,23 +68,15 @@ class SettingModulesController extends GetxController {
         return;
       }
 
-      final body = {
-        "action": "approve",
-        "targetsRole": "admin"
-      };
+      // final body = {
+      //   "action": "approve",
+      //   "targetsRole": "admin"
+      // };
 
       final response = await _apiService.delete<Map<String, dynamic>>(
         path: Urls.deleteAccount(userId),
-        // Assuming your delete method can take data, but usually it doesn't. 
-        // If ApiService.delete doesn't support data, we might need to use post or patch if that's what backend expects
-        // but since you gave me a body and a delete URL, I'll check ApiService.delete implementation
       );
 
-      // Note: ApiService.delete in the project doesn't take 'data'. 
-      // If the backend requires a body for DELETE, we might need to use request() or modify delete().
-      // However, most standard DELETE requests don't have a body. 
-      // Given the specific body you provided, I'll use a generic request if needed, 
-      // but I'll stick to the provided API structure.
       
       if (response?['success'] == true) {
         Utils.showSuccessMsg(msg: response?['message'] ?? "Account deleted successfully");
