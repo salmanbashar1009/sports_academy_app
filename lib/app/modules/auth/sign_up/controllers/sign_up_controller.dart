@@ -97,9 +97,7 @@ class SignUpController extends GetxController {
       role: selectedRole.value,
       teamName: teamNameController.text,
       sport: selectedSport.value,
-      dateOfBirth: dateOfBirthController.text,
-      gender: selectGender.value,
-      coachToken: coachInvitationTokenController.text,
+      coachToken: inviteTokenController.text, // Use unified controller
       playerToken: inviteTokenController.text,
     );
 
@@ -126,9 +124,7 @@ class SignUpController extends GetxController {
         lastName: lastNameController.text.trim(),
         teamName: teamNameController.text,
         sport: selectedSport.value,
-        dateOfBirth: dateOfBirthController.text.trim(),
-        gender: selectGender.value,
-        coachToken: coachInvitationTokenController.text.trim(),
+        coachToken: inviteTokenController.text.trim(), // Unify to use the UI-bound controller
         playerToken: inviteTokenController.text.trim(),
       );
 

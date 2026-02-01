@@ -11,17 +11,18 @@ class Urls {
   static const String changePassword = '/auth/change-password';
 
   static String getUserById(String? userId) => '/user/$userId';
-  static String getMatchById(String? matchId) => '$baseUrl/matchSession/$matchId';
+  static String getMatchById(String? matchId) =>
+      '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
   static String setupLineUp(String? matchId) => 'matchSession/$matchId/line-up';
-  static String updateMatchByID(String? matchId) => '/matchSession/$matchId'; // publish instructions
+  static String updateMatchByID(String? matchId) =>
+      '/matchSession/$matchId'; // publish instructions
+  static String getTeamMembers(String? teamId) => '/team/$teamId';
   // Calendar API
   static const String calendarSessions = '$baseUrl/calender/sessions';
-  
+
   // Notifications API
   static const String notifications = '$baseUrl/notifications';
-  static const String markNotificationsRead = '$baseUrl/notifications/marked-as-read';
-
-
-
+  static const String markNotificationsRead =
+      '$baseUrl/notifications/marked-as-read';
 }

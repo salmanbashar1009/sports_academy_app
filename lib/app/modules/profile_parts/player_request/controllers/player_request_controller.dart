@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/services/api_services/api_service.dart';
-import '../../../../core/urls/urls.dart';
 
 class PlayerRequest {
   final String id;
