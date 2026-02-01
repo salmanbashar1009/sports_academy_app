@@ -166,14 +166,6 @@ class AttendancePlayerCard extends StatelessWidget {
       record.overall.attended,
       record.overall.total,
     ));
-    final trainingPercentage = (_calculatePercentage(
-      record.sessionStats.attended,
-      record.sessionStats.total,
-    ));
-    final matchesPercentage = (_calculatePercentage(
-      record.matchStats.attended,
-      record.matchStats.total,
-    ));
 
     return GestureDetector(
       onTap: onTap,
@@ -195,27 +187,23 @@ class AttendancePlayerCard extends StatelessWidget {
               children: [
                 // Rank Medal
                 if (_getRankAsset(index) != null) ...[
-                  Image.asset(
-                    _getRankAsset(index)!,
-                    width: 32.w,
-                    height: 40.h,
-                  ),
+                  Image.asset(_getRankAsset(index)!, width: 32.w, height: 40.h),
                   SizedBox(width: 12.w),
                 ] else ...[
-                   SizedBox(
-                     width: 32.w,
-                     child: Center(
-                        child: Text(
-                          '$index',
-                          style: TextStyle(
-                             fontSize: 16.sp, 
-                             fontWeight: FontWeight.bold,
-                             color: Colors.grey,
-                          ),
+                  SizedBox(
+                    width: 32.w,
+                    child: Center(
+                      child: Text(
+                        '$index',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
                         ),
-                     ),
-                   ),
-                   SizedBox(width: 12.w),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
                 ],
 
                 // Avatar
@@ -278,49 +266,9 @@ class AttendancePlayerCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-
-            // Bottom Row: Stat Labels
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildStatLabel(context, 'Training', trainingPercentage),
-                _buildStatLabel(context, 'Matches', matchesPercentage),
-                _buildStatLabel(context, 'Gym', 0), // Gym 0%
-              ],
-            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildStatLabel(
-    BuildContext context,
-    String label,
-    double percentage,
-  ) {
-    final theme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        Text(
-          '${percentage.toStringAsFixed(0)}%',
-          style: theme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 14.sp,
-            color: AppColors.textColor,
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: theme.bodySmall?.copyWith(
-            color: AppColors.greyColor,
-            fontSize: 11.sp,
-          ),
-        ),
-      ],
     );
   }
 }
