@@ -1,4 +1,3 @@
-import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/views/player_request_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/hand_over/views/hand_over_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/views/management_members_view.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
@@ -7,11 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../profile_parts/about_us/views/about_us_view.dart';
-import '../../../profile_parts/chat/modules/views/chat_modules_view.dart';
-import '../../../profile_parts/privacy/views/privacy_view.dart';
-import '../../../profile_parts/terms_of_service/views/terms_of_service_view.dart';
-import '../../../setting/modules/views/setting_modules_view.dart';
 import '../../controllers/profile_controller.dart';
 import 'log_out_dialog_sheet.dart';
 

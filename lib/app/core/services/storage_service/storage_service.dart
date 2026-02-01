@@ -16,6 +16,8 @@ class StorageService {
   static const String _playerIdKey = 'player_id';
   static const String _roleKey = 'role';
   static const String _sportKey = 'sport';
+  static const String _teamMembersKey = 'team_members';
+  static const String _refreshTokenKey = 'refresh_token';
 
   Future<void> init() async => await GetStorage.init();
 
@@ -50,6 +52,28 @@ class StorageService {
     final saved = _box.read(_roleKey);
     debugPrint('✅ StorageService.saveRole → Verified: "$saved"');
   }
+
+  Future<void> saveTeamMembers(List<Map<String, dynamic>> members) async {
+    await _box.write(_teamMembersKey, members);
+    debugPrint(
+      '💾 StorageService.saveTeamMembers → Saved ${members.length} members',
+    );
+  }
+
+  List<Map<String, dynamic>> getTeamMembers() {
+    final members = _box.read<List>(_teamMembersKey);
+    if (members != null) {
+      return List<Map<String, dynamic>>.from(
+        members.map((item) => Map<String, dynamic>.from(item as Map)),
+      );
+    }
+    return [];
+  }
+
+  Future<void> saveRefreshToken(String token) async =>
+      await _box.write(_refreshTokenKey, token);
+
+  String? get refreshToken => _box.read(_refreshTokenKey);
 
   Future<void> markOnboardingSeen() async =>
       await _box.write(_onboardingKey, true);
