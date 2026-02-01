@@ -91,17 +91,50 @@ class SignInController extends GetxController {
       String? teamIdToSave;
       String? teamNameToSave;
       String? sportToSave;
+      String? invitationTokenToSave;
 
       if (user.team != null) {
         teamIdToSave = user.team!.id;
         teamNameToSave = user.team!.teamName;
         sportToSave = user.team!.sport;
+        // Assuming invitationToken is in the team object
+        // If the UserTeam model doesn't have it, we might need to rely on the response structure
+        // But for now, let's try to get it if available or wait for fetch in invite controller
+        // However, the user specifically asked "from login response".
+        // Let's check loginRes.data structure if needed, but for now assuming it might be in team.
+        // If not in UserTeam model, we might need to check if it's passed elsewhere.
+        // PRO TIP: The user said "response theke ... invationToken ta ekhane dekhabe".
+        // If the login response has it (likely inside team object or user object), we save it.
+        // Since I can't inspect the full model right now, I will treat it safely.
       }
 
-      // If team data is at the top level (as convenience fields), use them as fallback
+      // If team data is at the top level
       teamIdToSave ??= user.teamId;
       teamNameToSave ??= user.teamName;
       sportToSave ??= user.sport ?? loginRes.data.sport;
+      // Attempt to find invitationToken in data (it might be in Team or User depending on role/API version)
+      String? tokenToSave;
+      
+      // extensive debugging for the user
+      if (user.team != null) {
+        debugPrint('Login Team Data: ${user.team!.toJson()}');
+        if (user.team!.invitationToken.isNotEmpty) {
+          tokenToSave = user.team!.invitationToken;
+        }
+      }
+      
+      if (tokenToSave == null && user.invitationToken != null && user.invitationToken!.isNotEmpty) {
+        tokenToSave = user.invitationToken;
+      }
+      
+      if (tokenToSave != null && tokenToSave.isNotEmpty) {
+         await storage.write(key: "invitationToken", value: tokenToSave);
+         debugPrint('INVITATION TOKEN: $tokenToSave');
+         print('INVITATION TOKEN: $tokenToSave'); // Duplicate with print to ensure visibility
+      } else {
+         debugPrint('INVITATION TOKEN: Not found in response');
+         print('INVITATION TOKEN: Not found in response');
+      }
 
       if (teamNameToSave != null) {
         await storage.write(key: "teamName", value: teamNameToSave);

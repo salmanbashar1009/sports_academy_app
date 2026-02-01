@@ -74,6 +74,7 @@ class User {
   final String role;
   final Team? team;
   final String? parentInvitationToken;
+  final String? invitationToken; // Added field
   final bool isPremium;
   final String? premiumExpiresAt;
 
@@ -102,6 +103,7 @@ class User {
     required this.role,
     this.team,
     this.parentInvitationToken,
+    this.invitationToken,
     required this.isPremium,
     this.premiumExpiresAt,
     this.teamName,
@@ -129,6 +131,7 @@ class User {
       role: json['role'] ?? '',
       team: json['team'] != null ? Team.fromJson(json['team']) : null,
       parentInvitationToken: json['parentInvitationToken'],
+      invitationToken: json['invitationToken'],
       isPremium: json['isPremium'] ?? false,
       premiumExpiresAt: json['premiumExpiresAt'],
       teamName: json['teamName'],
@@ -161,6 +164,7 @@ class User {
       'role': role,
       'team': team?.toJson(),
       'parentInvitationToken': parentInvitationToken,
+      'invitationToken': invitationToken,
       'isPremium': isPremium,
       'premiumExpiresAt': premiumExpiresAt,
       'teamName': teamName,
