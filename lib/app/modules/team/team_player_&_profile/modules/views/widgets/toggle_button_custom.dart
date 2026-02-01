@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ToggleButtonTeam extends StatelessWidget {
-  final bool isMonthView;              // condition এখানেই নেবে
-  final ValueChanged<bool> onChanged;  // tap করলে parent-এ value পাঠাবে
+  final bool isMonthView; // condition এখানেই নেবে
+  final ValueChanged<bool> onChanged; // tap করলে parent-এ value পাঠাবে
 
   const ToggleButtonTeam({
     super.key,
@@ -25,7 +25,7 @@ class ToggleButtonTeam extends StatelessWidget {
           // ---------------- Month Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => onChanged(true),     // true → Month
+              onTap: () => onChanged(true), // true → Month
               child: Container(
                 decoration: BoxDecoration(
                   color: isMonthView ? Colors.white : Colors.transparent,
@@ -37,9 +37,7 @@ class ToggleButtonTeam extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: isMonthView
-                        ? const Color(0xFF2B5A6F)
-                        : Colors.white,
+                    color: isMonthView ? const Color(0xFF2B5A6F) : Colors.white,
                   ),
                 ),
               ),
@@ -49,7 +47,7 @@ class ToggleButtonTeam extends StatelessWidget {
           // ---------------- Week Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => onChanged(false),    // false → Week
+              onTap: () => onChanged(false), // false → Week
               child: Container(
                 decoration: BoxDecoration(
                   color: !isMonthView ? Colors.white : Colors.transparent,

@@ -25,9 +25,7 @@ class AddResultView extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(16.0),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -50,16 +48,13 @@ class AddResultView extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text(
                   'Add Fitness Test Result',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 18),
 
                 // Discipline dropdown
                 Obx(
-                      () => Utils.customDropdownContainer(
+                  () => Utils.customDropdownContainer(
                     context: context,
                     title: 'Discipline',
                     value: controller.selectedDiscipline.value,
@@ -71,7 +66,7 @@ class AddResultView extends StatelessWidget {
 
                 // Test Type dropdown
                 Obx(
-                      () => Utils.customDropdownContainer(
+                  () => Utils.customDropdownContainer(
                     context: context,
                     title: 'Test Type',
                     value: controller.selectedTestType.value,
@@ -83,7 +78,7 @@ class AddResultView extends StatelessWidget {
 
                 // Result dropdown
                 Obx(
-                      () => Utils.customDropdownContainer(
+                  () => Utils.customDropdownContainer(
                     context: context,
                     title: 'Result',
                     value: controller.selectedResult.value,

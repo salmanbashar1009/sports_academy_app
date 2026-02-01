@@ -14,14 +14,16 @@ import '../controllers/match_log_details_modules_controller.dart';
 
 class MatchLogDetailsModulesView
     extends GetView<MatchLogDetailsModulesController> {
-   MatchLogDetailsModulesView({super.key});
-   final SessionDetailsController controller2 = Get.put(SessionDetailsController());
+  MatchLogDetailsModulesView({super.key});
+  final SessionDetailsController controller2 = Get.put(
+    SessionDetailsController(),
+  );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
-            Utils.buildAppBarTitle(
+          Utils.buildAppBarTitle(
             context: context,
             title: 'Match Details',
             textColor: AppColors.secondaryColor,
@@ -33,7 +35,7 @@ class MatchLogDetailsModulesView
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               child: Column(
-                children:  [
+                children: [
                   MatchCardWidget(
                     homeTeam: 'Blue Hawks',
                     awayTeam: 'Red City',
@@ -50,12 +52,12 @@ class MatchLogDetailsModulesView
                   AttendeesSection(controller: controller2),
                   SizedBox(height: 20.h),
                   Utils.customTextFieldWithLabel(
-                      context: context,
-                      title: 'Notes/Instruction',
-                      textColor: AppColors.textColor,
-                      maxLine: 4,
-                      hintText: 'No Attachments yet...',
-                      radius: 6.r
+                    context: context,
+                    title: 'Notes/Instruction',
+                    textColor: AppColors.textColor,
+                    maxLine: 4,
+                    hintText: 'No Attachments yet...',
+                    radius: 6.r,
                   ),
                   SizedBox(height: 20.h),
                   MediaSection(),
@@ -64,7 +66,6 @@ class MatchLogDetailsModulesView
               ),
             ),
           ),
-
         ],
       ),
     );

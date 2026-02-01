@@ -10,13 +10,17 @@ import '../../../../session_details/controllers/session_details_controller.dart'
 import '../../../../session_details/views/widgets/attendees_section.dart';
 import '../../../../session_details/views/widgets/media_section.dart';
 import '../controllers/training_details_modules_controller.dart';
+
 class TrainingDetailsModulesView
     extends GetView<TrainingDetailsModulesController> {
-   TrainingDetailsModulesView({super.key});
-@override
-  final TrainingDetailsModulesController controller = Get.put(TrainingDetailsModulesController());
-final SessionDetailsController controller1 = Get.put(SessionDetailsController());
-
+  TrainingDetailsModulesView({super.key});
+  @override
+  final TrainingDetailsModulesController controller = Get.put(
+    TrainingDetailsModulesController(),
+  );
+  final SessionDetailsController controller1 = Get.put(
+    SessionDetailsController(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,7 @@ final SessionDetailsController controller1 = Get.put(SessionDetailsController())
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               child: Column(
-                children:  [
+                children: [
                   TrainingSessionWidget(
                     date: 'Mon, 12 Aug 2025',
                     time: '07:30 - 09:00',

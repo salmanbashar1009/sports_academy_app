@@ -2,27 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../home/coach/controllers/home_controller.dart';
 import '../controllers/leader_board_modules_controller.dart';
-import 'card_widgets.dart'; // PlayerProfileCardleader import
+import 'card_widgets.dart';
 
 class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
   LeaderBoardModulesView({super.key});
 
-  final HomeController homeController = Get.put(HomeController());
   final RxString searchQuery = ''.obs;
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      // Sort players by attendance (descending)
-      final sortedPlayers = List.from(homeController.players);
-      sortedPlayers.sort((a, b) => b.attendance.compareTo(a.attendance));
+      if (controller.isLoading.value) {
+        return Center(
+          child: CircularProgressIndicator(color: AppColors.primaryColor),
+        );
+      }
 
-      // Filter players based on search query
-      final filteredPlayers = sortedPlayers
+      if (controller.attendanceData.isEmpty) {
+        return Center(
+          child: Text(
+            'No attendance data available',
+            style: TextStyle(fontSize: 16.sp, color: Colors.grey[600]),
+          ),
+        );
+      }
+
+      // Filter attendance records based on search query
+      final filteredRecords = controller.attendanceData
           .where(
-            (player) => player.name.toLowerCase().contains(searchQuery.value),
+            (record) =>
+                record.fullName.toLowerCase().contains(searchQuery.value) ||
+                record.playerId.toLowerCase().contains(searchQuery.value),
           )
           .toList();
 
@@ -80,15 +91,16 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
             ),
           ),
 
-          /// -------------------- Player List --------------------
+          /// -------------------- Attendance List --------------------
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: filteredPlayers.length,
+            itemCount: filteredRecords.length,
             itemBuilder: (context, index) {
-              final player = filteredPlayers[index];
-              return PlayerProfileCardleader(
-                player: player,
+              final record = filteredRecords[index];
+              return AttendancePlayerCard(
+                record: record,
+                index: index + 1,
                 onTap: () {
                   // Navigate to player details page
                 },
