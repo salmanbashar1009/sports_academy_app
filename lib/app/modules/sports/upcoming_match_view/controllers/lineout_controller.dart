@@ -9,6 +9,7 @@ import '../views/widgets/lineout/formation_model.dart';
 import '../views/widgets/lineout/lineup_manager.dart';
 import '../views/widgets/lineout/player_lineup_models.dart';
 
+
 class LineoutController extends GetxController {
   // Formation options
   final List<String> formationOptions = const [
@@ -40,38 +41,35 @@ class LineoutController extends GetxController {
   };
 
   // ── Players & Lineup State ───────────────────────────────────────────────
-  /// Unassigned players - using sequential integer keys (0, 1, 2, ...)
   final RxMap<int, LineupPlayer> unassignedPlayers = <int, LineupPlayer>{}.obs;
-
-  /// Available players list (for drag & drop UI if needed)
   final RxList<LineupPlayer> availablePlayers = <LineupPlayer>[].obs;
-
-  /// Players currently on the field
   final RxMap<int, LineupPlayer?> assignedPlayers = <int, LineupPlayer?>{}.obs;
-
-  /// Reserve bench players
   final RxList<LineupPlayer?> reservePlayers = RxList<LineupPlayer?>([null, null, null]);
 
   late LineupManager lineupManager;
 
+  // Mapping for pitch images based on sport name
   final Map<String, String> sportToPitchKey = {
     'soccer': 'soccer',
     'football': 'soccer',
     'rugby': 'rugby',
-    // 'afl': 'australian_football',
-    'australian_football': 'australian_football',
+    'afl': 'austraillian_football',
+    'australian football': 'austraillian_football',
+    'austraillian football': 'austraillian_football',
     'gaa': 'gaa_football',
-    'gaa_football': 'gaa_football',
+    'gaelic': 'gaa_football',
+    'gaa football': 'gaa_football',
+    'hurling': 'gaa_football',
   };
 
   final RxString selectedSport = 'soccer'.obs;
 
   // Role & states
   final isEditable = false.obs;
-  final isLoading = true.obs;           // ← NEW: controls UI loading
+  final isLoading = true.obs;           
   final isPublishing = false.obs;
 
-  final storage = FlutterSecureStorage();
+  final storage = const FlutterSecureStorage();
 
   @override
   void onInit() {
@@ -87,21 +85,23 @@ class LineoutController extends GetxController {
     isLoading.value = true;
 
     try {
-      // ── 1. Set sport early ───────────────────────────────────────────────
-      final sportKey = sport.toLowerCase().trim();
+      // 1. Determine sport from Storage first (as requested), fallback to match sport
+      final storedSport = await storage.read(key: 'sport');
+      final sportKey = (storedSport ?? sport).toLowerCase().trim();
+      
+      debugPrint('🏟️ Pitch sport determination: Storage($storedSport) | Match($sport) -> Result: $sportKey');
+      
       selectedSport.value = sportToPitchKey[sportKey] ?? 'soccer';
 
-      // ── 2. Initialize lineup manager EARLY (sync) with default formation ──
-      _initializeLineupManager();   // ← this prevents LateInitializationError
+      // 2. Initialize lineup manager
+      _initializeLineupManager();
 
-      // ── 3. Build attending / unassigned players (original logic) ──────────
+      // 3. Process attendance
       final attending = attendanceDetails.where((p) => p['isAttending'] == true).toList();
-
       final Map<int, LineupPlayer> playersMap = {};
 
       for (int i = 0; i < attending.length; i++) {
         final p = attending[i];
-
         final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
 
         final player = LineupPlayer(
@@ -117,11 +117,11 @@ class LineoutController extends GetxController {
       unassignedPlayers.assignAll(playersMap);
       availablePlayers.assignAll(playersMap.values.toList());
 
-      // ── 4. Role check ─────────────────────────────────────────────────────
+      // 4. Role check
       final role = await storage.read(key: 'role');
       isEditable.value = role?.toLowerCase() == 'admin' || role?.toLowerCase() == 'coach';
 
-      // ── 5. Load saved lineup (overrides default if exists) ────────────────
+      // 5. Load saved lineup
       if (matchId.isNotEmpty) {
         await _loadSavedLineup(matchId);
       }
@@ -146,10 +146,8 @@ class LineoutController extends GetxController {
     lineupManager.addListener(() {
       assignedPlayers.assignAll(lineupManager.assignedPlayers);
       reservePlayers.assignAll(lineupManager.reservePlayers);
-      // unassignedPlayers is derived → no need to assign here
     });
 
-    // Initial sync
     assignedPlayers.assignAll(lineupManager.assignedPlayers);
     reservePlayers.assignAll(lineupManager.reservePlayers);
   }
@@ -157,7 +155,7 @@ class LineoutController extends GetxController {
   Future<void> _loadSavedLineup(String matchId) async {
     try {
       final api = ApiService();
-      final url = Urls.getMatchById(matchId); // ← adjust if needed
+      final url = '/matchSession/$matchId'; 
 
       final response = await api.get(path: url);
 
@@ -165,42 +163,45 @@ class LineoutController extends GetxController {
 
       final data = response['data'] as Map<String, dynamic>;
 
-      // Formation
       final backendFormation = data['formation'] as String?;
       if (backendFormation != null && _displayToCode.values.contains(backendFormation)) {
         final entry = _displayToCode.entries.firstWhere((e) => e.value == backendFormation);
         selectedFormationType.value = entry.key;
         savedFormationCode.value = backendFormation;
-
-        // Re-init manager with correct formation
         _initializeLineupManager();
       }
 
-      // Field players
-      final lineupList = data['lineUp'] as List<dynamic>? ?? [];
+      final lineupList = data['lineUp'] as List<dynamic>? ?? data['playerMatchup'] as List<dynamic>? ?? [];
       for (final entry in lineupList) {
         final pos = entry['position'] as int?;
-        final user = entry['userId'] as Map<String, dynamic>?;
+        final userIdData = entry['userId'];
+        
+        if (pos == null || userIdData == null) continue;
 
-        if (pos == null || user == null) continue;
+        String userId = '';
+        if (userIdData is Map) {
+          userId = userIdData['_id']?.toString() ?? userIdData['id']?.toString() ?? '';
+        } else {
+          userId = userIdData.toString();
+        }
 
-        final userId = user['_id']?.toString() ?? user['id']?.toString() ?? '';
         final player = availablePlayers.firstWhereOrNull((p) => p.userId == userId);
-
         if (player != null) {
           lineupManager.assignPlayerToPosition(pos, player);
         }
       }
 
-      // Reserves
       final reservesFromApi = data['reservePlayers'] as List<dynamic>? ?? [];
       for (int i = 0; i < reservesFromApi.length && i < 3; i++) {
         final res = reservesFromApi[i];
-        final userId = (res is Map)
-            ? (res['_id'] ?? res['id'])?.toString()
-            : res?.toString() ?? '';
+        String userId = '';
+        if (res is Map) {
+          userId = (res['_id'] ?? res['id'])?.toString() ?? '';
+        } else {
+          userId = res?.toString() ?? '';
+        }
 
-        if (userId!.isEmpty) continue;
+        if (userId.isEmpty) continue;
 
         final player = availablePlayers.firstWhereOrNull((p) => p.userId == userId);
         if (player != null) {
@@ -231,16 +232,14 @@ class LineoutController extends GetxController {
         'formation': getCurrentFormationCode(),
       };
 
-      debugPrint('Publishing lineup payload: $payload'); // ← helpful for debugging
-
       final api = ApiService();
-      final url = '${Urls.baseUrl}/${Urls.setupLineUp(matchId)}';
+      final url = '/matchSession/$matchId'; 
 
       final response = await api.patch(path: url, data: payload);
 
       if (response != null && response['success'] == true) {
         Get.snackbar('Success', response['message'] ?? 'Lineup published');
-        await _loadSavedLineup(matchId); // refresh UI with saved state
+        await _loadSavedLineup(matchId); 
         return true;
       }
 

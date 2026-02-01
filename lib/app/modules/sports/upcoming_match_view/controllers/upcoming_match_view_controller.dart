@@ -47,39 +47,46 @@ class UpcomingMatchViewController extends GetxController {
         token: token,
       );
 
-      if (response != null) {
+      if (response != null && response['success'] == true) {
         final data = response['data'] ?? response;
 
         debugPrint('✅ Match details received: ${data['opponentTeamName']}');
 
         opponentTeamName.value = data['opponentTeamName'] ?? '';
-        dateTime.value = data['dateTime'] != null
-            ? DateTime.parse(data['dateTime'])
-            : null;
+        
+        // Use 'datetime' from the new API response
+        dateTime.value = data['datetime'] != null
+            ? DateTime.parse(data['datetime'])
+            : (data['dateTime'] != null ? DateTime.parse(data['dateTime']) : null);
+            
         locationName.value = data['locationName'] ?? '';
         sport.value = data['sport'] ?? 'soccer';
+        competition.value = data['competition'] ?? 'Match';
+        note.value = data['note'] ?? '';
 
-        // --- ADD THIS LINE ---
-        competition.value = data['competition'] ?? 'Match'; // Populates the competition
-        // --- END ADDITION ---
+        // Handle 'players' instead of 'attendanceDetails'
+        final playersData = data['players'] ?? data['attendanceDetails'];
 
-        if (data['attendanceDetails'] != null) {
+        if (playersData != null) {
           final attendanceList = List<Map<String, dynamic>>.from(
-            data['attendanceDetails'].map(
-                  (item) => {
-                'playerId': item['playerId']['_id'],
-                'firstName': item['playerId']['firstName'] ?? '',
-                'lastName': item['playerId']['lastName'] ?? '',
-                'isAttending': item['isAttending'],
-                'absenceReason': item['absenceReason'],
+            playersData.map(
+              (item) {
+                final playerId = item['playerId'] ?? {};
+                return {
+                  'playerId': playerId['_id'] ?? '',
+                  'firstName': playerId['firstName'] ?? '',
+                  'lastName': playerId['lastName'] ?? '',
+                  'isAttending': item['isAttending'] ?? false,
+                  'absenceReason': item['absenceReason'],
+                };
               },
             ),
           );
           attendanceDetails.assignAll(attendanceList);
-          debugPrint('✅ Loaded ${attendanceList.length} players');
+          debugPrint('✅ Loaded ${attendanceList.length} players into attendanceDetails');
         }
       } else {
-        debugPrint('❌ No match data found');
+        debugPrint('❌ No match data found or success is false');
       }
     } catch (e) {
       debugPrint('❌ Error fetching match details: $e');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:sticky_headers/sticky_headers.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -22,6 +23,12 @@ class LineoutTab extends StatefulWidget {
 class _LineoutTabState extends State<LineoutTab> {
   late final LineoutController controller;
 
+  final _storage = const FlutterSecureStorage();
+
+  // final sportName = await _storage.read(key: 'sport');
+
+
+
   @override
   void initState() {
     super.initState();
@@ -35,6 +42,8 @@ class _LineoutTabState extends State<LineoutTab> {
       matchId: matchController.matchId.value,
     );
   }
+
+
 
   @override
   Widget build(BuildContext context) {
