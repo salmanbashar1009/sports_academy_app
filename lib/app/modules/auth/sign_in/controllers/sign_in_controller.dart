@@ -135,7 +135,19 @@ class SignInController extends GetxController {
       // 5. Update StorageService for current session synchronization
       final storageService = StorageService();
       await storageService.saveAuthToken(loginRes.data.accessToken);
+      await storageService.saveRefreshToken(loginRes.data.refreshToken);
       await storageService.saveRole(userRole);
+
+      // Save team members for player selection in session form
+      if (user.team != null && user.team!.members.isNotEmpty) {
+        final membersList = List<Map<String, dynamic>>.from(
+          user.team!.members.map(
+            (m) => m is Map<String, dynamic> ? m : {'userId': m.toString()},
+          ),
+        );
+        await storageService.saveTeamMembers(membersList);
+        debugPrint('💾 Saved ${membersList.length} team members');
+      }
 
       if (sportToSave != null && sportToSave.isNotEmpty) {
         await storageService.saveSport(sportToSave);

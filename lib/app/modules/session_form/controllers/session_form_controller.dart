@@ -1,8 +1,7 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'dart:convert';
 import 'package:bikelog_strive_app/app/modules/session_form/constants/session_form_constants.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/helpers/session_form_validator.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/helpers/form_data_builder.dart';
-import 'package:bikelog_strive_app/app/modules/session_form/helpers/player_helper.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:bikelog_strive_app/app/data/models/team/team_members_response_model.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/custom_date_picker.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/custom_time_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,15 +10,23 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../../data/models/session_form/session_form_model.dart';
 import '../../add_new_session/controllers/add_new_session_controller.dart';
 
 class SessionFormController extends GetxController {
   /// =====================
+  /// API & STORAGE
+  /// =====================
+  final ApiService _api = ApiService();
+  final storage = const FlutterSecureStorage();
+
+  /// =====================
   /// BASIC STATES
   /// =====================
   RxBool repeatSession = false.obs;
+  RxList<DateTime> repeatDates = <DateTime>[].obs;
   RxBool postReminderToNoticeBoard = false.obs;
   RxBool specifyMeetTime = false.obs;
   RxBool setReminder = false.obs;
@@ -28,7 +35,7 @@ class SessionFormController extends GetxController {
   Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
   Rx<TimeOfDay?> meetTime = Rx<TimeOfDay?>(null);
   RxInt reminderDuration = 24.obs;
-  RxInt selectedDuration = 1.obs;
+  RxInt selectedDuration = 5.obs;
 
   final form = SessionFormModel().obs;
 
@@ -38,6 +45,18 @@ class SessionFormController extends GetxController {
   final opponentTeamController = TextEditingController();
 
   RxBool isLoading = false.obs;
+
+  /// =====================
+  /// FORM VALIDATION ERRORS
+  /// =====================
+  RxString dateTimeError = ''.obs;
+  RxString durationError = ''.obs;
+  RxString intensityError = ''.obs;
+  RxString noteError = ''.obs;
+  RxString playersError = ''.obs;
+  RxString locationError = ''.obs;
+  RxString opponentError = ''.obs;
+  RxString competitionError = ''.obs;
 
   /// =====================
   /// SESSION TYPE
@@ -81,6 +100,21 @@ class SessionFormController extends GetxController {
     players.remove(name);
   }
 
+  void togglePlayerSelection(String userId) {
+    if (players.contains(userId)) {
+      players.remove(userId);
+    } else {
+      players.add(userId);
+      final player = allMockPlayers.firstWhere(
+        (element) => element['userId'] == userId,
+        orElse: () => {},
+      );
+      if (player.isNotEmpty) {
+        debugPrint('✅ Selected Player: ${player['position']} ($userId)');
+      }
+    }
+  }
+
   /// =====================
   /// MOCK PLAYERS DATA
   /// =====================
@@ -102,74 +136,52 @@ class SessionFormController extends GetxController {
     try {
       final storage = const FlutterSecureStorage();
       final teamId = await storage.read(key: 'teamId');
-      // If teamId is missing in storage, you might want a fallback or return.
-      // For this specific request, the user gave a specific ID: 6950c926376d8c8ed189b562
-      // But let's try to use the dynamic teamId from storage if available,
-      // ensuring we match the app's logic. If the user insists on that specific one,
-      // I can hardcode it, but dynamic is better.
-      // However, seeing the previous conversation, I should probably stick to `teamId`
-      // from storage which is used in createTrainingSession.
 
-      final usedTeamId = teamId; // Fallback to provided ID if null
+      if (teamId == null || teamId.isEmpty) {
+        debugPrint('❌ Team ID not found in storage');
+        return;
+      }
 
-      debugPrint('Fetching members for team: $usedTeamId');
+      debugPrint('📤 Fetching team members for teamId: $teamId');
 
-      final response = await ApiService().get<Map<String, dynamic>>(
-        path: '/team/$usedTeamId',
+      final response = await _api.get<Map<String, dynamic>>(
+        path: Urls.getTeamMembers(teamId),
       );
 
-      if (response != null && response['data'] != null) {
-        final teamData = response['data'];
-        if (teamData['teamMembers'] != null) {
-          final List<dynamic> members = teamData['teamMembers'];
-          allMockPlayers.clear();
-          final Set<String> addedIds = {};
+      debugPrint('📥 Team members response: $response');
 
-          for (var item in members) {
-            final id = item['_id'] ?? '';
-            if (addedIds.contains(id)) continue;
-            addedIds.add(id);
+      if (response != null && response['success'] == true) {
+        final teamResponse = TeamMemberResponse.fromJson(response);
+        allMockPlayers.clear();
 
-            final firstName = item['firstName'] ?? '';
-            final lastName = item['lastName'] ?? '';
-            final name = '$firstName $lastName'.trim().isEmpty
-                ? 'Unknown'
-                : '$firstName $lastName';
-
-            final image = item['imageUrl'] ?? 'https://i.pravatar.cc/150';
-            final position = item['position'] ?? 'Player';
+        // Filter: Only show approved players (not coaches)
+        for (var member in teamResponse.data.members) {
+          if (member.status == 'approved' && member.userId.role == 'player') {
+            final fullName = member.fullName;
+            final position = member.position ?? '';
+            final userId = member.userId.id;
+            final status = member.status;
 
             allMockPlayers.add({
-              'name': name,
-              'image': image,
+              'userId': userId,
+              'name': fullName,
               'position': position,
-              'id': id,
-              'email': item['email'],
-              'raw': item,
+              'status': status,
+              'email': member.userId.email,
+              'role': member.userId.role,
+              'id': userId,
             });
+
+            debugPrint(
+              '✅ Added player: $fullName (${position.isEmpty ? 'No position' : position})',
+            );
           }
         }
+
+        debugPrint('✅ Loaded ${allMockPlayers.length} approved players');
       }
     } catch (e) {
-      debugPrint('Error fetching team members: $e');
-    }
-  }
-
-  void togglePlayerSelection(String name) {
-    if (players.contains(name)) {
-      players.remove(name);
-    } else {
-      players.add(name);
-
-      // Find the player object to print ID
-      final player = allMockPlayers.firstWhere(
-        (element) => element['name'] == name,
-        orElse: () => {},
-      );
-
-      if (player.isNotEmpty) {
-        debugPrint('Selected Player User ID: ${player['id']}');
-      }
+      debugPrint('❌ Error fetching team members: $e');
     }
   }
 
@@ -188,7 +200,7 @@ class SessionFormController extends GetxController {
   }
 
   /// =====================
-  /// DATE & TIME PICKER
+  /// DATE & TIME
   /// =====================
   Future<void> pickDateTime(BuildContext context) async {
     final now = DateTime.now();
@@ -228,6 +240,40 @@ class SessionFormController extends GetxController {
     selectedDate.value = date;
     selectedTime.value = time;
     form.update((f) => f?.dateTime = combined);
+  }
+
+  /// =====================
+  /// REPEAT SESSION - MULTI DATE PICKER
+  /// =====================
+  /// =====================
+  /// REPEAT SESSION - DATE PICKER
+  /// =====================
+  Future<void> pickRepeatDate(BuildContext context) async {
+    final now = DateTime.now();
+    final date = await showDialog<DateTime>(
+      context: context,
+      builder: (BuildContext context) {
+        return CustomDatePicker(
+          initialDate: selectedDate.value ?? now,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2035),
+        );
+      },
+    );
+    if (date == null) return;
+
+    if (!repeatDates.contains(date)) {
+      repeatDates.add(date);
+      repeatDates.sort();
+    }
+  }
+
+  void removeRepeatDate(DateTime date) {
+    repeatDates.remove(date);
+  }
+
+  void clearRepeatDates() {
+    repeatDates.clear();
   }
 
   /// =====================
@@ -424,9 +470,6 @@ class SessionFormController extends GetxController {
     }
   }
 
-  /// =====================
-  /// CREATE SESSION (Unified)
-  /// =====================
   Future<void> _createSession(String sessionType) async {
     debugPrint('\n🚀 Creating "$sessionType" session...');
 
@@ -435,75 +478,137 @@ class SessionFormController extends GetxController {
       final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
       final teamId = await storage.read(key: 'teamId');
-      final coachId = await storage.read(key: 'userId');
-      final sports = await storage.read(key: 'sport');
 
       // Check auth
-      final authError = SessionFormValidator.validateAuthData(
-        token: token,
-        teamId: teamId,
-        coachId: coachId,
-        requireCoachId: ['training', 'recovery', 'gym'].contains(sessionType),
-      );
-      if (authError != null) {
-        _showError(authError);
+      if (token == null || token.isEmpty) {
+        _showError('Authorization token not found');
+        return;
+      }
+      if (teamId == null || teamId.isEmpty) {
+        _showError('Team ID not found');
         return;
       }
 
       // Check date/time
-      final dt = form.value.dateTime;
-      final dateError = SessionFormValidator.validateDateTime(dt);
-      if (dateError != null) {
-        _showError(dateError);
+      if (selectedDate.value == null || selectedTime.value == null) {
+        dateTimeError.value = '* Date & Time is required';
+        _showError('Please select date and time');
         return;
       }
 
-      // Type-specific validation
-      await _validateSessionType(sessionType);
+      // Validate players
+      if (players.isEmpty) {
+        playersError.value = '* Select at least one player';
+        _showError('Please select at least one player');
+        return;
+      }
 
-      // ── Get tagged players from LineoutController ─────────────────────
-      final taggedPlayerIds = PlayerHelper.getTaggedPlayerIds();
+      // Validate note (minimum 10 characters)
+      final note = notesController.text.trim();
+      if (note.isEmpty) {
+        noteError.value = '* Note is required';
+        _showError('Please add a note for this session');
+        return;
+      }
+      if (note.length < 10) {
+        noteError.value = '* Note must be at least 10 characters long';
+        _showError('Note must be at least 10 characters long');
+        return;
+      }
+
+      // ── Build session data ────────────────────────────────────────────
+      final sessionDateTime = DateTime(
+        selectedDate.value!.year,
+        selectedDate.value!.month,
+        selectedDate.value!.day,
+        selectedTime.value!.hour,
+        selectedTime.value!.minute,
+      ).toUtc();
+
+      // Map intensity to valid API values
+      String intensityValue = selectedIntensity.value.toLowerCase();
+      if (!['hard', 'medium', 'light'].contains(intensityValue)) {
+        intensityValue = 'medium'; // Default to medium if invalid
+      }
+
+      final sessionData = {
+        'teamId': teamId,
+        'type': sessionType,
+        'datetime': sessionDateTime.toIso8601String(),
+        'durationInMinutes': selectedDuration.value,
+        'assignPlayers': players.toList(),
+        'intensity': intensityValue,
+        'location': {'lat': 40.7128, 'lng': 120.456},
+        'locationName': locationController.text.trim(),
+        'note': notesController.text.trim(),
+        'isReminder': setReminder.value,
+        'isRepeat': repeatSession.value && repeatDates.isNotEmpty,
+        if (repeatSession.value && repeatDates.isNotEmpty)
+          'repeatDates': repeatDates
+              .map(
+                (date) => DateTime(
+                  date.year,
+                  date.month,
+                  date.day,
+                  selectedTime.value!.hour,
+                  selectedTime.value!.minute,
+                ).toUtc().toIso8601String(),
+              )
+              .toList(),
+        if (sessionType == 'gym') 'subType': selectedExercises.join(','),
+      };
+
+      debugPrint('📤 Session data: $sessionData');
 
       // ── Build FormData ────────────────────────────────────────────────
-      final formData = FormDataBuilder.buildBaseFormData(
-        teamId: teamId!,
-        dateTime: dt!,
-        locationName: locationController.text.trim(),
-        note: notesController.text.trim(),
-      );
+      final formData = FormData.fromMap({'data': jsonEncode(sessionData)});
 
-      // Add media files
-      await FormDataBuilder.addMediaFiles(formData, selectedMediaFiles);
-
-      // Add type-specific fields
-      await _addSessionTypeFields(
-        formData,
-        sessionType,
-        coachId,
-        sports,
-        taggedPlayerIds,
-      );
+      // Add media files if any
+      if (selectedMediaFiles.isNotEmpty) {
+        for (var i = 0; i < selectedMediaFiles.length; i++) {
+          final file = selectedMediaFiles[i];
+          final multipartFile = await MultipartFile.fromFile(
+            file.path,
+            filename: file.name,
+          );
+          formData.files.add(MapEntry('media', multipartFile));
+        }
+      }
 
       // ── Send Request ──────────────────────────────────────────────────
-      final path = FormDataBuilder.getSessionEndpoint(sessionType);
-      FormDataBuilder.debugPrintFormData(formData);
-
-      final response = await ApiService().createTrainingSession(
-        path: path,
-        formData: formData,
-        token: token,
-        rawToken: true,
+      final response = await _api.post<Map<String, dynamic>>(
+        path: '/sessions',
+        data: formData,
       );
+
+      debugPrint('📥 Response: $response');
 
       // ── Handle Response ───────────────────────────────────────────────
       if (response != null &&
           (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ Session created successfully!');
+
+        // Clear form first
+        _clearSessionForm();
+
+        // Show success message
         _showSuccess('$sessionType session created successfully!');
 
+        // Wait a moment to show the toast
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        // Reload sessions if controller exists
         if (Get.isRegistered<AddNewSessionController>()) {
           await Get.find<AddNewSessionController>().loadSessions();
         }
-        Get.back();
+
+        // Go back
+        if (Get.isDialogOpen ?? false) {
+          Get.back(); // Close dialog if open
+        }
+        if (Get.currentRoute != '/') {
+          Get.back(); // Go back to previous screen
+        }
       } else {
         _showError(
           response?['message'] ?? 'Failed to create $sessionType session',
@@ -515,123 +620,109 @@ class SessionFormController extends GetxController {
     }
   }
 
-  /// Type-specific validation
-  Future<void> _validateSessionType(String type) async {
-    switch (type) {
-      case 'training':
-      case 'recovery':
-        final note = notesController.text;
-        final noteError = SessionFormValidator.validateNote(note);
-        if (noteError != null) throw noteError;
-        break;
-
-      case 'match':
-        final opponent = opponentTeamController.text;
-        final oppError = SessionFormValidator.validateOpponentTeam(opponent);
-        if (oppError != null) throw oppError;
-        break;
-
-      case 'gym':
-        final playerError = SessionFormValidator.validatePlayersSelected(
-          players,
-          PlayerHelper.getTaggedPlayerIds(),
-        );
-        if (playerError != null) throw playerError;
-
-        final exerciseError = SessionFormValidator.validateExercisesSelected(
-          selectedExercises,
-        );
-        if (exerciseError != null) throw exerciseError;
-        break;
-    }
+  void _clearFormErrors() {
+    dateTimeError.value = '';
+    durationError.value = '';
+    intensityError.value = '';
+    noteError.value = '';
+    playersError.value = '';
+    locationError.value = '';
+    opponentError.value = '';
+    competitionError.value = '';
   }
 
-  /// Add type-specific fields to FormData
-  Future<void> _addSessionTypeFields(
-    FormData formData,
-    String type,
-    String? coachId,
-    String? sports,
-    List<String> taggedPlayerIds,
-  ) async {
-    switch (type) {
-      case 'training':
-        if (coachId != null) FormDataBuilder.addCoachId(formData, coachId);
-        FormDataBuilder.addIntensity(formData, selectedIntensity.value);
-        FormDataBuilder.addRepeatSession(formData, repeatSession.value);
-        break;
+  bool _validateFormFields(String sessionType) {
+    _clearFormErrors();
+    bool isValid = true;
 
-      case 'recovery':
-        if (coachId != null) FormDataBuilder.addCoachId(formData, coachId);
-        FormDataBuilder.addIntensity(formData, selectedIntensity.value);
-        FormDataBuilder.addRepeatSession(formData, repeatSession.value);
-        break;
-
-      case 'gym':
-        if (coachId != null) FormDataBuilder.addCoachId(formData, coachId);
-
-        // Get player IDs
-        final selectedPlayerIds = PlayerHelper.getPlayerIdsFromNames(
-          players.toList(),
-          allMockPlayers.toList(),
-        );
-        final finalPlayerIds = PlayerHelper.resolveFinalPlayerIds(
-          selectedPlayerIds: selectedPlayerIds,
-          taggedPlayerIds: taggedPlayerIds,
-        );
-
-        if (finalPlayerIds.isEmpty) {
-          throw 'No valid player IDs found';
-        }
-
-        FormDataBuilder.addAssignedPlayers(formData, finalPlayerIds);
-        FormDataBuilder.addExercises(formData, selectedExercises.toList());
-        if (taggedPlayerIds.isNotEmpty) {
-          FormDataBuilder.addTaggedPlayer(formData, taggedPlayerIds.first);
-        }
-        break;
-
-      case 'match':
-        FormDataBuilder.addMatchFields(
-          formData,
-          sport: sports ?? SessionFormConstants.defaultSport,
-          competition: FormDataBuilder.mapCompetitionValue(
-            selectedCompetition.value,
-          ),
-          opponentTeamName: opponentTeamController.text.trim(),
-        );
-        break;
+    // Validate date and time
+    if (selectedDate.value == null || selectedTime.value == null) {
+      dateTimeError.value = '* Date & Time is required';
+      isValid = false;
     }
+
+    // Validate note
+    final note = notesController.text.trim();
+    if (note.isEmpty) {
+      noteError.value = '* Note is required';
+      isValid = false;
+    } else if (note.length < 10) {
+      noteError.value = '* Note must be at least 10 characters';
+      isValid = false;
+    }
+
+    // Validate players
+    if (players.isEmpty) {
+      playersError.value = '* Select at least one player';
+      isValid = false;
+    }
+
+    // Validate location for training/recovery
+    if (sessionType == 'training' || sessionType == 'recovery') {
+      if (locationController.text.trim().isEmpty) {
+        locationError.value = '* Location is required';
+        isValid = false;
+      }
+    }
+
+    // Validate opponent for match
+    if (sessionType == 'match') {
+      if (opponentTeamController.text.trim().isEmpty) {
+        opponentError.value = '* Opponent team name is required';
+        isValid = false;
+      }
+    }
+
+    return isValid;
+  }
+
+  void _clearSessionForm() {
+    // Clear all form fields
+    selectedDate.value = null;
+    selectedTime.value = null;
+    selectedDuration.value = 5;
+    selectedIntensity.value = 'Medium';
+    locationController.clear();
+    notesController.clear();
+    playerSelectionTextController.clear();
+    opponentTeamController.clear();
+
+    // Clear session-specific data
+    players.clear();
+    selectedExercises.clear();
+    selectedMediaFiles.clear();
+    repeatSession.value = false;
+    repeatDates.clear();
+    selectedCompetition.value = 'Challenge Game';
+    setReminder.value = false;
+
+    debugPrint('🧹 Form cleared');
   }
 
   void _showError(String message) {
-    Get.snackbar('Error', message, backgroundColor: Colors.red[800]);
-    // or ScaffoldMessenger if you prefer
-  }
-
-  void _showSuccess(String message) {
-    Get.snackbar(
-      'Success',
-      message,
-      backgroundColor: Colors.green,
-      colorText: AppColors.primaryColor,
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      timeInSecForIosWeb: 3,
+      backgroundColor: Colors.red[600],
+      textColor: Colors.white,
+      fontSize: 14.0,
     );
   }
 
-  // String _mapCompetitionValue(String value) {
-  //   // Implement your mapping logic here
-  //   // example:
-  //   const map = {
-  //     'Challenge Game': 'challengeGame',
-  //     'League': 'league',
-  //     'Championship': 'championship',
-  //   };
-  //   return map[value] ?? value.toLowerCase();
-  // }
+  void _showSuccess(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      timeInSecForIosWeb: 3,
+      backgroundColor: const Color(0xFF81C784), // Warm/light green
+      textColor: Colors.white,
+      fontSize: 14.0,
+    );
+  }
 
-  /// =====================
-  /// CLEANUP
-  /// =====================
   @override
   void onClose() {
     locationController.dispose();

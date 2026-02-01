@@ -159,6 +159,7 @@ class CommonInputSection extends StatelessWidget {
             color: AppColors.greyColor,
           ),
         ),
+        SizedBox(height: 8.h),
         InkWell(
           onTap: () {
             controller.pickDateTime(context);
@@ -202,6 +203,19 @@ class CommonInputSection extends StatelessWidget {
             ),
           ),
         ),
+        SizedBox(height: 4.h),
+        Obx(() {
+          if (controller.dateTimeError.value.isNotEmpty) {
+            return Text(
+              controller.dateTimeError.value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.red,
+                fontSize: 12.sp,
+              ),
+            );
+          }
+          return SizedBox.shrink();
+        }),
       ],
     );
   }
