@@ -146,6 +146,11 @@ class RequestView extends GetView<PlayerRequestController> {
                         'Players',
                         controller.pendingMembers,
                       ),
+                    if (controller.pendingParents.isNotEmpty)
+                      _buildCategorySection(
+                        'Parents',
+                        controller.pendingParents,
+                      ),
                     if (controller.pendingCoaches.isNotEmpty)
                       _buildCategorySection(
                         'Coaches',
