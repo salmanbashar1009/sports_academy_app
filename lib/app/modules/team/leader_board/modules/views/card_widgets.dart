@@ -152,6 +152,13 @@ class AttendancePlayerCard extends StatelessWidget {
     return record.fullName.isNotEmpty ? record.fullName[0].toUpperCase() : 'P';
   }
 
+  String? _getRankAsset(int rank) {
+    if (rank == 1) return 'assets/analytics/rank_1.png';
+    if (rank == 2) return 'assets/analytics/rank_2.png';
+    if (rank == 3) return 'assets/analytics/rank_3.png';
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -171,8 +178,8 @@ class AttendancePlayerCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -182,28 +189,45 @@ class AttendancePlayerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Top Row: Rank, Avatar, Name, Overall Stats
             Row(
               children: [
-                // Avatar with initials
+                // Rank Medal
+                if (_getRankAsset(index) != null) ...[
+                  Image.asset(
+                    _getRankAsset(index)!,
+                    width: 32.w,
+                    height: 40.h,
+                  ),
+                  SizedBox(width: 12.w),
+                ] else ...[
+                   SizedBox(
+                     width: 32.w,
+                     child: Center(
+                        child: Text(
+                          '$index',
+                          style: TextStyle(
+                             fontSize: 16.sp, 
+                             fontWeight: FontWeight.bold,
+                             color: Colors.grey,
+                          ),
+                        ),
+                     ),
+                   ),
+                   SizedBox(width: 12.w),
+                ],
+
+                // Avatar
                 Container(
-                  height: 50.h,
-                  width: 50.h,
+                  height: 48.h,
+                  width: 48.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: AppColors.primaryColor,
                       width: 2.w,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        spreadRadius: 1,
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                     color: AppColors.primaryColor.withOpacity(0.3),
                   ),
                   child: Center(
@@ -218,57 +242,51 @@ class AttendancePlayerCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 12.w),
+
+                // Name
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        record.fullName,
-                        style: theme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16.sp,
-                          color: AppColors.textColor,
-                        ),
-                      ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        record.position ?? 'Player',
-                        style: theme.bodySmall?.copyWith(
-                          color: AppColors.greyColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Overall attendance percentage badge
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
                   child: Text(
-                    '${overallPercentage.toStringAsFixed(0)}%',
-                    style: theme.titleSmall?.copyWith(
+                    record.fullName,
+                    style: theme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      fontSize: 14.sp,
-                      color: AppColors.primaryColor,
+                      fontSize: 16.sp,
+                      color: AppColors.textColor,
                     ),
                   ),
+                ),
+
+                // Overall Percentage
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${overallPercentage.toStringAsFixed(0)}%',
+                      style: theme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 24.sp,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                    Text(
+                      'Overall',
+                      style: theme.bodySmall?.copyWith(
+                        fontSize: 10.sp,
+                        color: AppColors.greyColor,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
             SizedBox(height: 12.h),
-            // Training, Matches, Gym stats row
+
+            // Bottom Row: Stat Labels
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildStatLabel(context, 'Training', trainingPercentage),
                 _buildStatLabel(context, 'Matches', matchesPercentage),
-                _buildStatLabel(context, 'Gym', 0), // Gym not in API yet
+                _buildStatLabel(context, 'Gym', 0), // Gym 0%
               ],
             ),
           ],

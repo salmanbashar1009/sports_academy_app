@@ -9,10 +9,10 @@ class RosterAttendanceTab extends StatelessWidget {
   const RosterAttendanceTab({super.key});
 
   /// Convert API attendance status to PlayerStatus enum
-  PlayerStatus _mapAttendanceStatus(bool? isAttending) {
+  PlayerStatus _mapAttendanceStatus(bool? isAttending, dynamic absenceReason) {
     if (isAttending == true) {
       return PlayerStatus.confirmed;
-    } else if (isAttending == false) {
+    } else if (isAttending == false || absenceReason != null) {
       return PlayerStatus.notConfirmed;
     } else {
       return PlayerStatus.pending;
@@ -95,6 +95,7 @@ class RosterAttendanceTab extends StatelessWidget {
                                         .trim();
                                 final status = _mapAttendanceStatus(
                                   attendance['isAttending'],
+                                  attendance['absenceReason'],
                                 );
 
                                 return PlayerStatusCard(
@@ -154,7 +155,7 @@ class RosterAttendanceTab extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.attendanceDetails
-                                      .where((a) => a['isAttending'] == null)
+                                      .where((a) => a['isAttending'] == null && a['absenceReason'] == null)
                                       .length
                                       .toString(),
                                   style: const TextStyle(
@@ -177,7 +178,7 @@ class RosterAttendanceTab extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.attendanceDetails
-                                      .where((a) => a['isAttending'] == false)
+                                      .where((a) => a['isAttending'] == false || a['absenceReason'] != null)
                                       .length
                                       .toString(),
                                   style: const TextStyle(

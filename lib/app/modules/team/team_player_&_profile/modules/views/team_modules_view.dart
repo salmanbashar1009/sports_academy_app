@@ -255,14 +255,11 @@ class TeamModulesView extends GetView<TeamModulesController> {
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x332F7FA6), Color(0x0D2F7FA6)],
-          ),
-          borderRadius: BorderRadius.circular(16.r),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: const Color(0xFFE0E0E0)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,23 +268,19 @@ class TeamModulesView extends GetView<TeamModulesController> {
               children: [
                 // Avatar with initials
                 Container(
-                  height: 50.h,
-                  width: 50.h,
+                  height: 48.h,
+                  width: 48.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.primaryColor,
-                      width: 2.w,
-                    ),
-                    color: AppColors.primaryColor.withOpacity(0.3),
+                    color: const Color(0xFF2F7FA6),
                   ),
                   child: Center(
                     child: Text(
                       _getInitials(fullName),
                       style: theme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         fontSize: 18.sp,
-                        color: AppColors.primaryColor,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -300,9 +293,9 @@ class TeamModulesView extends GetView<TeamModulesController> {
                       Text(
                         fullName,
                         style: theme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           fontSize: 16.sp,
-                          color: AppColors.textColor,
+                          color: const Color(0xFF10284A),
                         ),
                       ),
                       SizedBox(height: 2.h),
@@ -336,14 +329,16 @@ class TeamModulesView extends GetView<TeamModulesController> {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            // Stats row: Training, Matches, Gym
+            SizedBox(height: 16.h),
+            // Stats row: Training, Matches, Gym using Chips
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStatLabel(context, 'Training', 0),
-                _buildStatLabel(context, 'Matches', 0),
-                _buildStatLabel(context, 'Gym', 0),
+                _buildStatChip(context, 'Training', 0),
+                SizedBox(width: 8.w),
+                _buildStatChip(context, 'Matches', 0),
+                SizedBox(width: 8.w),
+                _buildStatChip(context, 'Gym', 0),
               ],
             ),
           ],
@@ -352,32 +347,30 @@ class TeamModulesView extends GetView<TeamModulesController> {
     );
   }
 
-  Widget _buildStatLabel(
+  Widget _buildStatChip(
     BuildContext context,
     String label,
     double percentage,
   ) {
-    final theme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        Text(
-          '${percentage.toStringAsFixed(0)}%',
-          style: theme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 14.sp,
-            color: AppColors.textColor,
+    return Expanded(
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 8.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFBE6), // Light yellow background
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: const Color(0xFFF5EDC0)),
+        ),
+        child: Center(
+          child: Text(
+            '$label ${percentage.toStringAsFixed(0)}%',
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF10284A),
+            ),
           ),
         ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: theme.bodySmall?.copyWith(
-            color: AppColors.greyColor,
-            fontSize: 11.sp,
-          ),
-        ),
-      ],
+      ),
     );
   }
 

@@ -89,6 +89,7 @@ class PlayerRequestController extends GetxController {
   final RxList<PlayerRequest> pendingSelectors = <PlayerRequest>[].obs;
   final RxList<PlayerRequest> pendingKitman = <PlayerRequest>[].obs;
   final RxList<PlayerRequest> pendingStrengthCoach = <PlayerRequest>[].obs;
+  final RxList<PlayerRequest> pendingParents = <PlayerRequest>[].obs; // Added
 
   // Loading state
   final RxBool isLoading = false.obs;
@@ -208,6 +209,7 @@ class PlayerRequestController extends GetxController {
         pendingSelectors.assignAll(allList.where((r) => r.role.toLowerCase() == 'selector').toList());
         pendingKitman.assignAll(allList.where((r) => r.role.toLowerCase() == 'kitman' || r.role.toLowerCase() == 'kitmanager').toList());
         pendingStrengthCoach.assignAll(allList.where((r) => r.role.toLowerCase() == 'strengthcoach').toList());
+        pendingParents.assignAll(allList.where((r) => r.role.toLowerCase() == 'parent' || r.role.toLowerCase() == 'parents').toList()); // Added
         
         debugPrint('✅ Total pending requests loaded: ${requests.length}');
       }
@@ -318,6 +320,7 @@ class PlayerRequestController extends GetxController {
         debugPrint('✅ Request approved');
         // Remove from appropriate list
         pendingMembers.removeWhere((req) => req.id == requestId);
+        pendingParents.removeWhere((req) => req.id == requestId); // Added
         pendingCoaches.removeWhere((req) => req.id == requestId);
         pendingStats.removeWhere((req) => req.id == requestId);
         pendingSelectors.removeWhere((req) => req.id == requestId);
@@ -400,6 +403,7 @@ class PlayerRequestController extends GetxController {
         debugPrint('✅ Request rejected');
         // Remove from appropriate lists
         pendingMembers.removeWhere((req) => req.id == userId);
+        pendingParents.removeWhere((req) => req.id == userId); // Added
         pendingCoaches.removeWhere((req) => req.id == userId);
         pendingStats.removeWhere((req) => req.id == userId);
         pendingSelectors.removeWhere((req) => req.id == userId);
@@ -485,6 +489,7 @@ class PlayerRequestController extends GetxController {
         
         // Remove from lists locally to update UI
         pendingMembers.removeWhere((req) => req.id == userId);
+        pendingParents.removeWhere((req) => req.id == userId); // Added
         requests.removeWhere((req) => req.id == userId);
 
         Get.back(); // Close bottom sheet
