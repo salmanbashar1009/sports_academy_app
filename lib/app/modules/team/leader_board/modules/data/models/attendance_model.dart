@@ -46,11 +46,7 @@ class SessionStats {
   final int total;
   final int attended;
 
-  SessionStats({
-    this.id,
-    required this.total,
-    required this.attended,
-  });
+  SessionStats({this.id, required this.total, required this.attended});
 
   factory SessionStats.fromJson(Map<String, dynamic> json) {
     return SessionStats(
@@ -65,10 +61,7 @@ class MatchStats {
   final int total;
   final int attended;
 
-  MatchStats({
-    required this.total,
-    required this.attended,
-  });
+  MatchStats({required this.total, required this.attended});
 
   factory MatchStats.fromJson(Map<String, dynamic> json) {
     return MatchStats(

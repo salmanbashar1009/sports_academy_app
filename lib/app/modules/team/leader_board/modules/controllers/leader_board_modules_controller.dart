@@ -45,15 +45,19 @@ class LeaderBoardModulesController extends GetxController {
         }
 
         final records = dataList
-            .map((item) => AttendanceRecord.fromJson(item as Map<String, dynamic>))
+            .map(
+              (item) => AttendanceRecord.fromJson(item as Map<String, dynamic>),
+            )
             .toList();
 
         attendanceData.assignAll(records);
 
         // Sort by attendance rate (descending)
-        attendanceData.sort((a, b) =>
-            (b.overall.attendanceRate ?? 0)
-                .compareTo(a.overall.attendanceRate ?? 0));
+        attendanceData.sort(
+          (a, b) => (b.overall.attendanceRate ?? 0).compareTo(
+            a.overall.attendanceRate ?? 0,
+          ),
+        );
 
         debugPrint('✅ Loaded ${attendanceData.length} attendance records');
       } else {
