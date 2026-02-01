@@ -348,17 +348,22 @@ class PlayerRequestController extends GetxController {
   }
 
   // Reject player request
-  Future<void> rejectRequest(String requestId, String role) async {
+  Future<void> rejectRequest(String userId, String role) async {
     try {
+      isLoading.value = true;
       // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
         String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
-          List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
-          if (teamIds.isNotEmpty) {
-            teamId = teamIds[0];
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) {
+              teamId = teamIds[0];
+            }
+          } catch (e) {
+            debugPrint('❌ Error parsing teamIds: $e');
           }
         }
       }
@@ -371,13 +376,20 @@ class PlayerRequestController extends GetxController {
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
+        isLoading.value = false;
         return;
       }
 
-      final url = "/team/$teamId/$requestId";
-      final body = {"action": "reject", "targetsRole": role};
+      // New endpoint structure
+      final url = "/team/$teamId/approval"; 
+      
+      final body = {
+        "userId": userId,
+        "action": "reject", 
+        "targetsRole": role
+      };
 
-      debugPrint('📤 Rejecting request: $url');
+      debugPrint('📤 Rejecting request: $url body: $body');
 
       final response = await _api.patch<Map<String, dynamic>>(
         path: url,
@@ -386,14 +398,14 @@ class PlayerRequestController extends GetxController {
 
       if (response != null) {
         debugPrint('✅ Request rejected');
-        // Remove from appropriate list
-        pendingMembers.removeWhere((req) => req.id == requestId);
-        pendingCoaches.removeWhere((req) => req.id == requestId);
-        pendingStats.removeWhere((req) => req.id == requestId);
-        pendingSelectors.removeWhere((req) => req.id == requestId);
-        pendingKitman.removeWhere((req) => req.id == requestId);
-        pendingStrengthCoach.removeWhere((req) => req.id == requestId);
-        requests.removeWhere((req) => req.id == requestId);
+        // Remove from appropriate lists
+        pendingMembers.removeWhere((req) => req.id == userId);
+        pendingCoaches.removeWhere((req) => req.id == userId);
+        pendingStats.removeWhere((req) => req.id == userId);
+        pendingSelectors.removeWhere((req) => req.id == userId);
+        pendingKitman.removeWhere((req) => req.id == userId);
+        pendingStrengthCoach.removeWhere((req) => req.id == userId);
+        requests.removeWhere((req) => req.id == userId);
 
         Get.snackbar(
           'Rejected',
@@ -413,6 +425,89 @@ class PlayerRequestController extends GetxController {
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Approve player with position
+  Future<void> approvePlayerWithPosition(String userId, String position) async {
+    try {
+      isLoading.value = true;
+      // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
+      String? teamId = await storage.read(key: "teamId");
+
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) {
+              teamId = teamIds[0];
+            }
+          } catch (e) {
+            debugPrint('❌ Error parsing teamIds: $e');
+          }
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Team ID not found',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        isLoading.value = false;
+        return;
+      }
+
+      // Matches user provided endpoint structure: /api/v1/team/TEAM_ID/approval
+      final url = "/team/$teamId/approval"; 
+      
+      final body = {
+        "userId": userId,
+        "action": "approve",
+        "targetsRole": "player",
+        "position": position
+      };
+
+      debugPrint('📤 Approving player with position: $url body: $body');
+
+      final response = await _api.patch<Map<String, dynamic>>(
+        path: url,
+        data: body,
+      );
+
+      if (response != null) {
+        debugPrint('✅ Player approved with position: $position');
+        
+        // Remove from lists locally to update UI
+        pendingMembers.removeWhere((req) => req.id == userId);
+        requests.removeWhere((req) => req.id == userId);
+
+        Get.back(); // Close bottom sheet
+        Get.snackbar(
+          'Success',
+          'Player approved as $position',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Error approving player: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to approve player',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
     }
   }
 

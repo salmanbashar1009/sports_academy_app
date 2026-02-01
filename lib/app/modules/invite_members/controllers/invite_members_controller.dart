@@ -56,6 +56,14 @@ class InviteMembersController extends GetxController {
       final authToken = await storage.read(key: 'auth_token');
       final teamId = await storage.read(key: 'teamId');
 
+      // Try to get invitation token from storage first (saved during login)
+      final storedToken = await storage.read(key: 'invitationToken');
+      
+      if (storedToken != null && storedToken.isNotEmpty) {
+        teamInvitationToken.value = storedToken;
+        debugPrint('✅ Team invitation token loaded from storage: $storedToken');
+      }
+
       if (authToken == null || authToken.isEmpty) {
         debugPrint('Error: No authentication token found');
         return;
@@ -66,6 +74,11 @@ class InviteMembersController extends GetxController {
         return;
       }
 
+      // If we already have the token from storage, we might not need to fetch it again immediately,
+      // but it's good practice to refresh it if needed. 
+      // However, per user request "response theke ... dekhabe", showing the stored one is priority.
+      // We will still fetch to ensure it's up to date, but the UI should populate instantly.
+      
       var headers = {
         'Authorization': 'Bearer $authToken',
         'Content-Type': 'application/json',
@@ -79,11 +92,18 @@ class InviteMembersController extends GetxController {
 
       if (response.statusCode == 200) {
         final data = response.data['team'];
+        debugPrint('API Response Data: $data'); // Debug: Inspect full response
 
         // Extract and save team invitation token
-        teamInvitationToken.value = data['invitationToken'] ?? '';
+        final newToken = data['invitationToken'] ?? '';
+        teamInvitationToken.value = newToken;
+        
+        // Update storage with fresh token
+        if (newToken.isNotEmpty) {
+           await storage.write(key: 'invitationToken', value: newToken);
+        }
 
-        debugPrint('✅ Team invitation token fetched successfully');
+        debugPrint('✅ Team invitation token fetched & updated successfully');
         debugPrint('Team Token: ${teamInvitationToken.value}');
       } else {
         debugPrint('Error fetching tokens: ${response.statusMessage}');
