@@ -34,14 +34,25 @@ class LocationSection extends StatelessWidget {
             _gpsButton(context),
           ],
         ),
-        SizedBox(height: 8.h),
-        Text(
-          '*No location captured*',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 10.sp,
-            color: AppColors.greyColor,
-          ),
-        ),
+        SizedBox(height: 4.h),
+        Obx(() {
+          if (controller.locationError.value.isNotEmpty) {
+            return Text(
+              controller.locationError.value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.red,
+                fontSize: 12.sp,
+              ),
+            );
+          }
+          return Text(
+            '*No location captured*',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 10.sp,
+              color: AppColors.greyColor,
+            ),
+          );
+        }),
         SizedBox(height: 20.h),
         // Specify meet time toggle
         Row(

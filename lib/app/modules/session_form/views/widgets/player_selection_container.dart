@@ -36,14 +36,20 @@ class PlayerSelectionContainer extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ...controller.players.map(
-                  (player) => PlayerTag(
-                    name: player,
-                    onDelete: () => controller.removePlayer(player),
-                  ),
-                ),
+                ...controller.players.map((userId) {
+                  final player = controller.allMockPlayers.firstWhere(
+                    (p) => p['userId'] == userId,
+                    orElse: () => {'name': 'Unknown', 'position': 'Unknown'},
+                  );
+                  final name = player['name'] ?? 'Unknown';
+                  return PlayerTag(
+                    name: name,
+                    onDelete: () => controller.removePlayer(userId),
+                  );
+                }),
                 GestureDetector(
                   onTap: () {
+                    controller.playersError.value = '';
                     Get.dialog(
                       StatefulBuilder(
                         builder: (context, setState) => Dialog(
@@ -76,11 +82,13 @@ class PlayerSelectionContainer extends StatelessWidget {
                                         } else {
                                           for (var player
                                               in controller.allMockPlayers) {
-                                            final name = player['name'] ?? '';
-                                            if (!controller.players.contains(
-                                              name,
-                                            )) {
-                                              controller.players.add(name);
+                                            final userId =
+                                                player['userId'] ?? '';
+                                            if (userId.isNotEmpty &&
+                                                !controller.players.contains(
+                                                  userId,
+                                                )) {
+                                              controller.players.add(userId);
                                             }
                                           }
                                           allSelected.value = true;
@@ -114,110 +122,161 @@ class PlayerSelectionContainer extends StatelessWidget {
                                 SizedBox(height: 12.h),
                                 Expanded(
                                   child: Obx(
-                                    () => ListView.builder(
-                                      itemCount:
-                                          controller.allMockPlayers.length,
-                                      itemBuilder: (context, index) {
-                                        final player =
-                                            controller.allMockPlayers[index];
-                                        final name = player['name'] ?? '';
-                                        final image = player['image'] ?? '';
-                                        final position =
-                                            player['position'] ?? '';
+                                    () => controller.allMockPlayers.isEmpty
+                                        ? Center(
+                                            child: Padding(
+                                              padding: EdgeInsets.all(16.h),
+                                              child: Text(
+                                                'No players available',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color:
+                                                          AppColors.greyColor,
+                                                    ),
+                                              ),
+                                            ),
+                                          )
+                                        : ListView.builder(
+                                            itemCount: controller
+                                                .allMockPlayers
+                                                .length,
+                                            itemBuilder: (context, index) {
+                                              final player = controller
+                                                  .allMockPlayers[index];
+                                              final userId =
+                                                  player['userId'] ?? '';
+                                              final name = player['name'] ?? '';
+                                              final position =
+                                                  player['position'] ?? '';
 
-                                        return Obx(() {
-                                          final isSelected = controller.players
-                                              .contains(name);
-                                          return GestureDetector(
-                                            onTap: () => controller
-                                                .togglePlayerSelection(name),
-                                            child: Container(
-                                              margin: EdgeInsets.only(
-                                                bottom: 12.h,
-                                              ),
-                                              padding: EdgeInsets.all(12.r),
-                                              decoration: BoxDecoration(
-                                                color: isSelected
-                                                    ? AppColors.secondaryColor
-                                                          .withOpacity(0.1)
-                                                    : Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(12.r),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? AppColors.secondaryColor
-                                                      : AppColors.strokeColor,
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: AppColors.shadowColor
-                                                        .withOpacity(0.05),
-                                                    blurRadius: 5,
-                                                    offset: const Offset(0, 2),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  CircleAvatar(
-                                                    radius: 20.r,
-                                                    backgroundImage:
-                                                        NetworkImage(image),
-                                                    backgroundColor:
-                                                        Colors.grey.shade200,
-                                                  ),
-                                                  SizedBox(width: 12.w),
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                          name,
-                                                          style: Theme.of(context)
-                                                              .textTheme
-                                                              .bodyMedium
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
+                                              return Obx(() {
+                                                final isSelected = controller
+                                                    .players
+                                                    .contains(userId);
+                                                return GestureDetector(
+                                                  onTap: () => controller
+                                                      .togglePlayerSelection(
+                                                        userId,
+                                                      ),
+                                                  child: Container(
+                                                    margin: EdgeInsets.only(
+                                                      bottom: 12.h,
+                                                    ),
+                                                    padding: EdgeInsets.all(
+                                                      12.r,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: isSelected
+                                                          ? AppColors
+                                                                .secondaryColor
+                                                                .withOpacity(
+                                                                  0.1,
+                                                                )
+                                                          : Colors.white,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12.r,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? AppColors
+                                                                  .secondaryColor
+                                                            : AppColors
+                                                                  .strokeColor,
+                                                      ),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: AppColors
+                                                              .shadowColor
+                                                              .withOpacity(
+                                                                0.05,
                                                               ),
-                                                        ),
-                                                        Text(
-                                                          position,
-                                                          style: Theme.of(context)
-                                                              .textTheme
-                                                              .bodySmall
-                                                              ?.copyWith(
-                                                                color: AppColors
-                                                                    .greyColor,
-                                                              ),
+                                                          blurRadius: 5,
+                                                          offset: const Offset(
+                                                            0,
+                                                            2,
+                                                          ),
                                                         ),
                                                       ],
                                                     ),
-                                                  ),
-                                                  if (isSelected)
-                                                    Icon(
-                                                      Icons.check_circle,
-                                                      color: AppColors
-                                                          .secondaryColor,
-                                                      size: 24.r,
-                                                    )
-                                                  else
-                                                    Icon(
-                                                      Icons.circle_outlined,
-                                                      color:
-                                                          AppColors.greyColor,
-                                                      size: 24.r,
+                                                    child: Row(
+                                                      children: [
+                                                        CircleAvatar(
+                                                          radius: 20.r,
+                                                          backgroundColor:
+                                                              AppColors
+                                                                  .secondaryColor,
+                                                          child: Text(
+                                                            name.isNotEmpty
+                                                                ? name[0]
+                                                                      .toUpperCase()
+                                                                : '?',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: 12.w),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Text(
+                                                                name,
+                                                                style: Theme.of(context)
+                                                                    .textTheme
+                                                                    .bodyMedium
+                                                                    ?.copyWith(
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w600,
+                                                                    ),
+                                                              ),
+                                                              if (position
+                                                                  .isNotEmpty)
+                                                                Text(
+                                                                  position,
+                                                                  style: Theme.of(context)
+                                                                      .textTheme
+                                                                      .bodySmall
+                                                                      ?.copyWith(
+                                                                        color: AppColors
+                                                                            .greyColor,
+                                                                      ),
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        if (isSelected)
+                                                          Icon(
+                                                            Icons.check_circle,
+                                                            color: AppColors
+                                                                .secondaryColor,
+                                                            size: 24.r,
+                                                          )
+                                                        else
+                                                          Icon(
+                                                            Icons
+                                                                .circle_outlined,
+                                                            color: AppColors
+                                                                .greyColor,
+                                                            size: 24.r,
+                                                          ),
+                                                      ],
                                                     ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        });
-                                      },
-                                    ),
+                                                  ),
+                                                );
+                                              });
+                                            },
+                                          ),
                                   ),
                                 ),
                                 SizedBox(height: 16.h),

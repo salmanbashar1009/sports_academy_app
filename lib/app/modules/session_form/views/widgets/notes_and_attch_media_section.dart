@@ -17,12 +17,32 @@ class NotesAndAttchMediaSection extends StatelessWidget {
     return Column(
       children: [
         SizedBox(height: 20.h),
-        Utils.customTextFieldWithLabel(
-          controller: controller.notesController,
-          context: context,
-          title: 'Notes / Instructions',
-          hintText: 'Add any additional notes...',
-          maxLine: 3,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Utils.customTextFieldWithLabel(
+              controller: controller.notesController,
+              context: context,
+              title: 'Notes / Instructions',
+              hintText: 'Add any additional notes...',
+              maxLine: 3,
+            ),
+            Obx(
+              () => controller.noteError.value.isNotEmpty
+                  ? Padding(
+                      padding: EdgeInsets.only(top: 6.h, left: 2.w),
+                      child: Text(
+                        controller.noteError.value,
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    )
+                  : SizedBox.shrink(),
+            ),
+          ],
         ),
         SizedBox(height: 20.h),
         FilePickerContainer(onTap: controller.pickFiles),
