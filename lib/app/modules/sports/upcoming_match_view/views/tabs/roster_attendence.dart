@@ -12,7 +12,7 @@ class RosterAttendanceTab extends StatelessWidget {
   PlayerStatus _mapAttendanceStatus(bool? isAttending, dynamic absenceReason) {
     if (isAttending == true) {
       return PlayerStatus.confirmed;
-    } else if (isAttending == false || absenceReason != null) {
+    } else if (isAttending == false) {
       return PlayerStatus.notConfirmed;
     } else {
       return PlayerStatus.pending;
@@ -155,7 +155,7 @@ class RosterAttendanceTab extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.attendanceDetails
-                                      .where((a) => a['isAttending'] == null && a['absenceReason'] == null)
+                                      .where((a) => a['isAttending'] == null)
                                       .length
                                       .toString(),
                                   style: const TextStyle(
@@ -178,7 +178,7 @@ class RosterAttendanceTab extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.attendanceDetails
-                                      .where((a) => a['isAttending'] == false || a['absenceReason'] != null)
+                                      .where((a) => a['isAttending'] == false)
                                       .length
                                       .toString(),
                                   style: const TextStyle(
