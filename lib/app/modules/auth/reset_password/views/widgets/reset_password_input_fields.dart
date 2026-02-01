@@ -41,7 +41,7 @@ class _ResetPasswordInputFieldsState extends State<ResetPasswordInputFields> {
           obscureText: !_isPasswordVisible,
           onChanged: (value) {
             widget.controller.validatePassword(value);
-            print("🔒 Password typed: $value");
+            debugPrint("🔒 Password typed: $value");
           },
 
           suffixIcon: GestureDetector(
@@ -67,7 +67,7 @@ class _ResetPasswordInputFieldsState extends State<ResetPasswordInputFields> {
           hintText: 'Confirm Password',
           obscureText: !_isConfirmPasswordVisible,
           onChanged: (value) {
-            print("🔒 Confirm Password typed: $value");
+            debugPrint("🔒 Confirm Password typed: $value");
           },
           suffixIcon: GestureDetector(
             onTap: (){

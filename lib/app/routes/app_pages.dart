@@ -10,6 +10,7 @@ import '../modules/analytics/views/analytics_view.dart';
 import '../modules/auth/forget_password/bindings/forget_password_binding.dart';
 import '../modules/auth/forget_password/views/forget_password_view.dart';
 import '../modules/auth/reset_password/bindings/reset_password_binding.dart';
+import '../modules/auth/reset_password/views/change_password_view.dart';
 import '../modules/auth/reset_password/views/reset_password_view.dart';
 import '../modules/auth/sign_in/bindings/sigin_binding.dart';
 import '../modules/auth/sign_in/views/sign_in_view.dart';
@@ -155,6 +156,12 @@ class AppPages {
     GetPage(
       name: _Paths.resetPassword,
       page: () => const ResetPasswordView(),
+      binding: ResetPasswordBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.CHANGE_PASSWORD_VIEW,
+      page: () => const ChangePasswordView(),
       binding: ResetPasswordBinding(),
       transition: Transition.rightToLeft,
     ),
