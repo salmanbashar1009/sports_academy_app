@@ -18,6 +18,11 @@ class UpcomingMatchViewController extends GetxController {
 
   // Attendance details
   final attendanceDetails = <Map<String, dynamic>>[].obs;
+  
+  // Lineup details
+  final playerMatchup = <Map<String, dynamic>>[].obs;
+  final reservePlayers = <dynamic>[].obs;
+  final savedFormation = ''.obs;
 
   final isLoading = false.obs;
 
@@ -54,7 +59,6 @@ class UpcomingMatchViewController extends GetxController {
 
         opponentTeamName.value = data['opponentTeamName'] ?? '';
         
-        // Use 'datetime' from the new API response
         dateTime.value = data['datetime'] != null
             ? DateTime.parse(data['datetime'])
             : (data['dateTime'] != null ? DateTime.parse(data['dateTime']) : null);
@@ -83,8 +87,19 @@ class UpcomingMatchViewController extends GetxController {
             ),
           );
           attendanceDetails.assignAll(attendanceList);
-          debugPrint('✅ Loaded ${attendanceList.length} players into attendanceDetails');
         }
+
+        // Store Lineup data
+        final matchup = data['playerMatchup'] ?? data['lineUp'] ?? [];
+        playerMatchup.assignAll(List<Map<String, dynamic>>.from(matchup));
+        
+        final reserves = data['reservePlayers'] ?? [];
+        reservePlayers.assignAll(List<dynamic>.from(reserves));
+        
+        savedFormation.value = data['formation'] ?? '';
+        
+        debugPrint('✅ Loaded Lineup: ${playerMatchup.length} players, ${reservePlayers.length} reserves');
+
       } else {
         debugPrint('❌ No match data found or success is false');
       }

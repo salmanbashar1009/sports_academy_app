@@ -21,7 +21,7 @@ class PlayerHelper {
 
         // Get unassigned players from controller
         taggedPlayerIds.addAll(
-          lineoutController.unassignedPlayers.values
+          lineoutController.unassignedPlayers
               .map((player) => player.userId)
               .where((id) => id.isNotEmpty && id != 'unknown'),
         );
