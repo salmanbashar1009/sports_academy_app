@@ -34,7 +34,7 @@ class MatchController extends GetxController {
     super.onInit();
     fetchMatchAnalytics();
     fetchUpcomingMatches();
-    fetchCompletedMatches();
+    // fetchCompletedMatches(); // Now handled by fetchUpcomingMatches
   }
 
   /// =====================
@@ -250,175 +250,79 @@ class MatchController extends GetxController {
 
   Future<void> fetchUpcomingMatches() async {
     try {
+      isLoading.value = true;
       final teamId = await storage.read(key: 'teamId');
 
       if (teamId == null) {
         debugPrint('❌ Team ID not found');
+        isLoading.value = false;
         return;
       }
 
-      debugPrint('📅 Fetching upcoming matches for team: $teamId');
+      debugPrint('📅 Fetching ALL matches for team: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession?teamId=$teamId',
+        path: '/matchSession/team/$teamId',
       );
 
-      debugPrint('📊 Raw response type: ${response.runtimeType}');
-      debugPrint('📊 Raw response: $response');
+      if (response != null && response['data'] != null) {
+        final rawData = response['data'];
+        final List<dynamic> matchesData = rawData is List ? rawData : [rawData];
+        
+        debugPrint('✅ Extracted ${matchesData.length} total matches from API');
 
-      if (response != null) {
-        debugPrint('Response keys: ${response.keys.toList()}');
+        final upcoming = <Match>[];
+        final completed = <Match>[];
+        final now = DateTime.now();
 
-        List<dynamic>? matchesData;
+        for (var data in matchesData) {
+           final matchMap = data as Map<String, dynamic>;
+           // Parse Date
+           String? dateStr = matchMap['date'] ?? matchMap['datetime'];
+           DateTime? matchDate;
+           if (dateStr != null) {
+             matchDate = DateTime.tryParse(dateStr);
+           }
+           matchDate ??= DateTime.now();
 
-        // The API returns { success, message, data: [...] }
-        if (response['data'] != null) {
-          final rawData = response['data'];
-          debugPrint('📊 response[data] type: ${rawData.runtimeType}');
-          debugPrint('📊 response[data]: $rawData');
+           final match = Match(
+              id: matchMap['_id'] ?? matchMap['id'] ?? '',
+              teamA: 'Your Team', // Static as it's 'result' logic usually implies perspective
+              teamB: matchMap['opponentTeamName'] ?? 'Opponent',
+              result: matchMap['matchResult'] ?? '-', 
+              date: matchDate,
+              locationName: matchMap['locationName'] ?? 'TBD',
+           );
 
-          matchesData = rawData is List ? rawData : [rawData];
-          debugPrint('✅ Extracted ${matchesData.length} total matches');
-        } else {
-          debugPrint('❌ No data field in response');
+           if (matchDate.isAfter(now)) {
+             upcoming.add(match);
+           } else {
+             completed.add(match);
+           }
         }
 
-        if (matchesData != null && matchesData.isNotEmpty) {
-          debugPrint('🔍 Processing ${matchesData.length} matches...');
+        // Sort lists
+        upcoming.sort((a, b) => a.date.compareTo(b.date)); // Nearest first
+        completed.sort((a, b) => b.date.compareTo(a.date)); // Recent first
 
-          final filtered = <dynamic>[];
-          for (final match in matchesData) {
-            final matchMap = match as Map<String, dynamic>;
-            final status =
-                matchMap['status']?.toString().toLowerCase() ?? 'unknown';
-            debugPrint(
-              '   Match: ${matchMap['opponentTeamName'] ?? 'Unknown'}, Status: $status',
-            );
+        upcomingMatches.assignAll(upcoming);
+        completedMatches.assignAll(completed);
 
-            if (status == 'upcoming') {
-              filtered.add(match);
-            }
-          }
-
-          debugPrint('✅ Filtered ${filtered.length} upcoming matches');
-
-          final matches = filtered.map((matchData) {
-            return Match(
-              id: matchData['_id'] ?? matchData['id'] ?? '',
-              teamA: 'Your Team',
-              teamB: matchData['opponentTeamName'] ?? 'Opponent',
-              result: matchData['note'] ?? '',
-              date: matchData['dateTime'] != null
-                  ? DateTime.parse(matchData['dateTime'])
-                  : DateTime.now(),
-              locationName: matchData['locationName'] ?? 'TBD',
-            );
-          }).toList();
-
-          upcomingMatches.assignAll(matches);
-          debugPrint(
-            '✅ Assigned ${matches.length} matches to upcomingMatches observable',
-          );
-          debugPrint('✅ Observable now has ${upcomingMatches.length} items');
-        } else {
-          debugPrint('❌ No match data found');
-          upcomingMatches.clear();
-        }
+        debugPrint('✅ Partitioned: ${upcoming.length} Upcoming, ${completed.length} Completed');
       } else {
-        debugPrint('❌ Response is null');
+        debugPrint('❌ No data found or response null');
         upcomingMatches.clear();
+        completedMatches.clear();
       }
-    } catch (e, stackTrace) {
-      debugPrint('❌ Error fetching upcoming matches: $e');
-      debugPrint('Stack trace: $stackTrace');
+    } catch (e) {
+      debugPrint('❌ Error fetching matches: $e');
+    } finally {
+      isLoading.value = false;
     }
   }
 
+  // Deprecated/Redundant - data loaded in fetchUpcomingMatches
   Future<void> fetchCompletedMatches() async {
-    try {
-      final teamId = await storage.read(key: 'teamId');
-
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        return;
-      }
-
-      debugPrint('📅 Fetching completed matches for team: $teamId');
-
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession?teamId=$teamId',
-      );
-
-      debugPrint('📊 Raw response type: ${response.runtimeType}');
-      debugPrint('📊 Raw response: $response');
-
-      if (response != null) {
-        debugPrint('Response keys: ${response.keys.toList()}');
-
-        List<dynamic>? matchesData;
-
-        // The API returns { success, message, data: [...] }
-        if (response['data'] != null) {
-          final rawData = response['data'];
-          debugPrint('📊 response[data] type: ${rawData.runtimeType}');
-          debugPrint('📊 response[data]: $rawData');
-
-          matchesData = rawData is List ? rawData : [rawData];
-          debugPrint('✅ Extracted ${matchesData.length} total matches');
-        } else {
-          debugPrint('❌ No data field in response');
-        }
-
-        if (matchesData != null && matchesData.isNotEmpty) {
-          debugPrint('🔍 Processing ${matchesData.length} matches...');
-
-          final filtered = <dynamic>[];
-          for (final match in matchesData) {
-            final matchMap = match as Map<String, dynamic>;
-            final status =
-                matchMap['status']?.toString().toLowerCase() ?? 'unknown';
-            debugPrint(
-              '   Match: ${matchMap['opponentTeamName'] ?? 'Unknown'}, Status: $status',
-            );
-
-            if (status == 'completed') {
-              filtered.add(match);
-            }
-          }
-
-          debugPrint('✅ Filtered ${filtered.length} completed matches');
-
-          final matches = filtered.map((matchData) {
-            return Match(
-              id: matchData['_id'] ?? matchData['id'] ?? '',
-              teamA: 'Your Team',
-              teamB: matchData['opponentTeamName'] ?? 'Opponent',
-              result: matchData['matchResult'] ?? '',
-              date: matchData['dateTime'] != null
-                  ? DateTime.parse(matchData['dateTime'])
-                  : DateTime.now(),
-              locationName: matchData['locationName'] ?? 'TBD',
-            );
-          }).toList();
-
-          completedMatches.assignAll(matches);
-          debugPrint(
-            '✅ Assigned ${matches.length} matches to completedMatches observable',
-          );
-          debugPrint('✅ Observable now has ${completedMatches.length} items');
-        } else {
-          debugPrint('❌ No match data found');
-          completedMatches.clear();
-        }
-      } else {
-        debugPrint('❌ Response is null');
-        completedMatches.clear();
-      }
-      isLoading.value = false;
-    } catch (e, stackTrace) {
-      debugPrint('❌ Error fetching completed matches: $e');
-      debugPrint('Stack trace: $stackTrace');
-      isLoading.value = false;
-    }
+     // No-op or reload all if strictly needed, but avoid double fetch
   }
 }

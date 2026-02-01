@@ -5,10 +5,11 @@ import 'package:bikelog_strive_app/app/data/models/team/team_members_response_mo
 import 'package:bikelog_strive_app/app/shared_widgets/custom_date_picker.dart';
 import 'package:bikelog_strive_app/app/shared_widgets/custom_time_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart' hide MultipartFile, FormData;
+import 'package:get/get.dart' hide MultipartFile;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' as dio_pkg show FormData;
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -36,6 +37,7 @@ class SessionFormController extends GetxController {
   Rx<TimeOfDay?> meetTime = Rx<TimeOfDay?>(null);
   RxInt reminderDuration = 24.obs;
   RxInt selectedDuration = 5.obs;
+  var selectedSport = 'gaelic'.obs;
 
   final form = SessionFormModel().obs;
 
@@ -389,7 +391,7 @@ class SessionFormController extends GetxController {
       final ApiService api = ApiService();
 
       // Prepare form data
-      final formData = FormData.fromMap({
+      final formData = dio_pkg.FormData.fromMap({
         'teamId': teamId,
         'coachId': coachId,
         'dateTime': dateTime.toIso8601String(),
@@ -516,6 +518,19 @@ class SessionFormController extends GetxController {
         return;
       }
 
+      // For match sessions, validate opponent and meetAt time
+      if (sessionType == 'match') {
+        if (opponentTeamController.text.trim().isEmpty) {
+          opponentError.value = '* Opponent team name is required';
+          _showError('Please enter opponent team name');
+          return;
+        }
+        if (meetTime.value == null) {
+          _showError('Please select meet time');
+          return;
+        }
+      }
+
       // ── Build session data ────────────────────────────────────────────
       final sessionDateTime = DateTime(
         selectedDate.value!.year,
@@ -525,7 +540,92 @@ class SessionFormController extends GetxController {
         selectedTime.value!.minute,
       ).toUtc();
 
-      // Map intensity to valid API values
+      // Handle Match Sessions Separately
+      if (sessionType == 'match') {
+        final meetDateTime = DateTime(
+          selectedDate.value!.year,
+          selectedDate.value!.month,
+          selectedDate.value!.day,
+          meetTime.value!.hour,
+          meetTime.value!.minute,
+        ).toUtc();
+
+        final matchData = {
+          'teamId': teamId,
+          'sport': selectedSport.value,
+          'competition': selectedCompetition.value.toLowerCase(),
+          'opponentTeamName': opponentTeamController.text.trim(),
+          'assignPlayers': players.toList(),
+          'datetime': sessionDateTime.toIso8601String(),
+          'meetAt': meetDateTime.toIso8601String(),
+          'location': {'lat': 40.7128, 'lng': 120.456},
+          'locationName': locationController.text.trim(),
+          'note': notesController.text.trim(),
+          'isReminder': setReminder.value,
+        };
+
+        debugPrint('📤 Match session data: $matchData');
+
+        // Send as FormData with 'data' field containing JSON string
+        var formData = dio_pkg.FormData.fromMap({
+          'data': jsonEncode(matchData),
+        });
+
+        var headers = {'Authorization': token};
+
+        var dio = Dio();
+        try {
+          final response = await dio.request(
+            'http://76.13.22.47:5000/api/v1/matchSession',
+            options: Options(
+              method: 'POST',
+              headers: headers,
+              validateStatus: (status) => true,
+            ),
+            data: formData,
+          );
+
+          debugPrint('📥 Response status: ${response.statusCode}');
+          debugPrint('📥 Response data: ${response.data}');
+
+          if (response.statusCode == 200 || response.statusCode == 201) {
+            debugPrint('✅ Match session created successfully!');
+            _clearSessionForm();
+            _showSuccess('Match session created successfully!');
+            await Future.delayed(const Duration(milliseconds: 500));
+            if (Get.isRegistered<AddNewSessionController>()) {
+              await Get.find<AddNewSessionController>().loadSessions();
+            }
+            if (Get.isDialogOpen ?? false) {
+              Get.back();
+            }
+            if (Get.currentRoute != '/') {
+              Get.back();
+            }
+          } else {
+            debugPrint('\n❌ API ERROR:');
+            debugPrint('Status Code: ${response.statusCode}');
+            debugPrint('Full Response: ${response.data}');
+            debugPrint('Response Headers: ${response.headers}');
+            debugPrint('-----------------------------------\n');
+
+            final errorMsg =
+                response.data?['message'] ??
+                response.statusMessage ??
+                'Unknown error';
+            _showError('Error ${response.statusCode}: $errorMsg');
+          }
+        } catch (e, stackTrace) {
+          debugPrint('\n❌ NETWORK ERROR:');
+          debugPrint('Error: $e');
+          debugPrint('StackTrace: $stackTrace');
+          debugPrint('-----------------------------------\n');
+          _showError('Network error: $e');
+        }
+        return;
+      }
+
+      // ── Map intensity to valid API values (for non-match sessions)
       String intensityValue = selectedIntensity.value.toLowerCase();
       if (!['hard', 'medium', 'light'].contains(intensityValue)) {
         intensityValue = 'medium'; // Default to medium if invalid
@@ -561,7 +661,9 @@ class SessionFormController extends GetxController {
       debugPrint('📤 Session data: $sessionData');
 
       // ── Build FormData ────────────────────────────────────────────────
-      final formData = FormData.fromMap({'data': jsonEncode(sessionData)});
+      final formData = dio_pkg.FormData.fromMap({
+        'data': jsonEncode(sessionData),
+      });
 
       // Add media files if any
       if (selectedMediaFiles.isNotEmpty) {
@@ -620,62 +722,6 @@ class SessionFormController extends GetxController {
     }
   }
 
-  void _clearFormErrors() {
-    dateTimeError.value = '';
-    durationError.value = '';
-    intensityError.value = '';
-    noteError.value = '';
-    playersError.value = '';
-    locationError.value = '';
-    opponentError.value = '';
-    competitionError.value = '';
-  }
-
-  bool _validateFormFields(String sessionType) {
-    _clearFormErrors();
-    bool isValid = true;
-
-    // Validate date and time
-    if (selectedDate.value == null || selectedTime.value == null) {
-      dateTimeError.value = '* Date & Time is required';
-      isValid = false;
-    }
-
-    // Validate note
-    final note = notesController.text.trim();
-    if (note.isEmpty) {
-      noteError.value = '* Note is required';
-      isValid = false;
-    } else if (note.length < 10) {
-      noteError.value = '* Note must be at least 10 characters';
-      isValid = false;
-    }
-
-    // Validate players
-    if (players.isEmpty) {
-      playersError.value = '* Select at least one player';
-      isValid = false;
-    }
-
-    // Validate location for training/recovery
-    if (sessionType == 'training' || sessionType == 'recovery') {
-      if (locationController.text.trim().isEmpty) {
-        locationError.value = '* Location is required';
-        isValid = false;
-      }
-    }
-
-    // Validate opponent for match
-    if (sessionType == 'match') {
-      if (opponentTeamController.text.trim().isEmpty) {
-        opponentError.value = '* Opponent team name is required';
-        isValid = false;
-      }
-    }
-
-    return isValid;
-  }
-
   void _clearSessionForm() {
     // Clear all form fields
     selectedDate.value = null;
@@ -693,7 +739,7 @@ class SessionFormController extends GetxController {
     selectedMediaFiles.clear();
     repeatSession.value = false;
     repeatDates.clear();
-    selectedCompetition.value = 'Challenge Game';
+    selectedCompetition.value = 'League';
     setReminder.value = false;
 
     debugPrint('🧹 Form cleared');
