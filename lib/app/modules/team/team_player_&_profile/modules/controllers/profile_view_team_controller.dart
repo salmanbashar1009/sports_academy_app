@@ -39,29 +39,14 @@ class ProfileViewTeamController extends GetxController {
 
   // Stat Cards Data
   final statCards = <Map<String, String>>[
-    {
-      'value': '92%',
-      'label': 'Training\nAttendance',
-      'action': 'View',
-    },
-    {
-      'value': '88%',
-      'label': 'Match\nAttendance',
-      'action': 'View',
-    },
-    {
-      'value': '12',
-      'label': 'Personal\nSessions',
-      'action': 'View',
-    },
+    {'value': '92%', 'label': 'Training\nAttendance', 'action': 'View'},
+    {'value': '88%', 'label': 'Match\nAttendance', 'action': 'View'},
+    {'value': '12', 'label': 'Personal\nSessions', 'action': 'View'},
   ].obs;
 
   // Injury and Medical Data
   final injuries = <String>['Hamstring strain'].obs;
   final medicalConditions = <String>['Hamstring strain'].obs;
-
-
-
 
   // Methods
   void addFitnessTest() {

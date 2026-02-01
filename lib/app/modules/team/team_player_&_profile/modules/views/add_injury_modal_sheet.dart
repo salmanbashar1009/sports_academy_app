@@ -1,4 +1,3 @@
-
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/DatePickerField.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/NotesField.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +6,6 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../controllers/Injury_Modal_Controller.dart';
-
 
 class CustomModalSheetTeamsInjury extends StatelessWidget {
   final Widget? child;
@@ -32,9 +30,7 @@ class CustomModalSheetTeamsInjury extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(borderRadius),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(borderRadius)),
       ),
       child: child ?? const SizedBox(),
     );
@@ -92,10 +88,7 @@ class _InjuryModalViewState extends State<InjuryModalView> {
             SizedBox(height: 8.h),
             Text(
               'Add Injuries',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 18.h),
 
@@ -104,7 +97,9 @@ class _InjuryModalViewState extends State<InjuryModalView> {
               return Utils.customDropdownContainer(
                 context: context,
                 title: 'Injury',
-                value: controller.selectedDiscipline.value ?? controller.disciplineItems[0],
+                value:
+                    controller.selectedDiscipline.value ??
+                    controller.disciplineItems[0],
                 items: controller.disciplineItems,
                 onChanged: controller.updateDiscipline,
               );
@@ -130,7 +125,9 @@ class _InjuryModalViewState extends State<InjuryModalView> {
               setState: (VoidCallback callback) {
                 setState(() {
                   callback();
-                  controller.updateReturnToTrainingDate(returnDateController.text);
+                  controller.updateReturnToTrainingDate(
+                    returnDateController.text,
+                  );
                 });
               },
               label: 'Return to Training',
@@ -151,7 +148,9 @@ class _InjuryModalViewState extends State<InjuryModalView> {
                 title: controller.isLoading.value ? 'Saving...' : 'Save result',
                 fontSize: 16.sp,
                 textColor: AppColors.primaryColor,
-                onTap: controller.isLoading.value ? null : controller.saveInjury,
+                onTap: controller.isLoading.value
+                    ? null
+                    : controller.saveInjury,
               );
             }),
             SizedBox(height: 8.h),

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FitnessTestCard extends StatelessWidget {
-  final Widget? iconWidget;           // Custom icon widget (image/icon)
-  final Color? iconBackground;        // Icon background color
-  final String title;                 // Card title (e.g., "Training")
-  final String date;                  // Date (e.g., "January 15, 2026")
-  final String time;                  // Time (e.g., "7:00 PM")
-  final String statusLabel;           // Status label (e.g., "Attending")
-  final Color? statusColor;           // Status indicator color
-  final VoidCallback? onTap;          // Optional tap callback
+  final Widget? iconWidget; // Custom icon widget (image/icon)
+  final Color? iconBackground; // Icon background color
+  final String title; // Card title (e.g., "Training")
+  final String date; // Date (e.g., "January 15, 2026")
+  final String time; // Time (e.g., "7:00 PM")
+  final String statusLabel; // Status label (e.g., "Attending")
+  final Color? statusColor; // Status indicator color
+  final VoidCallback? onTap; // Optional tap callback
 
   const FitnessTestCard({
     super.key,
@@ -33,10 +33,7 @@ class FitnessTestCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF4EC),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: const Color(0xFFFFE5D9),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFFFFE5D9), width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -49,9 +46,7 @@ class FitnessTestCard extends StatelessWidget {
                 color: iconBackground ?? const Color(0xFFFFDECC),
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: iconWidget ?? const SizedBox.shrink(),
-              ),
+              child: Center(child: iconWidget ?? const SizedBox.shrink()),
             ),
             SizedBox(width: 12.w),
 

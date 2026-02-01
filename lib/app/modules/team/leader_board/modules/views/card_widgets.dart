@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../data/models/home/player_model.dart';
+import '../data/models/attendance_model.dart';
 
 class PlayerProfileCardleader extends StatelessWidget {
   const PlayerProfileCardleader({super.key, required this.player, this.onTap});
@@ -117,6 +118,206 @@ class PlayerProfileCardleader extends StatelessWidget {
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
             color: AppColors.textColor,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AttendancePlayerCard extends StatelessWidget {
+  const AttendancePlayerCard({
+    super.key,
+    required this.record,
+    required this.index,
+    this.onTap,
+  });
+
+  final AttendanceRecord record;
+  final int index;
+  final VoidCallback? onTap;
+
+  /// Calculate percentage for a stat category
+  double _calculatePercentage(int attended, int total) {
+    if (total == 0) return 0;
+    return (attended / total) * 100;
+  }
+
+  /// Get initials from name
+  String _getInitials() {
+    final parts = record.fullName.split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return record.fullName.isNotEmpty ? record.fullName[0].toUpperCase() : 'P';
+  }
+
+  String? _getRankAsset(int rank) {
+    if (rank == 1) return 'assets/analytics/rank_1.png';
+    if (rank == 2) return 'assets/analytics/rank_2.png';
+    if (rank == 3) return 'assets/analytics/rank_3.png';
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final overallPercentage = (_calculatePercentage(
+      record.overall.attended,
+      record.overall.total,
+    ));
+    final trainingPercentage = (_calculatePercentage(
+      record.sessionStats.attended,
+      record.sessionStats.total,
+    ));
+    final matchesPercentage = (_calculatePercentage(
+      record.matchStats.attended,
+      record.matchStats.total,
+    ));
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x332F7FA6), Color(0x0D2F7FA6)],
+          ),
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Column(
+          children: [
+            // Top Row: Rank, Avatar, Name, Overall Stats
+            Row(
+              children: [
+                // Rank Medal
+                if (_getRankAsset(index) != null) ...[
+                  Image.asset(
+                    _getRankAsset(index)!,
+                    width: 32.w,
+                    height: 40.h,
+                  ),
+                  SizedBox(width: 12.w),
+                ] else ...[
+                   SizedBox(
+                     width: 32.w,
+                     child: Center(
+                        child: Text(
+                          '$index',
+                          style: TextStyle(
+                             fontSize: 16.sp, 
+                             fontWeight: FontWeight.bold,
+                             color: Colors.grey,
+                          ),
+                        ),
+                     ),
+                   ),
+                   SizedBox(width: 12.w),
+                ],
+
+                // Avatar
+                Container(
+                  height: 48.h,
+                  width: 48.h,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.primaryColor,
+                      width: 2.w,
+                    ),
+                    color: AppColors.primaryColor.withOpacity(0.3),
+                  ),
+                  child: Center(
+                    child: Text(
+                      _getInitials(),
+                      style: theme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.sp,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+
+                // Name
+                Expanded(
+                  child: Text(
+                    record.fullName,
+                    style: theme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16.sp,
+                      color: AppColors.textColor,
+                    ),
+                  ),
+                ),
+
+                // Overall Percentage
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${overallPercentage.toStringAsFixed(0)}%',
+                      style: theme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 24.sp,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                    Text(
+                      'Overall',
+                      style: theme.bodySmall?.copyWith(
+                        fontSize: 10.sp,
+                        color: AppColors.greyColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 12.h),
+
+            // Bottom Row: Stat Labels
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildStatLabel(context, 'Training', trainingPercentage),
+                _buildStatLabel(context, 'Matches', matchesPercentage),
+                _buildStatLabel(context, 'Gym', 0), // Gym 0%
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatLabel(
+    BuildContext context,
+    String label,
+    double percentage,
+  ) {
+    final theme = Theme.of(context).textTheme;
+
+    return Column(
+      children: [
+        Text(
+          '${percentage.toStringAsFixed(0)}%',
+          style: theme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 14.sp,
+            color: AppColors.textColor,
+          ),
+        ),
+        SizedBox(height: 2.h),
+        Text(
+          label,
+          style: theme.bodySmall?.copyWith(
+            color: AppColors.greyColor,
+            fontSize: 11.sp,
           ),
         ),
       ],

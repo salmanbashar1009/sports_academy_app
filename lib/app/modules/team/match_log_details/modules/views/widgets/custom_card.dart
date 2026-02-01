@@ -37,10 +37,7 @@ class MatchCardWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFFE5E5E5),
-              width: 1,
-            ),
+            border: Border.all(color: const Color(0xFFE5E5E5), width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,11 +88,23 @@ class MatchCardWidget extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Date, Kick-off, and Stadium Info
-              _buildInfoRow(icon: Icons.calendar_today_outlined, label: 'Date', value: date),
+              _buildInfoRow(
+                icon: Icons.calendar_today_outlined,
+                label: 'Date',
+                value: date,
+              ),
               const SizedBox(height: 16),
-              _buildInfoRow(icon: Icons.access_time_outlined, label: 'Kick-off', value: kickOffTime),
+              _buildInfoRow(
+                icon: Icons.access_time_outlined,
+                label: 'Kick-off',
+                value: kickOffTime,
+              ),
               const SizedBox(height: 16),
-              _buildInfoRow(icon: Icons.location_on_outlined, label: 'Stadium', value: stadium),
+              _buildInfoRow(
+                icon: Icons.location_on_outlined,
+                label: 'Stadium',
+                value: stadium,
+              ),
             ],
           ),
         ),
@@ -143,7 +152,11 @@ class MatchCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow({required IconData icon, required String label, required String value}) {
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -153,21 +166,25 @@ class MatchCardWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF6B7280),
-                    fontWeight: FontWeight.w400,
-                    height: 1.2,
-                  )),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF6B7280),
+                  fontWeight: FontWeight.w400,
+                  height: 1.2,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(value,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF000000),
-                    height: 1.3,
-                  )),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF000000),
+                  height: 1.3,
+                ),
+              ),
             ],
           ),
         ),

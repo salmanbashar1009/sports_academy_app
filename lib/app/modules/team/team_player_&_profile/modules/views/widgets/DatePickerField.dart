@@ -25,9 +25,7 @@ class DatePickerField extends StatelessWidget {
           readOnly: true,
           decoration: InputDecoration(
             hintText: 'MM/DD/YYYY',
-            hintStyle: TextStyle(
-              color: Colors.grey.shade600.withOpacity(0.5),
-            ),
+            hintStyle: TextStyle(color: Colors.grey.shade600.withOpacity(0.5)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -36,7 +34,10 @@ class DatePickerField extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
           ),
           onTap: () async {
             DateTime? pickedDate = await showDatePicker(
@@ -50,7 +51,7 @@ class DatePickerField extends StatelessWidget {
             setState(() {
               controller.text = formattedDate;
             });
-                    },
+          },
         ),
       ],
     );

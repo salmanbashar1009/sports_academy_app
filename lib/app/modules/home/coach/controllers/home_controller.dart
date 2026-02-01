@@ -17,7 +17,8 @@ class HomeController extends GetxController {
   //TODO: Implement HomeController
   var sessions = <Session>[].obs;
   var upcomingSessions = <UpcomingSession>[].obs;
-  var completedSessions = <UpcomingSession>[].obs; // Added for completed matches
+  var completedSessions =
+      <UpcomingSession>[].obs; // Added for completed matches
   var gymSessions = <UpcomingSession>[].obs;
   var recoverySessions = <UpcomingSession>[].obs;
   var trainingSessions = <UpcomingSession>[].obs;
@@ -63,22 +64,23 @@ class HomeController extends GetxController {
               debugPrint("✅ Extracted data from response wrapper");
             }
             final teamResponse = TeamResponse.fromJson(responseData);
-            teamMembers.assignAll(teamResponse.teamMembers);
+
+            // Get only approved members
+            final approvedMembers = teamResponse.members
+                .where((member) => member.status == 'approved')
+                .toList();
+
+            teamMembers.assignAll(approvedMembers);
             debugPrint("✅ Loaded ${teamMembers.length} team members from API");
 
             // Map TeamMember to Player model for UI compatibility
             final mappedPlayers = teamMembers
                 .map(
                   (member) => Player(
-                    id: member.id,
-                    name:
-                        member.firstName +
-                        (member.lastName.isNotEmpty
-                            ? " ${member.lastName}"
-                            : ""),
-                    position:
-                        "Player", // Default as position missing in API response sample
-                    attendance: member.attendance.toDouble(),
+                    id: member.userId,
+                    name: member.fullName,
+                    position: member.role.toUpperCase(),
+                    attendance: 0.0,
                   ),
                 )
                 .toList();
@@ -412,12 +414,14 @@ class HomeController extends GetxController {
   Future<void> fetchMatchSessions() async {
     try {
       isLoading.value = true;
-      
+
       // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -443,40 +447,43 @@ class HomeController extends GetxController {
       );
 
       if (response != null && response['data'] != null) {
-        final List<dynamic> sessionsData = response['data'] is List 
-            ? response['data'] 
+        final List<dynamic> sessionsData = response['data'] is List
+            ? response['data']
             : [response['data']];
-        
+
         debugPrint('📦 Raw Sessions Data: ${jsonEncode(sessionsData)}');
         debugPrint('🔍 Parsing matches for Team ID: $teamId');
 
         final List<UpcomingSession> allMatches = [];
 
         for (var data in sessionsData) {
-           // Parse DateTime safely. Assuming field is 'date' based on typical match API, 
-           // but fallback to 'datetime' if 'date' is missing, or check user usage.
-           // User log didn't show fields. Assuming 'date' or 'datetime'.
-           // Let's try both or log if null.
-           String? dateStr = data['date'] ?? data['datetime'];
-           DateTime? sessionDate;
-           
-           if (dateStr != null) {
-             sessionDate = DateTime.tryParse(dateStr);
-           }
+          // Parse DateTime safely. Assuming field is 'date' based on typical match API,
+          // but fallback to 'datetime' if 'date' is missing, or check user usage.
+          // User log didn't show fields. Assuming 'date' or 'datetime'.
+          // Let's try both or log if null.
+          String? dateStr = data['date'] ?? data['datetime'];
+          DateTime? sessionDate;
 
-           if (sessionDate != null) {
-             allMatches.add(UpcomingSession(
-              id: data['_id'] ?? data['id'] ?? '',
-              type: 'MATCH', 
-              dateTime: sessionDate,
-              location: data['locationName'] ?? 'TBD', // Updated field
-              description: data['note'] ?? 'Match',    // Updated field
-              typeColor: _getColorForType('Match'),
-              opponent: data['opponentTeamName'] ?? 'Opponent', // Updated field
-              competition: data['competition'],
-              intensity: '10', 
-            ));
-           }
+          if (dateStr != null) {
+            sessionDate = DateTime.tryParse(dateStr);
+          }
+
+          if (sessionDate != null) {
+            allMatches.add(
+              UpcomingSession(
+                id: data['_id'] ?? data['id'] ?? '',
+                type: 'MATCH',
+                dateTime: sessionDate,
+                location: data['locationName'] ?? 'TBD', // Updated field
+                description: data['note'] ?? 'Match', // Updated field
+                typeColor: _getColorForType('Match'),
+                opponent:
+                    data['opponentTeamName'] ?? 'Opponent', // Updated field
+                competition: data['competition'],
+                intensity: '10',
+              ),
+            );
+          }
         }
 
         // Split into Upcoming and Completed
@@ -491,7 +498,7 @@ class HomeController extends GetxController {
             completed.add(match);
           }
         }
-        
+
         // Sort: Upcoming (nearest first)
         upcoming.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
@@ -501,8 +508,10 @@ class HomeController extends GetxController {
         // Update observables
         upcomingSessions.assignAll(upcoming);
         completedSessions.assignAll(completed);
-        
-        debugPrint('✅ Parsed ${upcoming.length} upcoming and ${completed.length} completed matches.');
+
+        debugPrint(
+          '✅ Parsed ${upcoming.length} upcoming and ${completed.length} completed matches.',
+        );
       }
     } catch (e) {
       debugPrint('❌ Error fetching match sessions: $e');
@@ -513,23 +522,30 @@ class HomeController extends GetxController {
 
   Color _getColorForType(String type) {
     switch (type.toLowerCase()) {
-      case 'match': return Colors.red;
-      case 'training': return Colors.orange;
-      case 'gym': return Colors.blue;
-      case 'recovery': return Colors.green;
-      default: return Colors.blueGrey;
+      case 'match':
+        return Colors.red;
+      case 'training':
+        return Colors.orange;
+      case 'gym':
+        return Colors.blue;
+      case 'recovery':
+        return Colors.green;
+      default:
+        return Colors.blueGrey;
     }
   }
 
   Future<void> fetchAttendanceData() async {
     try {
       isAttendanceLoading.value = true;
-      
+
       // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -552,25 +568,25 @@ class HomeController extends GetxController {
         path: "/analytics/team/$teamId/attendance",
       );
 
-          debugPrint('📊 Raw attendance response: $response');
+      debugPrint('📊 Raw attendance response: $response');
 
-          if (response != null) {
-            // Check if response has 'data' wrapper
-            Map<String, dynamic> dataToProcess;
-            if (response.containsKey('data') && response['data'] is Map) {
-              dataToProcess = response['data'];
-            } else {
-              dataToProcess = response;
-            }
+      if (response != null) {
+        // Check if response has 'data' wrapper
+        Map<String, dynamic> dataToProcess;
+        if (response.containsKey('data') && response['data'] is Map) {
+          dataToProcess = response['data'];
+        } else {
+          dataToProcess = response;
+        }
 
-            final attendanceData_ = AttendanceData.fromJson(dataToProcess);
-            attendanceData.value = attendanceData_;
+        final attendanceData_ = AttendanceData.fromJson(dataToProcess);
+        attendanceData.value = attendanceData_;
 
-            debugPrint('✅ Loaded attendance data for team: $teamId');
-            debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
-            debugPrint('📊 Training avg: ${attendanceData_.trainingAverage}');
-            debugPrint('📊 Overall avg: ${attendanceData_.overallAverage}');
-          }
+        debugPrint('✅ Loaded attendance data for team: $teamId');
+        debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
+        debugPrint('📊 Training avg: ${attendanceData_.trainingAverage}');
+        debugPrint('📊 Overall avg: ${attendanceData_.overallAverage}');
+      }
     } catch (e) {
       debugPrint('❌ Error fetching attendance data: $e');
     } finally {
