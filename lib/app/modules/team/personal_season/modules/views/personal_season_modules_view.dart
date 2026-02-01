@@ -8,10 +8,13 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
 import '../controllers/personal_season_modules_controller.dart';
 
-class PersonalSeasonModulesView extends GetView<PersonalSeasonModulesController> {
-   PersonalSeasonModulesView({super.key});
-@override
-  final PersonalSeasonModulesController controller = Get.put(PersonalSeasonModulesController());
+class PersonalSeasonModulesView
+    extends GetView<PersonalSeasonModulesController> {
+  PersonalSeasonModulesView({super.key});
+  @override
+  final PersonalSeasonModulesController controller = Get.put(
+    PersonalSeasonModulesController(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +49,7 @@ class PersonalSeasonModulesView extends GetView<PersonalSeasonModulesController>
             child: Obx(() {
               // Show loading indicator
               if (controller.isLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
 
               // Show empty state
@@ -96,7 +97,6 @@ class PersonalSeasonModulesView extends GetView<PersonalSeasonModulesController>
                           print('Tapped session ID: ${session.id}');
                           controller.navigateToDetails(session.id);
                         },
-
                       ),
                     );
                   },

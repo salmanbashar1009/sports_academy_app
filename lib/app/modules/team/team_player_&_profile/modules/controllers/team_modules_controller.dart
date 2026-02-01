@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,10 +9,9 @@ class TeamModulesController extends GetxController {
   final storage = const FlutterSecureStorage();
 
   var isLoading = false.obs;
-  var teamMembers = <TeamMember>[].obs;
-  var pendingMembers = <PendingMember>[].obs;
-
-  final count = 0.obs;
+  var approvedMembers = <TeamMember>[].obs;
+  var pendingMembers = <TeamMember>[].obs;
+  var teamData = Rx<TeamResponse?>(null);
 
   @override
   void onInit() {
@@ -26,95 +23,57 @@ class TeamModulesController extends GetxController {
     try {
       isLoading.value = true;
       // Get the team ID stored during login
-      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+      String? teamIdString = await storage.read(key: 'teamId');
 
-      debugPrint("Stored myCreatedTeams: $myCreatedTeamsString");
+      debugPrint('📤 Fetching team details for ID: $teamIdString');
 
-      if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
-        // Parse the stored JSON string (expected to be a list of IDs)
-        List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+      if (teamIdString != null && teamIdString.isNotEmpty) {
+        final response = await _api.get<Map<String, dynamic>>(
+          path: '/team/$teamIdString',
+        );
 
-        if (teamIds.isNotEmpty) {
-          String teamId = teamIds[0]; // Use the first team ID
-          debugPrint("Fetching team details for ID: $teamId");
-
-          final response = await _api.get<Map<String, dynamic>>(
-            path: "/team/$teamId",
-          );
-        
-        // Print full response
         if (response != null) {
-           log("Full Team Details Response: ${jsonEncode(response)}");
+          debugPrint('📥 Team response: $response');
 
-           // Handle response wrapper (if data is inside 'data' field)
-           Map<String, dynamic> responseData = response;
-           if (response.containsKey('data') && response['data'] is Map<String, dynamic>) {
-             responseData = response['data'];
-             log("Extracting data from wrapper...");
-           }
+          // Handle response wrapper (if data is inside 'data' field)
+          Map<String, dynamic> responseData = response;
+          if (response.containsKey('data') &&
+              response['data'] is Map<String, dynamic>) {
+            responseData = response['data'];
+          }
 
-           final teamResponse = TeamResponse.fromJson(responseData);
-           teamMembers.assignAll(teamResponse.teamMembers);
-           pendingMembers.assignAll(teamResponse.pendingMembers);
-           
-           if (teamMembers.isEmpty) {
-             debugPrint("Team members list is empty after parsing.");
-           } else {
-             debugPrint("Successfully parsed ${teamMembers.length} team members.");
-           }
-            if (pendingMembers.isEmpty) {
-             debugPrint("Pending members list is empty after parsing.");
-            } else {
-              debugPrint("Successfully parsed ${pendingMembers
-                  .length} pending members.");
-            }}
+          final team = TeamResponse.fromJson(responseData);
+          teamData.value = team;
 
+          // Separate members by status
+          approvedMembers.clear();
+          pendingMembers.clear();
+
+          for (var member in team.members) {
+            if (member.status == 'approved') {
+              approvedMembers.add(member);
+            } else if (member.status == 'pending') {
+              pendingMembers.add(member);
+            }
+          }
+
+          debugPrint('✅ Loaded ${approvedMembers.length} approved members');
+          debugPrint('✅ Loaded ${pendingMembers.length} pending members');
         } else {
-           debugPrint("Team Details Response is null");
+          debugPrint('❌ Team response is null');
         }
       } else {
-        debugPrint("No team ID found in storage.");
+        debugPrint('❌ No team ID found in storage');
       }
-    } catch (e) {
-      debugPrint("Error fetching team details: $e");
+    } catch (e, stack) {
+      debugPrint('❌ Error fetching team details: $e\n$stack');
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> updateMemberAction(String memberId, String action, String role) async {
-    try {
-      String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
-       if (myCreatedTeamsString == null || myCreatedTeamsString.isEmpty) {
-        debugPrint("Team ID not found");
-        return;
-       }
-       List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
-       if (teamIds.isEmpty) return;
-       String teamId = teamIds[0];
-
-      final url = "/team/$teamId/$memberId";
-      final body = {
-        "action": action, 
-        "targetsRole": role
-      };
-      
-      log("Hitting API: PATCH $url with body $body");
-
-      final response = await _api.patch<Map<String, dynamic>>(
-        path: url,
-        data: body
-      );
-
-      log("API Response: $response");
-      
-      // Refresh list to show updated status
-      fetchTeamDetails();
-
-    } catch (e) {
-      log("Error updating member: $e");
-    }
+  @override
+  void onClose() {
+    super.onClose();
   }
-
-  void increment() => count.value++;
 }

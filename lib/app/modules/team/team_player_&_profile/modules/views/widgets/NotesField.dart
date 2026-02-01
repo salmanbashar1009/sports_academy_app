@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
 class NotesField extends StatelessWidget {
   final TextEditingController controller;
 
@@ -19,9 +18,7 @@ class NotesField extends StatelessWidget {
           maxLines: 3,
           decoration: InputDecoration(
             hintText: 'add any notes...',
-            hintStyle: TextStyle(
-              color: Colors.grey.shade600.withOpacity(0.5),
-            ),
+            hintStyle: TextStyle(color: Colors.grey.shade600.withOpacity(0.5)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -30,7 +27,10 @@ class NotesField extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: Colors.grey.shade300),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
           ),
         ),
       ],

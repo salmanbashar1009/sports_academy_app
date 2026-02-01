@@ -91,7 +91,6 @@ class SignInController extends GetxController {
       String? teamIdToSave;
       String? teamNameToSave;
       String? sportToSave;
-      String? invitationTokenToSave;
 
       if (user.team != null) {
         teamIdToSave = user.team!.id;

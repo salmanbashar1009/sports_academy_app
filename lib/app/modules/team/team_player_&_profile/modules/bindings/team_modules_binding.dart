@@ -5,8 +5,6 @@ import '../controllers/team_modules_controller.dart';
 class TeamModulesBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<TeamModulesController>(
-      () => TeamModulesController(),
-    );
+    Get.lazyPut<TeamModulesController>(() => TeamModulesController());
   }
 }

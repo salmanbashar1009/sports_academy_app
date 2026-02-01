@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SimpleGradientProgressBar extends StatelessWidget {
   final double attendance;
-  
+
   const SimpleGradientProgressBar({super.key, required this.attendance});
 
   @override

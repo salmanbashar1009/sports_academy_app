@@ -1,4 +1,3 @@
-
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/DatePickerField.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/views/widgets/NotesField.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 
 import '../controllers/custom_test_modal_sheet_controller.dart';
-
 
 class CustomModalSheetteamstest extends StatelessWidget {
   final Widget? child;
@@ -33,9 +31,7 @@ class CustomModalSheetteamstest extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(borderRadius),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(borderRadius)),
       ),
       child: child ?? const SizedBox(),
     );
@@ -77,16 +73,13 @@ void showCustomModalTeamTest(BuildContext context) {
                   const SizedBox(height: 8),
                   const Text(
                     'Add Custom Test',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 18),
 
                   // Discipline dropdown
                   Obx(
-                        () => Utils.customDropdownContainer(
+                    () => Utils.customDropdownContainer(
                       context: context,
                       title: 'Discipline',
                       value: controller.selectedDiscipline.value,
@@ -102,7 +95,7 @@ void showCustomModalTeamTest(BuildContext context) {
 
                   // Test Type dropdown
                   Obx(
-                        () => Utils.customDropdownContainer(
+                    () => Utils.customDropdownContainer(
                       context: context,
                       title: 'Test Type',
                       value: controller.selectedTestType.value,
@@ -118,7 +111,7 @@ void showCustomModalTeamTest(BuildContext context) {
 
                   // Result dropdown
                   Obx(
-                        () => Utils.customDropdownContainer(
+                    () => Utils.customDropdownContainer(
                       context: context,
                       title: 'Result',
                       value: controller.selectedResult.value,
