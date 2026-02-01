@@ -11,8 +11,6 @@ class SignUpRequestBuilder {
     required String lastName,
     required String teamName,
     required String sport,
-    required String dateOfBirth,
-    required String gender,
     required String coachToken,
     required String playerToken,
   }) {
@@ -25,6 +23,7 @@ class SignUpRequestBuilder {
           lastName: lastName,
           teamName: teamName,
           sport: sport,
+          invitationToken: coachToken, // Using coachToken input for Admin token
         );
       case 'Management Team':
         return _buildManagementTeamBody(
@@ -32,8 +31,6 @@ class SignUpRequestBuilder {
           password: password,
           firstName: firstName,
           lastName: lastName,
-          dateOfBirth: dateOfBirth,
-          gender: gender,
           coachToken: coachToken,
         );
       case 'Player':
@@ -42,10 +39,15 @@ class SignUpRequestBuilder {
           password: password,
           firstName: firstName,
           lastName: lastName,
-          dateOfBirth: dateOfBirth,
-          gender: gender,
           playerToken: playerToken,
         );
+      case 'Parents':
+        return _buildParentsBody(
+            email: email,
+            password: password,
+            firstName: firstName,
+            lastName: lastName,
+            invitationToken: playerToken); // Use playerToken input for Parents token
       default:
         return {};
     }
@@ -58,6 +60,7 @@ class SignUpRequestBuilder {
     required String lastName,
     required String teamName,
     required String sport,
+    required String invitationToken,
   }) {
     final data = AdminSignUpData(
       email: email,
@@ -66,6 +69,7 @@ class SignUpRequestBuilder {
       lastName: lastName,
       teamName: teamName,
       sport: sport,
+      invitationToken: invitationToken,
     );
     return data.toMap();
   }
@@ -75,8 +79,6 @@ class SignUpRequestBuilder {
     required String password,
     required String firstName,
     required String lastName,
-    required String dateOfBirth,
-    required String gender,
     required String coachToken,
   }) {
     final data = ManagementTeamSignUpData(
@@ -84,8 +86,6 @@ class SignUpRequestBuilder {
       password: password,
       firstName: firstName,
       lastName: lastName,
-      dateOfBirth: dateOfBirth,
-      gender: gender,
       invitationToken: coachToken,
     );
     return data.toMap();
@@ -96,8 +96,6 @@ class SignUpRequestBuilder {
     required String password,
     required String firstName,
     required String lastName,
-    required String dateOfBirth,
-    required String gender,
     required String playerToken,
   }) {
     final data = PlayerSignUpData(
@@ -105,9 +103,24 @@ class SignUpRequestBuilder {
       password: password,
       firstName: firstName,
       lastName: lastName,
-      dateOfBirth: dateOfBirth,
-      gender: gender,
       playerInvitationToken: playerToken,
+    );
+    return data.toMap();
+  }
+
+  static Map<String, dynamic> _buildParentsBody({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String invitationToken,
+  }) {
+    final data = ParentSignUpData(
+      email: email,
+      password: password,
+      firstName: firstName,
+      lastName: lastName,
+      invitationToken: invitationToken,
     );
     return data.toMap();
   }

@@ -2,7 +2,8 @@
 enum UserRole {
   admin('Admin', 'admin'),
   managementTeam('Management Team', 'coach'),
-  player('Player', 'player');
+  player('Player', 'player'),
+  parents('Parents', 'parent'); // Added
 
   final String displayName;
   final String apiValue;
@@ -44,6 +45,7 @@ class SignUpCommonData {
 class AdminSignUpData extends SignUpCommonData {
   final String teamName;
   final String sport;
+  final String invitationToken; // Added as per request
 
   AdminSignUpData({
     required super.email,
@@ -52,6 +54,7 @@ class AdminSignUpData extends SignUpCommonData {
     required super.lastName,
     required this.teamName,
     required this.sport,
+    required this.invitationToken,
   });
 
   /// Convert display sport name to API format
@@ -72,13 +75,12 @@ class AdminSignUpData extends SignUpCommonData {
     'role': UserRole.admin.apiValue,
     'teamName': teamName,
     'sport': _mapSportToApi(sport),
+    'invitationToken': invitationToken, // Added
   };
 }
 
 /// Management Team specific data
 class ManagementTeamSignUpData extends SignUpCommonData {
-  final String dateOfBirth;
-  final String gender;
   final String invitationToken;
 
   ManagementTeamSignUpData({
@@ -86,8 +88,6 @@ class ManagementTeamSignUpData extends SignUpCommonData {
     required super.password,
     required super.firstName,
     required super.lastName,
-    required this.dateOfBirth,
-    required this.gender,
     required this.invitationToken,
   });
 
@@ -96,16 +96,12 @@ class ManagementTeamSignUpData extends SignUpCommonData {
     ...super.toMap(),
     'role': UserRole.managementTeam.apiValue,
     'coachPermissions': '000000000',
-    'dateOfBirth': dateOfBirth,
-    'gender': gender.toLowerCase(),
-    'invitationToken': invitationToken,
+    'invitationToken': invitationToken, 
   };
 }
 
 /// Player specific data
 class PlayerSignUpData extends SignUpCommonData {
-  final String dateOfBirth;
-  final String gender;
   final String playerInvitationToken;
 
   PlayerSignUpData({
@@ -113,8 +109,6 @@ class PlayerSignUpData extends SignUpCommonData {
     required super.password,
     required super.firstName,
     required super.lastName,
-    required this.dateOfBirth,
-    required this.gender,
     required this.playerInvitationToken,
   });
 
@@ -122,8 +116,26 @@ class PlayerSignUpData extends SignUpCommonData {
   Map<String, dynamic> toMap() => {
     ...super.toMap(),
     'role': UserRole.player.apiValue,
-    'age': 20,
-    'playerInvitationToken': playerInvitationToken,
-    'gender': gender,
+    'invitationToken': playerInvitationToken, 
+  };
+}
+
+/// Parent specific data
+class ParentSignUpData extends SignUpCommonData {
+  final String invitationToken;
+
+  ParentSignUpData({
+    required super.email,
+    required super.password,
+    required super.firstName,
+    required super.lastName,
+    required this.invitationToken,
+  });
+
+  @override
+  Map<String, dynamic> toMap() => {
+    ...super.toMap(),
+    'role': UserRole.parents.apiValue,
+    'invitationToken': invitationToken,
   };
 }
