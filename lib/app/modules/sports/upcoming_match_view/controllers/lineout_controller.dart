@@ -58,7 +58,7 @@ class LineoutController extends GetxController {
     'soccer': 'soccer',
     'football': 'soccer',
     'rugby': 'rugby',
-    'afl': 'australian_football',
+    // 'afl': 'australian_football',
     'australian_football': 'australian_football',
     'gaa': 'gaa_football',
     'gaa_football': 'gaa_football',

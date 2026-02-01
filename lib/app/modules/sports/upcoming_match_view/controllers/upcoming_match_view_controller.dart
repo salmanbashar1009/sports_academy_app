@@ -42,44 +42,51 @@ class UpcomingMatchViewController extends GetxController {
 
       final token = await storage.read(key: 'accessToken');
 
+      // The URL is already built into the ApiService or using full path
       final response = await _api.get<Map<String, dynamic>>(
         path: '/matchSession/${matchId.value}',
         token: token,
       );
 
-      if (response != null) {
-        final data = response['data'] ?? response;
+      if (response != null && response['success'] == true) {
+        final data = response['data'];
 
         debugPrint('✅ Match details received: ${data['opponentTeamName']}');
 
         opponentTeamName.value = data['opponentTeamName'] ?? '';
-        dateTime.value = data['dateTime'] != null
-            ? DateTime.parse(data['dateTime'])
+        
+        // Handle datetime (note lowercase 'datetime' in JSON)
+        dateTime.value = data['datetime'] != null
+            ? DateTime.parse(data['datetime'])
             : null;
+            
         locationName.value = data['locationName'] ?? '';
         sport.value = data['sport'] ?? 'soccer';
+        competition.value = data['competition'] ?? 'Match';
+        note.value = data['note'] ?? '';
 
-        // --- ADD THIS LINE ---
-        competition.value = data['competition'] ?? 'Match'; // Populates the competition
-        // --- END ADDITION ---
-
-        if (data['attendanceDetails'] != null) {
-          final attendanceList = List<Map<String, dynamic>>.from(
-            data['attendanceDetails'].map(
-                  (item) => {
-                'playerId': item['playerId']['_id'],
-                'firstName': item['playerId']['firstName'] ?? '',
-                'lastName': item['playerId']['lastName'] ?? '',
-                'isAttending': item['isAttending'],
-                'absenceReason': item['absenceReason'],
+        // Based on new API response structure: "players" instead of "attendanceDetails"
+        if (data['players'] != null) {
+          final playersList = List<Map<String, dynamic>>.from(
+            data['players'].map(
+              (item) {
+                final playerIdData = item['playerId'] ?? {};
+                return {
+                  'playerId': playerIdData['_id'] ?? '',
+                  'firstName': playerIdData['firstName'] ?? '',
+                  'lastName': playerIdData['lastName'] ?? '',
+                  'isAttending': item['isAttending'] ?? false,
+                  'absenceReason': item['absenceReason'],
+                  'role': item['role'],
+                };
               },
             ),
           );
-          attendanceDetails.assignAll(attendanceList);
-          debugPrint('✅ Loaded ${attendanceList.length} players');
+          attendanceDetails.assignAll(playersList);
+          debugPrint('✅ Loaded ${playersList.length} players into attendanceDetails');
         }
       } else {
-        debugPrint('❌ No match data found');
+        debugPrint('❌ No match data found or success is false');
       }
     } catch (e) {
       debugPrint('❌ Error fetching match details: $e');
