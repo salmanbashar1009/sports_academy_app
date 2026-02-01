@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../../core/constants/app_colors.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'position_selection_bottom_sheet.dart';
 
 class PendingApprovalsPendingSection extends StatelessWidget {
   PendingApprovalsPendingSection({super.key});
@@ -98,16 +100,17 @@ class PendingApprovalsPendingSection extends StatelessWidget {
           ...requestController.requests.take(5).map(
             (request) => PendingMemberTile(
               member: request,
-              onApprove: () {
+              onApprove: () async {
                 requestController.selectedRequest.value = request;
-                requestController.initiateApproval(request);
                 
-                // If the role needs permissions, show the bottom sheet
+                // Roles that need permissions
                 final rolesNeedingPermissions = [
                   'coach', 'stat', 'selector', 'kitman', 'strengthcoach'
                 ];
+                
                 if (rolesNeedingPermissions.contains(request.role.toLowerCase())) {
-                  Future.delayed(const Duration(milliseconds: 100), () {
+                   requestController.initiateApproval(request);
+                   Future.delayed(const Duration(milliseconds: 100), () {
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -115,6 +118,31 @@ class PendingApprovalsPendingSection extends StatelessWidget {
                       builder: (_) => PermissionsBottomSheet(controller: requestController),
                     );
                   });
+                } else {
+                  // For players/members, check sport and show position selection
+                  const storage = FlutterSecureStorage();
+                  String? sport = await storage.read(key: "sport");
+                  
+                  // Verification print as requested
+                  if (sport != null) {
+                    debugPrint('"sport": "$sport"');
+                  } else {
+                    debugPrint('"sport": null');
+                    sport = "Hurling"; // Default fallback if needed, or handle empty
+                  }
+
+                  if (context.mounted) {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => PositionSelectionBottomSheet(
+                        controller: requestController,
+                        sport: sport!,
+                        request: request,
+                      ),
+                    );
+                  }
                 }
               },
               onReject: () => requestController.rejectRequest(request.id, request.role),

@@ -128,14 +128,17 @@ class InviteMembersTabViewBody extends StatelessWidget {
       child: Column(
         children: [
           Obx(
-            () => Text(
-              controller.currentInviteCode,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
-              ),
-            ),
+            () {
+              debugPrint('Displaying Invite Code: ${controller.currentInviteCode}');
+              return Text(
+                controller.currentInviteCode.isEmpty ? 'Waiting for code...' : controller.currentInviteCode,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                ),
+              );
+            }
           ),
           SizedBox(height: 12.h),
           Row(
