@@ -32,13 +32,9 @@ class AdminValidator implements RoleValidator {
 
 /// Management Team validator
 class ManagementTeamValidator implements RoleValidator {
-  final String dateOfBirth;
-  final String gender;
   final String coachInvitationToken;
 
   ManagementTeamValidator({
-    required this.dateOfBirth,
-    required this.gender,
     required this.coachInvitationToken,
   });
 
@@ -47,12 +43,6 @@ class ManagementTeamValidator implements RoleValidator {
 
   @override
   String validateRoleSpecific() {
-    if (dateOfBirth.trim().isEmpty) {
-      return "Please select date of birth";
-    }
-    if (gender == 'Select Gender') {
-      return "Please select gender";
-    }
     if (coachInvitationToken.trim().isEmpty) {
       return "Please enter management team invitation token";
     }
@@ -62,13 +52,9 @@ class ManagementTeamValidator implements RoleValidator {
 
 /// Player validator
 class PlayerValidator implements RoleValidator {
-  final String dateOfBirth;
-  final String gender;
   final String playerInvitationToken;
 
   PlayerValidator({
-    required this.dateOfBirth,
-    required this.gender,
     required this.playerInvitationToken,
   });
 
@@ -77,12 +63,6 @@ class PlayerValidator implements RoleValidator {
 
   @override
   String validateRoleSpecific() {
-    if (dateOfBirth.trim().isEmpty) {
-      return "Please select date of birth";
-    }
-    if (gender == 'Select Gender') {
-      return "Please select gender";
-    }
     if (playerInvitationToken.trim().isEmpty) {
       return "Please enter invite token";
     }
@@ -179,8 +159,6 @@ class SignUpValidationService {
     required String role,
     required String teamName,
     required String sport,
-    required String dateOfBirth,
-    required String gender,
     required String coachToken,
     required String playerToken,
   }) {
@@ -189,20 +167,20 @@ class SignUpValidationService {
         return AdminValidator(teamName: teamName, selectedSport: sport);
       case 'Management Team':
         return ManagementTeamValidator(
-          dateOfBirth: dateOfBirth,
-          gender: gender,
           coachInvitationToken: coachToken,
         );
       case 'Player':
         return PlayerValidator(
-          dateOfBirth: dateOfBirth,
-          gender: gender,
+          playerInvitationToken: playerToken,
+        );
+      case 'Parents':
+        return PlayerValidator(
           playerInvitationToken: playerToken,
         );
       default:
-        return PlayerValidator(
-          dateOfBirth: dateOfBirth,
-          gender: gender,
+        // Default to player validator? Or generic.
+        // Assuming Player is default fallback
+         return PlayerValidator(
           playerInvitationToken: playerToken,
         );
     }

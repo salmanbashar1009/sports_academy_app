@@ -62,6 +62,8 @@ class _SignUpInputFieldsState extends State<SignUpInputFields> {
               ),
             ),
             SizedBox(height: 20.h),
+            inviteToken(controller: widget.controller),
+            SizedBox(height: 20.h),
           ],
 
           /// Coach/Management Team specific fields
