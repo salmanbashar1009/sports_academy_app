@@ -91,6 +91,14 @@ class LocationSection extends StatelessWidget {
                         color: AppColors.greyColor,
                       ),
                     ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      '(on the same day as match)',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 10.sp,
+                        color: AppColors.greyColor,
+                      ),
+                    ),
                     SizedBox(height: 8.h),
                     InkWell(
                       onTap: () async {

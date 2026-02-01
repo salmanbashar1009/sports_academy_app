@@ -6,56 +6,56 @@ import '../../../../core/utils/utils.dart';
 import '../../../home/coach/views/widgets/coach_parts/pending_member_tile.dart';
 import '../controllers/player_request_controller.dart';
 
-extension on String {
-  String get roleDisplay {
-    switch (toLowerCase()) {
-      case 'stat':
-        return 'Statistician';
-      case 'kitman':
-        return 'Kit Manager';
-      case 'strengthcoach':
-        return 'Strength Coach';
-      default:
-        return this[0].toUpperCase() + substring(1);
-    }
-  }
+// extension on String {
+//   String get roleDisplay {
+//     switch (toLowerCase()) {
+//       case 'stat':
+//         return 'Statistician';
+//       case 'kitman':
+//         return 'Kit Manager';
+//       case 'strengthcoach':
+//         return 'Strength Coach';
+//       default:
+//         return this[0].toUpperCase() + substring(1);
+//     }
+//   }
 
-  Color get roleColor {
-    switch (toLowerCase()) {
-      case 'coach':
-        return const Color(0xFF2196F3);
-      case 'stat':
-        return const Color(0xFF4CAF50);
-      case 'selector':
-        return const Color(0xFFFF9800);
-      case 'kitman':
-        return const Color(0xFF9C27B0);
-      case 'strength':
-      case 'strengthcoach':
-        return const Color(0xFFF44336);
-      default:
-        return const Color(0xFF2E8B9E);
-    }
-  }
+//   Color get roleColor {
+//     switch (toLowerCase()) {
+//       case 'coach':
+//         return const Color(0xFF2196F3);
+//       case 'stat':
+//         return const Color(0xFF4CAF50);
+//       case 'selector':
+//         return const Color(0xFFFF9800);
+//       case 'kitman':
+//         return const Color(0xFF9C27B0);
+//       case 'strength':
+//       case 'strengthcoach':
+//         return const Color(0xFFF44336);
+//       default:
+//         return const Color(0xFF2E8B9E);
+//     }
+//   }
 
-  IconData get roleIcon {
-    switch (toLowerCase()) {
-      case 'coach':
-        return Icons.school;
-      case 'stat':
-        return Icons.bar_chart;
-      case 'selector':
-        return Icons.verified_user;
-      case 'kitman':
-        return Icons.checkroom;
-      case 'strength':
-      case 'strengthcoach':
-        return Icons.fitness_center;
-      default:
-        return Icons.person;
-    }
-  }
-}
+//   IconData get roleIcon {
+//     switch (toLowerCase()) {
+//       case 'coach':
+//         return Icons.school;
+//       case 'stat':
+//         return Icons.bar_chart;
+//       case 'selector':
+//         return Icons.verified_user;
+//       case 'kitman':
+//         return Icons.checkroom;
+//       case 'strength':
+//       case 'strengthcoach':
+//         return Icons.fitness_center;
+//       default:
+//         return Icons.person;
+//     }
+//   }
+// }
 
 class RequestView extends GetView<PlayerRequestController> {
   RequestView({super.key});

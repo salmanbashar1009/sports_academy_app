@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-
 import '../../../../../profile_parts/player_request/controllers/player_request_controller.dart';
 
 class PositionSelectionBottomSheet extends StatelessWidget {
