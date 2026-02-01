@@ -17,6 +17,7 @@ class HomeController extends GetxController {
   //TODO: Implement HomeController
   var sessions = <Session>[].obs;
   var upcomingSessions = <UpcomingSession>[].obs;
+  var completedSessions = <UpcomingSession>[].obs; // Added for completed matches
   var gymSessions = <UpcomingSession>[].obs;
   var recoverySessions = <UpcomingSession>[].obs;
   var trainingSessions = <UpcomingSession>[].obs;
@@ -32,7 +33,7 @@ class HomeController extends GetxController {
     _loadDummyData();
     _loadDummyApprovals();
     fetchTeamMembers();
-    fetchTeamSessions();
+    fetchMatchSessions();
     fetchAttendanceData();
   }
 
@@ -405,7 +406,10 @@ class HomeController extends GetxController {
   /// =====================
   /// FETCH TEAM SESSIONS (UNIFIED)
   /// =====================
-  Future<void> fetchTeamSessions() async {
+  /// =====================
+  /// FETCH MATCH SESSIONS
+  /// =====================
+  Future<void> fetchMatchSessions() async {
     try {
       isLoading.value = true;
       
@@ -432,10 +436,10 @@ class HomeController extends GetxController {
         return;
       }
 
-      debugPrint('📡 Fetching unified team sessions for: $teamId');
+      debugPrint('📡 Fetching match sessions for: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/sessions/team/$teamId',
+        path: '/matchSession/team/$teamId',
       );
 
       if (response != null && response['data'] != null) {
@@ -443,49 +447,65 @@ class HomeController extends GetxController {
             ? response['data'] 
             : [response['data']];
         
-        final List<UpcomingSession> loadedSessions = sessionsData.map((data) {
-          final String type = data['type']?.toString() ?? 'Training';
-          
-          return UpcomingSession(
-            id: data['_id'] ?? data['id'] ?? '',
-            type: type.toUpperCase(),
-            dateTime: data['datetime'] != null 
-                ? DateTime.parse(data['datetime']) 
-                : DateTime.now(),
-            location: data['locationName'] ?? 'TBD',
-            description: data['note'] ?? data['type'] ?? 'Session',
-            typeColor: _getColorForType(type),
-            opponent: data['opponentTeamName'] ?? data['note'],
-            competition: data['competition'],
-            intensity: data['intensity'],
-          );
-        }).toList();
+        debugPrint('📦 Raw Sessions Data: ${jsonEncode(sessionsData)}');
+        debugPrint('🔍 Parsing matches for Team ID: $teamId');
 
-        // Filter: Show from current date onwards
+        final List<UpcomingSession> allMatches = [];
+
+        for (var data in sessionsData) {
+           // Parse DateTime safely. Assuming field is 'date' based on typical match API, 
+           // but fallback to 'datetime' if 'date' is missing, or check user usage.
+           // User log didn't show fields. Assuming 'date' or 'datetime'.
+           // Let's try both or log if null.
+           String? dateStr = data['date'] ?? data['datetime'];
+           DateTime? sessionDate;
+           
+           if (dateStr != null) {
+             sessionDate = DateTime.tryParse(dateStr);
+           }
+
+           if (sessionDate != null) {
+             allMatches.add(UpcomingSession(
+              id: data['_id'] ?? data['id'] ?? '',
+              type: 'MATCH', 
+              dateTime: sessionDate,
+              location: data['locationName'] ?? 'TBD', // Updated field
+              description: data['note'] ?? 'Match',    // Updated field
+              typeColor: _getColorForType('Match'),
+              opponent: data['opponentTeamName'] ?? 'Opponent', // Updated field
+              competition: data['competition'],
+              intensity: '10', 
+            ));
+           }
+        }
+
+        // Split into Upcoming and Completed
         final now = DateTime.now();
-        final startOfToday = DateTime(now.year, now.month, now.day);
-        
-        final upcomingList = loadedSessions.where((s) => 
-          s.dateTime.isAfter(startOfToday) || 
-          (s.dateTime.year == startOfToday.year && 
-           s.dateTime.month == startOfToday.month && 
-           s.dateTime.day == startOfToday.day)
-        ).toList();
-        
-        // Sort by date (closest first)
-        upcomingList.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+        final upcoming = <UpcomingSession>[];
+        final completed = <UpcomingSession>[];
 
-        // Update specific lists for compatibility
-        upcomingSessions.assignAll(upcomingList);
+        for (var match in allMatches) {
+          if (match.dateTime.isAfter(now)) {
+            upcoming.add(match);
+          } else {
+            completed.add(match);
+          }
+        }
         
-        trainingSessions.assignAll(upcomingList.where((s) => s.type == 'TRAINING').toList());
-        gymSessions.assignAll(upcomingList.where((s) => s.type == 'GYM').toList());
-        recoverySessions.assignAll(upcomingList.where((s) => s.type == 'RECOVERY').toList());
+        // Sort: Upcoming (nearest first)
+        upcoming.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+
+        // Sort: Completed (most recent first)
+        completed.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+
+        // Update observables
+        upcomingSessions.assignAll(upcoming);
+        completedSessions.assignAll(completed);
         
-        debugPrint('✅ Loaded ${upcomingList.length} total upcoming sessions (Today+)');
+        debugPrint('✅ Parsed ${upcoming.length} upcoming and ${completed.length} completed matches.');
       }
     } catch (e) {
-      debugPrint('❌ Error fetching team sessions: $e');
+      debugPrint('❌ Error fetching match sessions: $e');
     } finally {
       isLoading.value = false;
     }

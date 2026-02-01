@@ -97,6 +97,9 @@ class ApiService {
 
           if (token != null) {
             options.headers['Authorization'] = token;
+            debugPrint('🔑 Auth Token attached to request: ${options.path}');
+          } else {
+             debugPrint('⚠️ No Auth Token found for request: ${options.path}');
           }
 
           return handler.next(options);

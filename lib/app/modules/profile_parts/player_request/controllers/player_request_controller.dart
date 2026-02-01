@@ -299,9 +299,10 @@ class PlayerRequestController extends GetxController {
         return;
       }
 
-      final url = "/team/$teamId/$requestId";
+      final url = "/team/$teamId/approval";
       final body = {
-        "action": "approve",
+        "userId": requestId,
+        "action": "approved",
         "targetsRole": role,
         if (permissions != null) "permissions": permissions,
       };
@@ -467,7 +468,7 @@ class PlayerRequestController extends GetxController {
       
       final body = {
         "userId": userId,
-        "action": "approve",
+        "action": "approved",
         "targetsRole": "player",
         "position": position
       };
