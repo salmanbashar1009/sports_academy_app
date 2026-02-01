@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/constants/app_colors.dart';
 import '../../../../../../core/utils/utils.dart';
 import '../../data/models/team_response_model.dart';
-import 'simple_gradient_progress_bar.dart';
 
 class TeamMemberCard extends StatelessWidget {
   const TeamMemberCard({super.key, required this.member, required this.onTap});
