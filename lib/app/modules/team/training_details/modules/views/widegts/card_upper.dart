@@ -26,10 +26,7 @@ class TrainingSessionWidget extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFFFD6A6),
-            Color(0xFFFFF9F5)
-          ],
+          colors: [Color(0xFFFFD6A6), Color(0xFFFFF9F5)],
         ),
       ),
       child: Column(
@@ -157,7 +154,9 @@ class TrainingSessionWidget extends StatelessWidget {
                         // Session badge
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
@@ -175,7 +174,9 @@ class TrainingSessionWidget extends StatelessWidget {
                         // Type badge
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),

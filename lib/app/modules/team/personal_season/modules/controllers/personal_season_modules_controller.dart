@@ -76,7 +76,7 @@ class PersonalSeasonModulesController extends GetxController {
 
   // Navigate to session details
   void navigateToDetails(String sessionId) {
-    Get.to(() =>  PersonalSeasonDetailsModulesView(), arguments: sessionId);
+    Get.to(() => PersonalSeasonDetailsModulesView(), arguments: sessionId);
   }
 
   // Refresh sessions
@@ -118,10 +118,7 @@ class GymSession {
       gymName: json['gymName'] ?? '',
       statusColor: Color(json['statusColor'] ?? 0xFF4CAF50),
       locationImage: json['locationImage'] ?? '',
-      gymLocation: LatLng(
-        json['latitude'] ?? 0.0,
-        json['longitude'] ?? 0.0,
-      ),
+      gymLocation: LatLng(json['latitude'] ?? 0.0, json['longitude'] ?? 0.0),
       mapRadius: json['mapRadius']?.toDouble() ?? 50.0,
     );
   }

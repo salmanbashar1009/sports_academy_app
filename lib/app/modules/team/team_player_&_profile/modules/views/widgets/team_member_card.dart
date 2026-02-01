@@ -40,31 +40,23 @@ class TeamMemberCard extends StatelessWidget {
                   border: Border.all(color: AppColors.primaryColor, width: 2.w),
                   shape: BoxShape.circle,
                   color: Colors.grey.shade200,
-                  image: member.imageUrl != null
-                      ? DecorationImage(
-                          image: NetworkImage(member.imageUrl!),
-                          fit: BoxFit.fill,
-                        )
-                      : null,
                 ),
-                child: member.imageUrl == null
-                    ? Icon(
-                        Icons.person,
-                        size: 20.sp,
-                        color: Colors.grey.shade400,
-                      )
-                    : null,
+                child: Icon(
+                  Icons.person,
+                  size: 20.sp,
+                  color: Colors.grey.shade400,
+                ),
               ),
               SizedBox(width: 16.w),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "${member.firstName} ${member.lastName}",
+                    member.fullName,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   Text(
-                    "Player", // No position ID available in this API info
+                    member.role.toUpperCase(),
                     style: Theme.of(
                       context,
                     ).textTheme.bodySmall?.copyWith(color: Color(0xFF6A7282)),
@@ -84,20 +76,32 @@ class TeamMemberCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Attendance',
+                'Status',
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: Color(0xFF4A5565)),
               ),
               Spacer(),
-              Text(
-                '${member.attendance}%',
-                style: Theme.of(context).textTheme.bodyMedium,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: member.status == 'approved'
+                      ? Colors.green.shade100
+                      : Colors.orange.shade100,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+                child: Text(
+                  member.status.toUpperCase(),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: member.status == 'approved'
+                        ? Colors.green.shade700
+                        : Colors.orange.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
-          SimpleGradientProgressBar(attendance: member.attendance.toDouble()),
           SizedBox(height: 16.h),
           SizedBox(
             width: double.infinity,

@@ -188,10 +188,7 @@ class FitnessTestCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF4EC),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFFFE5D9),
-          width: 2,
-        ),
+        border: Border.all(color: const Color(0xFFFFE5D9), width: 2),
       ),
       child: Row(
         children: [
@@ -199,13 +196,10 @@ class FitnessTestCard extends StatelessWidget {
             width: 48,
             height: 48,
             child: Center(
-              child: iconWidget ??
+              child:
+                  iconWidget ??
                   (icon != null
-                      ? Icon(
-                    icon,
-                    color: iconColor ?? Colors.black,
-                    size: 26,
-                  )
+                      ? Icon(icon, color: iconColor ?? Colors.black, size: 26)
                       : const SizedBox()),
             ),
           ),

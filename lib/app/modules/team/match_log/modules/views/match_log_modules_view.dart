@@ -24,7 +24,7 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
             backgroundColor: AppColors.secondaryColor,
             // iconPath: AppIcons.profileHeaderIcon,
             elevation: 0,
-            showBackButton: false
+            showBackButton: false,
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -64,82 +64,82 @@ class MatchLogModulesView extends GetView<MatchLogModulesController> {
                       //   Get.to(() => MatchLogDetailsModulesView());
                       // },
                     ),
-                    // FitnessTestCarda(
-                    //   iconWidget: Image.asset(
-                    //     'assets/icons/sprinta.png',
-                    //     width: 32,
-                    //     height: 32,
-                    //   ),
-                    //   title: 'Match vs Stapleton',
-                    //   date: 'January 15, 2026',
-                    //   time: '7:00 PM. Riverside Stadium',
-                    //   statusLabel: 'Missed',
-                    //   statusColor: const Color(0xFFFF0000),
-                    //   onTap: () {
-                    //     Get.to(() => MatchLogDetailsModulesView());
-                    //   },
-                    // ),
-                    // FitnessTestCarda(
-                    //   iconWidget: Image.asset(
-                    //     'assets/icons/sprinta.png',
-                    //     width: 32,
-                    //     height: 32,
-                    //   ),
-                    //   title: 'Match vs Stapleton',
-                    //   date: 'January 15, 2026',
-                    //   time: '7:00 PM. Riverside Stadium',
-                    //   statusLabel: 'Completed',
-                    //   statusColor: const Color(0xFF4CAF50),
-                    //   onTap: () {
-                    //     Get.to(() => MatchLogDetailsModulesView());
-                    //   },
-                    // ),
-                    // FitnessTestCarda(
-                    //   iconWidget: Image.asset(
-                    //     'assets/icons/sprinta.png',
-                    //     width: 32,
-                    //     height: 32,
-                    //   ),
-                    //   title: 'Match vs Stapleton',
-                    //   date: 'January 15, 2026',
-                    //   time: '7:00 PM. Riverside Stadium',
-                    //   statusLabel: 'Missed',
-                    //   statusColor: const Color(0xFFFF0000),
-                    //   onTap: () {
-                    //     Get.to(() => MatchLogDetailsModulesView());
-                    //   },
-                    // ),
-                    // FitnessTestCarda(
-                    //   iconWidget: Image.asset(
-                    //     'assets/icons/sprinta.png',
-                    //     width: 32,
-                    //     height: 32,
-                    //   ),
-                    //   title: 'Match vs Stapleton',
-                    //   date: 'January 15, 2026',
-                    //   time: '7:00 PM. Riverside Stadium',
-                    //   statusLabel: 'Completed',
-                    //   statusColor: const Color(0xFF4CAF50),
-                    //   onTap: () {
-                    //     print('Beep Test');
-                    //   },
-                    // ),
-                    // FitnessTestCarda(
-                    //   iconWidget: Image.asset(
-                    //     'assets/icons/sprinta.png',
-                    //     width: 32,
-                    //     height: 32,
-                    //   ),
-                    //   title: 'Match vs Stapleton',
-                    //   date: 'January 15, 2026',
-                    //   time: '7:00 PM. Riverside Stadium',
-                    //   statusLabel: 'Missed',
-                    //   statusColor: const Color(0xFFFF0000),
-                    //   onTap: () {
-                    //     print('Beep Test');
-                    //   },
-                    // ),
 
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Completed',
+                    //   statusColor: const Color(0xFF4CAF50),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     Get.to(() => MatchLogDetailsModulesView());
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Completed',
+                    //   statusColor: const Color(0xFF4CAF50),
+                    //   onTap: () {
+                    //     print('Beep Test');
+                    //   },
+                    // ),
+                    // FitnessTestCarda(
+                    //   iconWidget: Image.asset(
+                    //     'assets/icons/sprinta.png',
+                    //     width: 32,
+                    //     height: 32,
+                    //   ),
+                    //   title: 'Match vs Stapleton',
+                    //   date: 'January 15, 2026',
+                    //   time: '7:00 PM. Riverside Stadium',
+                    //   statusLabel: 'Missed',
+                    //   statusColor: const Color(0xFFFF0000),
+                    //   onTap: () {
+                    //     print('Beep Test');
+                    //   },
+                    // ),
                   ],
                 ),
               ),

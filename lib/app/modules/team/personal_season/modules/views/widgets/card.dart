@@ -22,8 +22,8 @@ class FitnessTestCardWithImages extends StatelessWidget {
     required this.locationImage,
     required this.gymLocation,
     this.mapRadius = 200,
-    this.imageWidth = 135,  // fixed width
-    this.imageHeight = 72,  // fixed height
+    this.imageWidth = 135, // fixed width
+    this.imageHeight = 72, // fixed height
     this.onTap,
   });
 
@@ -37,10 +37,7 @@ class FitnessTestCardWithImages extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF4EC),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: const Color(0xFFFFE5D9),
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFFFFE5D9), width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,10 +86,7 @@ class FitnessTestCardWithImages extends StatelessWidget {
                   height: imageHeight.h,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12.r),
-                    child: Image.asset(
-                      locationImage,
-                      fit: BoxFit.cover,
-                    ),
+                    child: Image.asset(locationImage, fit: BoxFit.cover),
                   ),
                 ),
                 SizedBox(width: 12.w),
