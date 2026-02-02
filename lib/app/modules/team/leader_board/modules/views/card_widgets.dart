@@ -152,12 +152,6 @@ class AttendancePlayerCard extends StatelessWidget {
     return record.fullName.isNotEmpty ? record.fullName[0].toUpperCase() : 'P';
   }
 
-  String? _getRankAsset(int rank) {
-    if (rank == 1) return 'assets/analytics/rank_1.png';
-    if (rank == 2) return 'assets/analytics/rank_2.png';
-    if (rank == 3) return 'assets/analytics/rank_3.png';
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,14 +159,6 @@ class AttendancePlayerCard extends StatelessWidget {
     final overallPercentage = (_calculatePercentage(
       record.overall.attended,
       record.overall.total,
-    ));
-    final trainingPercentage = (_calculatePercentage(
-      record.sessionStats.attended,
-      record.sessionStats.total,
-    ));
-    final matchesPercentage = (_calculatePercentage(
-      record.matchStats.attended,
-      record.matchStats.total,
     ));
 
     return GestureDetector(
@@ -190,34 +176,9 @@ class AttendancePlayerCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            // Top Row: Rank, Avatar, Name, Overall Stats
+            // Top Row: Avatar, Name, Overall Stats
             Row(
               children: [
-                // Rank Medal
-                if (_getRankAsset(index) != null) ...[
-                  Image.asset(
-                    _getRankAsset(index)!,
-                    width: 32.w,
-                    height: 40.h,
-                  ),
-                  SizedBox(width: 12.w),
-                ] else ...[
-                   SizedBox(
-                     width: 32.w,
-                     child: Center(
-                        child: Text(
-                          '$index',
-                          style: TextStyle(
-                             fontSize: 16.sp, 
-                             fontWeight: FontWeight.bold,
-                             color: Colors.grey,
-                          ),
-                        ),
-                     ),
-                   ),
-                   SizedBox(width: 12.w),
-                ],
-
                 // Avatar
                 Container(
                   height: 48.h,
@@ -243,15 +204,28 @@ class AttendancePlayerCard extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
 
-                // Name
+                // Name and Email
                 Expanded(
-                  child: Text(
-                    record.fullName,
-                    style: theme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16.sp,
-                      color: AppColors.textColor,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        record.fullName,
+                        style: theme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16.sp,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        record.email ?? '',
+                        style: theme.bodySmall?.copyWith(
+                          color: AppColors.greyColor,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
@@ -278,49 +252,9 @@ class AttendancePlayerCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-
-            // Bottom Row: Stat Labels
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildStatLabel(context, 'Training', trainingPercentage),
-                _buildStatLabel(context, 'Matches', matchesPercentage),
-                _buildStatLabel(context, 'Gym', 0), // Gym 0%
-              ],
-            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildStatLabel(
-    BuildContext context,
-    String label,
-    double percentage,
-  ) {
-    final theme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        Text(
-          '${percentage.toStringAsFixed(0)}%',
-          style: theme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 14.sp,
-            color: AppColors.textColor,
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: theme.bodySmall?.copyWith(
-            color: AppColors.greyColor,
-            fontSize: 11.sp,
-          ),
-        ),
-      ],
     );
   }
 }

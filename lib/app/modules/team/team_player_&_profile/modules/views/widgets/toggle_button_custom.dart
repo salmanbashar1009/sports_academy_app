@@ -22,13 +22,13 @@ class ToggleButtonTeam extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // ---------------- Month Button ----------------
+          // ---------------- Team Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => onChanged(true), // true → Month
+              onTap: () => onChanged(false), // false → Team
               child: Container(
                 decoration: BoxDecoration(
-                  color: isMonthView ? Colors.white : Colors.transparent,
+                  color: !isMonthView ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: Alignment.center,
@@ -37,20 +37,22 @@ class ToggleButtonTeam extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: isMonthView ? const Color(0xFF2B5A6F) : Colors.white,
+                    color: !isMonthView
+                        ? const Color(0xFF2B5A6F)
+                        : Colors.white,
                   ),
                 ),
               ),
             ),
           ),
 
-          // ---------------- Week Button ----------------
+          // ---------------- Leaderboard Button ----------------
           Expanded(
             child: GestureDetector(
-              onTap: () => onChanged(false), // false → Week
+              onTap: () => onChanged(true), // true → Leaderboard
               child: Container(
                 decoration: BoxDecoration(
-                  color: !isMonthView ? Colors.white : Colors.transparent,
+                  color: isMonthView ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: Alignment.center,
@@ -59,9 +61,7 @@ class ToggleButtonTeam extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: !isMonthView
-                        ? const Color(0xFF2B5A6F)
-                        : Colors.white,
+                    color: isMonthView ? const Color(0xFF2B5A6F) : Colors.white,
                   ),
                 ),
               ),

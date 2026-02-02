@@ -12,7 +12,9 @@ import '../../../../core/utils/utils.dart';
 import '../../controllers/session_details_controller.dart';
 
 class GymSessionInfoCard extends StatelessWidget {
-  GymSessionInfoCard({super.key});
+  final bool isPlayerView;
+
+  GymSessionInfoCard({super.key, this.isPlayerView = false});
 
   final SessionDetailsController controller =
       Get.find<SessionDetailsController>();
@@ -91,7 +93,7 @@ class GymSessionInfoCard extends StatelessWidget {
           ],
         ),
         MediaSection(),
-        ButtonRow(),
+        if (!isPlayerView) ButtonRow(),
       ],
     );
   }

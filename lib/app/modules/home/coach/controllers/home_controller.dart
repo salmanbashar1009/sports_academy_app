@@ -440,10 +440,10 @@ class HomeController extends GetxController {
         return;
       }
 
-      debugPrint('📡 Fetching match sessions for: $teamId');
+      debugPrint('📡 Fetching sessions for: $teamId');
 
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: '/sessions/team/$teamId',
       );
 
       if (response != null && response['data'] != null) {
@@ -452,16 +452,12 @@ class HomeController extends GetxController {
             : [response['data']];
 
         debugPrint('📦 Raw Sessions Data: ${jsonEncode(sessionsData)}');
-        debugPrint('🔍 Parsing matches for Team ID: $teamId');
+        debugPrint('🔍 Parsing sessions for Team ID: $teamId');
 
-        final List<UpcomingSession> allMatches = [];
+        final List<UpcomingSession> allSessions = [];
 
         for (var data in sessionsData) {
-          // Parse DateTime safely. Assuming field is 'date' based on typical match API,
-          // but fallback to 'datetime' if 'date' is missing, or check user usage.
-          // User log didn't show fields. Assuming 'date' or 'datetime'.
-          // Let's try both or log if null.
-          String? dateStr = data['date'] ?? data['datetime'];
+          String? dateStr = data['datetime'];
           DateTime? sessionDate;
 
           if (dateStr != null) {
@@ -469,18 +465,17 @@ class HomeController extends GetxController {
           }
 
           if (sessionDate != null) {
-            allMatches.add(
+            final sessionType =
+                (data['type'] as String?)?.toUpperCase() ?? 'SESSION';
+            allSessions.add(
               UpcomingSession(
                 id: data['_id'] ?? data['id'] ?? '',
-                type: 'MATCH',
+                type: sessionType,
                 dateTime: sessionDate,
-                location: data['locationName'] ?? 'TBD', // Updated field
-                description: data['note'] ?? 'Match', // Updated field
-                typeColor: _getColorForType('Match'),
-                opponent:
-                    data['opponentTeamName'] ?? 'Opponent', // Updated field
-                competition: data['competition'],
-                intensity: '10',
+                location: data['locationName'] ?? 'TBD',
+                description: data['note'] ?? '',
+                typeColor: _getColorForType(sessionType),
+                intensity: data['intensity'] ?? '',
               ),
             );
           }
@@ -491,11 +486,11 @@ class HomeController extends GetxController {
         final upcoming = <UpcomingSession>[];
         final completed = <UpcomingSession>[];
 
-        for (var match in allMatches) {
-          if (match.dateTime.isAfter(now)) {
-            upcoming.add(match);
+        for (var session in allSessions) {
+          if (session.dateTime.isAfter(now)) {
+            upcoming.add(session);
           } else {
-            completed.add(match);
+            completed.add(session);
           }
         }
 
@@ -510,11 +505,11 @@ class HomeController extends GetxController {
         completedSessions.assignAll(completed);
 
         debugPrint(
-          '✅ Parsed ${upcoming.length} upcoming and ${completed.length} completed matches.',
+          '✅ Parsed ${upcoming.length} upcoming and ${completed.length} completed sessions.',
         );
       }
     } catch (e) {
-      debugPrint('❌ Error fetching match sessions: $e');
+      debugPrint('❌ Error fetching sessions: $e');
     } finally {
       isLoading.value = false;
     }

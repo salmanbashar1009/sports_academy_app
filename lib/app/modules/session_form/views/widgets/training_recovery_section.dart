@@ -132,147 +132,144 @@ class TrainingRecoverySection extends StatelessWidget {
                 color: AppColors.greyColor,
               ),
             ),
-            SizedBox(height: 16.h),
-            controller.selectedSessionType.value != 'Match'
-                ? Obx(
-                    () => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            controller.repeatSession.value =
-                                !controller.repeatSession.value;
-                            if (!controller.repeatSession.value) {
-                              controller.clearRepeatDates();
-                            }
-                          },
-                          child: Row(
-                            spacing: 3.w,
-                            children: [
-                              Icon(
-                                controller.repeatSession.value
-                                    ? Icons.check_box_rounded
-                                    : Icons.check_box_outline_blank_rounded,
-                                color: controller.repeatSession.value
-                                    ? AppColors.secondaryColor
-                                    : AppColors.greyColor,
-                                size: 15.r,
-                              ),
-                              Text(
-                                'Repeat session',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.greyColor,
-                                    ),
-                              ),
-                            ],
+            if (controller.selectedSessionType.value != 'Match')
+              Obx(
+                () => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 16.h),
+                    GestureDetector(
+                      onTap: () {
+                        controller.repeatSession.value =
+                            !controller.repeatSession.value;
+                        if (!controller.repeatSession.value) {
+                          controller.clearRepeatDates();
+                        }
+                      },
+                      child: Row(
+                        spacing: 3.w,
+                        children: [
+                          Icon(
+                            controller.repeatSession.value
+                                ? Icons.check_box_rounded
+                                : Icons.check_box_outline_blank_rounded,
+                            color: controller.repeatSession.value
+                                ? AppColors.secondaryColor
+                                : AppColors.greyColor,
+                            size: 15.r,
                           ),
-                        ),
-                        if (controller.repeatSession.value) ...[
-                          SizedBox(height: 12.h),
-                          Column(
-                            spacing: 10.h,
-                            children: [
-                              InkWell(
-                                onTap: () => controller.pickRepeatDate(context),
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 46.h,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 14.w,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: AppColors.strokeColor,
-                                    ),
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Add repeat date',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              color: AppColors.textColor
-                                                  .withAlpha(125),
-                                            ),
-                                      ),
-                                      Icon(
-                                        Icons.calendar_today_outlined,
-                                        color: AppColors.greyColor,
-                                        size: 16.r,
-                                      ),
-                                    ],
-                                  ),
+                          Text(
+                            'Repeat session',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.greyColor,
                                 ),
-                              ),
-                              if (controller.repeatDates.isNotEmpty)
-                                Container(
-                                  width: double.infinity,
-                                  padding: EdgeInsets.all(10.h),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondaryColor.withOpacity(
-                                      0.05,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8.r),
-                                  ),
-                                  child: Wrap(
-                                    spacing: 8.w,
-                                    runSpacing: 8.h,
-                                    children: [
-                                      ...controller.repeatDates.map((date) {
-                                        return Chip(
-                                          label: Text(
-                                            '${date.day}/${date.month}/${date.year}',
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              color: AppColors.greyColor,
-                                            ),
-                                          ),
-                                          backgroundColor: Colors.white,
-                                          side: BorderSide(
-                                            color: AppColors.secondaryColor,
-                                          ),
-                                          onDeleted: () =>
-                                              controller.removeRepeatDate(date),
-                                        );
-                                      }),
-                                      if (controller.repeatDates.isNotEmpty)
-                                        GestureDetector(
-                                          onTap: () =>
-                                              controller.clearRepeatDates(),
-                                          child: Chip(
-                                            label: Text(
-                                              'Clear all',
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                color: Colors.red,
-                                              ),
-                                            ),
-                                            backgroundColor: Colors.white,
-                                            side: const BorderSide(
-                                              color: Colors.red,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                            ],
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  )
-                : SizedBox.shrink(),
+                    if (controller.repeatSession.value) ...[
+                      SizedBox(height: 12.h),
+                      Column(
+                        spacing: 10.h,
+                        children: [
+                          InkWell(
+                            onTap: () => controller.pickRepeatDate(context),
+                            child: Container(
+                              width: double.infinity,
+                              height: 46.h,
+                              padding: EdgeInsets.symmetric(horizontal: 14.w),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: AppColors.strokeColor,
+                                ),
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Add repeat date',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: AppColors.textColor.withAlpha(
+                                            125,
+                                          ),
+                                        ),
+                                  ),
+                                  Icon(
+                                    Icons.calendar_today_outlined,
+                                    color: AppColors.greyColor,
+                                    size: 16.r,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (controller.repeatDates.isNotEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(10.h),
+                              decoration: BoxDecoration(
+                                color: AppColors.secondaryColor.withOpacity(
+                                  0.05,
+                                ),
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              child: Wrap(
+                                spacing: 8.w,
+                                runSpacing: 8.h,
+                                children: [
+                                  ...controller.repeatDates.map((date) {
+                                    return Chip(
+                                      label: Text(
+                                        '${date.day}/${date.month}/${date.year}',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          color: AppColors.greyColor,
+                                        ),
+                                      ),
+                                      backgroundColor: Colors.white,
+                                      side: BorderSide(
+                                        color: AppColors.secondaryColor,
+                                      ),
+                                      onDeleted: () =>
+                                          controller.removeRepeatDate(date),
+                                    );
+                                  }),
+                                  if (controller.repeatDates.isNotEmpty)
+                                    GestureDetector(
+                                      onTap: () =>
+                                          controller.clearRepeatDates(),
+                                      child: Chip(
+                                        label: Text(
+                                          'Clear all',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                        backgroundColor: Colors.white,
+                                        side: const BorderSide(
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
-        SizedBox(height: 4.h),
         Obx(() {
           if (controller.playersError.value.isNotEmpty) {
             return Text(
@@ -285,9 +282,8 @@ class TrainingRecoverySection extends StatelessWidget {
           }
           return SizedBox.shrink();
         }),
-        SizedBox(height: 12.h),
         PlayerSelectionContainer(),
-        SizedBox(height: 5.h),
+        SizedBox(height: 0.h),
       ],
     );
   }

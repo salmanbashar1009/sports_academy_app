@@ -7,7 +7,8 @@ import '../../../core/services/api_services/api_service.dart';
 import '../../../data/models/analytics/attendance_analytics_model.dart';
 import '../../../data/models/analytics/top_contributors_model.dart';
 import '../../../data/models/analytics/player_list_model.dart';
-import '../../../data/models/analytics/fitness_analytics_model.dart';
+import '../../../data/models/analytics/fitness_analytics_model_v2.dart';
+import '../../team/leader_board/modules/data/models/attendance_model.dart';
 
 class AnalyticsController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -25,17 +26,18 @@ class AnalyticsController extends GetxController
   final storage = const FlutterSecureStorage();
 
   // Attendance data for different session types
-  final matchAttendanceData = <PlayerAttendance>[].obs;
-  final gymAttendanceData = <PlayerAttendance>[].obs;
-  final recoveryAttendanceData = <PlayerAttendance>[].obs;
-  final trainingAttendanceData = <PlayerAttendance>[].obs;
+  final matchAttendanceData = <PlayerAttendance>[].obs; // from matchStats
+  final gymAttendanceData = <PlayerAttendance>[].obs; // from overall stats
+  final recoveryAttendanceData =
+      <PlayerAttendance>[].obs; // unused (future use)
+  final trainingAttendanceData = <PlayerAttendance>[].obs; // from sessionStats
   final personalSessionsData = <String, int>{}.obs;
 
   // Player list for Individual tab
   final playerList = <PlayerInfo>[].obs;
 
   // Fitness analytics data
-  final fitnessTests = <FitnessTest>[].obs;
+  final fitnessAnalytics = Rx<FitnessAnalyticsResponse?>(null);
 
   @override
   void onInit() {
@@ -47,7 +49,7 @@ class AnalyticsController extends GetxController
     tabController.addListener(() {
       if (tabController.index == 1) {
         // Fitness Analytics tab selected
-        if (fitnessTests.isEmpty) {
+        if (fitnessAnalytics.value == null) {
           fetchFitnessAnalytics();
         }
       }
@@ -78,50 +80,113 @@ class AnalyticsController extends GetxController
 
       debugPrint('📊 Fetching attendance analytics for team: $teamId');
 
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/analytics/team/$teamId/attendance',
-      );
+      dynamic response;
+      try {
+        response = await _api.get(path: '/analytics/team/$teamId/attendance');
+      } catch (e) {
+        debugPrint('❌ Error in API call: $e');
+        isLoading.value = false;
+        return;
+      }
 
       debugPrint('📥 Analytics Response: $response');
 
-      if (response != null && response['success'] == true) {
-        final analyticsModel = AttendanceAnalyticsModel.fromJson(response);
+      if (response == null) {
+        debugPrint('⚠️ Response is null');
+        isLoading.value = false;
+        return;
+      }
 
-        // Update match attendance data
-        matchAttendanceData.assignAll(
-          analyticsModel.data.matchSessionsAttendances,
-        );
+      // Handle different response structures
+      List<dynamic> dataList = [];
 
-        // Update gym attendance data
-        gymAttendanceData.assignAll(analyticsModel.data.gymSessionAttendances);
-
-        // Update recovery attendance data
-        recoveryAttendanceData.assignAll(
-          analyticsModel.data.recoverySessionAttendances,
-        );
-
-        // Update training attendance data
-        trainingAttendanceData.assignAll(
-          analyticsModel.data.trainingSessionAttendances,
-        );
-
-        // Update personal sessions data
-        for (var personalSession in analyticsModel.data.personalSessionsData) {
-          personalSessionsData[personalSession.player.id] =
-              personalSession.sessionCount;
+      if (response is Map && response.containsKey('data')) {
+        final data = response['data'];
+        if (data is List) {
+          dataList = data;
+        } else if (data is Map) {
+          dataList = [data];
         }
+      } else if (response is List) {
+        dataList = response;
+      }
+
+      if (dataList.isEmpty) {
+        debugPrint('⚠️ No attendance data found in response');
+        isLoading.value = false;
+        return;
+      }
+
+      // Parse all attendance records
+      final attendanceRecords = <AttendanceRecord>[];
+      for (var item in dataList) {
+        try {
+          if (item is Map<String, dynamic>) {
+            attendanceRecords.add(AttendanceRecord.fromJson(item));
+          }
+        } catch (e) {
+          debugPrint('⚠️ Error parsing attendance record: $e');
+        }
+      }
+
+      if (attendanceRecords.isNotEmpty) {
+        // Map sessionStats to trainingAttendanceData
+        trainingAttendanceData.assignAll(
+          attendanceRecords.map((record) {
+            final attendanceRate = record.sessionStats.total > 0
+                ? (record.sessionStats.attended / record.sessionStats.total) *
+                      100
+                : 0.0;
+            return PlayerAttendance(
+              player: Player(
+                id: record.playerId,
+                firstName: record.firstName,
+                lastName: record.lastName,
+              ),
+              attendancePercentage: attendanceRate,
+            );
+          }).toList(),
+        );
+
+        // Map matchStats to matchAttendanceData
+        matchAttendanceData.assignAll(
+          attendanceRecords.map((record) {
+            final attendanceRate = record.matchStats.total > 0
+                ? (record.matchStats.attended / record.matchStats.total) * 100
+                : 0.0;
+            return PlayerAttendance(
+              player: Player(
+                id: record.playerId,
+                firstName: record.firstName,
+                lastName: record.lastName,
+              ),
+              attendancePercentage: attendanceRate,
+            );
+          }).toList(),
+        );
+
+        // Map overall stats to gymAttendanceData
+        gymAttendanceData.assignAll(
+          attendanceRecords.map((record) {
+            return PlayerAttendance(
+              player: Player(
+                id: record.playerId,
+                firstName: record.firstName,
+                lastName: record.lastName,
+              ),
+              attendancePercentage: record.overall.attendanceRate ?? 0.0,
+            );
+          }).toList(),
+        );
 
         debugPrint('✅ Analytics data loaded successfully');
-        debugPrint('📊 Match: ${matchAttendanceData.length} players');
-        debugPrint('📊 GYM: ${gymAttendanceData.length} players');
-        debugPrint('📊 Recovery: ${recoveryAttendanceData.length} players');
-        debugPrint('📊 Training: ${trainingAttendanceData.length} players');
-        debugPrint(
-          '📊 Personal Sessions: ${personalSessionsData.length} players',
-        );
+        debugPrint('📊 Sessions: ${trainingAttendanceData.length} records');
+        debugPrint('📊 Matches: ${matchAttendanceData.length} records');
+        debugPrint('📊 Overall: ${gymAttendanceData.length} records');
       }
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('❌ Error fetching attendance analytics: $e');
+      debugPrint('Stack trace: $stack');
       Get.snackbar(
         'Error',
         'Failed to load analytics data',
@@ -254,22 +319,33 @@ class AnalyticsController extends GetxController
 
       debugPrint('💪 Fetching fitness analytics for team: $teamId');
 
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/analytics/team/$teamId/player-fitness-analytics',
-      );
+      dynamic response;
+      try {
+        response = await _api.get(
+          path: '/analytics/team/$teamId/player-fitness-analytics',
+        );
+      } catch (e) {
+        debugPrint('❌ Error in API call: $e');
+        isLoadingFitness.value = false;
+        return;
+      }
 
       debugPrint('📥 Fitness Analytics Response: $response');
 
-      if (response != null && response['success'] == true) {
-        final fitnessModel = FitnessAnalyticsModel.fromJson(response);
+      if (response != null) {
+        final fitnessModel = FitnessAnalyticsResponse.fromJson(response);
+        fitnessAnalytics.value = fitnessModel;
 
-        // Update fitness tests data
-        fitnessTests.assignAll(fitnessModel.data);
-
-        debugPrint('✅ Fitness analytics loaded: ${fitnessTests.length} tests');
+        debugPrint(
+          '✅ Fitness analytics loaded: ${fitnessModel.data.length} tests',
+        );
+        fitnessModel.data.forEach((testName, scores) {
+          debugPrint('📊 $testName: ${scores.length} players');
+        });
       }
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('❌ Error fetching fitness analytics: $e');
+      debugPrint('Stack trace: $stack');
       Get.snackbar(
         'Error',
         'Failed to load fitness analytics',
@@ -354,10 +430,10 @@ class AnalyticsController extends GetxController
     }
 
     // Add all attendance data
-    addAttendanceData(trainingAttendanceData, 'training');
-    addAttendanceData(matchAttendanceData, 'match');
-    addAttendanceData(gymAttendanceData, 'gym');
-    addAttendanceData(recoveryAttendanceData, 'recovery');
+    addAttendanceData(trainingAttendanceData, 'training'); // Sessions
+    addAttendanceData(matchAttendanceData, 'match'); // Matches
+    addAttendanceData(gymAttendanceData, 'gym'); // Overall/Combined
+    addAttendanceData(recoveryAttendanceData, 'recovery'); // Unused
 
     // Convert to list and calculate overall attendance
     final rankings = playerRankingMap.values.map((data) {
