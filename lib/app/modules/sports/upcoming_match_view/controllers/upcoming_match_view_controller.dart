@@ -80,7 +80,7 @@ class UpcomingMatchViewController extends GetxController {
                   'playerId': playerId['_id'] ?? '',
                   'firstName': playerId['firstName'] ?? '',
                   'lastName': playerId['lastName'] ?? '',
-                  'isAttending': item['isAttending'] ?? false,
+                  'isAttending': item['isAttending'],
                   'absenceReason': item['absenceReason'],
                 };
               },

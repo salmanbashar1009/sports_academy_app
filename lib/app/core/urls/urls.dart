@@ -14,7 +14,7 @@ class Urls {
   static String getMatchById(String? matchId) =>
       '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
-  static String setupLineUp(String? matchId) => 'matchSession/$matchId/line-up';
+  static String setupLineUp(String? matchId) => '/matchSession/$matchId/line-up';
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
