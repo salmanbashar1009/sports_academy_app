@@ -30,7 +30,6 @@ class LineoutController extends GetxController {
 
   final RxString selectedSport = 'soccer'.obs;
 
-  // Formation options based on selected sport
   List<String> get formationOptions {
     switch (selectedSport.value) {
       case 'soccer':
@@ -42,10 +41,7 @@ class LineoutController extends GetxController {
           '4-2-3-1',
         ];
       case 'rugby':
-        return const [
-          'Select Formation',
-          'rugby',
-        ];
+        return const ['Select Formation', 'rugby'];
       case 'gaa_football':
         return const [
           'Select Formation',
@@ -84,7 +80,6 @@ class LineoutController extends GetxController {
     'AFL': 'FORMATION_AFL',
   };
 
-  // ── Players & Lineup State ───────────────────────────────────────────────
   final RxList<LineupPlayer> unassignedPlayers = <LineupPlayer>[].obs;
   final RxList<LineupPlayer> availablePlayers = <LineupPlayer>[].obs;
   final RxMap<int, LineupPlayer?> assignedPlayers = <int, LineupPlayer?>{}.obs;
@@ -92,7 +87,6 @@ class LineoutController extends GetxController {
 
   late LineupManager lineupManager;
 
-  // Role & states
   final isEditable = false.obs;
   final isLoading = true.obs;
   final isPublishing = false.obs;
@@ -105,7 +99,6 @@ class LineoutController extends GetxController {
   void onInit() {
     super.onInit();
 
-    // Bind selectedSport to UpcomingMatchViewController.sport if it exists
     try {
       final matchController = Get.find<UpcomingMatchViewController>();
       ever(matchController.sport, (String sportValue) {
@@ -114,9 +107,7 @@ class LineoutController extends GetxController {
           selectedSport.value = newSport;
           _validateCurrentFormation();
         }
-        debugPrint('🎯 LineoutController: Sport updated to ${selectedSport.value} from ${sportValue}');
       });
-      // Initial value
       if (matchController.sport.value.isNotEmpty) {
         selectedSport.value = sportToPitchKey[matchController.sport.value.toLowerCase().trim()] ?? 'soccer';
         _validateCurrentFormation();
@@ -128,16 +119,12 @@ class LineoutController extends GetxController {
 
   void _validateCurrentFormation() {
     final options = formationOptions;
-
     if (selectedFormationType.value == 'Select Formation' || !options.contains(selectedFormationType.value)) {
-      debugPrint('⚠️ Adjusting formation for ${selectedSport.value}');
-
       if (options.length > 1) {
         selectedFormationType.value = options[1];
       } else {
         selectedFormationType.value = options[0];
       }
-
       savedFormationCode.value = '';
     }
   }
@@ -154,90 +141,91 @@ class LineoutController extends GetxController {
       selectedSport.value = sportToPitchKey[sportKey] ?? 'soccer';
       _validateCurrentFormation();
 
-      debugPrint('🏟️ Pitch sport: $sport → ${selectedSport.value}');
+      debugPrint('🏟️ Initializing lineup for sport: $sport → ${selectedSport.value}');
 
-      // STEP 1: Create empty manager first
+      // 1. Initialize manager with current formation
       _initializeLineupManager();
 
-      // STEP 2: Load backend lineup FIRST (authoritative source)
+      // 2. Load backend lineup first (most authoritative)
       if (matchId.isNotEmpty) {
         await loadSavedLineup(matchId);
       }
 
-      // STEP 3: Apply fallback assignments from attendanceDetails
-      //         ONLY for positions that are STILL EMPTY after backend load
-      final attendingDetails = attendanceDetails.where((p) => p['isAttending'] == true).toList();
+      // 3. Apply attendance-based fallback assignments
+      //    (only fill empty slots/reserves — backend has priority)
+      final attending = attendanceDetails.where((p) => p['isAttending'] == true).toList();
 
-      int numberCounter = 1;
-      for (final p in attendingDetails) {
-        final userId = p['playerId']?.toString() ?? 'unknown_$numberCounter';
-        final lineupPosRaw = p['lineupPosition'];
+      int autoNumber = 1;
+      final List<LineupPlayer> fallbackUnassigned = [];
 
-        if (lineupPosRaw == null) continue;
-
-        final pos = int.tryParse(lineupPosRaw.toString());
-        if (pos == null || pos < 1) continue;
-
-        // Skip if already occupied by backend
-        if (lineupManager.assignedPlayers[pos] != null) {
-          debugPrint("Position $pos already set by backend → skipping attendance fallback");
-          continue;
-        }
-
+      for (final p in attending) {
+        final userId = p['playerId']?.toString() ?? 'unknown_$autoNumber';
         final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
+        final role = (p['role'] ?? '').toString().toLowerCase();
+        final posRaw = p['lineupPosition'];
+
         final player = LineupPlayer(
           userId: userId,
           name: name.isNotEmpty ? name : 'Unknown Player',
-          number: numberCounter++,
+          number: autoNumber++,
           imageUrl: 'https://i.pravatar.cc/140?img=${userId.hashCode % 64}',
         );
 
-        if (lineupManager.assignedPlayers.containsKey(pos)) {
-          lineupManager.assignPlayerToPosition(pos, player);
-          debugPrint("Fallback assign from attendance: ${player.name} → position $pos");
+        // ── Main players with position ───────────────────────────────
+        if (role == 'main' && posRaw != null) {
+          final pos = int.tryParse(posRaw.toString());
+          if (pos != null && pos >= 1 && lineupManager.assignedPlayers.containsKey(pos)) {
+            if (lineupManager.assignedPlayers[pos] == null) {
+              lineupManager.assignPlayerToPosition(pos, player);
+              debugPrint("Attendance fallback → Main: ${player.name} → pos $pos");
+            }
+            continue;
+          }
         }
+
+        // ── Reserve role players ─────────────────────────────────────
+        if (role == 'reserve') {
+          for (int i = 0; i < lineupManager.reservePlayers.length; i++) {
+            if (lineupManager.reservePlayers[i] == null) {
+              lineupManager.assignPlayerToReserve(i, player);
+              debugPrint("Attendance fallback → Reserve: ${player.name} → bench $i");
+              break;
+            }
+          }
+          continue;
+        }
+
+        // ── Others → unassigned ──────────────────────────────────────
+        fallbackUnassigned.add(player);
       }
 
-      // STEP 4: Remaining attending players (no position & not assigned) → unassigned list
-      final assignedUserIds = lineupManager.assignedPlayers.values
-          .whereType<LineupPlayer>()
-          .map((p) => p.userId)
-          .toSet();
+      // 4. Add remaining players to unassigned (not assigned by backend or attendance)
+      final assignedIds = {
+        ...lineupManager.assignedPlayers.values.whereType<LineupPlayer>().map((p) => p.userId),
+        ...lineupManager.reservePlayers.whereType<LineupPlayer>().map((p) => p.userId),
+      };
 
-      final unassigned = attendingDetails
-          .where((p) {
-        final uid = p['playerId']?.toString();
-        return uid != null && !assignedUserIds.contains(uid);
-      })
-          .map((p) {
-        final name = '${p['firstName'] ?? ''} ${p['lastName'] ?? ''}'.trim();
-        final userId = p['playerId']?.toString() ?? 'unknown';
-        return LineupPlayer(
-          userId: userId,
-          name: name.isNotEmpty ? name : 'Unknown',
-          number: numberCounter++,
-          imageUrl: 'https://i.pravatar.cc/140?img=${userId.hashCode % 64}',
-        );
-      })
-          .toList();
+      final remaining = fallbackUnassigned.where((p) => !assignedIds.contains(p.userId)).toList();
+      availablePlayers.addAll(remaining);
 
-      availablePlayers.assignAll(unassigned);
-      debugPrint("Final unassigned count: ${availablePlayers.length}");
+      debugPrint("Final available/unassigned: ${availablePlayers.length}");
+      debugPrint("Assigned on field: ${lineupManager.assignedPlayers.values.whereType<LineupPlayer>().length}");
+      debugPrint("Reserves filled: ${lineupManager.reservePlayers.whereType<LineupPlayer>().length}");
 
-      // Force UI sync
+      // 5. Sync observables
       assignedPlayers.assignAll(lineupManager.assignedPlayers);
       reservePlayers.assignAll(lineupManager.reservePlayers);
       unassignedPlayers.assignAll(lineupManager.unassignedPlayers);
 
-      // Role & polling
+      // 6. Permissions & polling
       final role = await storage.read(key: 'role');
       isEditable.value = role?.toLowerCase() == 'admin' || role?.toLowerCase() == 'coach';
 
       if (matchId.isNotEmpty && !isEditable.value) {
         _startPolling(matchId);
       }
-    } catch (e) {
-      debugPrint('initializeFromMatchData error: $e');
+    } catch (e, st) {
+      debugPrint('initializeFromMatchData failed: $e\n$st');
     } finally {
       isLoading.value = false;
     }
@@ -273,28 +261,21 @@ class LineoutController extends GetxController {
 
       final data = response['data'] as Map<String, dynamic>? ?? {};
 
-      // ── Formation handling ──────────────────────────────────────────────
+      // Formation handling
       final backendFormation = data['formation'] as String? ?? savedFormationCode.value;
-
-      final bool formationChanged = backendFormation != savedFormationCode.value &&
-          backendFormation.isNotEmpty;
+      final bool formationChanged = backendFormation.isNotEmpty && backendFormation != savedFormationCode.value;
 
       if (formationChanged) {
-        debugPrint("Formation changed from $savedFormationCode → $backendFormation");
+        debugPrint("Formation changed to: $backendFormation");
         savedFormationCode.value = backendFormation;
-
         final reverseMap = _displayToCode.map((k, v) => MapEntry(v, k));
         selectedFormationType.value = reverseMap[backendFormation] ?? selectedFormationType.value;
-
         _validateCurrentFormation();
-        _initializeLineupManager(); // only recreate if formation actually changed
-      } else {
-        debugPrint("Formation unchanged: $backendFormation");
+        _initializeLineupManager();
       }
 
-      // ── Load field positions ────────────────────────────────────────────
-      final lineupList = (data['lineUp'] as List? ?? data['playerMatchup'] as List? ?? [])
-          .cast<Map<String, dynamic>>();
+      // Load main lineup
+      final lineupList = (data['lineUp'] as List? ?? data['playerMatchup'] as List? ?? []).cast<Map<String, dynamic>>();
 
       int assignedCount = 0;
       for (final entry in lineupList) {
@@ -302,24 +283,17 @@ class LineoutController extends GetxController {
         if (pos == null || pos < 1) continue;
 
         final userId = _extractUserId(entry['userId']);
-        if (userId.isEmpty) {
-          debugPrint("Invalid userId for position $pos");
-          continue;
-        }
+        if (userId.isEmpty) continue;
 
         final player = availablePlayers.firstWhereOrNull((p) => p.userId == userId);
-        if (player != null) {
+        if (player != null && lineupManager.assignedPlayers.containsKey(pos)) {
           lineupManager.assignPlayerToPosition(pos, player);
           assignedCount++;
-          debugPrint("Backend assign: ${player.name} (id: $userId) → position $pos");
-        } else {
-          debugPrint("Backend player NOT FOUND in availablePlayers: $userId (pos $pos)");
         }
       }
 
-      // ── Load reserves ───────────────────────────────────────────────────
+      // Load reserves
       final reservesList = (data['reservePlayers'] as List? ?? []).cast<dynamic>();
-
       int reserveCount = 0;
       for (int i = 0; i < reservesList.length && i < reservePlayers.length; i++) {
         final userId = _extractUserId(reservesList[i]);
@@ -329,21 +303,16 @@ class LineoutController extends GetxController {
         if (player != null) {
           lineupManager.assignPlayerToReserve(i, player);
           reserveCount++;
-          debugPrint("Backend reserve: ${player.name} (id: $userId) at bench $i");
-        } else {
-          debugPrint("Backend reserve player NOT FOUND: $userId");
         }
       }
 
-      // Force sync after bulk operations
       assignedPlayers.assignAll(lineupManager.assignedPlayers);
       reservePlayers.assignAll(lineupManager.reservePlayers);
       unassignedPlayers.assignAll(lineupManager.unassignedPlayers);
 
-      debugPrint("Backend lineup loaded → Field: $assignedCount players, Reserves: $reserveCount");
+      debugPrint("Backend loaded → Field: $assignedCount | Reserves: $reserveCount");
     } catch (e, st) {
-      debugPrint('loadSavedLineup failed: $e');
-      debugPrint('Stack: $st');
+      debugPrint('loadSavedLineup failed: $e\n$st');
     }
   }
 
@@ -378,24 +347,12 @@ class LineoutController extends GetxController {
       }
 
       final currentFormationCode = getCurrentFormationCode();
-
       final payload = {
         ...getLineupForApi(),
         'formation': currentFormationCode,
       };
 
-      // ── Logging ─────────────────────────────────────────────────────────
-      debugPrint('┌───────────────────────────────────────────────────────');
-      debugPrint('│ PUBLISH LINEUP - REQUEST PAYLOAD');
-      debugPrint('├───────────────────────────────────────────────────────');
-      debugPrint('│ Match ID     : $matchId');
-      debugPrint('│ Formation    : $currentFormationCode');
-      debugPrint('│ Field Players (${(payload['lineUp'] as List?)?.length ?? 0}):');
-      for (final e in (payload['lineUp'] as List?) ?? []) {
-        debugPrint('│   • Pos ${(e as Map)['position']} ← ${(e)['userId']}');
-      }
-      debugPrint('│ Reserves (${(payload['reservePlayers'] as List?)?.length ?? 0}): ${(payload['reservePlayers'] as List?)?.join(', ') ?? 'none'}');
-      debugPrint('└───────────────────────────────────────────────────────');
+      debugPrint('Publishing lineup: ${jsonEncode(payload)}');
 
       final api = ApiService();
       final url = Urls.setupLineUp(matchId);
@@ -415,7 +372,7 @@ class LineoutController extends GetxController {
       }
     } catch (e, stack) {
       debugPrint('Publish failed: $e\n$stack');
-      Get.snackbar('Error', 'Failed to publish: $e');
+      Get.snackbar('Error', 'Failed to publish lineup: $e');
       if (matchController != null) {
         await loadSavedLineup(matchController.matchId.value);
       }
@@ -449,9 +406,7 @@ class LineoutController extends GetxController {
   }
 
   String getCurrentFormationCode() {
-    if (savedFormationCode.value.isNotEmpty) {
-      return savedFormationCode.value;
-    }
+    if (savedFormationCode.value.isNotEmpty) return savedFormationCode.value;
 
     final code = _displayToCode[selectedFormationType.value];
     if (code != null) return code;
@@ -473,8 +428,6 @@ class LineoutController extends GetxController {
 
     selectedFormationType.value = newFormation;
     savedFormationCode.value = '';
-
-    debugPrint('🔄 Formation changed manually to: $newFormation');
     _initializeLineupManager();
   }
 

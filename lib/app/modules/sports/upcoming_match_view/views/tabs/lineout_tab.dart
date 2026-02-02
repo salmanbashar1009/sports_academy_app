@@ -22,6 +22,7 @@ class LineoutTab extends StatefulWidget {
 
 class _LineoutTabState extends State<LineoutTab> {
   late final LineoutController controller;
+  final upcomingMatchController = Get.find<UpcomingMatchViewController>();
 
   final _storage = const FlutterSecureStorage();
 
@@ -184,7 +185,11 @@ class _LineoutTabState extends State<LineoutTab> {
               onClear: controller.lineupManager.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
-                  : () async => await controller.publishLineup(),
+                  : () async {
+                await controller.publishLineup();
+                await upcomingMatchController.fetchMatchDetails();
+
+              },
               confirmColor: AppColors.completedMatchInfoIcon,
               clearColor: AppColors.primaryColor.withAlpha(50),
               publishColor: AppColors.tertiaryColor,
