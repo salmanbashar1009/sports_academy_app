@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
+import '../../../../core/utils/utils.dart';
 
 class ResetPasswordController extends GetxController {
+  // change password controller
+  final oldPasswordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmNewPasswordController = TextEditingController();
+
+  // reset password controller
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
@@ -23,7 +30,7 @@ class ResetPasswordController extends GetxController {
   @override
   void onInit() {
     email.value = Get.arguments ?? '';
-    print("📧 Email received in Reset Password: ${email.value}");
+    debugPrint("📧 Email received in Reset Password: ${email.value}");
     super.onInit();
   }
 
@@ -47,101 +54,117 @@ class ResetPasswordController extends GetxController {
   // RESET PASSWORD API
   // ==============================
   Future<bool> resetPassword() async {
-    print("\n🔵 ===== RESET PASSWORD STARTED =====");
-    print("📧 Email: ${email.value}");
-    print("🔒 New Password: ${passwordController.text}");
-    print("🔒 Confirm Password: ${confirmPasswordController.text}");
+    debugPrint("\n🔵 ===== RESET PASSWORD STARTED =====");
+    debugPrint("📧 Email: ${email.value}");
+    debugPrint("🔒 New Password: ${passwordController.text}");
+    debugPrint("🔒 Confirm Password: ${confirmPasswordController.text}");
 
     // Validation
     if (email.value.isEmpty) {
-      print("⚠️ Email is missing");
-      Get.snackbar(
-        "Error",
-        "Email is missing. Please try again.",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      debugPrint("⚠️ Email is missing");
+      Utils.showErrorMsg(msg: "Email is missing. Please try again.");
       return false;
     }
 
     if (passwordController.text.isEmpty) {
-      print("⚠️ Password is empty");
-      Get.snackbar(
-        "Error",
-        "Please enter a password",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      debugPrint("⚠️ Password is empty");
+      Utils.showErrorMsg(msg: "Please enter a password");
       return false;
     }
 
     if (!isPasswordValid) {
-      print("⚠️ Password doesn't meet requirements");
-      Get.snackbar(
-        "Error",
-        "Password doesn't meet all requirements",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      debugPrint("⚠️ Password doesn't meet requirements");
+      Utils.showErrorMsg(msg: "Password doesn't meet all requirements");
       return false;
     }
 
     if (passwordController.text != confirmPasswordController.text) {
-      print("⚠️ Passwords don't match");
-      Get.snackbar(
-        "Error",
-        "Passwords don't match",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      debugPrint("⚠️ Passwords don't match");
+      Utils.showErrorMsg(msg: "Passwords don't match");
       return false;
     }
 
     try {
       isLoading.value = true;
-      print("⏳ Calling API...");
+      debugPrint("⏳ Calling API...");
 
       final response = await ApiService().post(
         path: Urls.resetPassword,
         data: {"email": email.value, "newPassword": passwordController.text},
       );
 
-      print("✅ Reset Password Success → $response");
-
-      // Get.snackbar(
-      //   "Success",
-      //   "Password reset successfully! Please login with your new password.",
-      //   snackPosition: SnackPosition.BOTTOM,
-      //   backgroundColor: Colors.green,
-      //   colorText: Colors.white,
-      //   duration: const Duration(seconds: 3),
-      // );
+      debugPrint("✅ Reset Password Success → $response");
+      Utils.showSuccessMsg(msg: "Password reset successfully!");
 
       return true; // ✅ Success
     } catch (e) {
-      print("❌ Reset Password Error → $e");
-
-      Get.snackbar(
-        "Error",
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-
+      debugPrint("❌ Reset Password Error → $e");
+      Utils.showErrorMsg(msg: e.toString());
       return false; // ❌ Failed
     } finally {
       isLoading.value = false;
-      print("🔵 ===== RESET PASSWORD ENDED =====\n");
+      debugPrint("🔵 ===== RESET PASSWORD ENDED =====\n");
+    }
+  }
+
+  // ==============================
+  // CHANGE PASSWORD API
+  // ==============================
+  Future<bool> changePassword() async {
+    debugPrint("\n🔵 ===== CHANGE PASSWORD STARTED =====");
+    debugPrint("🔒 Old Password: ${oldPasswordController.text}");
+    debugPrint("🔒 New Password: ${passwordController.text}");
+
+    // Validation
+    if (oldPasswordController.text.isEmpty) {
+      Utils.showErrorMsg(msg: "Please enter your old password");
+      return false;
+    }
+
+    if (passwordController.text.isEmpty) {
+      Utils.showErrorMsg(msg: "Please enter a new password");
+      return false;
+    }
+
+    if (!isPasswordValid) {
+      Utils.showErrorMsg(msg: "New password doesn't meet all requirements");
+      return false;
+    }
+
+    if (passwordController.text != confirmPasswordController.text) {
+      Utils.showErrorMsg(msg: "Passwords don't match");
+      return false;
+    }
+
+    try {
+      isLoading.value = true;
+      debugPrint("⏳ Calling API...");
+
+      final response = await ApiService().post(
+        path: Urls.changePassword,
+        data: {
+          "oldPassword": oldPasswordController.text,
+          "newPassword": passwordController.text,
+        },
+      );
+
+      debugPrint("✅ Change Password Success → $response");
+      Utils.showSuccessMsg(msg: "Password changed successfully!");
+
+      return true;
+    } catch (e) {
+      debugPrint("❌ Change Password Error → $e");
+      Utils.showErrorMsg(msg: e.toString());
+      return false;
+    } finally {
+      isLoading.value = false;
+      debugPrint("🔵 ===== CHANGE PASSWORD ENDED =====\n");
     }
   }
 
   @override
   void onClose() {
+    oldPasswordController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.onClose();

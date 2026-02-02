@@ -75,7 +75,7 @@ class VerifyAccountController extends GetxController {
   // ==============================
   Future<void> resendOtp() async {
     if (email.value.isEmpty) {
-      print("⚠️ Email is empty");
+      debugPrint("⚠️ Email is empty");
       return;
     }
 

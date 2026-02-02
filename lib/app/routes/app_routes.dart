@@ -60,6 +60,7 @@ abstract class Routes {
   static const NOTIFICATION_DETAILS = _Paths.NOTIFICATION_DETAILS;
   static const TEAM_MODULES_VIEW = _Paths.TEAM_MODULES_VIEW;
   static const GPS_SCREEN = _Paths.GPS_SCREEN;
+  static const CHANGE_PASSWORD_VIEW = _Paths.CHANGE_PASSWORD_VIEW;
 
 }
 
@@ -120,5 +121,6 @@ abstract class _Paths {
   static const NOTIFICATION_DETAILS = '/notification-details';
   static const TEAM_MODULES_VIEW = '/team-modules-view';
   static const GPS_SCREEN = '/gps-screen';
+  static const CHANGE_PASSWORD_VIEW = '/change-password-view';
 
 }

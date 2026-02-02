@@ -8,12 +8,13 @@ class Urls {
   static const String sendOtp = '/auth/send-otp';
   static const String verifyOtp = '/auth/verify-otp';
   static const String resetPassword = '/auth/reset-password';
+  static const String changePassword = '/auth/change-password';
 
   static String getUserById(String? userId) => '/user/$userId';
   static String getMatchById(String? matchId) =>
       '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
-  static String setupLineUp(String? matchId) => 'matchSession/$matchId/line-up';
+  static String setupLineUp(String? matchId) => '/matchSession/$matchId/line-up';
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';

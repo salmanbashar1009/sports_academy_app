@@ -31,8 +31,8 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadDummyData();
-    _loadDummyApprovals();
+    // _loadDummyData();
+    // _loadDummyApprovals();
     fetchTeamMembers();
     fetchMatchSessions();
     fetchAttendanceData();
@@ -110,81 +110,81 @@ class HomeController extends GetxController {
     }
   }
 
-  void _loadDummyData() {
-    sessions.assignAll([
-      Session(
-        type: "Training",
-        dateTime: 'Thu, May 9 • 7:00 AM',
-        location: "Main Field",
-        coach: "Sarah Johnson",
-      ),
-      Session(
-        type: "Match",
-        dateTime: 'Thu, May 9 • 7:00 AM',
-        location: "Stadium A",
-        coach: "Mike Roberts",
-      ),
-      Session(
-        type: "Match vs Rebels",
-        dateTime: 'Thu, May 9 • 7:00 AM',
-        location: "Stadium A",
-        coach: "Mike Roberts",
-        opponent: "Rebels",
-      ),
-      Session(
-        type: "Personal",
-        dateTime: 'Thu, May • 9 7:00 AM',
-        location: "GymX",
-        coach: "Mike Roberts",
-      ),
-    ]);
-  }
+  // void _loadDummyData() {
+  //   sessions.assignAll([
+  //     Session(
+  //       type: "Training",
+  //       dateTime: 'Thu, May 9 • 7:00 AM',
+  //       location: "Main Field",
+  //       coach: "Sarah Johnson",
+  //     ),
+  //     Session(
+  //       type: "Match",
+  //       dateTime: 'Thu, May 9 • 7:00 AM',
+  //       location: "Stadium A",
+  //       coach: "Mike Roberts",
+  //     ),
+  //     Session(
+  //       type: "Match vs Rebels",
+  //       dateTime: 'Thu, May 9 • 7:00 AM',
+  //       location: "Stadium A",
+  //       coach: "Mike Roberts",
+  //       opponent: "Rebels",
+  //     ),
+  //     Session(
+  //       type: "Personal",
+  //       dateTime: 'Thu, May • 9 7:00 AM',
+  //       location: "GymX",
+  //       coach: "Mike Roberts",
+  //     ),
+  //   ]);
+  // }
 
   /// Approval section
   var approvals = <Approval>[].obs;
   var pendingCount = 0.obs;
 
-  void _loadDummyApprovals() {
-    approvals.assignAll([
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'Alice Johnson',
-        email: 'alice@example.com',
-        role: 'Player',
-      ),
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'John Doe',
-        email: 'jonh@example.com',
-        role: 'Player',
-      ),
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'Emma Wilson',
-        email: 'emma@example.com',
-        role: 'Player',
-      ),
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'Neymar Jr.',
-        email: 'neymar@example.com',
-        role: 'Player',
-      ),
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'Christiano Ronaldo',
-        email: 'ronaldo@example.com',
-        role: 'Player',
-      ),
-      Approval(
-        imagePath: AppImages.onboardingFourth,
-        name: 'Lionel Messi',
-        email: 'messi@example.com',
-        role: 'Player',
-      ),
-    ]);
-    pendingCount.value = approvals.length;
-  }
+  // void _loadDummyApprovals() {
+  //   approvals.assignAll([
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'Alice Johnson',
+  //       email: 'alice@example.com',
+  //       role: 'Player',
+  //     ),
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'John Doe',
+  //       email: 'jonh@example.com',
+  //       role: 'Player',
+  //     ),
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'Emma Wilson',
+  //       email: 'emma@example.com',
+  //       role: 'Player',
+  //     ),
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'Neymar Jr.',
+  //       email: 'neymar@example.com',
+  //       role: 'Player',
+  //     ),
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'Christiano Ronaldo',
+  //       email: 'ronaldo@example.com',
+  //       role: 'Player',
+  //     ),
+  //     Approval(
+  //       imagePath: AppImages.onboardingFourth,
+  //       name: 'Lionel Messi',
+  //       email: 'messi@example.com',
+  //       role: 'Player',
+  //     ),
+  //   ]);
+  //   pendingCount.value = approvals.length;
+  // }
 
   void approveItem(int index) {
     approvals.removeAt(index);

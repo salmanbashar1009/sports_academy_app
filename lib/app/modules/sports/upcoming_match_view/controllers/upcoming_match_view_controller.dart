@@ -8,16 +8,25 @@ class UpcomingMatchViewController extends GetxController {
 
   // Match details
   final matchId = ''.obs;
+  final teamId = ''.obs;
+  final teamName = ''.obs;
   final opponentTeamName = ''.obs;
   final dateTime = Rx<DateTime?>(null);
+  final meetAt = Rx<DateTime?>(null);
   final locationName = ''.obs;
   final sport = ''.obs;
   final competition = ''.obs;
   final note = ''.obs;
   final matchResult = Rx<String?>(null);
+  final isReminder = false.obs;
 
   // Attendance details
   final attendanceDetails = <Map<String, dynamic>>[].obs;
+
+  // Lineup details
+  final playerMatchup = <Map<String, dynamic>>[].obs;
+  final reservePlayers = <dynamic>[].obs;
+  final savedFormation = ''.obs;
 
   final isLoading = false.obs;
 
@@ -47,39 +56,85 @@ class UpcomingMatchViewController extends GetxController {
         token: token,
       );
 
-      if (response != null) {
+      if (response != null && response['success'] == true) {
         final data = response['data'] ?? response;
 
         debugPrint('✅ Match details received: ${data['opponentTeamName']}');
 
+        // Team Info
+        if (data['teamId'] != null) {
+          teamId.value = data['teamId']['_id'] ?? '';
+          teamName.value = data['teamId']['teamName'] ?? '';
+        }
+
         opponentTeamName.value = data['opponentTeamName'] ?? '';
-        dateTime.value = data['dateTime'] != null
-            ? DateTime.parse(data['dateTime'])
+
+        // Dates
+        dateTime.value = data['datetime'] != null
+            ? DateTime.parse(data['datetime'])
+            : (data['dateTime'] != null
+                ? DateTime.parse(data['dateTime'])
+                : null);
+
+        meetAt.value = data['meetAt'] != null
+            ? DateTime.parse(data['meetAt'])
             : null;
+
         locationName.value = data['locationName'] ?? '';
         sport.value = data['sport'] ?? 'soccer';
+        competition.value = data['competition'] ?? 'Match';
+        note.value = data['note'] ?? '';
+        isReminder.value = data['isReminder'] ?? false;
+        matchResult.value = data['matchResult'];
+        savedFormation.value = data['formation'] ?? '';
 
-        // --- ADD THIS LINE ---
-        competition.value = data['competition'] ?? 'Match'; // Populates the competition
-        // --- END ADDITION ---
-
-        if (data['players'] != null) {
+        // Attendance Mapping
+        final playersData = data['players'] ?? data['attendanceDetails'];
+        if (playersData != null) {
           final attendanceList = List<Map<String, dynamic>>.from(
-            data['players'].map(
-                  (item) => {
-                'playerId': item['playerId']['_id'],
-                'firstName': item['playerId']['firstName'] ?? '',
-                'lastName': item['playerId']['lastName'] ?? '',
-                'isAttending': item['isAttending'],
-                'absenceReason': item['absenceReason'],
+            (playersData as List).map(
+              (item) {
+                final playerInfo = item['playerId'] ?? {};
+                return {
+                  'playerId': playerInfo['_id'] ?? '',
+                  'firstName': playerInfo['firstName'] ?? '',
+                  'lastName': playerInfo['lastName'] ?? '',
+                  'isAttending': item['isAttending'], // keeps null, true, or false
+                  'absenceReason': item['absenceReason'],
+                  'role': item['role'],
+                  'lineupPosition': item['lineupPosition'],
+                };
               },
             ),
           );
           attendanceDetails.assignAll(attendanceList);
-          debugPrint('✅ Loaded ${attendanceList.length} players');
         }
+
+        // Lineup Mapping
+        // If playerMatchup is explicitly provided in the root, use it.
+        // Otherwise, you might want to derive it from players with 'main' role.
+        final matchup = data['playerMatchup'] ?? data['lineUp'] ?? [];
+        playerMatchup.assignAll(List<Map<String, dynamic>>.from(matchup));
+
+        // Reserve Players Mapping
+        // If reservePlayers is explicitly provided in the root, use it.
+        final reserves = data['reservePlayers'] ?? [];
+        if (reserves.isNotEmpty) {
+          reservePlayers.assignAll(List<dynamic>.from(reserves));
+        } else if (playersData != null) {
+          // Fallback: derive from players array if root reservePlayers is empty
+          final derivedReserves = (playersData as List)
+              .where((p) => p['role'] == 'reserve')
+              .toList();
+          reservePlayers.assignAll(derivedReserves);
+        }
+
+        debugPrint(
+          '✅ Loaded Match: ${attendanceDetails.length} players. '
+          'Lineup: ${playerMatchup.length}, Reserves: ${reservePlayers.length}',
+        );
       } else {
-        debugPrint('❌ No match data found');
+        debugPrint('❌ No match data found or success is false');
       }
     } catch (e) {
       debugPrint('❌ Error fetching match details: $e');

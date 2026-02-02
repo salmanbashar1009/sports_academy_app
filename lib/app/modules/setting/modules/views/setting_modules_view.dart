@@ -42,7 +42,7 @@ class SettingModulesView extends GetView<SettingModulesController> {
                     context: context,
                     title: '🔑  Change Password',
                     onTap: () {
-                      Get.toNamed(Routes.forgetPassword);
+                      Get.toNamed(Routes.CHANGE_PASSWORD_VIEW);
                     },
                   ),
                   buildInfoTile(
