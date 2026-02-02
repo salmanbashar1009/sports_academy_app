@@ -23,8 +23,20 @@ class TeamModulesView extends GetView<TeamModulesController> {
     return fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P';
   }
 
+  Color _getRankColor(int rank) {
+    if (rank == 1) return const Color(0xFFFFD700); // Gold
+    if (rank == 2) return const Color(0xFFC0C0C0); // Silver
+    if (rank == 3) return const Color(0xFFCD7F32); // Bronze
+    return const Color(0xFF2F7FA6); // Default blue
+  }
+
   @override
   Widget build(BuildContext context) {
+    // If embedded in another page (no appBar context), use just the body content
+    if (ModalRoute.of(context)?.isFirst != true) {
+      return _buildContent();
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -42,202 +54,198 @@ class TeamModulesView extends GetView<TeamModulesController> {
         backgroundColor: AppColors.primaryColor,
         surfaceTintColor: Colors.transparent,
       ),
+      body: _buildContent(),
+    );
+  }
 
-      body: Obx(() {
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(height: 12.h),
+  Widget _buildContent() {
+    return Obx(() {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            SizedBox(height: 12.h),
 
+            /// If isMonthView = true → Show Team Roster
+            /// If isMonthView = false → Show Leaderboard
+            if (isMonthView.value) ...[
+              /// -------------------- Team Roster Page --------------------
               /// -------------------- Search Bar --------------------
-              if (!isMonthView.value)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: TextField(
-                    onChanged: (value) {
-                      searchQuery.value = value.toLowerCase();
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search players...',
-                      hintStyle: TextStyle(
-                        color: Colors.grey[400],
-                        fontSize: 14.sp,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppColors.greyColor,
-                        size: 20.sp,
-                      ),
-                      suffixIcon: searchQuery.value.isNotEmpty
-                          ? GestureDetector(
-                              onTap: () {
-                                searchQuery.value = '';
-                              },
-                              child: Icon(
-                                Icons.close,
-                                color: AppColors.greyColor,
-                                size: 18.sp,
-                              ),
-                            )
-                          : null,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 10.h,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                          color: Color.fromARGB(113, 47, 126, 166),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                          color: Color.fromARGB(113, 47, 126, 166),
-                          width: 1.5,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                          color: Color.fromARGB(113, 47, 126, 166),
-                        ),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
+              Padding(
+                padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 12.h),
+                child: TextField(
+                  onChanged: (value) {
+                    searchQuery.value = value.toLowerCase();
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search team members...',
+                    hintStyle: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 14.sp,
                     ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: AppColors.greyColor,
+                      size: 20.sp,
+                    ),
+                    suffixIcon: searchQuery.value.isNotEmpty
+                        ? GestureDetector(
+                            onTap: () {
+                              searchQuery.value = '';
+                            },
+                            child: Icon(
+                              Icons.close,
+                              color: AppColors.greyColor,
+                              size: 18.sp,
+                            ),
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(113, 47, 126, 166),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(113, 47, 126, 166),
+                        width: 1.5,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: Color.fromARGB(113, 47, 126, 166),
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                 ),
-
-              SizedBox(height: 12.h),
-
-              /// If Month View → Show Leaderboard
-              /// If Toggle Off → Show Team Roster
-              if (isMonthView.value) ...[
-                /// -------------------- Leaderboard Page --------------------
-                LeaderBoardModulesView(),
-              ] else ...[
-                /// -------------------- Loading State --------------------
-                if (controller.isLoading.value)
-                  Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32.h),
-                      child: CircularProgressIndicator(
-                        color: AppColors.primaryColor,
+              ),
+              if (controller.isLoading.value)
+                Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32.h),
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryColor,
+                    ),
+                  ),
+                )
+              else if (controller.approvedMembers.isEmpty &&
+                  controller.pendingMembers.isEmpty)
+                Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32.h),
+                    child: Text(
+                      'No team members',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        color: Colors.grey[600],
                       ),
                     ),
-                  )
-                else if (controller.approvedMembers.isEmpty &&
-                    controller.pendingMembers.isEmpty)
-                  Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32.h),
+                  ),
+                )
+              else ...[
+                /// -------------------- Approved Members --------------------
+                if (controller.approvedMembers.isNotEmpty) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 8.h,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
                       child: Text(
-                        'No team members',
+                        'Approved Members (${controller.approvedMembers.length})',
                         style: TextStyle(
-                          fontSize: 16.sp,
-                          color: Colors.grey[600],
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey[700],
                         ),
                       ),
                     ),
-                  )
-                else ...[
-                  /// -------------------- Approved Members --------------------
-                  if (controller.approvedMembers.isNotEmpty) ...[
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 8.h,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Approved Members (${controller.approvedMembers.length})',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[700],
-                          ),
+                  ),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    itemCount: controller.approvedMembers.length,
+                    itemBuilder: (context, index) {
+                      final filteredMembers = controller.approvedMembers
+                          .where(
+                            (member) =>
+                                member.fullName.toLowerCase().contains(
+                                  searchQuery.value,
+                                ) ||
+                                member.email.toLowerCase().contains(
+                                  searchQuery.value,
+                                ),
+                          )
+                          .toList();
+
+                      if (index >= filteredMembers.length) {
+                        return SizedBox.shrink();
+                      }
+
+                      final member = filteredMembers[index];
+                      return _buildTeamMemberCardWithStats(
+                        context,
+                        member.fullName,
+                        member.email,
+                        member.role,
+                        member.userId,
+                        rank: index + 1,
+                      );
+                    },
+                  ),
+                ],
+
+                /// -------------------- Pending Members --------------------
+                if (controller.pendingMembers.isNotEmpty) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 16.h,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Pending Requests (${controller.pendingMembers.length})',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey[700],
                         ),
                       ),
                     ),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      itemCount: controller.approvedMembers.length,
-                      itemBuilder: (context, index) {
-                        final filteredMembers = controller.approvedMembers
-                            .where(
-                              (member) =>
-                                  member.fullName.toLowerCase().contains(
-                                    searchQuery.value,
-                                  ) ||
-                                  member.email.toLowerCase().contains(
-                                    searchQuery.value,
-                                  ),
-                            )
-                            .toList();
-
-                        if (index >= filteredMembers.length) {
-                          return SizedBox.shrink();
-                        }
-
-                        final member = filteredMembers[index];
-                        return _buildTeamMemberCardWithStats(
-                          context,
-                          member.fullName,
-                          member.email,
-                          member.role,
-                          member.userId,
-                        );
-                      },
-                    ),
-                  ],
-
-                  /// -------------------- Pending Members --------------------
-                  if (controller.pendingMembers.isNotEmpty) ...[
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 16.h,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Pending Requests (${controller.pendingMembers.length})',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                      ),
-                    ),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      itemCount: controller.pendingMembers.length,
-                      itemBuilder: (context, index) {
-                        final member = controller.pendingMembers[index];
-                        return _buildPendingMemberCard(
-                          context,
-                          member.fullName,
-                          member.email,
-                        );
-                      },
-                    ),
-                  ],
+                  ),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    itemCount: controller.pendingMembers.length,
+                    itemBuilder: (context, index) {
+                      final member = controller.pendingMembers[index];
+                      return _buildPendingMemberCard(
+                        context,
+                        member.fullName,
+                        member.email,
+                      );
+                    },
+                  ),
                 ],
               ],
-
-              SizedBox(height: 95.h),
+            ] else ...[
+              /// -------------------- Leaderboard Page --------------------
+              LeaderBoardModulesView(),
             ],
-          ),
-        );
-      }),
-    );
+
+            SizedBox(height: 95.h),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildTeamMemberCardWithStats(
@@ -245,8 +253,9 @@ class TeamModulesView extends GetView<TeamModulesController> {
     String fullName,
     String email,
     String role,
-    String userId,
-  ) {
+    String userId, {
+    int rank = 0,
+  }) {
     final theme = Theme.of(context).textTheme;
 
     return GestureDetector(
@@ -266,6 +275,27 @@ class TeamModulesView extends GetView<TeamModulesController> {
           children: [
             Row(
               children: [
+                // Rank Badge
+                if (rank > 0)
+                  Container(
+                    height: 36.h,
+                    width: 36.h,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _getRankColor(rank),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '#$rank',
+                        style: theme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14.sp,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                SizedBox(width: 8.w),
                 // Avatar with initials
                 Container(
                   height: 48.h,
@@ -297,6 +327,8 @@ class TeamModulesView extends GetView<TeamModulesController> {
                           fontSize: 16.sp,
                           color: const Color(0xFF10284A),
                         ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
                       SizedBox(height: 2.h),
                       Text(
@@ -305,6 +337,8 @@ class TeamModulesView extends GetView<TeamModulesController> {
                           color: AppColors.greyColor,
                           fontSize: 12.sp,
                         ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
                     ],
                   ),
@@ -347,11 +381,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
     );
   }
 
-  Widget _buildStatChip(
-    BuildContext context,
-    String label,
-    double percentage,
-  ) {
+  Widget _buildStatChip(BuildContext context, String label, double percentage) {
     return Expanded(
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 8.h),

@@ -21,7 +21,6 @@ class MatchSection extends StatelessWidget {
           title: 'Opponent',
           hintText: 'Enter opponent team name',
         ),
-        SizedBox(height: 4.h),
         Obx(() {
           if (controller.opponentError.value.isNotEmpty) {
             return Text(
@@ -34,7 +33,6 @@ class MatchSection extends StatelessWidget {
           }
           return SizedBox.shrink();
         }),
-        SizedBox(height: 12.h),
         Obx(
           () => Utils.customDropdownContainer(
             context: context,

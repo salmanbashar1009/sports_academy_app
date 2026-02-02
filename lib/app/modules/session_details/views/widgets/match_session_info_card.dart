@@ -9,144 +9,159 @@ import '../../controllers/session_details_controller.dart';
 import 'media_section.dart';
 
 class MatchSessionInfoCard extends StatelessWidget {
-   MatchSessionInfoCard({super.key});
+  final bool isPlayerView;
 
-  final SessionDetailsController controller = Get.find<SessionDetailsController>();
+  MatchSessionInfoCard({super.key, this.isPlayerView = false});
+
+  final SessionDetailsController controller =
+      Get.find<SessionDetailsController>();
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => Column(
-      spacing: 30.h,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6.r),
-            border: Border.all(color: AppColors.strokeColor)
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Teams and Score
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildTeam(
-                    context: context,
-                    logo: AppImages.onboardingThird,
-                    name: controller.teamName.value.isEmpty 
-                        ? 'Team' 
-                        : controller.teamName.value
-                  ),
-                  Text(
-                    controller.matchResult.value.isEmpty 
-                        ? '0-0' 
-                        : '0-0', // You can parse actual score from matchResult if needed
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textColor
+    return Obx(
+      () => Column(
+        spacing: 30.h,
+        children: [
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6.r),
+              border: Border.all(color: AppColors.strokeColor),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Teams and Score
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildTeam(
+                      context: context,
+                      logo: AppImages.onboardingThird,
+                      name: controller.teamName.value.isEmpty
+                          ? 'Team'
+                          : controller.teamName.value,
                     ),
-                  ),
-                  _buildTeam(
-                    context: context,
-                    logo: AppImages.onboardingThird,
-                    name: controller.opponentTeamName.value.isEmpty 
-                        ? 'Opponent' 
-                        : controller.opponentTeamName.value
-                  ),
-                ],
-              ),
-              SizedBox(height: 20.h),
-              const Divider(color: Color(0xFFE6EEF8)),
-              SizedBox(height: 16.h),
-              // Match Details
-              _buildDetail(
-                context: context,
-                label: 'Date:',
-                value: controller.dateTime.value != null
-                    ? _formatDateTime(controller.dateTime.value!)
-                    : 'Not set'
-              ),
-              _buildDetail(
-                context: context,
-                label: 'Coach:',
-                value: 'Coach' // Add coach field in API
-              ),
-              _buildDetail(
-                context: context,
-                label: 'Location:',
-                value: controller.locationName.value.isEmpty
-                    ? 'No location'
-                    : controller.locationName.value
-              ),
-              _buildDetail(
-                context: context,
-                label: 'Competition:',
-                value: controller.competition.value.isEmpty
-                    ? 'No competition'
-                    : _formatCompetition(controller.competition.value)
-              ),
-              _buildDetail(
-                context: context,
-                label: 'Opponent:',
-                value: controller.opponentTeamName.value.isEmpty
-                    ? 'TBD'
-                    : controller.opponentTeamName.value
-              ),
-            ],
-          ),
-        ),
-        AttendeesSection(controller: controller),
-        // Notes Section - Read Only Display
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(12.r),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.strokeColor),
-            borderRadius: BorderRadius.circular(6.r),
-            color: AppColors.primaryColor,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Notes / Instructions',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textColor,
+                    Text(
+                      controller.matchResult.value.isEmpty
+                          ? '0-0'
+                          : '0-0', // You can parse actual score from matchResult if needed
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textColor,
+                      ),
+                    ),
+                    _buildTeam(
+                      context: context,
+                      logo: AppImages.onboardingThird,
+                      name: controller.opponentTeamName.value.isEmpty
+                          ? 'Opponent'
+                          : controller.opponentTeamName.value,
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                controller.note.value.isEmpty
-                    ? 'No Attachments yet...'
-                    : controller.note.value,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: controller.note.value.isEmpty
-                      ? AppColors.greyColor
-                      : AppColors.textColor,
+                SizedBox(height: 20.h),
+                const Divider(color: Color(0xFFE6EEF8)),
+                SizedBox(height: 16.h),
+                // Match Details
+                _buildDetail(
+                  context: context,
+                  label: 'Date:',
+                  value: controller.dateTime.value != null
+                      ? _formatDateTime(controller.dateTime.value!)
+                      : 'Not set',
                 ),
-              ),
-            ],
+                _buildDetail(
+                  context: context,
+                  label: 'Coach:',
+                  value: 'Coach', // Add coach field in API
+                ),
+                _buildDetail(
+                  context: context,
+                  label: 'Location:',
+                  value: controller.locationName.value.isEmpty
+                      ? 'No location'
+                      : controller.locationName.value,
+                ),
+                _buildDetail(
+                  context: context,
+                  label: 'Competition:',
+                  value: controller.competition.value.isEmpty
+                      ? 'No competition'
+                      : _formatCompetition(controller.competition.value),
+                ),
+                _buildDetail(
+                  context: context,
+                  label: 'Opponent:',
+                  value: controller.opponentTeamName.value.isEmpty
+                      ? 'TBD'
+                      : controller.opponentTeamName.value,
+                ),
+              ],
+            ),
           ),
-        ),
-        MediaSection(),
-        SessionDetailsButtonRow(),
-      ],
-    ));
+          AttendeesSection(controller: controller),
+          // Notes Section - Read Only Display
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.strokeColor),
+              borderRadius: BorderRadius.circular(6.r),
+              color: AppColors.primaryColor,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Notes / Instructions',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textColor,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  controller.note.value.isEmpty
+                      ? 'No Attachments yet...'
+                      : controller.note.value,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: controller.note.value.isEmpty
+                        ? AppColors.greyColor
+                        : AppColors.textColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          MediaSection(),
+          SessionDetailsButtonRow(isPlayerView: isPlayerView),
+        ],
+      ),
+    );
   }
 
   String _formatDateTime(DateTime dateTime) {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     String day = days[dateTime.weekday - 1];
     String month = months[dateTime.month - 1];
-    String hour = dateTime.hour > 12 
-        ? '${dateTime.hour - 12}' 
+    String hour = dateTime.hour > 12
+        ? '${dateTime.hour - 12}'
         : '${dateTime.hour}';
     String minute = dateTime.minute.toString().padLeft(2, '0');
     String period = dateTime.hour >= 12 ? 'PM' : 'AM';
@@ -170,7 +185,11 @@ class MatchSessionInfoCard extends StatelessWidget {
     }
   }
 
-  Widget _buildTeam({required BuildContext context, required String logo, required String name}) {
+  Widget _buildTeam({
+    required BuildContext context,
+    required String logo,
+    required String name,
+  }) {
     return Column(
       children: [
         Container(
@@ -192,14 +211,18 @@ class MatchSessionInfoCard extends StatelessWidget {
           name,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColors.textColor
+            color: AppColors.textColor,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDetail({required BuildContext context, required String label, required String value}) {
+  Widget _buildDetail({
+    required BuildContext context,
+    required String label,
+    required String value,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -209,9 +232,9 @@ class MatchSessionInfoCard extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style:  Theme.of(context).textTheme.bodyMedium?.copyWith(
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w500,
-                color: AppColors.textColor
+                color: AppColors.textColor,
               ),
             ),
           ),
@@ -219,9 +242,9 @@ class MatchSessionInfoCard extends StatelessWidget {
             flex: 3,
             child: Text(
               value,
-              style:  Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                color: AppColors.greyColor
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: AppColors.greyColor,
               ),
             ),
           ),

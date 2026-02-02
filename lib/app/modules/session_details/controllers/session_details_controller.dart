@@ -13,6 +13,8 @@ class SessionDetailsController extends GetxController {
   var sessionId = ''.obs;
   var sessionType = ''.obs;
   var isLoading = true.obs;
+  var isPlayerView =
+      false.obs; // Flag to determine if viewing from player perspective
 
   // Match session specific data
   var opponentTeamName = ''.obs;
@@ -48,9 +50,11 @@ class SessionDetailsController extends GetxController {
     if (Get.arguments != null) {
       sessionId.value = Get.arguments['sessionId'] ?? '';
       sessionType.value = Get.arguments['sessionType'] ?? '';
+      isPlayerView.value = Get.arguments['isPlayerView'] ?? false;
 
       debugPrint('📝 Session ID: ${sessionId.value}');
       debugPrint('📝 Session Type: ${sessionType.value}');
+      debugPrint('📝 Is Player View: ${isPlayerView.value}');
 
       // Fetch session details based on type
       if (sessionType.value == 'Match') {

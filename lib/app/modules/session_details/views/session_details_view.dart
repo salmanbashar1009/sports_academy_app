@@ -21,14 +21,16 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Obx(() => Utils.buildAppBarTitle(
-            context: context,
-            title: 'Session Details',
-            subTitle: controller.sessionType.value.isEmpty 
-                ? "Session" 
-                : controller.sessionType.value,
-            icon: Icons.calendar_today_outlined,
-          )),
+          Obx(
+            () => Utils.buildAppBarTitle(
+              context: context,
+              title: 'Session Details',
+              subTitle: controller.sessionType.value.isEmpty
+                  ? "Session"
+                  : controller.sessionType.value,
+              icon: Icons.calendar_today_outlined,
+            ),
+          ),
           SizedBox(height: 16.h),
           Expanded(
             child: Obx(() {
@@ -40,7 +42,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                   ),
                 );
               }
-              
+
               return SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -59,13 +61,21 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           spacing: 30.h,
                           children: [
                             // Show the appropriate card based on session type
+                            // Check if coming from player view
                             if (controller.sessionType.value == 'Match')
-                              MatchSessionInfoCard()
+                              MatchSessionInfoCard(
+                                isPlayerView: controller.isPlayerView.value,
+                              )
                             else if (controller.sessionType.value == 'GYM')
-                              GymSessionInfoCard()
-                            else if (controller.sessionType.value == 'Recovery' || 
-                                     controller.sessionType.value == 'Training')
-                              TrainingRecoverySessionInfoCard()
+                              GymSessionInfoCard(
+                                isPlayerView: controller.isPlayerView.value,
+                              )
+                            else if (controller.sessionType.value ==
+                                    'Recovery' ||
+                                controller.sessionType.value == 'Training')
+                              TrainingRecoverySessionInfoCard(
+                                isPlayerView: controller.isPlayerView.value,
+                              )
                             else
                               // Fallback for unknown types
                               Center(
@@ -74,11 +84,11 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                                   style: TextStyle(color: AppColors.greyColor),
                                 ),
                               ),
-                            SizedBox(height: 1.h,)
+                            SizedBox(height: 1.h),
                           ],
                         ),
                       ),
-                      SizedBox(height: 32.h,)
+                      SizedBox(height: 32.h),
                     ],
                   ),
                 ),
