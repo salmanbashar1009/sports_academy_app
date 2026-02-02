@@ -42,25 +42,12 @@ class CommonInputSection extends StatelessWidget {
             context: context,
             width: MediaQuery.of(context).size.width * 0.9,
             title: 'Session Type',
-            value:
-                controller.selectedMember.value ==
-                    'Strength & Conditioning coach'
-                ? controller.strengthSessionType.value
-                : controller.selectedSessionType.value,
-            items:
-                controller.selectedMember.value ==
-                    'Strength & Conditioning coach'
-                ? controller.gymCategories
-                : controller.sessionTypes,
+            value: controller.selectedSessionType.value,
+            items: controller.sessionTypes,
             onChanged: isEditing
                 ? (_) {}
                 : (value) {
-                    if (controller.selectedMember.value ==
-                        'Strength & Conditioning coach') {
-                      controller.strengthSessionType.value = value!;
-                    } else {
-                      controller.selectedSessionType.value = value!;
-                    }
+                    controller.selectedSessionType.value = value!;
                   },
           ),
         ),

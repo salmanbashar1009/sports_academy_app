@@ -4,6 +4,7 @@ class AttendanceRecord {
   final String firstName;
   final String lastName;
   final String? position;
+  final String? email;
   final SessionStats sessionStats;
   final MatchStats matchStats;
   final OverallStats overall;
@@ -14,6 +15,7 @@ class AttendanceRecord {
     required this.firstName,
     required this.lastName,
     this.position,
+    this.email,
     required this.sessionStats,
     required this.matchStats,
     required this.overall,
@@ -28,6 +30,7 @@ class AttendanceRecord {
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
       position: json['position'],
+      email: json['email'] ?? json['playerId'],
       sessionStats: SessionStats.fromJson(
         json['sessionStats'] as Map<String, dynamic>? ?? {},
       ),

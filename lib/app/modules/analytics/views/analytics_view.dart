@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analys
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/data/models/analytics/fitness_analytics_model_v2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -14,16 +15,6 @@ class AnalyticsView extends GetView<AnalyticsController> {
   Widget build(BuildContext context) {
     final controller = Get.put(AnalyticsController());
     return Scaffold(
-      // appBar: PreferredSize(
-      //   preferredSize: Size.fromHeight(70.h),
-      //   child: Utils.buildAppBarTitle(
-      //     context: context,
-      //     title: "Analytics",
-      //     //iconPath: 'assets/images/analytics/analytics.png',
-      //     iconPath: AppImages.analyticsLogo
-      //
-      //   ),
-      // ),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(120.h),
         child: Column(
@@ -48,10 +39,7 @@ class AnalyticsView extends GetView<AnalyticsController> {
               indicator: BoxDecoration(
                 color: Color(0xff2F7FA6).withAlpha(50),
                 border: Border(
-                  bottom: BorderSide(
-                    color: Color(0xff1E546E),
-                    width: 2,
-                  ), // divider line
+                  bottom: BorderSide(color: Color(0xff1E546E), width: 2),
                 ),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
@@ -64,14 +52,10 @@ class AnalyticsView extends GetView<AnalyticsController> {
           ],
         ),
       ),
-
       body: TabBarView(
         controller: controller.tabController,
         children: [
-          ///Analytics tab
           AnalyticTab(controller: controller),
-
-          ///Fitness Analytics tab
           FitnessAnalyticsTab(controller: controller),
         ],
       ),
@@ -95,7 +79,6 @@ class AnalyticTab extends StatelessWidget {
           SizedBox(height: 10),
           Obx(() {
             if (controller.isOverview.value) {
-              // Show loading indicator
               if (controller.isLoading.value) {
                 return Expanded(
                   child: Center(
@@ -108,7 +91,6 @@ class AnalyticTab extends StatelessWidget {
                 child: ListView(
                   padding: EdgeInsets.all(16),
                   children: [
-                    // Attendance Rankings Title
                     Text(
                       'Attendance Rankings',
                       style: context.textTheme.titleLarge!.copyWith(
@@ -117,8 +99,6 @@ class AnalyticTab extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12),
-
-                    // Rankings List
                     Obx(() {
                       final rankings = controller.getAttendanceRankings();
 
@@ -155,7 +135,6 @@ class AnalyticTab extends StatelessWidget {
                 ),
               );
             } else {
-              // Individual tab - fetch player list when first shown
               if (controller.playerList.isEmpty &&
                   !controller.isLoadingPlayers.value) {
                 controller.fetchPlayerList();
@@ -163,7 +142,6 @@ class AnalyticTab extends StatelessWidget {
 
               return Expanded(
                 child: Obx(() {
-                  // Show loading indicator
                   if (controller.isLoadingPlayers.value) {
                     return Center(
                       child: CircularProgressIndicator(
@@ -172,7 +150,6 @@ class AnalyticTab extends StatelessWidget {
                     );
                   }
 
-                  // Show empty state
                   if (controller.playerList.isEmpty) {
                     return Center(
                       child: Padding(
@@ -198,7 +175,6 @@ class AnalyticTab extends StatelessWidget {
                     );
                   }
 
-                  // Show player list
                   return ListView(
                     padding: EdgeInsets.all(16),
                     children: [
@@ -331,10 +307,8 @@ class AnalyticTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top row: rank badge, name, overall score
             Row(
               children: [
-                // Rank badge
                 if (position <= 3)
                   Image.asset(
                     position == 1
@@ -372,7 +346,6 @@ class AnalyticTab extends StatelessWidget {
                     ),
                   ),
                 SizedBox(width: 12),
-                // Player avatar and name
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: Color(0xFF2F7FA6),
@@ -410,7 +383,6 @@ class AnalyticTab extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Overall percentage
                 Column(
                   children: [
                     Text(
@@ -434,7 +406,6 @@ class AnalyticTab extends StatelessWidget {
               ],
             ),
             SizedBox(height: 10),
-            // Category badges
             Wrap(
               spacing: 8,
               runSpacing: 6,
@@ -551,23 +522,31 @@ class _FitnessAnalyticsTabState extends State<FitnessAnalyticsTab> {
           );
         }
 
-        final tests = widget.controller.fitnessTests;
+        final fitnessData = widget.controller.fitnessAnalytics.value;
 
-        if (tests.isEmpty) {
+        if (fitnessData == null || fitnessData.data.isEmpty) {
           return Center(child: Text('No fitness data available'));
         }
+
+        final testNames = fitnessData.data.keys.toList();
+
+        if (selectedTestIndex >= testNames.length) {
+          selectedTestIndex = 0;
+        }
+
+        final currentTestName = testNames[selectedTestIndex];
+        final currentTestScores = fitnessData.data[currentTestName] ?? [];
 
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Test selection tabs
               SizedBox(height: 12),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
-                  children: List.generate(tests.length, (index) {
+                  children: List.generate(testNames.length, (index) {
                     return GestureDetector(
                       onTap: () {
                         setState(() {
@@ -592,7 +571,7 @@ class _FitnessAnalyticsTabState extends State<FitnessAnalyticsTab> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          tests[index].testName,
+                          testNames[index],
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -607,197 +586,122 @@ class _FitnessAnalyticsTabState extends State<FitnessAnalyticsTab> {
                 ),
               ),
               SizedBox(height: 16),
-              // Team average card
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  padding: EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Color.fromARGB(113, 47, 126, 166),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      currentTestName,
+                      style: context.textTheme.titleLarge!.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1E546E),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0xFF2F7FA6).withOpacity(0.1),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${tests[selectedTestIndex].testName} - Team Average',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF666666),
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            tests[selectedTestIndex].average.toStringAsFixed(1),
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2F7FA6),
-                            ),
-                          ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Color(0xFF52C41A).withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '+0.0',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF52C41A),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    SizedBox(height: 12),
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: currentTestScores.length,
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final score = currentTestScores[index];
+                        return _buildFitnessScoreCard(context, score);
+                      },
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 16),
-              // Players list heading
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Player Performance',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E546E),
-                  ),
-                ),
-              ),
-              SizedBox(height: 10),
-              // Player performance cards
-              if (tests[selectedTestIndex].playerResults.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: tests[selectedTestIndex].playerResults.length,
-                    separatorBuilder: (context, index) => SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final playerResult =
-                          tests[selectedTestIndex].playerResults[index];
-                      return Container(
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Color(0xFFE0E0E0)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.03),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  playerResult.playerName,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1E546E),
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  tests[selectedTestIndex].testName,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF999999),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  playerResult.score.toStringAsFixed(1),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2F7FA6),
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        (playerResult.score >=
-                                            tests[selectedTestIndex].average)
-                                        ? Color(0xFF52C41A).withOpacity(0.15)
-                                        : Color(0xFFFF4D4F).withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    (playerResult.score >=
-                                            tests[selectedTestIndex].average)
-                                        ? '+${(playerResult.score - tests[selectedTestIndex].average).toStringAsFixed(1)}'
-                                        : '-${(tests[selectedTestIndex].average - playerResult.score).toStringAsFixed(1)}',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color:
-                                          (playerResult.score >=
-                                              tests[selectedTestIndex].average)
-                                          ? Color(0xFF52C41A)
-                                          : Color(0xFFFF4D4F),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                )
-              else
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'No individual player data available',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
-                  ),
-                ),
             ],
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildFitnessScoreCard(
+    BuildContext context,
+    PlayerFitnessScore score,
+  ) {
+    final medalColor = score.medal.toLowerCase() == 'gold'
+        ? Colors.amber
+        : score.medal.toLowerCase() == 'silver'
+        ? Color(0xFFC0C0C0)
+        : Color(0xFFCD7F32);
+
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Color(0xFFE0E0E0)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: medalColor.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Center(
+              child: Text(
+                score.rank.toString(),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: medalColor,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  score.fullName,
+                  style: context.textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: 4),
+                Text(
+                  score.date.toString().split(' ')[0],
+                  style: context.textTheme.bodySmall!.copyWith(
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                score.score.toStringAsFixed(2),
+                style: context.textTheme.bodyMedium!.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2F7FA6),
+                ),
+              ),
+              if (score.change != null)
+                Text(
+                  '${score.change! > 0 ? '+' : ''}${score.change!.toStringAsFixed(2)}%',
+                  style: context.textTheme.bodySmall!.copyWith(
+                    color: score.change! > 0 ? Colors.green : Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

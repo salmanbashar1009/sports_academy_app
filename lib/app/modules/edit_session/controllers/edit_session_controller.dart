@@ -15,6 +15,7 @@ class EditSessionController extends SessionFormController {
   String? sessionType;
   var isLoadingData = true.obs;
   
+  @override
   final storage = const FlutterSecureStorage();
   final ApiService _api = ApiService();
   
