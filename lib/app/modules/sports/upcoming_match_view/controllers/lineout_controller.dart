@@ -1,12 +1,9 @@
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 import 'dart:async';
-import 'dart:convert';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
-import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-import 'package:collection/collection.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
 import '../views/widgets/lineout/formation_model.dart';
