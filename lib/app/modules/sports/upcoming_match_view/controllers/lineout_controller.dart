@@ -102,7 +102,7 @@ class LineoutController extends GetxController {
       if (matchController.sport.value.isNotEmpty) {
         selectedSport.value =
             sportToPitchKey[matchController.sport.value.toLowerCase().trim()] ??
-            'soccer';
+                'soccer';
         _validateCurrentFormation();
       }
     } catch (e) {
@@ -179,7 +179,7 @@ class LineoutController extends GetxController {
       // ── STEP 4: Fallback assignments from attendanceDetails ────────────
       // Only fill positions that are STILL EMPTY after the backend load.
       int reserveIndex = lineupManager.reservePlayers.indexWhere(
-        (p) => p == null,
+            (p) => p == null,
       );
 
       for (final p in attendingDetails) {
@@ -187,17 +187,17 @@ class LineoutController extends GetxController {
         if (userId.isEmpty) continue;
 
         final player = availablePlayers.cast<LineupPlayer?>().firstWhere(
-          (lp) => lp?.userId == userId,
+              (lp) => lp?.userId == userId,
           orElse: () => null,
         );
         if (player == null) continue;
 
         // Skip if already assigned to a field position or reserve by backend
         final alreadyOnField = lineupManager.assignedPlayers.values.any(
-          (ap) => ap?.userId == userId,
+              (ap) => ap?.userId == userId,
         );
         final alreadyInReserve = lineupManager.reservePlayers.any(
-          (rp) => rp?.userId == userId,
+              (rp) => rp?.userId == userId,
         );
         if (alreadyOnField || alreadyInReserve) continue;
 
@@ -209,7 +209,7 @@ class LineoutController extends GetxController {
             lineupManager.assignPlayerToReserve(reserveIndex, player);
             debugPrint('Fallback to reserve: ${player.name}');
             reserveIndex = lineupManager.reservePlayers.indexWhere(
-              (rp) => rp == null,
+                  (rp) => rp == null,
             );
           }
           continue;
@@ -249,9 +249,9 @@ class LineoutController extends GetxController {
       final unassigned = builtPlayers
           .where(
             (p) =>
-                !assignedUserIds.contains(p.userId) &&
-                !reserveUserIds.contains(p.userId),
-          )
+        !assignedUserIds.contains(p.userId) &&
+            !reserveUserIds.contains(p.userId),
+      )
           .toList();
 
       debugPrint("Final unassigned count: ${unassigned.length}");
@@ -352,7 +352,7 @@ class LineoutController extends GetxController {
         }
 
         final player = availablePlayers.cast<LineupPlayer?>().firstWhere(
-          (p) => p?.userId == userId,
+              (p) => p?.userId == userId,
           orElse: () => null,
         );
         if (player == null) {
@@ -367,7 +367,7 @@ class LineoutController extends GetxController {
 
         if (role == 'reserve') {
           final freeIndex = lineupManager.reservePlayers.indexWhere(
-            (p) => p == null,
+                (p) => p == null,
           );
           if (freeIndex != -1) {
             lineupManager.assignPlayerToReserve(freeIndex, player);
@@ -547,3 +547,6 @@ class LineoutController extends GetxController {
     super.onClose();
   }
 }
+
+
+
