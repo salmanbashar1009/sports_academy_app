@@ -42,24 +42,37 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
+      print('[SessionDetailsAPI] Fetching session: $sessionId');
+      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+
       final response = await dio.get(
         '$apiBaseUrl/sessions/$sessionId',
       );
+
+      print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
+      print('[SessionDetailsAPI] Response: ${response.data}');
 
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is Map<String, dynamic>) {
           if (data['success'] == true && data['data'] != null) {
+            print('[SessionDetailsAPI] Success - Loading real API data');
             updateSessionData(data['data']);
           } else {
             error.value = data['message'] ?? 'Failed to load session details';
+            print('[SessionDetailsAPI] Error: ${error.value}');
+            loadSampleData();
           }
         }
       } else {
         error.value = response.statusMessage ?? 'Failed to load session details';
+        print('[SessionDetailsAPI] Error Status: ${error.value}');
+        loadSampleData();
       }
     } catch (e) {
       error.value = 'Error: ${e.toString()}';
+      print('[SessionDetailsAPI] Exception: ${e.toString()}');
+      print('[SessionDetailsAPI] Loading sample data as fallback');
       // On error, load sample data for testing
       loadSampleData();
     } finally {
@@ -68,6 +81,7 @@ class SessionDetailsController extends GetxController {
   }
 
   void loadSampleData() {
+    print('[SessionDetailsAPI] Loading sample/dummy data for testing');
     final sampleData = {
       "_id": "697ef4beb5cb8c291d1d3ad9",
       "teamId": "697d96c5a8989c44a08b3787",

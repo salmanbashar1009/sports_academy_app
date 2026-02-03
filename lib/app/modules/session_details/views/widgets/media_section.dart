@@ -14,13 +14,39 @@ class MediaSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sample media items for design (to be replaced with actual API data)
-    final sampleMedia = [
-      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
-      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
-      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
-      {'type': 'video', 'url': 'https://via.placeholder.com/150'},
-    ];
+    // Only show section if there is media
+    if (mediaList.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Media',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textColor,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 20.h),
+              child: Center(
+                child: Text(
+                  'No media available',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.greyColor,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -58,9 +84,9 @@ class MediaSectionWidget extends StatelessWidget {
               mainAxisSpacing: 12.h,
               childAspectRatio: 1.0,
             ),
-            itemCount: sampleMedia.length,
+            itemCount: mediaList.length,
             itemBuilder: (context, index) {
-              return _buildMediaTile(sampleMedia[index]);
+              return _buildMediaTile(mediaList[index]);
             },
           ),
         ],
@@ -68,17 +94,15 @@ class MediaSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMediaTile(Map<String, dynamic> media) {
-    final isVideo = media['type'] == 'video';
+  Widget _buildMediaTile(dynamic mediaItem) {
+    // Handle different media formats
+    final isVideo = mediaItem is Map && mediaItem['type'] == 'video';
+    final url = mediaItem is Map ? mediaItem['url'] : mediaItem.toString();
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.r),
         color: Colors.grey[300],
-        image: DecorationImage(
-          image: NetworkImage(media['url']),
-          fit: BoxFit.cover,
-        ),
       ),
       child: isVideo
           ? Center(
