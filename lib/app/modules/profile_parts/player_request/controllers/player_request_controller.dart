@@ -42,7 +42,8 @@ class PlayerRequest {
       final userData = json['userId'] as Map<String, dynamic>;
       return PlayerRequest(
         id: userData['_id'] ?? '',
-        name: '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'.trim(),
+        name: '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
+            .trim(),
         email: userData['email'] ?? '',
         role: userData['role'] ?? 'player',
         createdAt: parseDate(json['joinedAt'] ?? json['createdAt']),
@@ -97,16 +98,22 @@ class PlayerRequestController extends GetxController {
   // Loading state
   final RxBool isLoading = false.obs;
   final RxString teamName = ''.obs;
-  final RxString teamSport = 'Soccer (Association Football)'.obs; // Default sport
+  final RxString teamSport =
+      'Soccer (Association Football)'.obs; // Default sport
 
   // For permissions
   final Rx<PlayerRequest?> selectedRequest = Rx<PlayerRequest?>(null);
   final RxMap<String, bool> permissions = <String, bool>{}.obs;
-  
+
   // Role selection
   final RxString selectedRole = 'Coach'.obs;
-  final List<String> roleOptions = ['Coach', 'Stats', 'Selector', 'Strength & Conditioning coach'];
-  
+  final List<String> roleOptions = [
+    'Coach',
+    'Stats',
+    'Selector',
+    'Strength & Conditioning coach',
+  ];
+
   // Position selection for players
   final RxString selectedPosition = 'Forward'.obs;
   final List<String> positionOptions = [
@@ -129,9 +136,11 @@ class PlayerRequestController extends GetxController {
 
       // Try to get teamId from storage
       String? teamId = await storage.read(key: "teamId");
-      
+
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -182,7 +191,7 @@ class PlayerRequestController extends GetxController {
                   if (item['status'].toString().toLowerCase() == 'pending') {
                     allPendingRequests.add(PlayerRequest.fromJson(item));
                   }
-                } 
+                }
                 // If it's a direct user object (like in pendingCoaches), it's implicitly pending
                 else {
                   allPendingRequests.add(PlayerRequest.fromJson(item));
@@ -202,7 +211,7 @@ class PlayerRequestController extends GetxController {
           'pendingStats',
           'pendingSelectors',
           'pendingKitman',
-          'pendingStrengthCoach'
+          'pendingStrengthCoach',
         ];
         for (var key in categoryKeys) {
           parseAndAddPending(responseData[key]);
@@ -218,16 +227,56 @@ class PlayerRequestController extends GetxController {
 
         final allList = uniqueRequests.values.toList();
         requests.assignAll(allList);
-        
+
         // Populate category lists for backward compatibility in RequestView
-        pendingMembers.assignAll(allList.where((r) => r.role.toLowerCase() == 'player' || r.role.toLowerCase() == 'member').toList());
-        pendingCoaches.assignAll(allList.where((r) => r.role.toLowerCase() == 'coach').toList());
-        pendingStats.assignAll(allList.where((r) => r.role.toLowerCase() == 'stat' || r.role.toLowerCase() == 'statistician').toList());
-        pendingSelectors.assignAll(allList.where((r) => r.role.toLowerCase() == 'selector').toList());
-        pendingKitman.assignAll(allList.where((r) => r.role.toLowerCase() == 'kitman' || r.role.toLowerCase() == 'kitmanager').toList());
-        pendingStrengthCoach.assignAll(allList.where((r) => r.role.toLowerCase() == 'strengthcoach').toList());
-        pendingParents.assignAll(allList.where((r) => r.role.toLowerCase() == 'parent' || r.role.toLowerCase() == 'parents').toList()); // Added
-        
+        pendingMembers.assignAll(
+          allList
+              .where(
+                (r) =>
+                    r.role.toLowerCase() == 'player' ||
+                    r.role.toLowerCase() == 'member',
+              )
+              .toList(),
+        );
+        pendingCoaches.assignAll(
+          allList.where((r) => r.role.toLowerCase() == 'coach').toList(),
+        );
+        pendingStats.assignAll(
+          allList
+              .where(
+                (r) =>
+                    r.role.toLowerCase() == 'stat' ||
+                    r.role.toLowerCase() == 'statistician',
+              )
+              .toList(),
+        );
+        pendingSelectors.assignAll(
+          allList.where((r) => r.role.toLowerCase() == 'selector').toList(),
+        );
+        pendingKitman.assignAll(
+          allList
+              .where(
+                (r) =>
+                    r.role.toLowerCase() == 'kitman' ||
+                    r.role.toLowerCase() == 'kitmanager',
+              )
+              .toList(),
+        );
+        pendingStrengthCoach.assignAll(
+          allList
+              .where((r) => r.role.toLowerCase() == 'strengthcoach')
+              .toList(),
+        );
+        pendingParents.assignAll(
+          allList
+              .where(
+                (r) =>
+                    r.role.toLowerCase() == 'parent' ||
+                    r.role.toLowerCase() == 'parents',
+              )
+              .toList(),
+        ); // Added
+
         debugPrint('✅ Total pending requests loaded: ${requests.length}');
       }
     } catch (e) {
@@ -241,7 +290,7 @@ class PlayerRequestController extends GetxController {
   void initiateApproval(PlayerRequest request) {
     // Set selected request for all roles
     selectedRequest.value = request;
-    
+
     // Roles that need permissions
     final rolesNeedingPermissions = [
       'coach',
@@ -267,7 +316,7 @@ class PlayerRequestController extends GetxController {
         default:
           selectedRole.value = 'Coach'; // Default
       }
-      
+
       _initializePermissions();
     } else {
       // For players, just set selectedRequest
@@ -314,7 +363,9 @@ class PlayerRequestController extends GetxController {
       // Get teamId
       String? teamId = await storage.read(key: "teamId");
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
           if (teamIds.isNotEmpty) {
@@ -352,7 +403,7 @@ class PlayerRequestController extends GetxController {
           "postAnnouncement": permissions['postAnnouncement'] ?? false,
           "logInjuries": permissions['logInjuries'] ?? false,
           "viewPlayerProfile": permissions['viewPlayerProfile'] ?? false,
-        }
+        },
       };
 
       debugPrint('📡 Approving request with data: $approvalData');
@@ -377,7 +428,7 @@ class PlayerRequestController extends GetxController {
       requests.removeWhere((req) => req.id == request.id);
 
       Get.back(); // Close bottom sheet
-      
+
       Get.snackbar(
         'Success',
         'Request approved successfully',
@@ -393,7 +444,7 @@ class PlayerRequestController extends GetxController {
       debugPrint('❌ API Error: ${e.message}');
       debugPrint('❌ Status Code: ${e.statusCode}');
       debugPrint('❌ Error Details: ${e.toString()}');
-      
+
       Get.snackbar(
         'Error',
         e.message,
@@ -405,7 +456,7 @@ class PlayerRequestController extends GetxController {
     } catch (e) {
       debugPrint('❌ Error approving request: $e');
       debugPrint('❌ Error type: ${e.runtimeType}');
-      
+
       Get.snackbar(
         'Error',
         'Failed to approve request: ${e.toString()}',
@@ -418,16 +469,18 @@ class PlayerRequestController extends GetxController {
   }
 
   Future<void> _performApproval(
-      String requestId,
-      String role,
-      String? permissions,
-      ) async {
+    String requestId,
+    String role,
+    String? permissions,
+  ) async {
     try {
       // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
           if (teamIds.isNotEmpty) {
@@ -448,7 +501,7 @@ class PlayerRequestController extends GetxController {
       }
 
       final url = "/team/$teamId/approval";
-      
+
       // For players, don't send permissions field at all
       final body = {
         "userId": requestId,
@@ -505,7 +558,9 @@ class PlayerRequestController extends GetxController {
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -531,13 +586,13 @@ class PlayerRequestController extends GetxController {
       }
 
       // New endpoint structure
-      final url = "/team/$teamId/approval"; 
-      
+      final url = "/team/$teamId/approval";
+
       final body = {
         "userId": userId,
-        "action": "rejected", 
+        "action": "rejected",
         "targetsRole": role.toLowerCase(),
-        if (role.toLowerCase() == 'player') 
+        if (role.toLowerCase() == 'player')
           "position": selectedPosition.value.toLowerCase(),
       };
 
@@ -583,7 +638,6 @@ class PlayerRequestController extends GetxController {
     }
   }
 
-
   // Approve player with position
   Future<void> approvePlayerWithPosition() async {
     final request = selectedRequest.value;
@@ -595,7 +649,9 @@ class PlayerRequestController extends GetxController {
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -621,13 +677,13 @@ class PlayerRequestController extends GetxController {
       }
 
       // Matches user provided endpoint structure: /api/v1/team/TEAM_ID/approval
-      final url = "/team/$teamId/approval"; 
-      
+      final url = "/team/$teamId/approval";
+
       final body = {
         "userId": request.id,
         "action": "approved",
         "targetsRole": "player",
-        "position": selectedPosition.value.toLowerCase()
+        "position": selectedPosition.value.toLowerCase(),
       };
 
       debugPrint('📤 Approving player with position: $url body: $body');
@@ -638,8 +694,10 @@ class PlayerRequestController extends GetxController {
       );
 
       if (response != null) {
-        debugPrint('✅ Player approved with position: ${selectedPosition.value}');
-        
+        debugPrint(
+          '✅ Player approved with position: ${selectedPosition.value}',
+        );
+
         // Remove from lists locally to update UI
         pendingMembers.removeWhere((req) => req.id == request.id);
         pendingParents.removeWhere((req) => req.id == request.id);
@@ -654,7 +712,7 @@ class PlayerRequestController extends GetxController {
           colorText: Colors.white,
           duration: const Duration(seconds: 2),
         );
-        
+
         // Refresh and reset
         await loadPlayerRequests();
         selectedRequest.value = null;

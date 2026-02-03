@@ -73,8 +73,8 @@ class UpcomingMatchViewController extends GetxController {
         dateTime.value = data['datetime'] != null
             ? DateTime.parse(data['datetime'])
             : (data['dateTime'] != null
-                ? DateTime.parse(data['dateTime'])
-                : null);
+                  ? DateTime.parse(data['dateTime'])
+                  : null);
 
         meetAt.value = data['meetAt'] != null
             ? DateTime.parse(data['meetAt'])
@@ -92,20 +92,19 @@ class UpcomingMatchViewController extends GetxController {
         final playersData = data['players'] ?? data['attendanceDetails'];
         if (playersData != null) {
           final attendanceList = List<Map<String, dynamic>>.from(
-            (playersData as List).map(
-              (item) {
-                final playerInfo = item['playerId'] ?? {};
-                return {
-                  'playerId': playerInfo['_id'] ?? '',
-                  'firstName': playerInfo['firstName'] ?? '',
-                  'lastName': playerInfo['lastName'] ?? '',
-                  'isAttending': item['isAttending'], // keeps null, true, or false
-                  'absenceReason': item['absenceReason'],
-                  'role': item['role'],
-                  'lineupPosition': item['lineupPosition'],
-                };
-              },
-            ),
+            (playersData as List).map((item) {
+              final playerInfo = item['playerId'] ?? {};
+              return {
+                'playerId': playerInfo['_id'] ?? '',
+                'firstName': playerInfo['firstName'] ?? '',
+                'lastName': playerInfo['lastName'] ?? '',
+                'isAttending':
+                    item['isAttending'], // keeps null, true, or false
+                'absenceReason': item['absenceReason'],
+                'role': item['role'],
+                'lineupPosition': item['lineupPosition'],
+              };
+            }),
           );
           attendanceDetails.assignAll(attendanceList);
         }
@@ -146,7 +145,7 @@ class UpcomingMatchViewController extends GetxController {
   Future<void> deleteSession() async {
     try {
       isLoading.value = true;
-      
+
       if (matchId.value.isEmpty) {
         Get.snackbar(
           'Error',
@@ -173,7 +172,7 @@ class UpcomingMatchViewController extends GetxController {
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
-        
+
         // Go back after successful deletion
         await Future.delayed(const Duration(milliseconds: 500));
         Get.back(result: true);
