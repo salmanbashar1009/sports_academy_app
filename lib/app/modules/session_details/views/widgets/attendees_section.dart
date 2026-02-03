@@ -150,10 +150,7 @@ class AttendeesSectionWidget extends StatelessWidget {
     Map<String, dynamic> attendance,
   ) {
     final colors = [
-      const Color(0xFF4D96FF),
-      const Color(0xFF4D96FF),
-      const Color(0xFF4D96FF),
-      const Color(0xFF4D96FF),
+      AppColors.secondaryColor.withAlpha(200),
     ];
 
     final initials = name

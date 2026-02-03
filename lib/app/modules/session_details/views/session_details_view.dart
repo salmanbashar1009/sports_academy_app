@@ -30,13 +30,39 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
           return SingleChildScrollView(
             child: Column(
               children: [
-                // App Bar
-                Utils.buildAppBarTitle(
-                  context: context,
-                  title: 'Error',
-                  textColor: AppColors.secondaryColor,
-                  backgroundColor: AppColors.primaryColor,
-                  elevation: 0,
+                // App Bar with Delete Button
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  color: AppColors.primaryColor,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onTap: () => Get.back(),
+                          child: Icon(
+                            Icons.arrow_back,
+                            color: AppColors.secondaryColor,
+                            size: 24.sp,
+                          ),
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              'Error',
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.secondaryColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 24.sp),
+                      ],
+                    ),
+                  ),
                 ),
                 SizedBox(height: 20.h),
                 Padding(
@@ -80,13 +106,62 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
         return SingleChildScrollView(
           child: Column(
             children: [
-              // App Bar
-              Utils.buildAppBarTitle(
-                context: context,
-                title: controller.getSessionTypeWithRecovery(),
-                textColor: AppColors.secondaryColor,
-                backgroundColor: AppColors.primaryColor,
-                elevation: 0,
+              // App Bar with Delete Button
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                color: AppColors.primaryColor,
+                child: SafeArea(
+                  bottom: false,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Get.back(),
+                        child: Icon(
+                          Icons.arrow_back,
+                          color: AppColors.secondaryColor,
+                          size: 24.sp,
+                        ),
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            controller.getSessionTypeWithRecovery(),
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.secondaryColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Get.defaultDialog(
+                            title: 'Delete Session',
+                            middleText:
+                                'Are you sure you want to delete this session?',
+                            textConfirm: 'Delete',
+                            textCancel: 'Cancel',
+                            confirmTextColor: Colors.white,
+                            buttonColor: Colors.red,
+                            onConfirm: () {
+                              Get.back();
+                              controller.deleteSession(
+                                controller.sessionData['_id'] ?? '',
+                              );
+                            },
+                          );
+                        },
+                        child: Icon(
+                          Icons.close,
+                          color: Colors.red,
+                          size: 24.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               SizedBox(height: 16.h),
 
