@@ -165,17 +165,13 @@ class AttendeesSectionWidget extends StatelessWidget {
     // Determine attendance status
     final isAttending = attendance['isAttending'];
     String statusIconPath;
-    String statusLabel;
 
     if (isAttending == null) {
       statusIconPath = 'assets/status/pending.svg';
-      statusLabel = 'Pending';
     } else if (isAttending == true) {
       statusIconPath = 'assets/status/accepted.svg';
-      statusLabel = 'Accepted';
     } else {
       statusIconPath = 'assets/status/denied.svg';
-      statusLabel = 'Denied';
     }
 
     return Padding(
