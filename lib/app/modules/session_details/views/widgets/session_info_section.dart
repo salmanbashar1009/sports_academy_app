@@ -56,8 +56,6 @@ class SessionInfoSection extends StatelessWidget {
           SizedBox(height: 12.h),
           _buildInfoRow('Duration:', '$durationInMinutes minutes'),
           SizedBox(height: 12.h),
-          _buildInfoRow('Coach:', 'Coach Name'), // Get from creator data
-          SizedBox(height: 12.h),
           _buildInfoRow('Intensity:', _getIntensityLabel(intensity)),
           SizedBox(height: 12.h),
           _buildInfoRow('Location:', locationName),

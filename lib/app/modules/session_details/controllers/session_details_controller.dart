@@ -211,9 +211,11 @@ class SessionDetailsController extends GetxController {
 
   String getSessionTypeWithRecovery() {
     final type = getSessionTypeLabel();
-    if (type == 'Training') {
-      return 'Training/Recovery';
-    }
-    return type;
+    return '$type Details';
+  }
+
+  bool isTrainingSession() {
+    final type = sessionData['type'] ?? '';
+    return type.toString().toLowerCase() == 'training';
   }
 }

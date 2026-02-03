@@ -45,8 +45,13 @@ class AttendeesSectionWidget extends StatelessWidget {
                   attendanceList.length > 4 ? 4 : attendanceList.length,
                   (index) {
                     final attendance = attendanceList[index];
-                    final playerName =
+                    final firstName =
                         attendance['playerId']['firstName'] ?? 'Player';
+                    final lastName =
+                        attendance['playerId']['lastName'] ?? '';
+                    final playerName = lastName.isNotEmpty
+                        ? '$firstName $lastName'
+                        : firstName;
                     return Column(
                       children: [
                         _buildAttendeeAvatar(playerName, index, attendance),
@@ -200,11 +205,7 @@ class AttendeesSectionWidget extends StatelessWidget {
           Positioned(
             bottom: 0,
             right: 0,
-            child: SvgPicture.asset(
-              statusIconPath,
-              width: 24.w,
-              height: 24.w,
-            ),
+            child: SvgPicture.asset(statusIconPath, width: 24.w, height: 24.w),
           ),
         ],
       ),
