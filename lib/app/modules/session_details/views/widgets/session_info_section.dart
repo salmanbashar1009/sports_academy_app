@@ -34,6 +34,9 @@ class SessionInfoSection extends StatelessWidget {
     final locationName = sessionData['locationName'] ?? 'Unknown Location';
     final intensity = sessionData['intensity'] ?? 'medium';
     final datetime = sessionData['datetime'] ?? '';
+    final durationInMinutes = sessionData['durationInMinutes'] ?? 0;
+    final isRepeat = sessionData['isRepeat'] ?? false;
+    final repeatDates = sessionData['repeatDates'] as List? ?? [];
     
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -41,11 +44,17 @@ class SessionInfoSection extends StatelessWidget {
         children: [
           _buildInfoRow('Date:', formatDateTime(datetime)),
           SizedBox(height: 12.h),
+          _buildInfoRow('Duration:', '$durationInMinutes minutes'),
+          SizedBox(height: 12.h),
           _buildInfoRow('Coach:', 'Coach Name'), // Get from creator data
           SizedBox(height: 12.h),
           _buildInfoRow('Intensity:', _getIntensityLabel(intensity)),
           SizedBox(height: 12.h),
           _buildInfoRow('Location:', locationName),
+          if (isRepeat) ...[
+            SizedBox(height: 12.h),
+            _buildInfoRow('Repeat:', 'Yes (${repeatDates.length} sessions)'),
+          ],
         ],
       ),
     );

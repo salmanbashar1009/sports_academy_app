@@ -45,7 +45,7 @@ class AttendeesSectionWidget extends StatelessWidget {
                   (index) {
                     final attendance = attendanceList[index];
                     final playerName = attendance['playerId']['firstName'] ?? 'Player';
-                    return _buildAttendeeAvatar(playerName, index);
+                    return _buildAttendeeAvatar(playerName, index, attendance);
                   },
                 ),
                 if (attendanceList.length > 4)
@@ -119,7 +119,7 @@ class AttendeesSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAttendeeAvatar(String name, int index) {
+  Widget _buildAttendeeAvatar(String name, int index, Map<String, dynamic> attendance) {
     final colors = [
       const Color(0xFFFF6B6B),
       const Color(0xFFFFD93D),
@@ -133,25 +133,67 @@ class AttendeesSectionWidget extends StatelessWidget {
         .join()
         .toUpperCase();
 
+    // Determine attendance status
+    final isAttending = attendance['isAttending'];
+    IconData statusIcon;
+    Color statusColor;
+    String statusLabel;
+    
+    if (isAttending == null) {
+      statusIcon = Icons.help_outline;
+      statusColor = Colors.amber;
+      statusLabel = 'Pending';
+    } else if (isAttending == true) {
+      statusIcon = Icons.check_circle;
+      statusColor = Colors.green;
+      statusLabel = 'Accepted';
+    } else {
+      statusIcon = Icons.cancel;
+      statusColor = Colors.red;
+      statusLabel = 'Denied';
+    }
+
     return Padding(
       padding: EdgeInsets.only(right: 8.w),
-      child: Container(
-        width: 56.w,
-        height: 56.w,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colors[index % colors.length],
-        ),
-        child: Center(
-          child: Text(
-            initials.length > 2 ? initials.substring(0, 2) : initials,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+      child: Stack(
+        children: [
+          Container(
+            width: 56.w,
+            height: 56.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors[index % colors.length],
+            ),
+            child: Center(
+              child: Text(
+                initials.length > 2 ? initials.substring(0, 2) : initials,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
-        ),
+          // Status indicator badge
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: statusColor, width: 2),
+              ),
+              padding: EdgeInsets.all(2.w),
+              child: Icon(
+                statusIcon,
+                size: 14.sp,
+                color: statusColor,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

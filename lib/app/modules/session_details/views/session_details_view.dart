@@ -9,6 +9,7 @@ import '../controllers/session_details_controller.dart';
 import 'widgets/attendees_section.dart';
 import 'widgets/media_section.dart';
 import 'widgets/notes_instructions_section.dart';
+import 'widgets/repeat_dates_section.dart';
 import 'widgets/session_info_section.dart';
 
 class SessionDetailsView extends GetView<SessionDetailsController> {
@@ -119,6 +120,13 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                   },
                 ),
                 SizedBox(height: 20.h),
+
+                // Repeat Dates Section (if any)
+                RepeatDatesSection(
+                  repeatDates: controller.sessionData['repeatDates'] ?? [],
+                ),
+                if ((controller.sessionData['repeatDates'] as List?)?.isNotEmpty ?? false)
+                  SizedBox(height: 20.h),
 
                 // Notes Section
                 NotesInstructionsSection(
