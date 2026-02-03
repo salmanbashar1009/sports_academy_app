@@ -1,3 +1,5 @@
+// ignore_for_file: dead_code, unused_element
+
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
@@ -394,7 +396,7 @@ class PlayerRequestController extends GetxController {
       
       Get.snackbar(
         'Error',
-        e.message ?? 'Failed to approve request',
+        e.message,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
