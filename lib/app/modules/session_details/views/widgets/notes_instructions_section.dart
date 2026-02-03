@@ -5,10 +5,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 class NotesInstructionsSection extends StatelessWidget {
   final String notes;
 
-  const NotesInstructionsSection({
-    super.key,
-    required this.notes,
-  });
+  const NotesInstructionsSection({super.key, required this.notes});
 
   @override
   Widget build(BuildContext context) {

@@ -21,26 +21,30 @@ class SessionDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     _initDio();
-    
+
     // Get sessionId from arguments if available
     final args = Get.arguments;
     print('[SessionDetailsAPI] onInit - Arguments received: $args');
-    
+
     String? sessionId;
-    
+
     if (args != null && args['sessionId'] != null) {
       sessionId = args['sessionId'];
       print('[SessionDetailsAPI] SessionId found from arguments: $sessionId');
     } else {
       // For testing: use hardcoded sessionId from API example
       sessionId = '6979f4b06ecbc9da7d264c1d';
-      print('[SessionDetailsAPI] No sessionId in arguments, using test sessionId: $sessionId');
+      print(
+        '[SessionDetailsAPI] No sessionId in arguments, using test sessionId: $sessionId',
+      );
     }
-    
+
     if (sessionId != null && sessionId.isNotEmpty) {
       loadSessionDetails(sessionId);
     } else {
-      print('[SessionDetailsAPI] SessionId is null or empty, loading sample data');
+      print(
+        '[SessionDetailsAPI] SessionId is null or empty, loading sample data',
+      );
       loadSampleData();
     }
   }
@@ -60,9 +64,7 @@ class SessionDetailsController extends GetxController {
       print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
       print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
 
-      final response = await dio.get(
-        '$apiBaseUrl/sessions/$sessionId',
-      );
+      final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
 
       print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       print('[SessionDetailsAPI] Response Data: ${response.data}');
@@ -81,7 +83,9 @@ class SessionDetailsController extends GetxController {
           }
         }
       } else {
-        error.value = response.statusMessage ?? 'Failed to load session details (Status: ${response.statusCode})';
+        error.value =
+            response.statusMessage ??
+            'Failed to load session details (Status: ${response.statusCode})';
         print('[SessionDetailsAPI] ❌ Error Status: ${error.value}');
         loadSampleData();
       }
@@ -113,10 +117,7 @@ class SessionDetailsController extends GetxController {
       "datetime": "2026-02-02T03:40:00.000Z",
       "durationInMinutes": 20,
       "intensity": "medium",
-      "location": {
-        "lat": 40.7128,
-        "lng": 120.456
-      },
+      "location": {"lat": 40.7128, "lng": 120.456},
       "locationName": "baddha",
       "note": "hola hahaha",
       "isReminder": true,
@@ -124,7 +125,7 @@ class SessionDetailsController extends GetxController {
       "repeatDates": [
         "2026-02-09T03:40:00.000Z",
         "2026-02-13T03:40:00.000Z",
-        "2026-02-15T03:40:00.000Z"
+        "2026-02-15T03:40:00.000Z",
       ],
       "media": [],
       "createdAt": "2026-02-01T06:37:50.218Z",
@@ -138,13 +139,13 @@ class SessionDetailsController extends GetxController {
           "playerId": {
             "_id": "697d97b9a8989c44a08b3798",
             "firstName": "Player 01",
-            "lastName": "one"
+            "lastName": "one",
           },
           "isAttending": null,
           "absenceReason": null,
           "__v": 0,
           "createdAt": "2026-02-01T06:37:50.304Z",
-          "updatedAt": "2026-02-01T06:37:50.304Z"
+          "updatedAt": "2026-02-01T06:37:50.304Z",
         },
         {
           "_id": "697ef4beb5cb8c291d1d3adc",
@@ -153,13 +154,13 @@ class SessionDetailsController extends GetxController {
           "playerId": {
             "_id": "697d97c2a8989c44a08b379f",
             "firstName": "Player 02",
-            "lastName": "one"
+            "lastName": "one",
           },
           "isAttending": null,
           "absenceReason": null,
           "__v": 0,
           "createdAt": "2026-02-01T06:37:50.304Z",
-          "updatedAt": "2026-02-01T06:37:50.304Z"
+          "updatedAt": "2026-02-01T06:37:50.304Z",
         },
         {
           "_id": "697ef4beb5cb8c291d1d3add",
@@ -168,15 +169,15 @@ class SessionDetailsController extends GetxController {
           "playerId": {
             "_id": "697d97cba8989c44a08b37a6",
             "firstName": "Player 03",
-            "lastName": "one"
+            "lastName": "one",
           },
           "isAttending": null,
           "absenceReason": null,
           "__v": 0,
           "createdAt": "2026-02-01T06:37:50.304Z",
-          "updatedAt": "2026-02-01T06:37:50.304Z"
-        }
-      ]
+          "updatedAt": "2026-02-01T06:37:50.304Z",
+        },
+      ],
     };
 
     updateSessionData(sampleData);
@@ -186,7 +187,9 @@ class SessionDetailsController extends GetxController {
   void updateSessionData(Map<String, dynamic> data) {
     sessionData.value = data;
     if (data['attendance'] != null) {
-      attendanceList.value = List<Map<String, dynamic>>.from(data['attendance']);
+      attendanceList.value = List<Map<String, dynamic>>.from(
+        data['attendance'],
+      );
     }
   }
 
@@ -214,4 +217,3 @@ class SessionDetailsController extends GetxController {
     return type;
   }
 }
-

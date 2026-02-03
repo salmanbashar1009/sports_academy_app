@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
@@ -44,8 +45,28 @@ class AttendeesSectionWidget extends StatelessWidget {
                   attendanceList.length > 4 ? 4 : attendanceList.length,
                   (index) {
                     final attendance = attendanceList[index];
-                    final playerName = attendance['playerId']['firstName'] ?? 'Player';
-                    return _buildAttendeeAvatar(playerName, index, attendance);
+                    final playerName =
+                        attendance['playerId']['firstName'] ?? 'Player';
+                    return Column(
+                      children: [
+                        _buildAttendeeAvatar(playerName, index, attendance),
+                        SizedBox(height: 8.h),
+                        SizedBox(
+                          width: 80.w,
+                          child: Text(
+                            playerName,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   },
                 ),
                 if (attendanceList.length > 4)
@@ -119,7 +140,11 @@ class AttendeesSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAttendeeAvatar(String name, int index, Map<String, dynamic> attendance) {
+  Widget _buildAttendeeAvatar(
+    String name,
+    int index,
+    Map<String, dynamic> attendance,
+  ) {
     final colors = [
       const Color(0xFFFF6B6B),
       const Color(0xFFFFD93D),
@@ -135,21 +160,17 @@ class AttendeesSectionWidget extends StatelessWidget {
 
     // Determine attendance status
     final isAttending = attendance['isAttending'];
-    IconData statusIcon;
-    Color statusColor;
+    String statusIconPath;
     String statusLabel;
-    
+
     if (isAttending == null) {
-      statusIcon = Icons.help_outline;
-      statusColor = Colors.amber;
+      statusIconPath = 'assets/status/pending.svg';
       statusLabel = 'Pending';
     } else if (isAttending == true) {
-      statusIcon = Icons.check_circle;
-      statusColor = Colors.green;
+      statusIconPath = 'assets/status/accepted.svg';
       statusLabel = 'Accepted';
     } else {
-      statusIcon = Icons.cancel;
-      statusColor = Colors.red;
+      statusIconPath = 'assets/status/denied.svg';
       statusLabel = 'Denied';
     }
 
@@ -175,22 +196,14 @@ class AttendeesSectionWidget extends StatelessWidget {
               ),
             ),
           ),
-          // Status indicator badge
+          // Status indicator badge - SVG icon
           Positioned(
             bottom: 0,
             right: 0,
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(color: statusColor, width: 2),
-              ),
-              padding: EdgeInsets.all(2.w),
-              child: Icon(
-                statusIcon,
-                size: 14.sp,
-                color: statusColor,
-              ),
+            child: SvgPicture.asset(
+              statusIconPath,
+              width: 24.w,
+              height: 24.w,
             ),
           ),
         ],

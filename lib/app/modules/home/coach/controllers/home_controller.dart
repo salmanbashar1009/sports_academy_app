@@ -329,7 +329,7 @@ class HomeController extends GetxController {
     print('[Navigation] Session Type: ${session.type}');
     print('[Navigation] Session Location: ${session.location}');
     print('[Navigation] Session DateTime: ${session.dateTime}');
-    
+
     if (session.id.isEmpty) {
       print('[Navigation] ❌ ERROR: Session ID is empty!');
       Get.snackbar(
@@ -340,7 +340,7 @@ class HomeController extends GetxController {
       );
       return;
     }
-    
+
     print('[Navigation] Navigating to session details...');
     Get.toNamed(
       Routes.sessionDetails,

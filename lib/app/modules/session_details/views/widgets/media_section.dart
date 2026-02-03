@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
@@ -113,11 +115,7 @@ class MediaSectionWidget extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Colors.black.withOpacity(0.5),
                 ),
-                child: Icon(
-                  Icons.play_arrow,
-                  color: Colors.white,
-                  size: 20.sp,
-                ),
+                child: Icon(Icons.play_arrow, color: Colors.white, size: 20.sp),
               ),
             )
           : const SizedBox.expand(),

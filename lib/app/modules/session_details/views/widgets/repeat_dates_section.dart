@@ -6,10 +6,8 @@ import 'package:intl/intl.dart';
 class RepeatDatesSection extends StatelessWidget {
   final List<dynamic> repeatDates;
 
-  const RepeatDatesSection({
-    Key? key,
-    required this.repeatDates,
-  }) : super(key: key);
+  const RepeatDatesSection({Key? key, required this.repeatDates})
+    : super(key: key);
 
   String formatDateTime(String dateTimeString) {
     try {
@@ -50,36 +48,33 @@ class RepeatDatesSection extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: List.generate(
-                repeatDates.length,
-                (index) {
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index != repeatDates.length - 1 ? 12.h : 0,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today,
-                          size: 16.sp,
-                          color: AppColors.primaryColor,
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Text(
-                            formatDateTime(repeatDates[index].toString()),
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.textColor,
-                            ),
+              children: List.generate(repeatDates.length, (index) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index != repeatDates.length - 1 ? 12.h : 0,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today,
+                        size: 16.sp,
+                        color: AppColors.primaryColor,
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Text(
+                          formatDateTime(repeatDates[index].toString()),
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textColor,
                           ),
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
           ),
         ],
