@@ -6,6 +6,37 @@ import 'package:bikelog_strive_app/app/shared_widgets/reserve_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+// ── Unified drag payload ────────────────────────────────────────────────────
+// Every Draggable in the lineup system carries a DragData.
+// Every DragTarget accepts a DragData.
+// This eliminates the type-mismatch that silently dropped drags before.
+
+enum DragSourceType { unassigned, field, reserve }
+
+class DragData {
+  final LineupPlayer player;
+  final DragSourceType sourceType;
+  final int? fieldPosition;  // non-null when sourceType == field
+  final int? reserveIndex;   // non-null when sourceType == reserve
+
+  const DragData({
+    required this.player,
+    required this.sourceType,
+    this.fieldPosition,
+    this.reserveIndex,
+  });
+
+  factory DragData.fromUnassigned(LineupPlayer player) =>
+      DragData(player: player, sourceType: DragSourceType.unassigned);
+
+  factory DragData.fromField(LineupPlayer player, int position) =>
+      DragData(player: player, sourceType: DragSourceType.field, fieldPosition: position);
+
+  factory DragData.fromReserve(LineupPlayer player, int index) =>
+      DragData(player: player, sourceType: DragSourceType.reserve, reserveIndex: index);
+}
+
+// ── AvailablePlayersList (unused legacy – kept for safety) ──────────────────
 class AvailablePlayersList extends StatelessWidget {
   final List<LineupPlayer> players;
   final double height;
@@ -28,7 +59,7 @@ class AvailablePlayersList extends StatelessWidget {
           return Padding(
             padding: EdgeInsets.only(right: 12),
             child: Draggable<DragData>(
-              data: DragData.fromPlayer(player),
+              data: DragData.fromUnassigned(player),
               feedback: Material(
                 color: Colors.transparent,
                 child: Opacity(
@@ -49,7 +80,7 @@ class AvailablePlayersList extends StatelessWidget {
   }
 }
 
-// Player Avatar Widget
+// ── PlayerAvatar ─────────────────────────────────────────────────────────────
 class PlayerAvatar extends StatelessWidget {
   final LineupPlayer player;
   final double radius;
@@ -83,14 +114,20 @@ class PlayerAvatar extends StatelessWidget {
   }
 }
 
-// Updated Field Position Drag Target - Now also Draggable if occupied
+// ── FieldPositionTarget ──────────────────────────────────────────────────────
+// Accepts DragData from ANY source (unassigned / reserve / another field slot).
+// When occupied it is also Draggable<DragData> so it can be dropped onto
+// reserve or another field slot.
 class FieldPositionTarget extends StatelessWidget {
   final int position;
   final LineupPlayer? assignedPlayer;
   final double top;
   final double left;
-  final Function(int position, LineupPlayer player) onPlayerAssigned;
-  final Function(int reserveIndex, int position) onReserveSwapped;
+
+  /// Called for every successful drop onto this slot.
+  /// Signature: (targetPosition, dragData)
+  final Function(int position, DragData data)? onDrop;
+
   final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
 
   const FieldPositionTarget({
@@ -99,8 +136,7 @@ class FieldPositionTarget extends StatelessWidget {
     required this.assignedPlayer,
     required this.top,
     required this.left,
-    required this.onPlayerAssigned,
-    required this.onReserveSwapped,
+    this.onDrop,
     required this.playerWidgetBuilder,
   });
 
@@ -110,94 +146,95 @@ class FieldPositionTarget extends StatelessWidget {
       top: top,
       left: left,
       child: DragTarget<DragData>(
+        onWillAccept: (data) => data != null && onDrop != null,
         onAccept: (data) {
-          if (data.isPlayer && data.player != null) {
-            onPlayerAssigned(position, data.player!);
-          } else if (data.isReserve && data.reserveIndex != null && data.player != null) {
-            onReserveSwapped(data.reserveIndex!, position);
-          }
+          onDrop?.call(position, data);
         },
         builder: (context, candidateData, rejectedData) {
-          final isHovering = candidateData.isNotEmpty;
-          final displayNumber = assignedPlayer == null ? position.toString() : assignedPlayer!.number.toString();
-
+          final isHovering = candidateData.isNotEmpty && onDrop != null;
+          final displayNumber = assignedPlayer?.number.toString() ?? position.toString();
           final childWidget = playerWidgetBuilder(displayNumber, assignedPlayer?.imageUrl, isHovering);
 
-          // If there's a player assigned, wrap in Draggable to allow moving to other slots
-          if (assignedPlayer != null) {
+          // Occupied + editable → also Draggable so user can drag it away
+          if (assignedPlayer != null && onDrop != null) {
             return Draggable<DragData>(
-              data: DragData.fromPlayer(assignedPlayer!),
-              feedback: Opacity(
-                opacity: 0.7,
-                child: childWidget,
-              ),
-              childWhenDragging: Opacity(
-                opacity: 0.3,
-                child: childWidget,
-              ),
+              data: DragData.fromField(assignedPlayer!, position),
+              feedback: Opacity(opacity: 0.7, child: childWidget),
+              childWhenDragging: Opacity(opacity: 0.3, child: childWidget),
               child: childWidget,
             );
-          } else {
-            return childWidget;
           }
+          return childWidget;
         },
       ),
     );
   }
 }
 
-// Reserve Position Drag Target
+// ── ReservePositionTarget ────────────────────────────────────────────────────
+// Accepts DragData from ANY source (unassigned / field / another reserve slot).
+// When occupied it is also Draggable<DragData>.
 class ReservePositionTarget extends StatelessWidget {
   final int index;
   final LineupPlayer? player;
-  final Function(int index, LineupPlayer player) onPlayerAssigned;
-  final Function(int index, int fieldPosition) onSwapWithField;
+
+  /// Called for every successful drop onto this reserve slot.
+  /// Signature: (reserveIndex, dragData)
+  final Function(int index, DragData data)? onDrop;
 
   const ReservePositionTarget({
     super.key,
     required this.index,
     required this.player,
-    required this.onPlayerAssigned,
-    required this.onSwapWithField,
+    this.onDrop,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool canInteract = onDrop != null;
+
     return DragTarget<DragData>(
+      onWillAccept: (data) => data != null && canInteract,
       onAccept: (data) {
-        if (data.isPlayer && data.player != null) {
-          onPlayerAssigned(index, data.player!);
-        } else if (data.isReserve && data.reserveIndex != null) {
-          // Optional: swap between reserves
-          // onSwapWithReserve(data.reserveIndex!, index);
-        }
+        onDrop?.call(index, data);
       },
       builder: (context, candidateData, rejectedData) {
-        final isHovering = candidateData.isNotEmpty;
-        return Draggable<DragData>(
-          data: DragData.fromReserve(player, index),
-          feedback: Opacity(opacity: 0.7, child: ReserveCard(player: player, isHighlighted: true, onTap: () {})),
-          childWhenDragging: Opacity(opacity: 0.3, child: ReserveCard(player: player, isHighlighted: false, onTap: () {})),
-          child: ReserveCard(
-            player: player,
-            isHighlighted: isHovering,
-            onTap: () {}, // ← required! (can be empty if you don't want tap action)
-          ),
+        final isHovering = candidateData.isNotEmpty && canInteract;
+        final card = ReserveCard(
+          player: player,
+          isHighlighted: isHovering,
+          onTap: () {},
         );
+
+        // Occupied + editable → also Draggable
+        if (canInteract && player != null) {
+          return Draggable<DragData>(
+            data: DragData.fromReserve(player!, index),
+            feedback: Opacity(
+              opacity: 0.7,
+              child: ReserveCard(player: player, isHighlighted: true, onTap: () {}),
+            ),
+            childWhenDragging: Opacity(
+              opacity: 0.3,
+              child: ReserveCard(player: player, isHighlighted: false, onTap: () {}),
+            ),
+            child: card,
+          );
+        }
+        return card;
       },
     );
   }
 }
 
-// Sport Field Widget
+// ── SportFieldWidget ─────────────────────────────────────────────────────────
 class SportFieldWidget extends StatelessWidget {
   final String backgroundImagePath;
   final List<PositionConfig> positions;
   final Map<int, LineupPlayer?> assignedPlayers;
 
-  // Callbacks are now nullable → allows disabling drag/drop in view-only mode
-  final Function(int position, LineupPlayer player)? onPlayerAssigned;
-  final Function(int reserveIndex, int position)? onReserveSwapped;
+  /// Unified drop handler: (targetFieldPosition, dragData)
+  final Function(int position, DragData data)? onFieldDrop;
 
   final Widget Function(String number, String? imageUrl, bool isHighlighted)
   playerWidgetBuilder;
@@ -209,8 +246,7 @@ class SportFieldWidget extends StatelessWidget {
     required this.backgroundImagePath,
     required this.positions,
     required this.assignedPlayers,
-    this.onPlayerAssigned,
-    this.onReserveSwapped,
+    this.onFieldDrop,
     required this.playerWidgetBuilder,
     this.height = 500,
   });
@@ -226,7 +262,6 @@ class SportFieldWidget extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Pitch background
           Center(
             child: Image.asset(
               backgroundImagePath,
@@ -234,8 +269,6 @@ class SportFieldWidget extends StatelessWidget {
               height: height - 20,
             ),
           ),
-
-          // Position targets (drag & drop slots)
           ...positions.map((config) {
             final position = config.positionNumber;
             final player = assignedPlayers[position];
@@ -245,9 +278,7 @@ class SportFieldWidget extends StatelessWidget {
               assignedPlayer: player,
               top: config.top,
               left: config.left,
-              // Pass callbacks (they can be null → disables interaction)
-              onPlayerAssigned: onPlayerAssigned!,
-              onReserveSwapped: onReserveSwapped!,
+              onDrop: onFieldDrop,
               playerWidgetBuilder: playerWidgetBuilder,
             );
           }),
@@ -257,9 +288,8 @@ class SportFieldWidget extends StatelessWidget {
   }
 }
 
-// Action Buttons Widget
+// ── LineupActionButtons ──────────────────────────────────────────────────────
 class LineupActionButtons extends StatelessWidget {
-  // final VoidCallback onConfirm;
   final VoidCallback onClear;
   final VoidCallback onPublish;
   final Color confirmColor;
@@ -267,10 +297,8 @@ class LineupActionButtons extends StatelessWidget {
   final Color publishColor;
   final bool? isPublishing;
 
-
   const LineupActionButtons({
     Key? key,
-    // required this.onConfirm,
     required this.onClear,
     required this.onPublish,
     required this.confirmColor,
@@ -283,15 +311,6 @@ class LineupActionButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // _buildButton(
-        //   context,
-        //   icon: Icons.save_outlined,
-        //   label: 'Confirm Lineout',
-        //   textColor: Colors.white,
-        //   color: confirmColor,
-        //   onTap: onConfirm,
-        // ),
-        // SizedBox(height: 10),
         _buildButton(
           context,
           icon: Icons.delete_outline_rounded,
