@@ -553,7 +553,7 @@ class SessionFormController extends GetxController {
         final matchData = {
           'teamId': teamId,
           'sport': selectedSport.value,
-          'competition': selectedCompetition.value.toLowerCase(),
+          'competition': SessionFormConstants.competitionMap[selectedCompetition.value] ?? 'league',
           'opponentTeamName': opponentTeamController.text.trim(),
           'assignPlayers': players.toList(),
           'datetime': sessionDateTime.toIso8601String(),
