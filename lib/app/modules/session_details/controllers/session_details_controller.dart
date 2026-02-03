@@ -24,10 +24,23 @@ class SessionDetailsController extends GetxController {
     
     // Get sessionId from arguments if available
     final args = Get.arguments;
+    print('[SessionDetailsAPI] onInit - Arguments received: $args');
+    
+    String? sessionId;
+    
     if (args != null && args['sessionId'] != null) {
-      loadSessionDetails(args['sessionId']);
+      sessionId = args['sessionId'];
+      print('[SessionDetailsAPI] SessionId found from arguments: $sessionId');
     } else {
-      // Load sample data for UI testing if no sessionId
+      // For testing: use hardcoded sessionId from API example
+      sessionId = '6979f4b06ecbc9da7d264c1d';
+      print('[SessionDetailsAPI] No sessionId in arguments, using test sessionId: $sessionId');
+    }
+    
+    if (sessionId != null && sessionId.isNotEmpty) {
+      loadSessionDetails(sessionId);
+    } else {
+      print('[SessionDetailsAPI] SessionId is null or empty, loading sample data');
       loadSampleData();
     }
   }
