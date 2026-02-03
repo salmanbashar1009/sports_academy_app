@@ -1,6 +1,12 @@
 class Urls {
-  // static const String baseUrl = 'https://secludedly-centralistic-sina.ngrok-free.dev/api/v1';
-  static const String baseUrl = 'http://76.13.22.47:5000/api/v1';
+  /// Base URL for API requests
+  /// Supports environment variable override via --dart-define=API_BASE_URL=<url>
+  /// For development: http://76.13.22.47:5000/api/v1
+  /// For production: Set via environment variable
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://76.13.22.47:5000/api/v1',
+  );
   static const String createAccount = '$baseUrl/user';
   static const String userLogin = '/auth/login';
   static String deleteAccount(String? userId) => '/user/$userId';
@@ -14,7 +20,8 @@ class Urls {
   static String getMatchById(String? matchId) =>
       '$baseUrl/matchSession/$matchId';
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
-  static String setupLineUp(String? matchId) => '/matchSession/$matchId/line-up';
+  static String setupLineUp(String? matchId) =>
+      '/matchSession/$matchId/line-up';
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
