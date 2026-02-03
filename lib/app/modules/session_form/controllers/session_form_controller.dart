@@ -63,7 +63,7 @@ class SessionFormController extends GetxController {
   /// =====================
   /// SESSION TYPE
   /// =====================
-  var selectedSessionType = 'Training'.obs;
+  var selectedSessionType = 'Training'.obs; // Changed from 'TRAINING' to 'Training'
   final List<String> sessionTypes = SessionFormConstants.sessionTypes;
 
   var strengthSessionType = 'Select Type'.obs;
