@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
 import '../controllers/session_details_controller.dart';
 import 'widgets/attendees_section.dart';
@@ -32,7 +31,10 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
               children: [
                 // App Bar with Delete Button
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
                   color: AppColors.primaryColor,
                   child: SafeArea(
                     bottom: false,

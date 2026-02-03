@@ -2,7 +2,7 @@ import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/tabs/roster_attendence.dart';
 import 'package:flutter/material.dart';
-import 'package:get/Get.dart';
+import 'package:get/get.dart';
 import 'package:get/get_state_manager/src/simple/get_view.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -61,7 +61,7 @@ class UpcomingMatchview extends GetView<UpcomingMatchViewController> {
                   Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Obx(
-                          () => DynamicTabBar(
+                      () => DynamicTabBar(
                         height: 80,
                         tabs: [
                           'Roster &\n Attendance',
@@ -76,7 +76,7 @@ class UpcomingMatchview extends GetView<UpcomingMatchViewController> {
                     ),
                   ),
                   Obx(
-                        () => _buildTabContent(controller.selectedTabIndex.value),
+                    () => _buildTabContent(controller.selectedTabIndex.value),
                   ),
                   const SizedBox(height: 30),
                 ],

@@ -50,26 +50,33 @@ class _LineoutTabState extends State<LineoutTab> {
   void _onFieldDrop(int targetPosition, DragData data) {
     switch (data.sourceType) {
       case DragSourceType.unassigned:
-      // Unassigned list → field slot
-        controller.lineupManager.assignPlayerToPosition(targetPosition, data.player);
+        // Unassigned list → field slot
+        controller.lineupManager.assignPlayerToPosition(
+          targetPosition,
+          data.player,
+        );
         break;
 
       case DragSourceType.field:
-      // Field slot → another field slot  (swap the two players)
+        // Field slot → another field slot  (swap the two players)
         final sourcePos = data.fieldPosition!;
         if (sourcePos == targetPosition) return; // dropped on itself – ignore
-        final currentAtTarget = controller.lineupManager.assignedPlayers[targetPosition];
+        final currentAtTarget =
+            controller.lineupManager.assignedPlayers[targetPosition];
         // Put dragged player into target
         controller.lineupManager.assignedPlayers[targetPosition] = data.player;
         // Put whatever was at target into the source slot
         controller.lineupManager.assignedPlayers[sourcePos] = currentAtTarget;
-        controller.lineupManager.notifyListeners();
+        controller.update();
         break;
 
       case DragSourceType.reserve:
-      // Reserve bench → field slot  (swap reserve ↔ field)
+        // Reserve bench → field slot  (swap reserve ↔ field)
         final reserveIdx = data.reserveIndex!;
-        controller.lineupManager.swapReserveWithField(reserveIdx, targetPosition);
+        controller.lineupManager.swapReserveWithField(
+          reserveIdx,
+          targetPosition,
+        );
         break;
     }
   }
@@ -79,24 +86,31 @@ class _LineoutTabState extends State<LineoutTab> {
   void _onReserveDrop(int targetReserveIndex, DragData data) {
     switch (data.sourceType) {
       case DragSourceType.unassigned:
-      // Unassigned list → reserve slot
-        controller.lineupManager.assignPlayerToReserve(targetReserveIndex, data.player);
+        // Unassigned list → reserve slot
+        controller.lineupManager.assignPlayerToReserve(
+          targetReserveIndex,
+          data.player,
+        );
         break;
 
       case DragSourceType.field:
-      // Field slot → reserve bench  (swap field ↔ reserve)
+        // Field slot → reserve bench  (swap field ↔ reserve)
         final fieldPos = data.fieldPosition!;
-        controller.lineupManager.swapReserveWithField(targetReserveIndex, fieldPos);
+        controller.lineupManager.swapReserveWithField(
+          targetReserveIndex,
+          fieldPos,
+        );
         break;
 
       case DragSourceType.reserve:
-      // Reserve slot → another reserve slot (swap the two reserves)
+        // Reserve slot → another reserve slot (swap the two reserves)
         final sourceIdx = data.reserveIndex!;
         if (sourceIdx == targetReserveIndex) return;
         final tmp = controller.lineupManager.reservePlayers[targetReserveIndex];
-        controller.lineupManager.reservePlayers[targetReserveIndex] = data.player;
+        controller.lineupManager.reservePlayers[targetReserveIndex] =
+            data.player;
         controller.lineupManager.reservePlayers[sourceIdx] = tmp;
-        controller.lineupManager.notifyListeners();
+        controller.update();
         break;
     }
   }
@@ -130,13 +144,15 @@ class _LineoutTabState extends State<LineoutTab> {
                   ),
                   Text(
                     '${formation.formationName} Formation'
-                        '${controller.savedFormationCode.isNotEmpty ? ' (Saved)' : ''}',
+                    '${controller.savedFormationCode.isNotEmpty ? ' (Saved)' : ''}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.greyColor,
                     ),
                   ),
                   Text(
-                    canEdit ? 'Drag players to field positions' : 'Lineup set by coach/admin',
+                    canEdit
+                        ? 'Drag players to field positions'
+                        : 'Lineup set by coach/admin',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: canEdit ? AppColors.greyColor : Colors.blueGrey,
                     ),
@@ -223,17 +239,17 @@ class _LineoutTabState extends State<LineoutTab> {
         SizedBox(height: 32.h),
         if (canEdit)
           Obx(
-                () => LineupActionButtons(
+            () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
               onClear: controller.lineupManager.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
                   : () async {
-                // Publish sends to server, then loadSavedLineup refreshes
-                // the local state from the authoritative backend response.
-                await controller.publishLineup();
-                await upcomingMatchController.fetchMatchDetails();
-              },
+                      // Publish sends to server, then loadSavedLineup refreshes
+                      // the local state from the authoritative backend response.
+                      await controller.publishLineup();
+                      await upcomingMatchController.fetchMatchDetails();
+                    },
               confirmColor: AppColors.completedMatchInfoIcon,
               clearColor: AppColors.primaryColor.withAlpha(50),
               publishColor: AppColors.tertiaryColor,

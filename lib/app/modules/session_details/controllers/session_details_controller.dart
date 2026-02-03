@@ -229,9 +229,7 @@ class SessionDetailsController extends GetxController {
       print('[SessionDetailsAPI] Deleting session: $sessionId');
       print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
 
-      final response = await dio.delete(
-        '$apiBaseUrl/sessions/$sessionId',
-      );
+      final response = await dio.delete('$apiBaseUrl/sessions/$sessionId');
 
       print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       print('[SessionDetailsAPI] Response Data: ${response.data}');
@@ -245,7 +243,7 @@ class SessionDetailsController extends GetxController {
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
-        
+
         // Go back and refresh
         await Future.delayed(const Duration(milliseconds: 500));
         Get.back(result: true); // Return true to indicate refresh needed
