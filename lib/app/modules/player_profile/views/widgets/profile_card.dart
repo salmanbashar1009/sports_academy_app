@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../data/models/player_analytics_model.dart';
 
 class ProfileCard extends StatelessWidget {
   final dynamic profile;
+  final PlayerAnalytics? analytics;
   final Function(BuildContext) onAddInjury;
   final Function(BuildContext) onAddFitnessTest;
 
   const ProfileCard({
     super.key,
     required this.profile,
+    this.analytics,
     required this.onAddInjury,
     required this.onAddFitnessTest,
   });
@@ -139,21 +142,19 @@ class ProfileCard extends StatelessWidget {
   }
 
   Widget _buildStatCards() {
+    final trainingAttendance =
+        analytics?.attendanceSummary.trainingAttendance.displayPercentage ??
+        'N/A';
+    final matchAttendance =
+        analytics?.attendanceSummary.matchAttendance.displayPercentage ?? 'N/A';
+    final personalSessions = analytics?.personalSessions.toString() ?? 'N/A';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _buildStatCard(
-          profile.trainingAttendance?.toString() ?? 'N/A',
-          'Training\nAttendance',
-        ),
-        _buildStatCard(
-          profile.matchAttendance?.toString() ?? 'N/A',
-          'Match\nAttendance',
-        ),
-        _buildStatCard(
-          profile.personalSessions?.toString() ?? 'N/A',
-          'Personal\nSessions',
-        ),
+        _buildStatCard(trainingAttendance, 'Training\nAttendance'),
+        _buildStatCard(matchAttendance, 'Match\nAttendance'),
+        _buildStatCard(personalSessions, 'Personal\nSessions'),
       ],
     );
   }

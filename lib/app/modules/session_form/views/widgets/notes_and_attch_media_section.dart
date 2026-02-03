@@ -130,7 +130,7 @@ class NotesAndAttchMediaSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Obx(() {
-              return controller.isLoading.value
+              return controller.state.isLoading.value
                   ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(12.r),

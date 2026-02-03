@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
+import 'package:bikelog_strive_app/app/modules/session_form/helpers/session_form_validators.dart';
+
+/// Handles all API requests for session form operations
+class SessionFormApiService {
+  final ApiService _api = ApiService();
+  final Dio _dio = Dio();
+
+  /// Fetch team members for the given team ID
+  Future<List<Map<String, dynamic>>> fetchTeamMembers(
+    String teamId,
+    String? token,
+  ) async {
+    try {
+      debugPrint('📤 Fetching team members for teamId: $teamId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: Urls.getTeamMembers(teamId),
+      );
+
+      if (response != null && response['success'] == true) {
+        final members = <Map<String, dynamic>>[];
+        final data = response['data'] as Map<String, dynamic>?;
+        final membersList = data?['members'] as List<dynamic>?;
+
+        if (membersList != null) {
+          for (var member in membersList) {
+            if (member is Map<String, dynamic>) {
+              members.add(member);
+            }
+          }
+        }
+
+        debugPrint('✅ Loaded ${members.length} members');
+        return members;
+      }
+      return [];
+    } catch (e) {
+      debugPrint('❌ Error fetching team members: $e');
+      return [];
+    }
+  }
+
+  /// Create a match session
+  Future<bool> createMatchSession({
+    required String token,
+    required String formDataJson,
+  }) async {
+    try {
+      debugPrint('📤 Creating match session');
+
+      var formData = FormData.fromMap({'data': formDataJson});
+
+      var headers = {'Authorization': token};
+
+      final response = await _dio.request(
+        '${Urls.baseUrl}/matchSession',
+        options: Options(
+          method: 'POST',
+          headers: headers,
+          validateStatus: (status) => true,
+        ),
+        data: formData,
+      );
+
+      debugPrint('📥 Response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('✅ Match session created successfully!');
+        return true;
+      } else {
+        debugPrint('❌ API ERROR: ${response.statusCode}');
+        debugPrint('Response: ${response.data}');
+        final errorMsg = response.data?['message'] ?? 'Unknown error';
+        SessionFormValidators.showError(
+          'Error ${response.statusCode}: $errorMsg',
+        );
+        return false;
+      }
+    } catch (e, stack) {
+      debugPrint('❌ NETWORK ERROR: $e\n$stack');
+      SessionFormValidators.showError('Network error: $e');
+      return false;
+    }
+  }
+
+  /// Create a training/recovery/gym session
+  Future<bool> createSession({
+    required String token,
+    required String formDataJson,
+    required List<String> mediaFilePaths,
+  }) async {
+    try {
+      debugPrint('📤 Creating session');
+
+      final formData = FormData.fromMap({'data': formDataJson});
+
+      // Add media files if any
+      for (var i = 0; i < mediaFilePaths.length; i++) {
+        final file = mediaFilePaths[i];
+        final multipartFile = await MultipartFile.fromFile(
+          file,
+          filename: 'media$i',
+        );
+        formData.files.add(MapEntry('media', multipartFile));
+      }
+
+      final response = await _api.post<Map<String, dynamic>>(
+        path: '/sessions',
+        data: formData,
+      );
+
+      debugPrint('📥 Response: $response');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ Session created successfully!');
+        return true;
+      } else {
+        final errorMsg = response?['message'] ?? 'Failed to create session';
+        SessionFormValidators.showError(errorMsg);
+        return false;
+      }
+    } catch (e, stack) {
+      debugPrint('❌ Error: $e\n$stack');
+      SessionFormValidators.showError('An error occurred');
+      return false;
+    }
+  }
+}

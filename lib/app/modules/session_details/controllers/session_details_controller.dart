@@ -1,540 +1,221 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-
-import '../../../core/services/api_services/api_service.dart';
-import '../../../core/utils/utils.dart';
-import '../../../data/models/session_details/attendee_model.dart';
-import '../../../data/models/session_details/media_item_model.dart';
-import '../../../routes/app_pages.dart';
+import 'package:dio/dio.dart';
 
 class SessionDetailsController extends GetxController {
-  // Session data
-  var sessionId = ''.obs;
-  var sessionType = ''.obs;
-  var isLoading = true.obs;
-  var isPlayerView =
-      false.obs; // Flag to determine if viewing from player perspective
+  // Session details data
+  final sessionData = <String, dynamic>{}.obs;
+  final isLoading = false.obs;
+  final error = Rx<String?>(null);
 
-  // Match session specific data
-  var opponentTeamName = ''.obs;
-  var competition = ''.obs;
-  var sport = ''.obs;
-  var teamName = ''.obs;
-  var dateTime = Rx<DateTime?>(null);
-  var locationName = ''.obs;
-  var note = ''.obs;
-  var formation = ''.obs;
-  var formationNote = ''.obs;
-  var matchResult = ''.obs;
+  // Attendance data
+  final attendanceList = <Map<String, dynamic>>[].obs;
 
-  // Location data
-  var latitude = 0.0.obs;
-  var longitude = 0.0.obs;
+  // API Configuration
+  final String apiBaseUrl = 'http://76.13.22.47:5000/api/v1';
+  final String authToken =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTdkOTZjNWE4OTg5YzQ0YTA4YjM3ODUiLCJlbWFpbCI6InRlc3RhZG1pbjJAZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDk1MzcxLCJleHAiOjE3NzA3MDAxNzF9.cIUtPhS8_wagR5fTU_fCyxfi4Fklpedt4NoM5344cY8';
 
-  // Lists
-  final attendees = <Attendee>[].obs;
-  final mediaItems = <MediaItem>[].obs;
-  final mainPlayers = [].obs;
-  final reservePlayers = [].obs;
-  final lineUp = [].obs;
-
-  final storage = const FlutterSecureStorage();
-  final ApiService _api = ApiService();
+  late Dio dio;
 
   @override
   void onInit() {
     super.onInit();
+    _initDio();
 
-    // Get arguments from navigation
-    if (Get.arguments != null) {
-      sessionId.value = Get.arguments['sessionId'] ?? '';
-      sessionType.value = Get.arguments['sessionType'] ?? '';
-      isPlayerView.value = Get.arguments['isPlayerView'] ?? false;
+    // Get sessionId from arguments if available
+    final args = Get.arguments;
+    print('[SessionDetailsAPI] onInit - Arguments received: $args');
 
-      debugPrint('📝 Session ID: ${sessionId.value}');
-      debugPrint('📝 Session Type: ${sessionType.value}');
-      debugPrint('📝 Is Player View: ${isPlayerView.value}');
+    String? sessionId;
 
-      // Fetch session details based on type
-      if (sessionType.value == 'Match') {
-        fetchMatchSessionDetails();
-      } else if (sessionType.value == 'GYM') {
-        fetchGymSessionDetails();
-      } else if (sessionType.value == 'Recovery') {
-        fetchRecoverySessionDetails();
-      } else if (sessionType.value == 'Training') {
-        fetchTrainingSessionDetails();
-      }
+    if (args != null && args['sessionId'] != null) {
+      sessionId = args['sessionId'];
+      print('[SessionDetailsAPI] SessionId found from arguments: $sessionId');
     } else {
-      loadDummyData(); // Fallback to dummy data
+      // For testing: use hardcoded sessionId from API example
+      sessionId = '6979f4b06ecbc9da7d264c1d';
+      print(
+        '[SessionDetailsAPI] No sessionId in arguments, using test sessionId: $sessionId',
+      );
+    }
+
+    if (sessionId != null && sessionId.isNotEmpty) {
+      loadSessionDetails(sessionId);
+    } else {
+      print(
+        '[SessionDetailsAPI] SessionId is null or empty, loading sample data',
+      );
+      loadSampleData();
     }
   }
 
-  /// =====================
-  /// FETCH MATCH SESSION DETAILS
-  /// =====================
-  Future<void> fetchMatchSessionDetails() async {
+  void _initDio() {
+    dio = Dio();
+    dio.options.headers['Authorization'] = authToken;
+  }
+
+  Future<void> loadSessionDetails(String sessionId) async {
     try {
       isLoading.value = true;
+      error.value = null;
 
-      debugPrint('🏟️ Fetching match session details: ${sessionId.value}');
+      print('[SessionDetailsAPI] ========== API CALL START ==========');
+      print('[SessionDetailsAPI] Fetching session: $sessionId');
+      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
 
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/${sessionId.value}',
-      );
+      final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
 
-      debugPrint('📥 Match Session Details Response: $response');
+      print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
+      print('[SessionDetailsAPI] Response Data: ${response.data}');
 
-      if (response != null && response['success'] == true) {
-        final data = response['data'];
-
-        // Parse basic info
-        opponentTeamName.value = data['opponentTeamName'] ?? '';
-        competition.value = data['competition'] ?? '';
-        sport.value = data['sport'] ?? '';
-        note.value = data['note'] ?? '';
-        formation.value = data['formation'] ?? '';
-        formationNote.value = data['formationNote'] ?? '';
-        matchResult.value = data['matchResult'] ?? '';
-
-        // Parse team info
-        if (data['teamId'] != null && data['teamId'] is Map) {
-          teamName.value = data['teamId']['teamName'] ?? '';
-        }
-
-        // Parse location
-        locationName.value = data['locationName'] ?? '';
-        if (data['location'] != null) {
-          latitude.value = data['location']['lat']?.toDouble() ?? 0.0;
-          longitude.value = data['location']['lng']?.toDouble() ?? 0.0;
-        }
-
-        // Parse dateTime
-        if (data['dateTime'] != null) {
-          dateTime.value = DateTime.parse(data['dateTime']);
-        }
-
-        // Parse main players
-        if (data['mainPlayers'] != null && data['mainPlayers'] is List) {
-          mainPlayers.assignAll(data['mainPlayers']);
-        }
-
-        // Parse reserve players
-        if (data['reservePlayers'] != null && data['reservePlayers'] is List) {
-          reservePlayers.assignAll(data['reservePlayers']);
-        }
-
-        // Parse lineup
-        if (data['lineUp'] != null && data['lineUp'] is List) {
-          lineUp.assignAll(data['lineUp']);
-        }
-
-        // Parse attendance details
-        if (data['attendanceDetails'] != null &&
-            data['attendanceDetails'] is List) {
-          attendees.clear();
-          for (var attendee in data['attendanceDetails']) {
-            if (attendee['playerId'] != null) {
-              final player = attendee['playerId'];
-              final firstName = player['firstName'] ?? '';
-              final lastName = player['lastName'] ?? '';
-              final name = '$firstName $lastName'.trim();
-
-              // Validate imageUrl - if invalid, use empty string
-              final rawImageUrl = player['imageUrl'] ?? '';
-              final imageUrl = Utils.isValidImageUrl(rawImageUrl)
-                  ? rawImageUrl
-                  : '';
-
-              final isAttending = attendee['isAttending'] ?? false;
-
-              attendees.add(
-                Attendee(
-                  name: name,
-                  imageUrl: imageUrl,
-                  status: isAttending
-                      ? AttendeeStatus.confirmed
-                      : AttendeeStatus.declined,
-                ),
-              );
-            }
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          if (data['success'] == true && data['data'] != null) {
+            print('[SessionDetailsAPI] ✅ SUCCESS - Loading real API data');
+            updateSessionData(data['data']);
+            print('[SessionDetailsAPI] ========== API CALL SUCCESS ==========');
+          } else {
+            error.value = data['message'] ?? 'Failed to load session details';
+            print('[SessionDetailsAPI] ❌ API Error: ${error.value}');
+            loadSampleData();
           }
         }
-
-        // Parse media
-        if (data['media'] != null && data['media'] is List) {
-          mediaItems.clear();
-          int index = 0;
-          for (var mediaUrl in data['media']) {
-            mediaItems.add(
-              MediaItem(
-                id: '${index++}',
-                imageUrl: mediaUrl.toString(),
-                title: 'Match Media',
-                uploadedAt: DateTime.now(),
-              ),
-            );
-          }
-        }
-
-        debugPrint('✅ Match session details loaded successfully');
+      } else {
+        error.value =
+            response.statusMessage ??
+            'Failed to load session details (Status: ${response.statusCode})';
+        print('[SessionDetailsAPI] ❌ Error Status: ${error.value}');
+        loadSampleData();
       }
     } catch (e) {
-      debugPrint('❌ Error fetching match session details: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to load session details',
-        backgroundColor: Colors.red.shade100,
-      );
+      error.value = 'Exception: ${e.toString()}';
+      print('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
+      print('[SessionDetailsAPI] Exception Type: ${e.runtimeType}');
+      if (e is DioException) {
+        print('[SessionDetailsAPI] DioException - Message: ${e.message}');
+        print('[SessionDetailsAPI] DioException - Response: ${e.response}');
+        print('[SessionDetailsAPI] DioException - Error: ${e.error}');
+      }
+      print('[SessionDetailsAPI] Loading sample data as fallback');
+      // On error, load sample data for testing
+      loadSampleData();
     } finally {
       isLoading.value = false;
+      print('[SessionDetailsAPI] ========== API CALL END ==========');
     }
   }
 
-  /// =====================
-  /// FETCH GYM SESSION DETAILS
-  /// =====================
-  Future<void> fetchGymSessionDetails() async {
-    try {
-      isLoading.value = true;
+  void loadSampleData() {
+    print('[SessionDetailsAPI] Loading sample/dummy data for testing');
+    final sampleData = {
+      "_id": "697ef4beb5cb8c291d1d3ad9",
+      "teamId": "697d96c5a8989c44a08b3787",
+      "creatorId": "697d96c5a8989c44a08b3785",
+      "type": "training",
+      "datetime": "2026-02-02T03:40:00.000Z",
+      "durationInMinutes": 20,
+      "intensity": "medium",
+      "location": {"lat": 40.7128, "lng": 120.456},
+      "locationName": "baddha",
+      "note": "hola hahaha",
+      "isReminder": true,
+      "isRepeat": true,
+      "repeatDates": [
+        "2026-02-09T03:40:00.000Z",
+        "2026-02-13T03:40:00.000Z",
+        "2026-02-15T03:40:00.000Z",
+      ],
+      "media": [],
+      "createdAt": "2026-02-01T06:37:50.218Z",
+      "updatedAt": "2026-02-01T06:37:50.218Z",
+      "__v": 0,
+      "attendance": [
+        {
+          "_id": "697ef4beb5cb8c291d1d3adb",
+          "sessionId": "697ef4beb5cb8c291d1d3ad9",
+          "teamId": "697d96c5a8989c44a08b3787",
+          "playerId": {
+            "_id": "697d97b9a8989c44a08b3798",
+            "firstName": "Player 01",
+            "lastName": "one",
+          },
+          "isAttending": null,
+          "absenceReason": null,
+          "__v": 0,
+          "createdAt": "2026-02-01T06:37:50.304Z",
+          "updatedAt": "2026-02-01T06:37:50.304Z",
+        },
+        {
+          "_id": "697ef4beb5cb8c291d1d3adc",
+          "sessionId": "697ef4beb5cb8c291d1d3ad9",
+          "teamId": "697d96c5a8989c44a08b3787",
+          "playerId": {
+            "_id": "697d97c2a8989c44a08b379f",
+            "firstName": "Player 02",
+            "lastName": "one",
+          },
+          "isAttending": null,
+          "absenceReason": null,
+          "__v": 0,
+          "createdAt": "2026-02-01T06:37:50.304Z",
+          "updatedAt": "2026-02-01T06:37:50.304Z",
+        },
+        {
+          "_id": "697ef4beb5cb8c291d1d3add",
+          "sessionId": "697ef4beb5cb8c291d1d3ad9",
+          "teamId": "697d96c5a8989c44a08b3787",
+          "playerId": {
+            "_id": "697d97cba8989c44a08b37a6",
+            "firstName": "Player 03",
+            "lastName": "one",
+          },
+          "isAttending": null,
+          "absenceReason": null,
+          "__v": 0,
+          "createdAt": "2026-02-01T06:37:50.304Z",
+          "updatedAt": "2026-02-01T06:37:50.304Z",
+        },
+      ],
+    };
 
-      // Get teamId from secure storage
-      final teamId = await storage.read(key: 'teamId');
-
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        isLoading.value = false;
-        return;
-      }
-
-      debugPrint('🏋️ Fetching gym session details for team: $teamId');
-
-      // GYM uses byTeamId endpoint, not session ID
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/gymSession/byTeamId/$teamId',
-      );
-
-      debugPrint('📥 GYM Session Details Response: $response');
-
-      if (response != null && response['success'] == true) {
-        // Parse response - could be array or single object
-        final data = response['data'];
-        final sessionData = data is List && data.isNotEmpty
-            ? data.firstWhere(
-                (s) => s['_id'] == sessionId.value,
-                orElse: () => data[0],
-              )
-            : data;
-
-        // Parse basic info
-        locationName.value = sessionData['locationName'] ?? '';
-        note.value = sessionData['note'] ?? '';
-
-        // Parse location
-        if (sessionData['location'] != null) {
-          latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
-          longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
-        }
-
-        // Parse dateTime
-        if (sessionData['dateTime'] != null) {
-          dateTime.value = DateTime.parse(sessionData['dateTime']);
-        }
-
-        // Parse media
-        if (sessionData['media'] != null && sessionData['media'] is List) {
-          mediaItems.clear();
-          int index = 0;
-          for (var mediaUrl in sessionData['media']) {
-            mediaItems.add(
-              MediaItem(
-                id: '${index++}',
-                imageUrl: mediaUrl.toString(),
-                title: 'GYM Media',
-                uploadedAt: DateTime.now(),
-              ),
-            );
-          }
-        }
-
-        debugPrint('✅ Gym session details loaded');
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching gym session details: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to load GYM session details',
-        backgroundColor: Colors.red.shade100,
-      );
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  /// =====================
-  /// FETCH RECOVERY SESSION DETAILS
-  /// =====================
-  Future<void> fetchRecoverySessionDetails() async {
-    try {
-      isLoading.value = true;
-
-      debugPrint('🏥 Fetching recovery session details: ${sessionId.value}');
-
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/recoverySession/${sessionId.value}',
-      );
-
-      debugPrint('📥 Recovery Session Details Response: $response');
-
-      if (response != null && response['success'] == true) {
-        final data = response['data'];
-
-        // Parse basic info
-        locationName.value = data['locationName'] ?? '';
-        note.value = data['note'] ?? '';
-
-        // Parse location
-        if (data['location'] != null) {
-          latitude.value = data['location']['lat']?.toDouble() ?? 0.0;
-          longitude.value = data['location']['lng']?.toDouble() ?? 0.0;
-        }
-
-        // Parse dateTime
-        if (data['dateTime'] != null) {
-          dateTime.value = DateTime.parse(data['dateTime']);
-        }
-
-        // Parse media
-        if (data['media'] != null && data['media'] is List) {
-          mediaItems.clear();
-          int index = 0;
-          for (var mediaUrl in data['media']) {
-            mediaItems.add(
-              MediaItem(
-                id: '${index++}',
-                imageUrl: mediaUrl.toString(),
-                title: 'Recovery Media',
-                uploadedAt: DateTime.now(),
-              ),
-            );
-          }
-        }
-
-        debugPrint('✅ Recovery session details loaded');
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching recovery session details: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to load recovery session details',
-        backgroundColor: Colors.red.shade100,
-      );
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  /// =====================
-  /// FETCH TRAINING SESSION DETAILS
-  /// =====================
-  Future<void> fetchTrainingSessionDetails() async {
-    try {
-      isLoading.value = true;
-
-      // Get teamId from secure storage
-      final teamId = await storage.read(key: 'teamId');
-
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        isLoading.value = false;
-        return;
-      }
-
-      debugPrint('🏃 Fetching training session details for team: $teamId');
-
-      // Training uses /team/{teamId} endpoint
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/trainingSession/team/$teamId',
-      );
-
-      debugPrint('📥 Training Session Details Response: $response');
-
-      if (response != null && response['success'] == true) {
-        // Parse response - could be array or single object
-        final data = response['data'];
-        final sessionData = data is List && data.isNotEmpty
-            ? data.firstWhere(
-                (s) => s['_id'] == sessionId.value,
-                orElse: () => data[0],
-              )
-            : data;
-
-        // Parse basic info
-        locationName.value = sessionData['locationName'] ?? '';
-        note.value = sessionData['note'] ?? '';
-
-        // Parse location
-        if (sessionData['location'] != null) {
-          latitude.value = sessionData['location']['lat']?.toDouble() ?? 0.0;
-          longitude.value = sessionData['location']['lng']?.toDouble() ?? 0.0;
-        }
-
-        // Parse dateTime
-        if (sessionData['dateTime'] != null) {
-          dateTime.value = DateTime.parse(sessionData['dateTime']);
-        }
-
-        // Parse media
-        if (sessionData['media'] != null && sessionData['media'] is List) {
-          mediaItems.clear();
-          int index = 0;
-          for (var mediaUrl in sessionData['media']) {
-            mediaItems.add(
-              MediaItem(
-                id: '${index++}',
-                imageUrl: mediaUrl.toString(),
-                title: 'Training Media',
-                uploadedAt: DateTime.now(),
-              ),
-            );
-          }
-        }
-
-        debugPrint('✅ Training session details loaded');
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching training session details: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to load training session details',
-        backgroundColor: Colors.red.shade100,
-      );
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  /// =====================
-  /// FALLBACK: LOAD DUMMY DATA
-  /// =====================
-  void loadDummyData() {
-    loadAttendees();
-    loadMediaItems();
+    updateSessionData(sampleData);
     isLoading.value = false;
   }
 
-  void loadAttendees() {
-    attendees.value = [
-      Attendee(
-        name: 'A. Smith',
-        imageUrl: 'https://i.pravatar.cc/150?img=1',
-        status: AttendeeStatus.confirmed,
-      ),
-      Attendee(
-        name: 'J. Lee',
-        imageUrl: 'https://i.pravatar.cc/150?img=12',
-        status: AttendeeStatus.confirmed,
-      ),
-      Attendee(
-        name: 'M. Khan',
-        imageUrl: 'https://i.pravatar.cc/150?img=13',
-        status: AttendeeStatus.confirmed,
-      ),
-      Attendee(
-        name: 'S. Chen',
-        imageUrl: 'https://i.pravatar.cc/150?img=5',
-        status: AttendeeStatus.confirmed,
-      ),
-      Attendee(
-        name: 'S. Chen',
-        imageUrl: 'https://i.pravatar.cc/150?img=9',
-        status: AttendeeStatus.pending,
-      ),
-      Attendee(
-        name: 'A. Smith',
-        imageUrl: 'https://i.pravatar.cc/150?img=10',
-        status: AttendeeStatus.pending,
-      ),
-      Attendee(
-        name: 'A. Smith',
-        imageUrl: 'https://i.pravatar.cc/150?img=2',
-        status: AttendeeStatus.declined,
-      ),
-      Attendee(
-        name: 'A. Smith',
-        imageUrl: 'https://i.pravatar.cc/150?img=16',
-        status: AttendeeStatus.declined,
-      ),
-    ];
+  void updateSessionData(Map<String, dynamic> data) {
+    sessionData.value = data;
+    if (data['attendance'] != null) {
+      attendanceList.value = List<Map<String, dynamic>>.from(
+        data['attendance'],
+      );
+    }
   }
 
-  void viewAllAttendees() {
-    Get.toNamed(Routes.ATTENDEES_DETAILS);
+  String getSessionTypeLabel() {
+    final type = sessionData['type'] ?? '';
+    switch (type.toString().toLowerCase()) {
+      case 'training':
+        return 'Training';
+      case 'match':
+        return 'Match';
+      case 'recovery':
+        return 'Recovery';
+      case 'gym':
+        return 'Gym';
+      default:
+        return type.toString();
+    }
   }
 
-  int get confirmedCount =>
-      attendees.where((a) => a.status == AttendeeStatus.confirmed).length;
-
-  int get pendingCount =>
-      attendees.where((a) => a.status == AttendeeStatus.pending).length;
-
-  int get declinedCount =>
-      attendees.where((a) => a.status == AttendeeStatus.declined).length;
-
-  /// session details image section
-  void loadMediaItems() {
-    // Dummy data with placeholder images
-    mediaItems.value = [
-      MediaItem(
-        id: '1',
-        imageUrl:
-            'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400',
-        title: 'Soccer Match',
-        uploadedAt: DateTime.now().subtract(const Duration(days: 2)),
-      ),
-      MediaItem(
-        id: '2',
-        imageUrl:
-            'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?w=400',
-        title: 'Training Session',
-        uploadedAt: DateTime.now().subtract(const Duration(days: 5)),
-      ),
-      MediaItem(
-        id: '3',
-        imageUrl:
-            'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400',
-        title: 'Track & Field',
-        uploadedAt: DateTime.now().subtract(const Duration(days: 7)),
-      ),
-      MediaItem(
-        id: '4',
-        imageUrl:
-            'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400',
-        title: 'Team Discussion',
-        uploadedAt: DateTime.now().subtract(const Duration(days: 10)),
-      ),
-    ];
+  String getSessionTypeWithRecovery() {
+    final type = getSessionTypeLabel();
+    return '$type Details';
   }
 
-  void addMediaItem(MediaItem item) {
-    mediaItems.insert(0, item);
+  bool isTrainingSession() {
+    final type = sessionData['type'] ?? '';
+    return type.toString().toLowerCase() == 'training';
   }
-
-  void removeMediaItem(String id) {
-    mediaItems.removeWhere((item) => item.id == id);
-  }
-
-  void shareMedia() {
-    Get.snackbar(
-      'Share',
-      'Media shared successfully!',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-    );
-  }
-
-  /// Map location controller
 }

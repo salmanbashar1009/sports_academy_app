@@ -1,15 +1,15 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/match_session_info_card.dart';
-
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/training_recovery_session_info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:get/get.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
-import '../../../core/utils/utils.dart';
 import '../controllers/session_details_controller.dart';
+import 'widgets/attendees_section.dart';
+import 'widgets/media_section.dart';
+import 'widgets/notes_instructions_section.dart';
+import 'widgets/repeat_dates_section.dart';
+import 'widgets/session_info_section.dart';
 
 class SessionDetailsView extends GetView<SessionDetailsController> {
   const SessionDetailsView({super.key});
@@ -17,86 +17,220 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return Center(
+            child: CircularProgressIndicator(color: AppColors.primaryColor),
+          );
+        }
 
-        children: [
-          Obx(
-            () => Utils.buildAppBarTitle(
-              context: context,
-              title: 'Session Details',
-              subTitle: controller.sessionType.value.isEmpty
-                  ? "Session"
-                  : controller.sessionType.value,
-              icon: Icons.calendar_today_outlined,
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Expanded(
-            child: Obx(() {
-              // Show loading indicator
-              if (controller.isLoading.value) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.secondaryColor,
-                  ),
-                );
-              }
-
-              return SingleChildScrollView(
-                child: Padding(
+        // Show error message if there's an error
+        if (controller.error.value != null &&
+            controller.error.value!.isNotEmpty) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                // App Bar
+                Utils.buildAppBarTitle(
+                  context: context,
+                  title: 'Error',
+                  textColor: AppColors.secondaryColor,
+                  backgroundColor: AppColors.primaryColor,
+                  elevation: 0,
+                ),
+                SizedBox(height: 20.h),
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: Colors.red),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Error Loading Session',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.red,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Text(
+                          controller.error.value ?? '',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              // App Bar
+              Utils.buildAppBarTitle(
+                context: context,
+                title: controller.getSessionTypeWithRecovery(),
+                textColor: AppColors.secondaryColor,
+                backgroundColor: AppColors.primaryColor,
+                elevation: 0,
+              ),
+              SizedBox(height: 16.h),
+
+              // Session Info Section
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 16.w),
+                padding: EdgeInsets.all(12.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(color: const Color(0xFFE0E0E0)),
+                ),
+                child: SessionInfoSection(sessionData: controller.sessionData),
+              ),
+              SizedBox(height: 20.h),
+
+              // Attendees Section
+              AttendeesSectionWidget(
+                attendanceList: controller.attendanceList,
+                onViewAll: () {
+                  // TODO: Navigate to attendees list view
+                },
+              ),
+              SizedBox(height: 20.h),
+
+              // Training Details Section (only for training sessions)
+              if (controller.isTrainingSession())
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.all(12.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(color: const Color(0xFFE0E0E0)),
+                  ),
                   child: Column(
-                    spacing: 30.h,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: EdgeInsets.all(16.r),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.strokeColor),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 30.h,
-                          children: [
-                            // Show the appropriate card based on session type
-                            // Check if coming from player view
-                            if (controller.sessionType.value == 'Match')
-                              MatchSessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else if (controller.sessionType.value == 'GYM')
-                              GymSessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else if (controller.sessionType.value ==
-                                    'Recovery' ||
-                                controller.sessionType.value == 'Training')
-                              TrainingRecoverySessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else
-                              // Fallback for unknown types
-                              Center(
-                                child: Text(
-                                  'Session type not supported',
-                                  style: TextStyle(color: AppColors.greyColor),
-                                ),
-                              ),
-                            SizedBox(height: 1.h),
-                          ],
+                      Text(
+                        'Traning Details',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textColor,
                         ),
                       ),
-                      SizedBox(height: 32.h),
+                      SizedBox(height: 12.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Intensity',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Text(
+                                  controller.sessionData['intensity'] != null
+                                      ? controller.sessionData['intensity']
+                                            .toString()
+                                            .replaceFirst(
+                                              controller
+                                                  .sessionData['intensity']
+                                                  .toString()[0],
+                                              controller
+                                                  .sessionData['intensity']
+                                                  .toString()[0]
+                                                  .toUpperCase(),
+                                            )
+                                      : '-',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Duration',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Text(
+                                  '${controller.sessionData['durationInMinutes'] ?? 0} min',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-              );
-            }),
+              if (controller.isTrainingSession()) SizedBox(height: 20.h),
+
+              // Repeat Dates Section (if any)
+              RepeatDatesSection(
+                repeatDates: controller.sessionData['repeatDates'] ?? [],
+              ),
+              if ((controller.sessionData['repeatDates'] as List?)
+                      ?.isNotEmpty ??
+                  false)
+                SizedBox(height: 20.h),
+
+              // Notes Section
+              NotesInstructionsSection(
+                notes: controller.sessionData['note'] ?? '',
+              ),
+              SizedBox(height: 20.h),
+
+              // Media Section
+              MediaSectionWidget(
+                mediaList: controller.sessionData['media'] ?? [],
+                onViewMore: () {
+                  // TODO: Navigate to media gallery view
+                },
+              ),
+              SizedBox(height: 20.h),
+            ],
           ),
-        ],
-      ),
+        );
+      }),
     );
   }
 }

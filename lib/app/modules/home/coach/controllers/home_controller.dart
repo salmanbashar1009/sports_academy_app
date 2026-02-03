@@ -324,6 +324,24 @@ class HomeController extends GetxController {
 
   void viewSession(UpcomingSession session) {
     // Navigate to session details with session ID and type
+    print('[Navigation] viewSession called');
+    print('[Navigation] Session ID: ${session.id}');
+    print('[Navigation] Session Type: ${session.type}');
+    print('[Navigation] Session Location: ${session.location}');
+    print('[Navigation] Session DateTime: ${session.dateTime}');
+
+    if (session.id.isEmpty) {
+      print('[Navigation] ❌ ERROR: Session ID is empty!');
+      Get.snackbar(
+        'Error',
+        'Session ID is empty. Cannot load session details.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+      );
+      return;
+    }
+
+    print('[Navigation] Navigating to session details...');
     Get.toNamed(
       Routes.sessionDetails,
       arguments: {

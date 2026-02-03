@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/api_services/api_service.dart';
+import '../../../core/urls/urls.dart';
 import '../../../data/models/user_profile_model.dart';
+import '../../../data/models/player_analytics_model.dart';
+import '../../../data/models/fitness_test_result_model.dart';
+import '../../../data/models/injury_model.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class PlayerProfileController extends GetxController {
   final ApiService _api = ApiService();
+  final Dio _dio = Dio();
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   final userProfile = Rx<UserProfile?>(null);
+  final playerAnalytics = Rx<PlayerAnalytics?>(null);
+  final fitnessTestResults = Rx<FitnessTestResultResponse?>(null);
+  final injuries = Rx<InjuryResponse?>(null);
   final isLoading = false.obs;
+  final isLoadingAnalytics = false.obs;
+  final isLoadingFitnessTests = false.obs;
+  final isLoadingInjuries = false.obs;
   final errorMessage = ''.obs;
   final isAddingFitnessTest = false.obs;
   final isAddingInjury = false.obs;
@@ -38,6 +52,11 @@ class PlayerProfileController extends GetxController {
         debugPrint(
           '✅ User profile fetched successfully: ${userProfile.value?.firstName} ${userProfile.value?.lastName}',
         );
+
+        // Fetch analytics, fitness tests, and injuries after profile is loaded
+        await fetchPlayerAnalytics(userId);
+        await fetchFitnessTestResults(userId);
+        await fetchInjuries(userId);
       } else {
         errorMessage.value = 'Failed to fetch user profile';
         debugPrint('❌ No data received from API');
@@ -47,6 +66,176 @@ class PlayerProfileController extends GetxController {
       debugPrint('❌ Error fetching user profile: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// Fetch player analytics data
+  Future<void> fetchPlayerAnalytics(String userId) async {
+    try {
+      isLoadingAnalytics.value = true;
+
+      debugPrint('📊 Fetching player analytics for ID: $userId');
+
+      final String url =
+          '${Urls.baseUrl}/analytics/player/$userId/player-analytics';
+      debugPrint('🔗 Analytics URL: $url');
+
+      final response = await _dio.get(
+        url,
+        options: Options(
+          method: 'GET',
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Analytics Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = response.data;
+
+        if (jsonData is Map<String, dynamic>) {
+          if (jsonData['success'] == true && jsonData['data'] != null) {
+            playerAnalytics.value = PlayerAnalytics.fromJson(jsonData['data']);
+            debugPrint('✅ Player analytics fetched successfully');
+            debugPrint(
+              '📈 Match Attendance: ${playerAnalytics.value?.attendanceSummary.matchAttendance.displayPercentage}',
+            );
+            debugPrint(
+              '📚 Training Attendance: ${playerAnalytics.value?.attendanceSummary.trainingAttendance.displayPercentage}',
+            );
+            debugPrint(
+              '💪 Personal Sessions: ${playerAnalytics.value?.personalSessions}',
+            );
+          } else {
+            debugPrint('❌ Analytics API returned success=false');
+            debugPrint('Message: ${jsonData['message']}');
+          }
+        }
+      } else {
+        debugPrint('❌ Analytics API Error: ${response.statusCode}');
+        debugPrint('Error: ${response.statusMessage}');
+        debugPrint('Response: ${response.data}');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error fetching player analytics: $e');
+      debugPrint('StackTrace: $stackTrace');
+      // Don't set errorMessage for analytics failure - it's optional data
+    } finally {
+      isLoadingAnalytics.value = false;
+    }
+  }
+
+  /// Fetch fitness test results for a player
+  Future<void> fetchFitnessTestResults(String userId) async {
+    try {
+      isLoadingFitnessTests.value = true;
+
+      debugPrint('🏃 Fetching fitness test results for player: $userId');
+
+      final String url = '${Urls.baseUrl}/fitness/$userId/fitness-tests';
+      debugPrint('🔗 Fitness Tests URL: $url');
+
+      // Get authorization token
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        debugPrint('⚠️ No auth token available for fitness tests');
+        return;
+      }
+
+      final response = await _dio.get(
+        url,
+        options: Options(
+          method: 'GET',
+          headers: {'Authorization': token},
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Fitness Tests Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = response.data;
+
+        if (jsonData is Map<String, dynamic>) {
+          fitnessTestResults.value = FitnessTestResultResponse.fromJson(
+            jsonData,
+          );
+          debugPrint('✅ Fitness test results fetched successfully');
+          debugPrint(
+            '📊 Total Disciplines: ${fitnessTestResults.value?.data.length}',
+          );
+          for (var discipline in fitnessTestResults.value?.data ?? []) {
+            debugPrint(
+              '   • ${discipline.discipline}: ${discipline.tests.length} tests',
+            );
+          }
+        }
+      } else {
+        debugPrint('❌ Fitness Tests API Error: ${response.statusCode}');
+        debugPrint('Error: ${response.statusMessage}');
+        debugPrint('Response: ${response.data}');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error fetching fitness test results: $e');
+      debugPrint('StackTrace: $stackTrace');
+      // Don't set errorMessage for fitness tests failure - it's optional data
+    } finally {
+      isLoadingFitnessTests.value = false;
+    }
+  }
+
+  /// Fetch injuries for a player
+  Future<void> fetchInjuries(String userId) async {
+    try {
+      isLoadingInjuries.value = true;
+
+      debugPrint('🏥 Fetching injuries for player: $userId');
+
+      final String url = '${Urls.baseUrl}/fitness/$userId/injuries';
+      debugPrint('🔗 Injuries URL: $url');
+
+      // Get authorization token
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        debugPrint('⚠️ No auth token available for injuries');
+        return;
+      }
+
+      final response = await _dio.get(
+        url,
+        options: Options(
+          method: 'GET',
+          headers: {'Authorization': token},
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Injuries Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = response.data;
+
+        if (jsonData is Map<String, dynamic>) {
+          injuries.value = InjuryResponse.fromJson(jsonData);
+          debugPrint('✅ Injuries fetched successfully');
+          debugPrint('🏥 Total Injuries: ${injuries.value?.data.length}');
+          for (var injury in injuries.value?.data ?? []) {
+            debugPrint(
+              '   • ${injury.injuryName}: Return ${injury.returnStatus}',
+            );
+          }
+        }
+      } else {
+        debugPrint('❌ Injuries API Error: ${response.statusCode}');
+        debugPrint('Error: ${response.statusMessage}');
+        debugPrint('Response: ${response.data}');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error fetching injuries: $e');
+      debugPrint('StackTrace: $stackTrace');
+      // Don't set errorMessage for injuries failure - it's optional data
+    } finally {
+      isLoadingInjuries.value = false;
     }
   }
 
@@ -71,27 +260,71 @@ class PlayerProfileController extends GetxController {
         'note': note,
       };
 
-      final response = await _api.post<Map<String, dynamic>>(
-        path: '/profile/$playerId/fitness-tests',
-        data: data,
-      );
+      debugPrint('📊 Fitness Test Data: $data');
 
-      if (response != null && response['success'] == true) {
-        debugPrint('✅ Fitness test result added successfully');
+      // Use the correct API endpoint
+      final String url = '${Urls.baseUrl}/fitness/$playerId/fitness-tests';
+      debugPrint('🔗 Fitness Test URL: $url');
 
-        // Refresh the profile to get updated data
-        await fetchUserProfile(playerId);
-
-        return true;
-      } else {
+      // Get authorization token from secure storage
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
         errorMessage.value =
-            response?['message'] ?? 'Failed to add fitness test result';
-        debugPrint('❌ Error: ${errorMessage.value}');
+            'Authorization token not found. Please login again.';
+        debugPrint('❌ Auth Error: ${errorMessage.value}');
         return false;
       }
-    } catch (e) {
+
+      debugPrint('🔐 Using auth token: ${token.substring(0, 20)}...');
+
+      final response = await _dio.post(
+        url,
+        data: data,
+        options: Options(
+          method: 'POST',
+          contentType: Headers.jsonContentType,
+          headers: {'Authorization': token},
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Fitness Test Response Status: ${response.statusCode}');
+      debugPrint('📥 Fitness Test Response: ${response.data}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final jsonData = response.data;
+
+        if (jsonData is Map<String, dynamic>) {
+          if (jsonData['success'] == true) {
+            debugPrint('✅ Fitness test result added successfully');
+            debugPrint('📋 Added Test: ${jsonData['data']?['testName']}');
+
+            // Refresh the profile and analytics to get updated data
+            await fetchUserProfile(playerId);
+
+            return true;
+          } else {
+            errorMessage.value =
+                jsonData['message'] ?? 'Failed to add fitness test result';
+            debugPrint('❌ API Error: ${errorMessage.value}');
+            return false;
+          }
+        } else {
+          errorMessage.value = 'Invalid response format';
+          debugPrint('❌ Invalid response format');
+          return false;
+        }
+      } else {
+        errorMessage.value =
+            'Error ${response.statusCode}: ${response.statusMessage}';
+        debugPrint('❌ HTTP Error: ${errorMessage.value}');
+        debugPrint('Response: ${response.data}');
+        return false;
+      }
+    } catch (e, stackTrace) {
       errorMessage.value = 'Error adding fitness test: $e';
-      debugPrint('❌ Error adding fitness test: $e');
+      debugPrint('❌ Exception: $e');
+      debugPrint('StackTrace: $stackTrace');
       return false;
     } finally {
       isAddingFitnessTest.value = false;
@@ -117,29 +350,120 @@ class PlayerProfileController extends GetxController {
         'note': note,
       };
 
-      final response = await _api.post<Map<String, dynamic>>(
-        path: '/profile/$playerId/injuries',
-        data: data,
-      );
+      debugPrint('📊 Injury Data: $data');
 
-      if (response != null && response['success'] == true) {
-        debugPrint('✅ Injury added successfully');
-
-        // Refresh the profile to get updated data
-        await fetchUserProfile(playerId);
-
-        return true;
-      } else {
-        errorMessage.value = response?['message'] ?? 'Failed to add injury';
-        debugPrint('❌ Error: ${errorMessage.value}');
+      // Get authorization token from secure storage
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        errorMessage.value =
+            'Authorization token not found. Please login again.';
+        debugPrint('❌ Auth Error: ${errorMessage.value}');
         return false;
       }
-    } catch (e) {
+
+      debugPrint('🔐 Using auth token: ${token.substring(0, 20)}...');
+
+      // Use the correct API endpoint
+      final String url = '${Urls.baseUrl}/fitness/$playerId/injuries';
+      debugPrint('🔗 Injury URL: $url');
+
+      final response = await _dio.post(
+        url,
+        data: data,
+        options: Options(
+          method: 'POST',
+          contentType: Headers.jsonContentType,
+          headers: {'Authorization': token},
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Injury Response Status: ${response.statusCode}');
+      debugPrint('📥 Injury Response: ${response.data}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final jsonData = response.data;
+
+        if (jsonData is Map<String, dynamic>) {
+          if (jsonData['success'] == true) {
+            debugPrint('✅ Injury added successfully');
+            debugPrint('📋 Added Injury: ${jsonData['data']?['injuryName']}');
+
+            // Refresh the profile to get updated data
+            await fetchUserProfile(playerId);
+
+            return true;
+          } else {
+            errorMessage.value = jsonData['message'] ?? 'Failed to add injury';
+            debugPrint('❌ API Error: ${errorMessage.value}');
+            return false;
+          }
+        } else {
+          errorMessage.value = 'Invalid response format';
+          debugPrint('❌ Invalid response format');
+          return false;
+        }
+      } else {
+        errorMessage.value =
+            'Error ${response.statusCode}: ${response.statusMessage}';
+        debugPrint('❌ HTTP Error: ${errorMessage.value}');
+        debugPrint('Response: ${response.data}');
+        return false;
+      }
+    } catch (e, stackTrace) {
       errorMessage.value = 'Error adding injury: $e';
-      debugPrint('❌ Error adding injury: $e');
+      debugPrint('❌ Exception: $e');
+      debugPrint('StackTrace: $stackTrace');
       return false;
     } finally {
       isAddingInjury.value = false;
+    }
+  }
+
+  Future<bool> deleteInjury(String injuryId) async {
+    try {
+      debugPrint('📤 Deleting injury: $injuryId for player: $playerId');
+
+      // Get authorization token from secure storage
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        errorMessage.value =
+            'Authorization token not found. Please login again.';
+        debugPrint('❌ Auth Error: ${errorMessage.value}');
+        return false;
+      }
+
+      debugPrint('🔐 Using auth token: ${token.substring(0, 20)}...');
+
+      // Use the correct API endpoint
+      final String url = '${Urls.baseUrl}/fitness/$playerId/injuries/$injuryId';
+      debugPrint('🔗 Delete Injury URL: $url');
+
+      final response = await _dio.delete(
+        url,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true, // Accept all status codes
+        ),
+      );
+
+      debugPrint('📥 Delete Response Status: ${response.statusCode}');
+      debugPrint('📥 Delete Response: ${response.data}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        debugPrint('✅ Injury deleted successfully');
+        // Refresh the injuries to get updated data
+        await fetchInjuries(playerId);
+        return true;
+      } else {
+        errorMessage.value = 'Failed to delete injury';
+        debugPrint('❌ Delete Error: ${errorMessage.value}');
+        return false;
+      }
+    } catch (e) {
+      errorMessage.value = 'Error deleting injury: ${e.toString()}';
+      debugPrint('❌ Exception: ${errorMessage.value}');
+      return false;
     }
   }
 }

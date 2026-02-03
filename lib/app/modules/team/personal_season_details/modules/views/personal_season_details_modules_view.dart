@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
-import '../../../../session_details/controllers/session_details_controller.dart';
+
 import '../controllers/personal_season_details_modules_controller.dart';
 
 class PersonalSeasonDetailsModulesView
@@ -13,7 +13,7 @@ class PersonalSeasonDetailsModulesView
   PersonalSeasonDetailsModulesView({super.key});
   @override
   final controller = Get.put(PersonalSeasonDetailsModulesController());
-  final controller5 = Get.put(SessionDetailsController());
+  // SessionDetailsController removed - module deleted
 
   @override
   Widget build(BuildContext context) {

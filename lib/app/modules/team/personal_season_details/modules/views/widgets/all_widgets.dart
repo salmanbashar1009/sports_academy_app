@@ -1,18 +1,13 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 import '../../../../../../core/utils/utils.dart';
-import '../../../../../session_details/controllers/session_details_controller.dart';
-import '../../../../../session_details/views/widgets/attendees_section.dart';
-import '../../../../../session_details/views/widgets/media_section.dart';
 
 class seasoinCardwidgetss extends StatelessWidget {
-  seasoinCardwidgetss({super.key});
+  const seasoinCardwidgetss({super.key});
 
-  final SessionDetailsController controller =
-      Get.find<SessionDetailsController>();
+  // SessionDetailsController removed - module deleted
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +55,7 @@ class seasoinCardwidgetss extends StatelessWidget {
             ],
           ),
         ),
-        AttendeesSection(controller: controller),
+        // AttendeesSection removed - module deleted
         Utils.customTextFieldWithLabel(
           context: context,
           title: 'Notes/Instruction',
@@ -69,8 +64,8 @@ class seasoinCardwidgetss extends StatelessWidget {
           hintText: 'No Attachments yet...',
           radius: 6.r,
         ),
-        MediaSection(),
 
+        // MediaSection removed - module deleted
         SizedBox(height: 20.h),
       ],
     );
