@@ -536,7 +536,9 @@ class PlayerRequestController extends GetxController {
       final body = {
         "userId": userId,
         "action": "reject", 
-        "targetsRole": role
+        "targetsRole": role.toLowerCase(),
+        if (role.toLowerCase() == 'player') 
+          "position": selectedPosition.value.toLowerCase(),
       };
 
       debugPrint('📤 Rejecting request: $url body: $body');
