@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../routes/app_pages.dart';
 import '../controllers/leader_board_modules_controller.dart';
 import 'card_widgets.dart';
 
@@ -102,7 +103,14 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
                 record: record,
                 index: index + 1,
                 onTap: () {
-                  // Navigate to player details page
+                  // Navigate to player profile with playerId parameter
+                  debugPrint(
+                    '📋 Navigating to player profile: ${record.playerId}',
+                  );
+                  Get.toNamed(
+                    Routes.PLAYER_PROFILE,
+                    parameters: {'playerId': record.playerId},
+                  );
                 },
               );
             },

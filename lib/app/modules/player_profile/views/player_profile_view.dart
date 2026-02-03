@@ -51,10 +51,14 @@ class PlayerProfileView extends GetView<PlayerProfileController> {
                 child: Column(
                   children: [
                     _buildHeaderImage(),
-                    ProfileCard(
-                      profile: profile,
-                      onAddInjury: (ctx) => _showAddInjuryDialog(ctx),
-                      onAddFitnessTest: (ctx) => _showAddFitnessTestDialog(ctx),
+                    Obx(
+                      () => ProfileCard(
+                        profile: profile,
+                        analytics: controller.playerAnalytics.value,
+                        onAddInjury: (ctx) => _showAddInjuryDialog(ctx),
+                        onAddFitnessTest: (ctx) =>
+                            _showAddFitnessTestDialog(ctx),
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.w),

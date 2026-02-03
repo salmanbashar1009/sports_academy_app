@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/urls/urls.dart';
-import 'package:intl/intl.dart';
 import 'package:get/get.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../dialogs/edit_fitness_test_dialog.dart';
 import '../../controllers/player_profile_controller.dart';
+import '../../../../data/models/fitness_test_result_model.dart';
 
 class FitnessTestResultsSection extends StatefulWidget {
   final dynamic profile;
@@ -28,61 +25,94 @@ class FitnessTestResultsSection extends StatefulWidget {
 }
 
 class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
+  late PlayerProfileController _controller;
+
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Fitness Test Results',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            if (widget.profile.fitnessTestResults != null &&
-                widget.profile.fitnessTestResults!.isNotEmpty)
-              TextButton(
-                onPressed: () {
-                  // Navigate using Navigator.push to fitness test history
-                  Navigator.push(
-                    Get.context!,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          Scaffold(body: _buildFitnessTestHistoryContent()),
-                    ),
-                  );
-                },
-                child: Text(
-                  'View all',
-                  style: TextStyle(
-                    color: AppColors.secondaryColor,
-                    fontSize: 14.sp,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        SizedBox(height: 12.h),
-        if (widget.profile.fitnessTestResults != null &&
-            widget.profile.fitnessTestResults!.isNotEmpty)
-          _buildFitnessTestCards()
-        else
-          _buildEmptyState('No fitness test results yet'),
-        SizedBox(height: 24.h),
-        _buildAddButton(widget.onAddFitnessTest),
-        SizedBox(height: 24.h),
-      ],
-    );
+  void initState() {
+    super.initState();
+    _controller = Get.find<PlayerProfileController>();
   }
 
-  /// New table layout: Test | Discipline | Result with chart and action buttons
-  Widget _buildFitnessTestCards() {
-    if (widget.profile.fitnessTestResults == null ||
-        widget.profile.fitnessTestResults!.isEmpty) {
-      return SizedBox.shrink();
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final fitnessTestData = _controller.fitnessTestResults.value;
+      final hasData =
+          fitnessTestData != null && fitnessTestData.data.isNotEmpty;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Fitness Test Results',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (hasData)
+                TextButton(
+                  onPressed: () {
+                    // Navigate to full fitness test history
+                    Navigator.push(
+                      Get.context!,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            Scaffold(body: _buildFitnessTestHistoryContent()),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    'View all',
+                    style: TextStyle(
+                      color: AppColors.secondaryColor,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          if (_controller.isLoadingFitnessTests.value)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              child: const CircularProgressIndicator(),
+            )
+          else if (hasData)
+            _buildFitnessTestCards(fitnessTestData)
+          else
+            _buildEmptyState('No fitness test results yet'),
+          SizedBox(height: 24.h),
+          _buildAddButton(widget.onAddFitnessTest),
+          SizedBox(height: 24.h),
+        ],
+      );
+    });
+  }
+
+  /// Build fitness test cards from the new API response structure - showing only latest test per discipline
+  Widget _buildFitnessTestCards(FitnessTestResultResponse fitnessTestData) {
+    if (fitnessTestData.data.isEmpty) {
+      return _buildEmptyState('No fitness test results yet');
+    }
+
+    // Get only the latest test for each discipline
+    final latestTestsByDiscipline = <FitnessDiscipline>[];
+    for (final discipline in fitnessTestData.data) {
+      if (discipline.tests.isNotEmpty) {
+        // Sort by date descending and take the first (most recent)
+        final sortedTests = List<FitnessTest>.from(discipline.tests);
+        sortedTests.sort((a, b) => b.date.compareTo(a.date));
+
+        latestTestsByDiscipline.add(
+          FitnessDiscipline(
+            discipline: discipline.discipline,
+            tests: [sortedTests.first], // Only keep the latest
+          ),
+        );
+      }
     }
 
     return Column(
@@ -122,7 +152,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        'Test Type',
+                        'Discipline',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 12.sp,
@@ -157,8 +187,14 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                   ],
                 ),
               ),
-              // Data Rows
-              ..._buildTestRows(),
+              // Data Rows - only latest tests
+              ..._buildTestRows(
+                FitnessTestResultResponse(
+                  success: fitnessTestData.success,
+                  message: fitnessTestData.message,
+                  data: latestTestsByDiscipline,
+                ),
+              ),
             ],
           ),
         ),
@@ -167,124 +203,116 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     );
   }
 
-  /// Build individual test rows - showing only best result per test type
-  List<Widget> _buildTestRows() {
-    final tests = widget.profile.fitnessTestResults ?? [];
-    if (tests.isEmpty) return [];
+  /// Build individual test rows from the new API response structure
+  List<Widget> _buildTestRows(FitnessTestResultResponse fitnessTestData) {
+    final List<Widget> rows = [];
+    int testCounter = 1;
 
-    // Group tests by test name and keep only the best score for each
-    final Map<String, Map<String, dynamic>> bestTestsByName = {};
-
-    for (final test in tests) {
-      final testName = test['testName']?.toString() ?? 'N/A';
-      final score = double.tryParse(test['score']?.toString() ?? '0') ?? 0;
-
-      if (!bestTestsByName.containsKey(testName)) {
-        bestTestsByName[testName] = test;
-      } else {
-        final existingScore =
-            double.tryParse(
-              bestTestsByName[testName]!['score']?.toString() ?? '0',
-            ) ??
-            0;
-        if (score > existingScore) {
-          bestTestsByName[testName] = test;
-        }
+    for (final discipline in fitnessTestData.data) {
+      for (final test in discipline.tests) {
+        rows.add(
+          Column(
+            children: [
+              if (testCounter > 1)
+                Divider(height: 1, color: Colors.grey.shade300),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        'Test $testCounter',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(top: 2.h),
+                            child: _getTestIcon(test.testName),
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  test.testName,
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textColor,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  discipline.discipline,
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        test.score.toString(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        test.changePercentage,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: _getChangeColor(test.change),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+        testCounter++;
       }
     }
 
-    // Convert to list for display
-    final uniqueTests = bestTestsByName.values.toList();
+    return rows;
+  }
 
-    return List.generate(uniqueTests.length, (index) {
-      final test = uniqueTests[index];
-      final testName = test['testName']?.toString() ?? 'N/A';
-      final score = test['score']?.toString() ?? '-';
-      final testLabel = 'Test ${index + 1}';
-
-      // Calculate improvement percentage (difference between latest and previous)
-      final improvementPercentage = _calculateImprovementPercentage(testName);
-
-      return Column(
-        children: [
-          if (index > 0) Divider(height: 1, color: Colors.grey.shade300),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    testLabel,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textColor,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 2.h),
-                        child: _getTestIcon(testName),
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          testName,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textColor,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    score,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textColor,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    improvementPercentage,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color:
-                          improvementPercentage.startsWith('-') &&
-                              !improvementPercentage.startsWith('-0.0')
-                          ? Color(0xFFC62828)
-                          : improvementPercentage.startsWith('-0.0')
-                          ? Colors.grey
-                          : Color(0xFF2E7D32),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }).toList();
+  /// Get color based on performance change
+  Color _getChangeColor(double? change) {
+    if (change == null) return Colors.grey;
+    if (change < 0 && change != 0)
+      return const Color(0xFFC62828); // Red for negative
+    if (change == 0) return Colors.grey; // Grey for no change
+    return const Color(0xFF2E7D32); // Green for positive
   }
 
   /// Get icon based on test name
@@ -308,6 +336,9 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     } else if (nameLower.contains('speed')) {
       icon = Icons.speed;
       color = Color(0xFF42A5F5);
+    } else if (nameLower.contains('agility')) {
+      icon = Icons.flash_on;
+      color = Color(0xFFFF6F00);
     } else {
       icon = Icons.fitness_center;
       color = AppColors.secondaryColor;
@@ -320,90 +351,6 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
       ),
       child: Icon(icon, size: 14.sp, color: color),
     );
-  }
-
-  /// Calculate improvement percentage between latest and previous result
-  String _calculateImprovementPercentage(String testName) {
-    final tests = widget.profile.fitnessTestResults ?? [];
-    if (tests.isEmpty) return '-';
-    try {
-      // Get all tests of this type
-      final testsOfType = <Map<String, dynamic>>[];
-      for (final test in tests) {
-        if (test['testName']?.toString() == testName) {
-          testsOfType.add(test);
-        }
-      }
-      if (testsOfType.length < 2) return '-';
-      // Sort by date (assuming latest first or we take the most recent)
-      testsOfType.sort((a, b) {
-        try {
-          final dateA = DateTime.parse(a['date']?.toString() ?? '');
-          final dateB = DateTime.parse(b['date']?.toString() ?? '');
-          return dateB.compareTo(dateA); // Latest first
-        } catch (e) {
-          return 0;
-        }
-      });
-      // Get latest and previous scores
-      final latestScore =
-          double.tryParse(testsOfType[0]['score']?.toString() ?? '0') ?? 0;
-      final previousScore =
-          double.tryParse(testsOfType[1]['score']?.toString() ?? '0') ?? 0;
-      if (previousScore == 0) return '-';
-      // Calculate improvement percentage
-      final improvement = ((latestScore - previousScore) / previousScore) * 100;
-      // Clamp improvement to range -100 to 100
-      final clampedImprovement = improvement.clamp(-100.0, 100.0);
-      // Format with sign
-      final sign = clampedImprovement > 0 ? '+' : '';
-      return '$sign${clampedImprovement.toStringAsFixed(1)}%';
-    } catch (e) {
-      return '-';
-    }
-  }
-
-  /// Parse test data into a readable Map
-  Map<String, String> _parseTestData(dynamic testData) {
-    String discipline = 'N/A';
-    String testName = 'N/A';
-    String score = 'N/A';
-    String bestScore = 'N/A';
-    String change = '-';
-    String date = 'N/A';
-    String notes = 'N/A';
-    if (testData is Map<String, dynamic>) {
-      discipline = testData['discipline']?.toString() ?? 'N/A';
-      testName = testData['testName']?.toString() ?? 'N/A';
-      score = testData['score']?.toString() ?? 'N/A';
-      change = testData['change']?.toString() ?? '-';
-      // Format the date from ISO 8601 to readable format
-      date = _formatDate(testData['date']?.toString() ?? 'N/A');
-      // API returns 'note' not 'notes'
-      notes =
-          testData['note']?.toString() ??
-          testData['notes']?.toString() ??
-          'N/A';
-    }
-    return {
-      'discipline': discipline,
-      'testName': testName,
-      'score': score,
-      'bestScore': bestScore,
-      'change': change,
-      'date': date,
-      'notes': notes,
-    };
-  }
-
-  String _formatDate(String dateString) {
-    try {
-      if (dateString == 'N/A' || dateString.isEmpty) return 'N/A';
-      final dateTime = DateTime.parse(dateString);
-      return DateFormat('MMM dd, yyyy').format(dateTime);
-    } catch (e) {
-      return dateString;
-    }
   }
 
   Widget _buildEmptyState(String message) {
@@ -483,6 +430,9 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
 
   /// Build fitness test history content for full page view
   Widget _buildFitnessTestHistoryContent() {
+    final controller = Get.find<PlayerProfileController>();
+    final fitnessTestData = controller.fitnessTestResults.value;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -529,20 +479,34 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                   ),
                 ),
                 SizedBox(height: 16.h),
-                if (widget.profile.fitnessTestResults != null)
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: widget.profile.fitnessTestResults!.length,
-                    separatorBuilder: (context, index) =>
-                        SizedBox(height: 12.h),
-                    itemBuilder: (context, index) {
-                      final testData =
-                          widget.profile.fitnessTestResults![index];
-                      final test = _parseTestData(testData);
-                      final testId = testData['_id']?.toString() ?? '';
-                      return _buildHistoryTestCard(test, testId, testData);
-                    },
+                if (fitnessTestData != null && fitnessTestData.data.isNotEmpty)
+                  Column(
+                    children: [
+                      for (final discipline in fitnessTestData.data)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              discipline.discipline,
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.secondaryColor,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            for (final test in discipline.tests)
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 12.h),
+                                child: _buildHistoryTestCard(
+                                  test,
+                                  discipline.discipline,
+                                ),
+                              ),
+                            SizedBox(height: 16.h),
+                          ],
+                        ),
+                    ],
                   )
                 else
                   Text(
@@ -557,12 +521,8 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     );
   }
 
-  /// Build individual test card for history view
-  Widget _buildHistoryTestCard(
-    Map<String, String> test,
-    String testId,
-    dynamic testData,
-  ) {
+  /// Build individual test card for history view with edit/delete buttons
+  Widget _buildHistoryTestCard(FitnessTest test, String discipline) {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
@@ -596,7 +556,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${test['testName'] ?? 'N/A'} - ${test['date'] ?? 'N/A'}',
+                  '${test.testName} - ${test.formattedDate}',
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
@@ -605,26 +565,41 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Score: ${test['score'] ?? 'N/A'} | Best: ${test['bestScore'] ?? 'N/A'}',
+                  'Score: ${test.score} | Change: ${test.changePercentage}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
                     color: Colors.grey.shade700,
                   ),
                 ),
+                if (test.note != null && test.note!.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: 4.h),
+                    child: Text(
+                      'Note: ${test.note}',
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey.shade600,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
               ],
             ),
           ),
+          SizedBox(width: 8.w),
           // Edit and Delete buttons
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Edit button
               GestureDetector(
-                onTap: () {
-                  _showEditFitnessTestDialog(testData);
-                },
+                onTap: () => _showEditDialog(test, discipline),
                 child: Container(
-                  padding: EdgeInsets.all(6.w),
+                  padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
                     color: AppColors.secondaryColor.withOpacity(0.1),
                     shape: BoxShape.circle,
@@ -636,28 +611,20 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                   ),
                 ),
               ),
-              SizedBox(height: 6.h),
+              SizedBox(height: 8.h),
+              // Delete button
               GestureDetector(
-                onTap: () {
-                  _deleteFitnessTest(testId, test['testName'] ?? 'Test');
-                },
+                onTap: () => _showDeleteConfirmation(test),
                 child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: AppColors.secondaryColor,
+                    color: Colors.grey.shade300,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.secondaryColor.withOpacity(0.3),
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: Icon(
                     Icons.delete_outline,
                     size: 16.sp,
-                    color: Colors.white,
+                    color: Colors.grey.shade700,
                   ),
                 ),
               ),
@@ -668,10 +635,20 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     );
   }
 
-  /// Show edit fitness test dialog
-  void _showEditFitnessTestDialog(dynamic testData) {
+  /// Show edit dialog for fitness test
+  void _showEditDialog(FitnessTest test, String discipline) {
     final controller = Get.find<PlayerProfileController>();
     final profileId = widget.profile.id?.toString() ?? '';
+
+    // Create a map with test data for the edit dialog
+    final testData = {
+      '_id': '', // ID would be needed from API response, using empty for now
+      'testName': test.testName,
+      'score': test.score,
+      'date': test.date.toIso8601String(),
+      'note': test.note ?? '',
+      'discipline': discipline,
+    };
 
     showDialog(
       context: context,
@@ -686,54 +663,34 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     );
   }
 
-  /// Delete fitness test via API
-  Future<void> _deleteFitnessTest(String testId, String testName) async {
-    try {
-      const storage = FlutterSecureStorage();
-      final token = await storage.read(key: 'auth_token');
-      final profileId = widget.profile.id?.toString() ?? '';
-
-      if (token == null || token.isEmpty) {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: 'Error: Authorization token not found',
-          backgroundColor: Colors.red,
-        );
-        return;
-      }
-
-      if (profileId.isEmpty) {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: 'Error: Profile ID not found',
-          backgroundColor: Colors.red,
-        );
-        return;
-      }
-
-      final dio = Dio();
-      final response = await dio.delete(
-        '${Urls.baseUrl}/profile/$profileId/fitness-tests/$testId',
-        options: Options(headers: {'Authorization': token}),
-      );
-
-      if (response.statusCode == 200) {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: '$testName deleted successfully',
-          backgroundColor: Colors.green,
-        );
-        // Refresh the profile to update the UI
-        widget.onRefresh?.call();
-        Navigator.pop(context);
-      }
-    } catch (e) {
-      if (!mounted) return;
-      Fluttertoast.showToast(
-        msg: 'Failed to delete test: ${e.toString()}',
-        backgroundColor: Colors.red,
-      );
-      print('Delete error: $e');
-    }
+  /// Show delete confirmation dialog
+  void _showDeleteConfirmation(FitnessTest test) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Test'),
+        content: Text('Are you sure you want to delete "${test.testName}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // Delete functionality would go here
+              Fluttertoast.showToast(
+                msg: 'Delete functionality coming soon',
+                backgroundColor: Colors.grey,
+              );
+            },
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

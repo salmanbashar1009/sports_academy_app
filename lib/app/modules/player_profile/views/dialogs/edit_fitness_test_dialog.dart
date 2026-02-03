@@ -561,7 +561,7 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
         final testId = widget.testData['_id']?.toString() ?? '';
 
         final response = await dio.patch(
-          '${Urls.baseUrl}/profile/${widget.profileId}/fitness-tests/$testId',
+          '${Urls.baseUrl}/fitness/${widget.profileId}/fitness-tests/$testId',
           options: Options(
             headers: {
               'Authorization': token,

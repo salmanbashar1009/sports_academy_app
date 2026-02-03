@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/urls/urls.dart';
+import '../../controllers/player_profile_controller.dart';
+import '../../../../data/models/injury_model.dart';
 
 class InjuriesSection extends StatefulWidget {
   final dynamic profile;
@@ -23,45 +22,87 @@ class InjuriesSection extends StatefulWidget {
 }
 
 class _InjuriesSectionState extends State<InjuriesSection> {
+  late PlayerProfileController _controller;
+
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Injuries',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        SizedBox(height: 12.h),
-        if (widget.profile.injuries != null &&
-            widget.profile.injuries!.isNotEmpty)
-          _buildInjuriesCards()
-        else
-          _buildEmptyState('No injuries recorded'),
-        SizedBox(height: 12.h),
-        _buildAddButton(widget.onAddInjury),
-      ],
-    );
+  void initState() {
+    super.initState();
+    _controller = Get.find<PlayerProfileController>();
   }
 
-  Widget _buildInjuriesCards() {
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final injuryData = _controller.injuries.value;
+      final hasData = injuryData != null && injuryData.data.isNotEmpty;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Injuries',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (hasData && injuryData.data.length > 3)
+                TextButton(
+                  onPressed: () {
+                    // Navigate to full injuries history
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Scaffold(
+                          appBar: AppBar(title: const Text('All Injuries')),
+                          body: _buildInjuriesHistoryContent(injuryData),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    'View all',
+                    style: TextStyle(color: Color(0xFF2F7FA6), fontSize: 14.sp),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          if (_controller.isLoadingInjuries.value)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              child: const CircularProgressIndicator(),
+            )
+          else if (hasData)
+            _buildInjuriesCards(injuryData)
+          else
+            _buildEmptyState('No injuries recorded'),
+          SizedBox(height: 12.h),
+          _buildAddButton(widget.onAddInjury),
+        ],
+      );
+    });
+  }
+
+  Widget _buildInjuriesCards(InjuryResponse injuryData) {
+    // Show only first 3 injuries in profile view
+    final displayInjuries = injuryData.data.take(3).toList();
+
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: widget.profile.injuries!.length,
+      itemCount: displayInjuries.length,
       separatorBuilder: (context, index) => SizedBox(height: 12.h),
       itemBuilder: (context, index) {
-        final injuryData = widget.profile.injuries![index];
-        final injury = _parseInjuryData(injuryData);
-        final injuryId = injuryData['_id']?.toString() ?? '';
-        return _buildInjuryCard(injury, injuryId);
+        final injury = displayInjuries[index];
+        return _buildInjuryCard(injury);
       },
     );
   }
 
-  Widget _buildInjuryCard(Map<String, String> injury, String injuryId) {
+  Widget _buildInjuryCard(Injury injury) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
@@ -84,28 +125,41 @@ class _InjuriesSectionState extends State<InjuriesSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Injury Type
+                // Injury Name
                 Text(
-                  injury['type'] ?? 'N/A',
+                  injury.injuryName,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: FontWeight.w600,
                     color: Color(0xFF2F7FA6),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4.h),
-                // Compact Single Line Dates
+                // Dates and Return Status
                 Text(
-                  '${_formatDateCompact(injury['date'] ?? 'N/A')} → ${_formatDateCompact(injury['returnDate'] ?? 'N/A')}',
+                  '${injury.formattedDate} → ${injury.formattedReturnDate}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFF666666),
                   ),
                 ),
-                if (injury['notes'] != null && injury['notes']!.isNotEmpty) ...[
+                SizedBox(height: 4.h),
+                // Return Status
+                Text(
+                  injury.returnStatus,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w500,
+                    color: injury.daysUntilReturn < 0
+                        ? Color(0xFF4CAF50) // Green if healed
+                        : Color(0xFFF57C00), // Orange if pending
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                if (injury.note != null && injury.note!.isNotEmpty) ...[
                   SizedBox(height: 8.h),
                   Container(
                     width: double.infinity,
@@ -119,7 +173,7 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                       border: Border.all(color: Color(0xFFFFBFBF), width: 1),
                     ),
                     child: Text(
-                      injury['notes'] ?? '',
+                      'Note: ${injury.note}',
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w400,
@@ -157,27 +211,21 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                 ),
               ),
               GestureDetector(
-                onTap: () {
-                  _deleteInjury(injuryId);
-                },
+                onTap: () => _showDeleteConfirmation(injury),
                 child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: AppColors.secondaryColor,
+                    color: Colors.grey.shade400,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.secondaryColor.withOpacity(0.3),
+                        color: Colors.grey.withOpacity(0.3),
                         blurRadius: 6,
                         offset: Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: Colors.white,
-                    size: 16.sp,
-                  ),
+                  child: Icon(Icons.delete, color: Colors.white, size: 16.sp),
                 ),
               ),
             ],
@@ -185,77 +233,6 @@ class _InjuriesSectionState extends State<InjuriesSection> {
         ],
       ),
     );
-  }
-
-  Map<String, String> _parseInjuryData(dynamic injuryData) {
-    String type = 'N/A';
-    String date = 'N/A';
-    String returnDate = 'N/A';
-    String notes = '';
-
-    if (injuryData is Map<String, dynamic>) {
-      type = injuryData['injuryName']?.toString() ?? 'N/A';
-      date = _formatDate(injuryData['date']?.toString());
-      returnDate = _formatDate(injuryData['returnDate']?.toString());
-      notes = injuryData['note']?.toString() ?? '';
-    }
-
-    return {
-      'type': type,
-      'date': date,
-      'returnDate': returnDate,
-      'notes': notes,
-    };
-  }
-
-  String _formatDate(String? dateStr) {
-    if (dateStr == null || dateStr == 'N/A') return 'N/A';
-    if (dateStr.contains('T')) {
-      return dateStr.split('T').first;
-    }
-    return dateStr;
-  }
-
-  String _formatDateCompact(String dateStr) {
-    if (dateStr == 'N/A' || dateStr.isEmpty) return 'N/A';
-
-    try {
-      // Try to parse the date string
-      final dateParts = dateStr.split('-');
-      if (dateParts.length == 3) {
-        final year = dateParts[0];
-        final month = dateParts[1];
-        final day = dateParts[2];
-
-        // Format as "02 Jan '26" (single line format with year)
-        const months = [
-          'Jan',
-          'Feb',
-          'Mar',
-          'Apr',
-          'May',
-          'Jun',
-          'Jul',
-          'Aug',
-          'Sep',
-          'Oct',
-          'Nov',
-          'Dec',
-        ];
-
-        final monthIndex = int.tryParse(month) ?? 1;
-        final monthName = monthIndex >= 1 && monthIndex <= 12
-            ? months[monthIndex - 1]
-            : month;
-        final shortYear = year.substring(2);
-
-        return '${day.padLeft(2, '0')} $monthName \'$shortYear';
-      }
-    } catch (e) {
-      return dateStr;
-    }
-
-    return dateStr;
   }
 
   Widget _buildEmptyState(String message) {
@@ -327,101 +304,78 @@ class _InjuriesSectionState extends State<InjuriesSection> {
     );
   }
 
-  Future<void> _deleteInjury(String injuryId) async {
-    if (injuryId.isEmpty) {
-      Fluttertoast.showToast(
-        msg: 'Error: Invalid injury ID',
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-      );
-      return;
-    }
+  void _showDeleteConfirmation(Injury injury) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Injury'),
+        content: Text(
+          'Are you sure you want to delete "${injury.injuryName}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _deleteInjury(injury.id);
+            },
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-    try {
-      // Get token from secure storage
-      const storage = FlutterSecureStorage();
-      final token = await storage.read(key: 'auth_token');
+  void _deleteInjury(String injuryId) async {
+    final controller = Get.find<PlayerProfileController>();
+    final success = await controller.deleteInjury(injuryId);
 
-      if (token == null || token.isEmpty) {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: 'Error: Authorization token not found',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-        );
-        return;
-      }
-
-      // Get profile ID
-      final profileId = widget.profile.id?.toString() ?? '';
-      if (profileId.isEmpty) {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: 'Error: Profile ID not found',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-        );
-        return;
-      }
-
-      // Make delete request
-      var headers = {'Authorization': token};
-
-      var dio = Dio();
-      var response = await dio.request(
-        '${Urls.baseUrl}/profile/$profileId/injuries/$injuryId',
-        options: Options(method: 'DELETE', headers: headers),
-        data: '',
-      );
-
-      if (response.statusCode == 200) {
-        if (!mounted) return;
-
-        // Remove injury from list immediately
-        if (widget.profile.injuries != null) {
-          widget.profile.injuries!.removeWhere(
-            (injury) => injury['_id']?.toString() == injuryId,
-          );
-        }
-
-        // Trigger UI rebuild
-        setState(() {});
-
-        Fluttertoast.showToast(
-          msg: 'Injury deleted successfully',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Injury deleted successfully'),
           backgroundColor: Colors.green,
-          textColor: Colors.white,
-        );
-
-        // Call refresh callback if provided
-        widget.onRefresh?.call();
-      } else {
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: 'Error: ${response.statusMessage}',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(controller.errorMessage.value),
           backgroundColor: Colors.red,
-          textColor: Colors.white,
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      Fluttertoast.showToast(
-        msg: 'Error: ${e.toString()}',
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
+          duration: const Duration(seconds: 2),
+        ),
       );
     }
+  }
+
+  Widget _buildInjuriesHistoryContent(InjuryResponse injuryData) {
+    if (injuryData.data.isEmpty) {
+      return Center(child: _buildEmptyState('No injuries recorded'));
+    }
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(16.w),
+      child: Column(
+        children: [
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: injuryData.data.length,
+            separatorBuilder: (context, index) => SizedBox(height: 12.h),
+            itemBuilder: (context, index) {
+              final injury = injuryData.data[index];
+              return _buildInjuryCard(injury);
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
