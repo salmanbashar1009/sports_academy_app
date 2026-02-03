@@ -1,5 +1,7 @@
 import 'package:bikelog_strive_app/app/modules/profile_parts/hand_over/views/hand_over_view.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/bindings/management_members_binding.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/views/management_members_view.dart';
+
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -73,7 +75,10 @@ class InfoTileColumn extends StatelessWidget {
               //     builder: (context) => const ManagementMembersView(),
               //   ),
               // );
-              Get.to(()=> const ManagementMembersView());
+              Get.to(
+                () => const ManagementMembersView(),
+                binding: ManagementMembersBinding(),
+              );
             },
           ),
           if (user?.data?.role == 'admin')

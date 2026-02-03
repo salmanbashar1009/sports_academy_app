@@ -32,13 +32,32 @@ class EditSessionController extends SessionFormController {
       
       // Set session type and disable it
       if (sessionType != null) {
-        selectedSessionType.value = sessionType!;
+        // Normalize session type to match dropdown format
+        selectedSessionType.value = _normalizeSessionType(sessionType!);
       }
       
       // Load session data
       if (sessionId != null && sessionType != null) {
         loadSessionData(sessionId!, sessionType!);
       }
+    }
+  }
+  
+  /// Normalize session type from API to dropdown format
+  String _normalizeSessionType(String type) {
+    // Convert to lowercase and capitalize first letter
+    final normalized = type.toLowerCase();
+    switch (normalized) {
+      case 'training':
+        return 'Training';
+      case 'match':
+        return 'Match';
+      case 'recovery':
+        return 'Recovery';
+      case 'gym':
+        return 'GYM';
+      default:
+        return type; // Return as is if unknown
     }
   }
   
