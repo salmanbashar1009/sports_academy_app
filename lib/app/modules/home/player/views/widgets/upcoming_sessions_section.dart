@@ -369,7 +369,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
                   if (upcomingSessions.length > 3)
                     Padding(
                       padding: EdgeInsets.symmetric(
@@ -630,7 +630,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                     ),
                                   ),
                                 );
-                              }).toList(),
+                              }),
                               if (selectedReason == 'Others')
                                 Padding(
                                   padding: EdgeInsets.all(12.w),

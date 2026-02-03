@@ -1,3 +1,5 @@
+// lib/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_manager.dart
+
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
 import 'package:flutter/material.dart';
 
@@ -8,12 +10,19 @@ class LineupManager extends ChangeNotifier {
   final List<LineupPlayer> availablePlayers;
   final Map<int, String> positionNames;
 
+  // New: Snapshot for last known state (loaded/published)
+  Map<int, LineupPlayer?> snapshotAssigned = {};
+  List<LineupPlayer?> snapshotReserves = [];
+
   LineupManager({
     required this.assignedPlayers,
     required this.reservePlayers,
     required this.availablePlayers,
     required this.positionNames,
-  }) : originalReservePlayers = List<LineupPlayer?>.from(reservePlayers);
+  }) : originalReservePlayers = List<LineupPlayer?>.from(reservePlayers) {
+    // Initial snapshot on creation
+    updateSnapshot();
+  }
 
   // Get players that are not assigned anywhere
   List<LineupPlayer> get unassignedPlayers {
@@ -67,11 +76,26 @@ class LineupManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  // New: Swap between two reserves (optional, if drags between reserves are enabled)
+  void swapReserveWithReserve(int fromIndex, int toIndex) {
+    final fromPlayer = reservePlayers[fromIndex];
+    final toPlayer = reservePlayers[toIndex];
+
+    reservePlayers[fromIndex] = toPlayer;
+    reservePlayers[toIndex] = fromPlayer;
+    notifyListeners();
+  }
+
+  void updateSnapshot() {
+    snapshotAssigned = Map.from(assignedPlayers);
+    snapshotReserves = List.from(reservePlayers);
+  }
+
   void clearLineup() {
-    assignedPlayers.updateAll((key, value) => null);
-    for (int i = 0; i < reservePlayers.length; i++) {
-      reservePlayers[i] = originalReservePlayers[i];
-    }
+    assignedPlayers.clear();
+    assignedPlayers.addAll(snapshotAssigned);
+    reservePlayers.clear();
+    reservePlayers.addAll(snapshotReserves);
     notifyListeners();
   }
 
@@ -84,7 +108,7 @@ class LineupManager extends ChangeNotifier {
     StringBuffer report = StringBuffer();
     report.writeln('=== LINEOUT PUBLISHED ===');
     report.writeln('\n--- FIELD POSITIONS ---');
-    
+
     assignedPlayers.forEach((position, player) {
       final positionName = positionNames[position] ?? 'Position $position';
       if (player != null) {
@@ -93,7 +117,7 @@ class LineupManager extends ChangeNotifier {
         report.writeln('$positionName: EMPTY');
       }
     });
-    
+
     report.writeln('\n--- RESERVE BENCH ---');
     for (int i = 0; i < reservePlayers.length; i++) {
       final player = reservePlayers[i];
@@ -103,7 +127,7 @@ class LineupManager extends ChangeNotifier {
         report.writeln('Reserve ${i + 1}: EMPTY');
       }
     }
-    
+
     report.writeln('\n--- UNASSIGNED PLAYERS ---');
     if (unassignedPlayers.isEmpty) {
       report.writeln('All players have been assigned');
@@ -112,7 +136,7 @@ class LineupManager extends ChangeNotifier {
         report.writeln('${player.name} (#${player.number})');
       }
     }
-    
+
     report.writeln('\n=== END OF LINEOUT ===\n');
     return report.toString();
   }

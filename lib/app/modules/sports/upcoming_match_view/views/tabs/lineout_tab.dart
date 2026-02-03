@@ -1,3 +1,7 @@
+// lib/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart
+
+// ignore_for_file: unused_field
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -158,29 +162,18 @@ class _LineoutTabState extends State<LineoutTab> {
                 ? controller.reservePlayers[index]
                 : null;
 
-            return ReserveCard(
+            return ReservePositionTarget(
+              index: index,
               player: player,
-              isHighlighted: false,
-              onTap: canEdit
-                  ? () {
-                      if (player != null) {
-                        controller.lineupManager.removePlayerFromReserve(index);
-                      }
-                      showDialog(
-                        context: context,
-                        builder: (_) => AddReservePlayerDialog(
-                          lineupManager: controller.lineupManager,
-                        ),
-                      );
-                    }
-                  : () {},
+              onPlayerAssigned: controller.lineupManager.assignPlayerToReserve,
+              onSwapWithField: controller.lineupManager.swapReserveWithField,
             );
           }),
         ),
         SizedBox(height: 32.h),
         if (canEdit)
           Obx(
-            () => LineupActionButtons(
+                () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
               onClear: controller.lineupManager.clearLineup,
               onPublish: controller.isPublishing.value
