@@ -5,57 +5,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
 import '../../../home/coach/views/widgets/coach_parts/pending_member_tile.dart';
 import '../controllers/player_request_controller.dart';
+import 'widgets/position_bottom_sheet.dart';
 
-// extension on String {
-//   String get roleDisplay {
-//     switch (toLowerCase()) {
-//       case 'stat':
-//         return 'Statistician';
-//       case 'kitman':
-//         return 'Kit Manager';
-//       case 'strengthcoach':
-//         return 'Strength Coach';
-//       default:
-//         return this[0].toUpperCase() + substring(1);
-//     }
-//   }
 
-//   Color get roleColor {
-//     switch (toLowerCase()) {
-//       case 'coach':
-//         return const Color(0xFF2196F3);
-//       case 'stat':
-//         return const Color(0xFF4CAF50);
-//       case 'selector':
-//         return const Color(0xFFFF9800);
-//       case 'kitman':
-//         return const Color(0xFF9C27B0);
-//       case 'strength':
-//       case 'strengthcoach':
-//         return const Color(0xFFF44336);
-//       default:
-//         return const Color(0xFF2E8B9E);
-//     }
-//   }
-
-//   IconData get roleIcon {
-//     switch (toLowerCase()) {
-//       case 'coach':
-//         return Icons.school;
-//       case 'stat':
-//         return Icons.bar_chart;
-//       case 'selector':
-//         return Icons.verified_user;
-//       case 'kitman':
-//         return Icons.checkroom;
-//       case 'strength':
-//       case 'strengthcoach':
-//         return Icons.fitness_center;
-//       default:
-//         return Icons.person;
-//     }
-//   }
-// }
 
 class RequestView extends GetView<PlayerRequestController> {
   RequestView({super.key});
@@ -153,7 +105,7 @@ class RequestView extends GetView<PlayerRequestController> {
                       ),
                     if (controller.pendingCoaches.isNotEmpty)
                       _buildCategorySection(
-                        'Coaches',
+                        'Management Team',
                         controller.pendingCoaches,
                       ),
                     if (controller.pendingStats.isNotEmpty)
@@ -216,22 +168,37 @@ class RequestView extends GetView<PlayerRequestController> {
         ...categoryRequests.map((request) => PendingMemberTile(
               member: request,
               onApprove: () {
-                controller.selectedRequest.value = request;
                 controller.initiateApproval(request);
                 
-                // If the role needs permissions, show the bottom sheet
+                // Roles that need permissions
                 final rolesNeedingPermissions = [
                   'coach', 'stat', 'selector', 'kitman', 'strengthcoach'
                 ];
+                
                 if (rolesNeedingPermissions.contains(request.role.toLowerCase())) {
+                  // Show permissions bottom sheet for management roles
                   Future.delayed(const Duration(milliseconds: 100), () {
                     _showPermissionsBottomSheet(Get.context!);
+                  });
+                } else {
+                  // Show position bottom sheet for players
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    _showPositionBottomSheet(Get.context!);
                   });
                 }
               },
               onReject: () => controller.rejectRequest(request.id, request.role),
             )),
       ],
+    );
+  }
+  
+  void _showPositionBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => PositionBottomSheet(controller: controller),
     );
   }
 }
@@ -255,6 +222,50 @@ class PermissionsBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Role Dropdown
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: const Color(0xFFF3F4F6),
+                width: 1,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Obx(() {
+              return DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: controller.selectedRole.value,
+                  isExpanded: true,
+                  icon: Icon(
+                    Icons.keyboard_arrow_down,
+                    color: AppColors.secondaryColor,
+                  ),
+                  style: const TextStyle(
+                    color: Color(0xFF0A0A0A),
+                    fontSize: 16,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w500,
+                  ),
+                  items: controller.roleOptions.map((String role) {
+                    return DropdownMenuItem<String>(
+                      value: role,
+                      child: Text(role),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      controller.selectedRole.value = newValue;
+                    }
+                  },
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 16),
+          
           // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -299,9 +310,12 @@ class PermissionsBottomSheet extends StatelessWidget {
               children: controller.permissions.entries.map((entry) {
                 String key = entry.key;
                 bool value = entry.value;
+                
+                // Convert key to readable label
+                String label = _getPermissionLabel(key);
 
                 return PermissionItem(
-                  label: key,
+                  label: label,
                   value: value,
                   onChanged: (val) {
                     controller.permissions[key] = val;
@@ -341,6 +355,31 @@ class PermissionsBottomSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+  
+  String _getPermissionLabel(String key) {
+    switch (key) {
+      case 'createEditSessions':
+        return 'Create/Edit Sessions';
+      case 'manageAttendance':
+        return 'Manage Attendance';
+      case 'approvedPlayer':
+        return 'Approve Players';
+      case 'inputMatchState':
+        return 'Input Match Stats';
+      case 'selectTeam':
+        return 'Select Team';
+      case 'viewAnalytics':
+        return 'View Analytics';
+      case 'postAnnouncement':
+        return 'Post Announcements';
+      case 'logInjuries':
+        return 'Log Injuries';
+      case 'viewPlayerProfile':
+        return 'View Player Profiles';
+      default:
+        return key;
+    }
   }
 }
 

@@ -1,6 +1,8 @@
 // lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 import 'dart:async';
+
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
+import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
@@ -111,7 +113,7 @@ class LineoutController extends GetxController {
           selectedSport.value = newSport;
           _validateCurrentFormation();
         }
-        debugPrint('🎯 LineoutController: Sport updated to ${selectedSport.value} from $sportValue');
+        debugPrint('🎯 LineoutController: Sport updated to ${selectedSport.value} from ${sportValue}');
       });
       // Initial value
       if (matchController.sport.value.isNotEmpty) {
@@ -337,10 +339,15 @@ class LineoutController extends GetxController {
       reservePlayers.assignAll(lineupManager.reservePlayers);
       unassignedPlayers.assignAll(lineupManager.unassignedPlayers);
 
+      // Update snapshot after loading
+      lineupManager.updateSnapshot();
+
       debugPrint("Backend lineup loaded → Field: $assignedCount players, Reserves: $reserveCount");
     } catch (e, st) {
       debugPrint('loadSavedLineup failed: $e');
       debugPrint('Stack: $st');
+    } finally {
+      update(); // Force GetX refresh
     }
   }
 
@@ -403,9 +410,11 @@ class LineoutController extends GetxController {
       );
 
       if (response != null && response['success'] == true) {
-        Get.snackbar('Success', response['message'] ?? 'Lineup published');
+        Get.snackbar('Success', 'Lineup published/updated. You can continue editing.');
         await loadSavedLineup(matchId);
         matchController.fetchMatchDetails();
+        // Update snapshot after successful publish
+        lineupManager.updateSnapshot();
         return true;
       } else {
         throw Exception(response?['message'] ?? 'Unknown error');
@@ -419,6 +428,7 @@ class LineoutController extends GetxController {
       return false;
     } finally {
       isPublishing.value = false;
+      update(); // Force GetX refresh after publish
     }
   }
 

@@ -43,10 +43,11 @@ class SessionFormController extends GetxController {
   RxInt get selectedDuration => state.selectedDuration;
   RxInt get reminderDuration => state.reminderDuration;
 
-  // Date & Time Getters
-  Rx<DateTime?> get selectedDate => state.selectedDate;
-  Rx<TimeOfDay?> get selectedTime => state.selectedTime;
-  Rx<TimeOfDay?> get meetTime => state.meetTime;
+  /// =====================
+  /// SESSION TYPE
+  /// =====================
+  var selectedSessionType = 'Training'.obs; // Changed from 'TRAINING' to 'Training'
+  final List<String> sessionTypes = SessionFormConstants.sessionTypes;
 
   // Boolean Getters
   RxBool get repeatSession => state.repeatSession;
