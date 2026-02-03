@@ -1,7 +1,8 @@
-// ignore_for_file: use_super_parameters
+// lib/app/modules/sports/upcoming_match_view/views/widgets/lineout/lineup_widgets.dart
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/widgets/lineout/player_lineup_models.dart';
+import 'package:bikelog_strive_app/app/shared_widgets/reserve_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -66,7 +67,7 @@ class PlayerAvatar extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: radius,
-          backgroundImage: NetworkImage(player.imageUrl!),
+          backgroundImage: NetworkImage(player.imageUrl ?? ''),
         ),
         SizedBox(height: 4),
         Text(
@@ -82,8 +83,7 @@ class PlayerAvatar extends StatelessWidget {
   }
 }
 
-// Field Position Drag Target
-
+// Updated Field Position Drag Target - Now also Draggable if occupied
 class FieldPositionTarget extends StatelessWidget {
   final int position;
   final LineupPlayer? assignedPlayer;
@@ -91,8 +91,7 @@ class FieldPositionTarget extends StatelessWidget {
   final double left;
   final Function(int position, LineupPlayer player) onPlayerAssigned;
   final Function(int reserveIndex, int position) onReserveSwapped;
-  final Widget Function(String number, String? imageUrl, bool isHighlighted)
-  playerWidgetBuilder;
+  final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
 
   const FieldPositionTarget({
     super.key,
@@ -110,224 +109,82 @@ class FieldPositionTarget extends StatelessWidget {
     return Positioned(
       top: top,
       left: left,
-      child: DragTarget<LineupPlayer>(
-        onAccept: (player) {
-          onPlayerAssigned(position, player);
+      child: DragTarget<DragData>(
+        onAccept: (data) {
+          if (data.isPlayer && data.player != null) {
+            onPlayerAssigned(position, data.player!);
+          } else if (data.isReserve && data.reserveIndex != null && data.player != null) {
+            onReserveSwapped(data.reserveIndex!, position);
+          }
         },
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
+          final displayNumber = assignedPlayer == null ? position.toString() : assignedPlayer!.number.toString();
 
-          // IMPORTANT: The fixed badge always shows the POSITION number (1,2,3,...,11)
-          // It NEVER changes when a player is assigned
-          final badgeNumber = position.toString();
+          final childWidget = playerWidgetBuilder(displayNumber, assignedPlayer?.imageUrl, isHovering);
 
-          // For the player widget builder:
-          // - If occupied → pass the PLAYER'S jersey number (e.g. 9, 10)
-          // - If empty → pass empty string or fallback (so PlayerWidget1 can hide number or show placeholder)
-          final playerNumber = assignedPlayer != null
-              ? assignedPlayer!.number.toString()
-              : ''; // or ' ' or null — depending on how PlayerWidget1 handles empty
-
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              // 1. Fixed position badge (blue circle with position number)
-              Container(
-                width: 36.w,   // adjust size to match your design
-                height: 36.h,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isHovering ? Colors.blueAccent : Colors.blue,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    badgeNumber,   // ← always the fixed position (1–11)
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16. sp,
-                    ),
-                  ),
-                ),
+          // If there's a player assigned, wrap in Draggable to allow moving to other slots
+          if (assignedPlayer != null) {
+            return Draggable<DragData>(
+              data: DragData.fromPlayer(assignedPlayer!),
+              feedback: Opacity(
+                opacity: 0.7,
+                child: childWidget,
               ),
-
-              // 2. Player avatar / placeholder (larger, centered or offset as needed)
-              playerWidgetBuilder(
-                playerNumber,                    // ← player's jersey or empty
-                assignedPlayer?.imageUrl,        // avatar
-                isHovering,
+              childWhenDragging: Opacity(
+                opacity: 0.3,
+                child: childWidget,
               ),
-            ],
-          );
+              child: childWidget,
+            );
+          } else {
+            return childWidget;
+          }
         },
       ),
     );
   }
 }
 
-// class FieldPositionTarget extends StatelessWidget {
-//   final int position;
-//   final LineupPlayer? assignedPlayer;
-//   final double top;
-//   final double left;
-//   final Function(int position, LineupPlayer player) onPlayerAssigned;
-//   final Function(int reserveIndex, int position) onReserveSwapped;
-//   final Widget Function(String number, String? imageUrl, bool isHighlighted)
-//   playerWidgetBuilder;
-//
-//   const FieldPositionTarget({
-//     super.key,
-//     required this.position,
-//     required this.assignedPlayer,
-//     required this.top,
-//     required this.left,
-//     required this.onPlayerAssigned,
-//     required this.onReserveSwapped,
-//     required this.playerWidgetBuilder,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Positioned(
-//       top: top,
-//       left: left,
-//       child: DragTarget<LineupPlayer>(
-//         onAccept: (player) {
-//           onPlayerAssigned(position, player);
-//         },
-//         // In FieldPositionTarget class
-//
-//         builder: (context, candidateData, rejectedData) {
-//           final isHovering = candidateData.isNotEmpty;
-//
-//           final displayNumber = assignedPlayer == null
-//               ? position.toString()          // ← Show position number when empty
-//               : assignedPlayer!.number.toString();  // Show player's jersey when filled
-//
-//           return playerWidgetBuilder(
-//             displayNumber,
-//             assignedPlayer?.imageUrl,
-//             isHovering,
-//           );
-//         },
-//       ),
-//     );
-//   }
-// }
-// class FieldPositionTarget extends StatelessWidget {
-//   final int position;
-//   final LineupPlayer? assignedPlayer;
-//   final double top;
-//   final double left;
-//   final Function(int position, LineupPlayer player) onPlayerAssigned;
-//   final Function(int reserveIndex, int position) onReserveSwapped;
-//   final Widget Function(String number, String? imageUrl, bool isHighlighted) playerWidgetBuilder;
-//
-//   const FieldPositionTarget({
-//     Key? key,
-//     required this.position,
-//     required this.assignedPlayer,
-//     required this.top,
-//     required this.left,
-//     required this.onPlayerAssigned,
-//     required this.onReserveSwapped,
-//     required this.playerWidgetBuilder,
-//   }) : super(key: key);
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Positioned(
-//       top: top,
-//       left: left,
-//       child: DragTarget<DragData>(
-//         onAcceptWithDetails: (details) {
-//           if (details.data.isPlayer && details.data.player != null) {
-//             onPlayerAssigned(position, details.data.player!);
-//           } else if (details.data.isReserve && details.data.reserveIndex != null) {
-//             onReserveSwapped(details.data.reserveIndex!, position);
-//           }
-//         },
-//         builder: (context, candidateData, rejectedData) {
-//           final isHovering = candidateData.isNotEmpty;
-//           return playerWidgetBuilder(
-//             position.toString(),
-//             assignedPlayer?.imageUrl,
-//             isHovering,
-//           );
-//         },
-//       ),
-//     );
-//   }
-// }
-
-// Reserve Bench Drag Target
-class ReserveBenchTarget extends StatelessWidget {
+// Reserve Position Drag Target
+class ReservePositionTarget extends StatelessWidget {
   final int index;
   final LineupPlayer? player;
   final Function(int index, LineupPlayer player) onPlayerAssigned;
-  final Function(int index) onPlayerRemoved;
-  final Widget Function(LineupPlayer? player, bool isHighlighted, VoidCallback onTap) reserveCardBuilder;
+  final Function(int index, int fieldPosition) onSwapWithField;
 
-  const ReserveBenchTarget({
-    Key? key,
+  const ReservePositionTarget({
+    super.key,
     required this.index,
     required this.player,
     required this.onPlayerAssigned,
-    required this.onPlayerRemoved,
-    required this.reserveCardBuilder,
-  }) : super(key: key);
+    required this.onSwapWithField,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: DragTarget<DragData>(
-        onAcceptWithDetails: (details) {
-          if (details.data.isPlayer && details.data.player != null) {
-            onPlayerAssigned(index, details.data.player!);
-          }
-        },
-        builder: (context, candidateData, rejectedData) {
-          return Draggable<DragData>(
-            data: DragData.fromReserve(player, index),
-            feedback: player != null
-                ? Material(
-                    color: Colors.transparent,
-                    child: Opacity(
-                      opacity: 0.7,
-                      child: PlayerAvatar(player: player!),
-                    ),
-                  )
-                : SizedBox.shrink(),
-            childWhenDragging: player != null
-                ? Opacity(
-                    opacity: 0.3,
-                    child: reserveCardBuilder(
-                      player,
-                      candidateData.isNotEmpty,
-                      () => onPlayerRemoved(index),
-                    ),
-                  )
-                : reserveCardBuilder(
-                    player,
-                    candidateData.isNotEmpty,
-                    () => onPlayerRemoved(index),
-                  ),
-            child: reserveCardBuilder(
-              player,
-              candidateData.isNotEmpty,
-              () => onPlayerRemoved(index),
-            ),
-          );
-        },
-      ),
+    return DragTarget<DragData>(
+      onAccept: (data) {
+        if (data.isPlayer && data.player != null) {
+          onPlayerAssigned(index, data.player!);
+        } else if (data.isReserve && data.reserveIndex != null) {
+          // Optional: swap between reserves
+          // onSwapWithReserve(data.reserveIndex!, index);
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        final isHovering = candidateData.isNotEmpty;
+        return Draggable<DragData>(
+          data: DragData.fromReserve(player, index),
+          feedback: Opacity(opacity: 0.7, child: ReserveCard(player: player, isHighlighted: true, onTap: () {})),
+          childWhenDragging: Opacity(opacity: 0.3, child: ReserveCard(player: player, isHighlighted: false, onTap: () {})),
+          child: ReserveCard(
+            player: player,
+            isHighlighted: isHovering,
+            onTap: () {}, // ← required! (can be empty if you don't want tap action)
+          ),
+        );
+      },
     );
   }
 }
@@ -457,13 +314,13 @@ class LineupActionButtons extends StatelessWidget {
   }
 
   Widget _buildButton(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required Color color,
-    required Color textColor,
-    required VoidCallback onTap,
-  }) {
+      BuildContext context, {
+        required IconData icon,
+        required String label,
+        required Color color,
+        required Color textColor,
+        required VoidCallback onTap,
+      }) {
     return Material(
       elevation: 2,
       borderRadius: BorderRadius.circular(10),
