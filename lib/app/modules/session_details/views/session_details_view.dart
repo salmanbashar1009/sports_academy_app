@@ -27,14 +27,55 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
             );
           }
 
-          if (controller.error.value != null) {
-            return Center(
-              child: Text(
-                controller.error.value ?? 'An error occurred',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppColors.textColor,
-                ),
+          // Show error message if there's an error
+          if (controller.error.value != null && controller.error.value!.isNotEmpty) {
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  // App Bar
+                  Utils.buildAppBarTitle(
+                    context: context,
+                    title: 'Error',
+                    textColor: AppColors.secondaryColor,
+                    backgroundColor: AppColors.primaryColor,
+                    iconPath: AppIcons.profileHeaderIcon,
+                    elevation: 0,
+                  ),
+                  SizedBox(height: 20.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(color: Colors.red),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Error Loading Session',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.red,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          Text(
+                            controller.error.value ?? '',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           }

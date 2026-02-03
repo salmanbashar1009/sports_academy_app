@@ -55,41 +55,51 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
+      print('[SessionDetailsAPI] ========== API CALL START ==========');
       print('[SessionDetailsAPI] Fetching session: $sessionId');
       print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
 
       final response = await dio.get(
         '$apiBaseUrl/sessions/$sessionId',
       );
 
       print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
-      print('[SessionDetailsAPI] Response: ${response.data}');
+      print('[SessionDetailsAPI] Response Data: ${response.data}');
 
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is Map<String, dynamic>) {
           if (data['success'] == true && data['data'] != null) {
-            print('[SessionDetailsAPI] Success - Loading real API data');
+            print('[SessionDetailsAPI] ✅ SUCCESS - Loading real API data');
             updateSessionData(data['data']);
+            print('[SessionDetailsAPI] ========== API CALL SUCCESS ==========');
           } else {
             error.value = data['message'] ?? 'Failed to load session details';
-            print('[SessionDetailsAPI] Error: ${error.value}');
+            print('[SessionDetailsAPI] ❌ API Error: ${error.value}');
             loadSampleData();
           }
         }
       } else {
-        error.value = response.statusMessage ?? 'Failed to load session details';
-        print('[SessionDetailsAPI] Error Status: ${error.value}');
+        error.value = response.statusMessage ?? 'Failed to load session details (Status: ${response.statusCode})';
+        print('[SessionDetailsAPI] ❌ Error Status: ${error.value}');
         loadSampleData();
       }
     } catch (e) {
-      error.value = 'Error: ${e.toString()}';
-      print('[SessionDetailsAPI] Exception: ${e.toString()}');
+      error.value = 'Exception: ${e.toString()}';
+      print('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
+      print('[SessionDetailsAPI] Exception Type: ${e.runtimeType}');
+      if (e is DioException) {
+        print('[SessionDetailsAPI] DioException - Message: ${e.message}');
+        print('[SessionDetailsAPI] DioException - Response: ${e.response}');
+        print('[SessionDetailsAPI] DioException - Error: ${e.error}');
+      }
       print('[SessionDetailsAPI] Loading sample data as fallback');
       // On error, load sample data for testing
       loadSampleData();
     } finally {
       isLoading.value = false;
+      print('[SessionDetailsAPI] ========== API CALL END ==========');
     }
   }
 
