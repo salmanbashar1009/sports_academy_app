@@ -420,7 +420,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
                   if (completedSessions.length > 3)
                     Padding(
                       padding: EdgeInsets.symmetric(
@@ -681,7 +681,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                     ),
                                   ),
                                 );
-                              }).toList(),
+                              }),
                               if (selectedReason == 'Others')
                                 Padding(
                                   padding: EdgeInsets.all(12.w),

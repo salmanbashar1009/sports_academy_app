@@ -1,7 +1,6 @@
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:bikelog_strive_app/app/modules/auth/reset_password/views/widgets/change_password_input_fields.dart';
 import 'package:bikelog_strive_app/app/modules/auth/reset_password/views/widgets/privacy_and_policy_section.dart';
-import 'package:bikelog_strive_app/app/modules/auth/reset_password/views/widgets/reset_password_input_fields.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

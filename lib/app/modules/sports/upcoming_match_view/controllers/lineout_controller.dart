@@ -114,7 +114,7 @@ class LineoutController extends GetxController {
           selectedSport.value = newSport;
           _validateCurrentFormation();
         }
-        debugPrint('🎯 LineoutController: Sport updated to ${selectedSport.value} from ${sportValue}');
+        debugPrint('🎯 LineoutController: Sport updated to ${selectedSport.value} from $sportValue');
       });
       // Initial value
       if (matchController.sport.value.isNotEmpty) {
