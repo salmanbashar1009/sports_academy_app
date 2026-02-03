@@ -57,10 +57,7 @@ class PendingMemberTile extends StatelessWidget {
           colors: [const Color(0xFFFFF9F5), const Color(0x4CFFE5D9)],
         ),
         shape: RoundedRectangleBorder(
-          side: const BorderSide(
-            width: 1,
-            color: Color(0x7FFFD6A7),
-          ),
+          side: const BorderSide(width: 1, color: Color(0x7FFFD6A7)),
           borderRadius: BorderRadius.circular(16.r),
         ),
       ),
@@ -89,7 +86,7 @@ class PendingMemberTile extends StatelessWidget {
                   blurRadius: 3,
                   offset: Offset(0, 1),
                   spreadRadius: 0,
-                )
+                ),
               ],
             ),
             child: Container(
@@ -124,42 +121,16 @@ class PendingMemberTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        member.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: const Color(0xFF101727),
-                          fontSize: 15.sp,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                      decoration: ShapeDecoration(
-                        color: const Color(0x192F7FA6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                      child: Text(
-                        _getRoleDisplayName(member.role),
-                        style: TextStyle(
-                          color: const Color(0xFF1C4D65),
-                          fontSize: 10.sp,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  member.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: const Color(0xFF101727),
+                    fontSize: 15.sp,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                SizedBox(height: 2.h),
                 Text(
                   member.email,
                   overflow: TextOverflow.ellipsis,
@@ -168,6 +139,25 @@ class PendingMemberTile extends StatelessWidget {
                     fontSize: 12.sp,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w400,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                  decoration: ShapeDecoration(
+                    color: const Color(0x192F7FA6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    _getRoleDisplayName(member.role),
+                    style: TextStyle(
+                      color: const Color(0xFF1C4D65),
+                      fontSize: 10.sp,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -198,13 +188,17 @@ class PendingMemberTile extends StatelessWidget {
                         blurRadius: 2,
                         offset: Offset(0, 1),
                         spreadRadius: -1,
-                      )
+                      ),
                     ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.check_circle_outline, color: const Color(0xFF0D532B), size: 14.sp),
+                      Icon(
+                        Icons.check_circle_outline,
+                        color: const Color(0xFF0D532B),
+                        size: 14.sp,
+                      ),
                       SizedBox(width: 4.w),
                       Text(
                         'Approve',
@@ -228,14 +222,21 @@ class PendingMemberTile extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: Colors.white,
                     shape: RoundedRectangleBorder(
-                      side: const BorderSide(width: 1, color: Color(0xFFFFC9C9)),
+                      side: const BorderSide(
+                        width: 1,
+                        color: Color(0xFFFFC9C9),
+                      ),
                       borderRadius: BorderRadius.circular(18.r),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.cancel_outlined, color: const Color(0xFFE62644), size: 14.sp),
+                      Icon(
+                        Icons.cancel_outlined,
+                        color: const Color(0xFFE62644),
+                        size: 14.sp,
+                      ),
                       SizedBox(width: 4.w),
                       Text(
                         'Reject',

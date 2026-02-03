@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 class SessionDetailsController extends GetxController {
   // Session details data
@@ -217,5 +218,63 @@ class SessionDetailsController extends GetxController {
   bool isTrainingSession() {
     final type = sessionData['type'] ?? '';
     return type.toString().toLowerCase() == 'training';
+  }
+
+  Future<void> deleteSession(String sessionId) async {
+    try {
+      isLoading.value = true;
+      error.value = null;
+
+      print('[SessionDetailsAPI] ========== DELETE SESSION START ==========');
+      print('[SessionDetailsAPI] Deleting session: $sessionId');
+      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+
+      final response = await dio.delete('$apiBaseUrl/sessions/$sessionId');
+
+      print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
+      print('[SessionDetailsAPI] Response Data: ${response.data}');
+
+      if (response.statusCode == 200) {
+        print('[SessionDetailsAPI] ✅ Session deleted successfully');
+        Get.snackbar(
+          'Success',
+          'Session deleted successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        // Go back and refresh
+        await Future.delayed(const Duration(milliseconds: 500));
+        Get.back(result: true); // Return true to indicate refresh needed
+      } else {
+        error.value = 'Failed to delete session';
+        print('[SessionDetailsAPI] ❌ Delete failed: ${response.statusCode}');
+        Get.snackbar(
+          'Error',
+          'Failed to delete session',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      error.value = 'Exception: ${e.toString()}';
+      print('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
+      if (e is DioException) {
+        print('[SessionDetailsAPI] DioException - Message: ${e.message}');
+        print('[SessionDetailsAPI] DioException - Response: ${e.response}');
+      }
+      Get.snackbar(
+        'Error',
+        'Failed to delete session: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+      print('[SessionDetailsAPI] ========== DELETE SESSION END ==========');
+    }
   }
 }
