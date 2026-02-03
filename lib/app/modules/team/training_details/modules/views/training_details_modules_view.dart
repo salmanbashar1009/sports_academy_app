@@ -6,9 +6,7 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
-import '../../../../session_details/controllers/session_details_controller.dart';
-import '../../../../session_details/views/widgets/attendees_section.dart';
-import '../../../../session_details/views/widgets/media_section.dart';
+
 import '../controllers/training_details_modules_controller.dart';
 
 class TrainingDetailsModulesView
@@ -18,9 +16,7 @@ class TrainingDetailsModulesView
   final TrainingDetailsModulesController controller = Get.put(
     TrainingDetailsModulesController(),
   );
-  final SessionDetailsController controller1 = Get.put(
-    SessionDetailsController(),
-  );
+  // SessionDetailsController removed - module deleted
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +47,9 @@ class TrainingDetailsModulesView
                     type: 'Indoor',
                   ),
                   SizedBox(height: 20.h),
-                  AttendeesSection(controller: controller1),
+                  // AttendeesSection removed - module deleted
                   SizedBox(height: 20.h),
-                  MediaSection(),
+                  // MediaSection removed - module deleted
                 ],
               ),
             ),

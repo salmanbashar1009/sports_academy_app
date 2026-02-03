@@ -7,17 +7,13 @@ import 'package:get/get.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/utils.dart';
-import '../../../../session_details/controllers/session_details_controller.dart';
-import '../../../../session_details/views/widgets/attendees_section.dart';
-import '../../../../session_details/views/widgets/media_section.dart';
+
 import '../controllers/match_log_details_modules_controller.dart';
 
 class MatchLogDetailsModulesView
     extends GetView<MatchLogDetailsModulesController> {
-  MatchLogDetailsModulesView({super.key});
-  final SessionDetailsController controller2 = Get.put(
-    SessionDetailsController(),
-  );
+  const MatchLogDetailsModulesView({super.key});
+  // SessionDetailsController removed - module deleted
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,7 +45,7 @@ class MatchLogDetailsModulesView
                   ),
 
                   SizedBox(height: 20.h),
-                  AttendeesSection(controller: controller2),
+                  // AttendeesSection removed - module deleted
                   SizedBox(height: 20.h),
                   Utils.customTextFieldWithLabel(
                     context: context,
@@ -60,7 +56,7 @@ class MatchLogDetailsModulesView
                     radius: 6.r,
                   ),
                   SizedBox(height: 20.h),
-                  MediaSection(),
+                  // MediaSection removed - module deleted
                   SizedBox(height: 20.h),
                 ],
               ),

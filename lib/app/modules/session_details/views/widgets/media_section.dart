@@ -1,181 +1,102 @@
-// Media Gallery Screen
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/controllers/session_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import '../../../../routes/app_pages.dart';
-import 'mediai_item_card.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 
-class MediaSection extends StatelessWidget {
-  const MediaSection({super.key});
+class MediaSectionWidget extends StatelessWidget {
+  final List<dynamic> mediaList;
+  final VoidCallback? onViewMore;
+
+  const MediaSectionWidget({
+    super.key,
+    required this.mediaList,
+    this.onViewMore,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final SessionDetailsController controller = Get.put(SessionDetailsController());
+    // Sample media items for design (to be replaced with actual API data)
+    final sampleMedia = [
+      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
+      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
+      {'type': 'image', 'url': 'https://via.placeholder.com/150'},
+      {'type': 'video', 'url': 'https://via.placeholder.com/150'},
+    ];
 
-    return Container(
-      height: 320.h,
-      padding: EdgeInsets.all(8.r),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: Color(0xFFFFD6A7).withAlpha(128)),
-        gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFD6A6).withAlpha(78),
-              Color(0xFFFFF9F5)
-            ]),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(10),
-            blurRadius: 16.r,
-            spreadRadius: 0,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-               Text(
+              Text(
                 'Media',
-                style: Theme.of(context).textTheme.bodyLarge
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColor,
+                ),
               ),
-              InkWell(
-                onTap: () => controller.shareMedia(),
-                child: Container(
-                  padding:  EdgeInsets.all(10.r),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                   shape: BoxShape.circle
-                  ),
-                  child:  Icon(
-                    Icons.ios_share_outlined,
-                    color: Color(0xFF1E546E),
-                    size: 20.r,
-                  ),
+              GestureDetector(
+                onTap: onViewMore,
+                child: Icon(
+                  Icons.download_rounded,
+                  size: 20.sp,
+                  color: AppColors.primaryColor,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 16.h,),
-
-          Container(
-            height: 1.h,
-            color: AppColors.primaryColor,
-          ),
-
-          // Media Grid
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-
-              if (controller.mediaItems.isEmpty) {
-                return const Center(
-                  child: Text(
-                    'No media items',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                    ),
-                  ),
-                );
-              }
-
-              return GridView.builder(
-                gridDelegate: const  SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.1,
-                ),
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: controller.mediaItems.length,
-                itemBuilder: (context, index) {
-                  final item = controller.mediaItems[index];
-                  return MediaItemCard(
-                    item: item,
-                    onTap: () {
-                      Get.toNamed(
-                           Routes.MATCH_MEDIA
-                      );
-                    },
-                    onLongPress: () {
-                      // _showDeleteDialog(context, controller, item.id);
-                    },
-                  );
-                },
-              );
-            }),
+          SizedBox(height: 12.h),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12.w,
+              mainAxisSpacing: 12.h,
+              childAspectRatio: 1.0,
+            ),
+            itemCount: sampleMedia.length,
+            itemBuilder: (context, index) {
+              return _buildMediaTile(sampleMedia[index]);
+            },
           ),
         ],
       ),
     );
   }
 
-  // void _showDeleteDialog(BuildContext context, SessionDetailsController controller, String id) {
-  //   Get.dialog(
-  //     AlertDialog(
-  //       title: const Text('Delete Media'),
-  //       content: const Text('Are you sure you want to delete this media item?'),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Get.back(),
-  //           child: const Text('Cancel'),
-  //         ),
-  //         TextButton(
-  //           onPressed: () {
-  //             controller.removeMediaItem(id);
-  //             Get.back();
-  //             Get.snackbar(
-  //               'Deleted',
-  //               'Media item removed',
-  //               snackPosition: SnackPosition.BOTTOM,
-  //               duration: const Duration(seconds: 2),
-  //               backgroundColor: Colors.red,
-  //               colorText: Colors.white,
-  //             );
-  //           },
-  //           child: const Text(
-  //             'Delete',
-  //             style: TextStyle(color: Colors.red),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
+  Widget _buildMediaTile(Map<String, dynamic> media) {
+    final isVideo = media['type'] == 'video';
 
-  // void _addNewMedia(SessionDetailsController controller) {
-  //   final newItem = MediaItem(
-  //     id: DateTime.now().millisecondsSinceEpoch.toString(),
-  //     imageUrl: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?w=400',
-  //     title: 'New Activity',
-  //     uploadedAt: DateTime.now(),
-  //   );
-  //
-  //   controller.addMediaItem(newItem);
-  //
-  //   Get.snackbar(
-  //     'Added',
-  //     'New media item added',
-  //     snackPosition: SnackPosition.BOTTOM,
-  //     duration: const Duration(seconds: 2),
-  //     backgroundColor: Colors.green,
-  //     colorText: Colors.white,
-  //   );
-  // }
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8.r),
+        color: Colors.grey[300],
+        image: DecorationImage(
+          image: NetworkImage(media['url']),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: isVideo
+          ? Center(
+              child: Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black.withOpacity(0.5),
+                ),
+                child: Icon(
+                  Icons.play_arrow,
+                  color: Colors.white,
+                  size: 20.sp,
+                ),
+              ),
+            )
+          : const SizedBox.expand(),
+    );
+  }
 }
-
-// Media Item Card Widget

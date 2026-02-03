@@ -1,15 +1,15 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/gym_session_info_card.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/match_session_info_card.dart';
-
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/training_recovery_session_info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:get/get.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
+import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 
-import '../../../core/utils/utils.dart';
 import '../controllers/session_details_controller.dart';
+import 'widgets/attendees_section.dart';
+import 'widgets/media_section.dart';
+import 'widgets/notes_instructions_section.dart';
+import 'widgets/session_info_section.dart';
 
 class SessionDetailsView extends GetView<SessionDetailsController> {
   const SessionDetailsView({super.key});
@@ -17,85 +17,86 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Obx(
+        () {
+          if (controller.isLoading.value) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primaryColor,
+              ),
+            );
+          }
 
-        children: [
-          Obx(
-            () => Utils.buildAppBarTitle(
-              context: context,
-              title: 'Session Details',
-              subTitle: controller.sessionType.value.isEmpty
-                  ? "Session"
-                  : controller.sessionType.value,
-              icon: Icons.calendar_today_outlined,
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Expanded(
-            child: Obx(() {
-              // Show loading indicator
-              if (controller.isLoading.value) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.secondaryColor,
+          if (controller.error.value != null) {
+            return Center(
+              child: Text(
+                controller.error.value ?? 'An error occurred',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: AppColors.textColor,
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                // App Bar
+                Utils.buildAppBarTitle(
+                  context: context,
+                  title: controller.getSessionTypeWithRecovery(),
+                  textColor: AppColors.secondaryColor,
+                  backgroundColor: AppColors.primaryColor,
+                  iconPath: AppIcons.profileHeaderIcon,
+                  elevation: 0,
+                ),
+                SizedBox(height: 16.h),
+
+                // Session Info Section
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.all(12.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: const Color(0xFFE0E0E0),
+                    ),
                   ),
-                );
-              }
-
-              return SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Column(
-                    spacing: 30.h,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(16.r),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.strokeColor),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 30.h,
-                          children: [
-                            // Show the appropriate card based on session type
-                            // Check if coming from player view
-                            if (controller.sessionType.value == 'Match')
-                              MatchSessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else if (controller.sessionType.value == 'GYM')
-                              GymSessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else if (controller.sessionType.value ==
-                                    'Recovery' ||
-                                controller.sessionType.value == 'Training')
-                              TrainingRecoverySessionInfoCard(
-                                isPlayerView: controller.isPlayerView.value,
-                              )
-                            else
-                              // Fallback for unknown types
-                              Center(
-                                child: Text(
-                                  'Session type not supported',
-                                  style: TextStyle(color: AppColors.greyColor),
-                                ),
-                              ),
-                            SizedBox(height: 1.h),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 32.h),
-                    ],
+                  child: SessionInfoSection(
+                    sessionData: controller.sessionData,
                   ),
                 ),
-              );
-            }),
-          ),
-        ],
+                SizedBox(height: 20.h),
+
+                // Attendees Section
+                AttendeesSectionWidget(
+                  attendanceList: controller.attendanceList,
+                  onViewAll: () {
+                    // TODO: Navigate to attendees list view
+                  },
+                ),
+                SizedBox(height: 20.h),
+
+                // Notes Section
+                NotesInstructionsSection(
+                  notes: controller.sessionData['note'] ?? '',
+                ),
+                SizedBox(height: 20.h),
+
+                // Media Section
+                MediaSectionWidget(
+                  mediaList: controller.sessionData['media'] ?? [],
+                  onViewMore: () {
+                    // TODO: Navigate to media gallery view
+                  },
+                ),
+                SizedBox(height: 20.h),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

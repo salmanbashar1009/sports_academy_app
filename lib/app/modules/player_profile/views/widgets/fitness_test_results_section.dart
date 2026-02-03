@@ -309,8 +309,9 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
   /// Get color based on performance change
   Color _getChangeColor(double? change) {
     if (change == null) return Colors.grey;
-    if (change < 0 && change != 0)
+    if (change < 0 && change != 0) {
       return const Color(0xFFC62828); // Red for negative
+    }
     if (change == 0) return Colors.grey; // Grey for no change
     return const Color(0xFF2E7D32); // Green for positive
   }

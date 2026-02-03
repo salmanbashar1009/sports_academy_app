@@ -1,113 +1,158 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/controllers/session_details_controller.dart';
-import 'package:bikelog_strive_app/app/modules/session_details/views/widgets/attendee_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 
+class AttendeesSectionWidget extends StatelessWidget {
+  final List<Map<String, dynamic>> attendanceList;
+  final VoidCallback? onViewAll;
 
-class AttendeesSection extends StatelessWidget {
-  const AttendeesSection({super.key, required this.controller});
-
-  final SessionDetailsController controller;
-
+  const AttendeesSectionWidget({
+    super.key,
+    required this.attendanceList,
+    this.onViewAll,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return  Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Players Attending',
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w500,color: AppColors.textColor),
-        ),
-        SizedBox(height: 8.h,),
-        Container(
-          padding: EdgeInsets.all(8.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: Color(0xFFFFD6A7).withAlpha(128)),
-            gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-             Color(0xFFFFD6A6).withAlpha(78),
-              Color(0xFFFFF9F5)
-            ]),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(10),
-                blurRadius: 16.r,
-                spreadRadius: 0,
-                offset: const Offset(0, 6),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Players Attending',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColor,
+                ),
               ),
+              SizedBox(height: 8.h),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            // spacing: 0,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                   Text(
-                    'Attendees',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Color(0xFF0F1724),
-                    ),
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24.r),
-                        color: AppColors.primaryColor
-                    ),
-                    child: TextButton.icon(
-                      onPressed: controller.viewAllAttendees,
-                      icon:  Icon(
-                        Icons.group_outlined,
-                        color: Color(0xFF1E546E),
-                        size: 20.r
-                      ),
-                      label:  Text(
-                        'View all',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Color(0xFF1E546E)
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Row(
+              children: [
+                ...List.generate(
+                  attendanceList.length > 4 ? 4 : attendanceList.length,
+                  (index) {
+                    final attendance = attendanceList[index];
+                    final playerName = attendance['playerId']['firstName'] ?? 'Player';
+                    return _buildAttendeeAvatar(playerName, index);
+                  },
+                ),
+                if (attendanceList.length > 4)
+                  Padding(
+                    padding: EdgeInsets.only(left: 8.w),
+                    child: GestureDetector(
+                      onTap: onViewAll,
+                      child: Container(
+                        width: 56.w,
+                        height: 56.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primaryColor.withOpacity(0.2),
+                        ),
+                        child: Center(
+                          child: Text(
+                            '+${attendanceList.length - 4}',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryColor,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-              SizedBox(height: 16.h,),
-              Container(
-                height: 1.h,
-                color: AppColors.primaryColor,
-              ),
-              Obx(() => GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 12.w,
-                  mainAxisSpacing: 12.h,
-                  childAspectRatio: 0.7,
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 12.h),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Attendees',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textColor,
                 ),
-                itemCount: controller.attendees.length,
-                itemBuilder: (context, index) {
-                  return FittedBox(
-                    child: AttendeeAvatar(
-                      attendee: controller.attendees[index],
+              ),
+              GestureDetector(
+                onTap: onViewAll,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.people_outline,
+                      size: 16.sp,
+                      color: AppColors.primaryColor,
                     ),
-                  );
-                },
-              )),
+                    SizedBox(width: 4.w),
+                    Text(
+                      'View all',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ],
     );
   }
+
+  Widget _buildAttendeeAvatar(String name, int index) {
+    final colors = [
+      const Color(0xFFFF6B6B),
+      const Color(0xFFFFD93D),
+      const Color(0xFF6BCB77),
+      const Color(0xFF4D96FF),
+    ];
+
+    final initials = name
+        .split(' ')
+        .map((e) => e.isNotEmpty ? e[0] : '')
+        .join()
+        .toUpperCase();
+
+    return Padding(
+      padding: EdgeInsets.only(right: 8.w),
+      child: Container(
+        width: 56.w,
+        height: 56.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors[index % colors.length],
+        ),
+        child: Center(
+          child: Text(
+            initials.length > 2 ? initials.substring(0, 2) : initials,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
-
-

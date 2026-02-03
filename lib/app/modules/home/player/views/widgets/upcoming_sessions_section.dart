@@ -3,7 +3,6 @@ import 'package:bikelog_strive_app/app/modules/home/player/views/all_sessions_vi
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
@@ -142,230 +141,324 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(color: Colors.grey[300]!, width: 1),
                       ),
-                      child: GestureDetector(
-                        onTap: () {
-                          Get.toNamed(
-                            '/session-page',
-                            arguments: {
-                              'sessionId': sessionId,
-                              'sessionType': sessionType,
-                              'isPlayerView': true,
-                            },
-                          );
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.all(12.w),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 8.w,
-                                      vertical: 4.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.blue[100],
-                                      borderRadius: BorderRadius.circular(4.r),
-                                    ),
-                                    child: Text(
-                                      sessionType,
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.blue[700],
-                                      ),
-                                    ),
+                      child: Padding(
+                        padding: EdgeInsets.all(12.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w,
+                                    vertical: 4.h,
                                   ),
-                                  const Spacer(),
-                                  Text(
-                                    '📅 ${dateTime.toString().split(' ')[0]}',
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue[100],
+                                    borderRadius: BorderRadius.circular(4.r),
+                                  ),
+                                  child: Text(
+                                    sessionType,
                                     style: TextStyle(
                                       fontSize: 12.sp,
-                                      color: Colors.grey[600],
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.blue[700],
                                     ),
                                   ),
-                                ],
-                              ),
-                              SizedBox(height: 8.h),
-                              if (description.isNotEmpty)
+                                ),
+                                const Spacer(),
                                 Text(
-                                  description,
+                                  '📅 ${dateTime.toString().split(' ')[0]}',
                                   style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
                                   ),
                                 ),
-                              SizedBox(height: 6.h),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            if (description.isNotEmpty)
                               Text(
-                                '📍 $location',
+                                description,
                                 style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.grey[600],
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              SizedBox(height: 6.h),
-                              Row(
-                                children: [
-                                  Text(
-                                    '⏱️ ${duration}min',
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Text(
-                                    '💪 ${intensity[0].toUpperCase()}${intensity.substring(1)}',
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                ],
+                            SizedBox(height: 6.h),
+                            Text(
+                              '📍 $location',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey[600],
                               ),
-                              SizedBox(height: 12.h),
-                              Divider(height: 1, color: Colors.grey[300]),
-                              SizedBox(height: 10.h),
-                              if (status == null)
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
+                            ),
+                            SizedBox(height: 6.h),
+                            Row(
+                              children: [
+                                Text(
+                                  '⏱️ ${duration}min',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                Text(
+                                  '💪 ${intensity[0].toUpperCase()}${intensity.substring(1)}',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 12.h),
+                            Divider(height: 1, color: Colors.grey[300]),
+                            SizedBox(height: 10.h),
+                            // Action buttons row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber[100],
+                                      backgroundColor: Colors.blue,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
                                           6.r,
                                         ),
                                       ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.h,
+                                      ),
                                     ),
                                     onPressed: () {
-                                      _showAttendanceDialog(context, sessionId);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('View coming soon'),
+                                        ),
+                                      );
                                     },
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          'Mark as Attendance',
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.grey[800],
-                                          ),
+                                    icon: Icon(Icons.visibility, size: 16.sp),
+                                    label: Text(
+                                      'View',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.orange,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
                                         ),
-                                        Icon(
-                                          Icons.arrow_drop_down,
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.h,
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      // Edit functionality
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Edit coming soon'),
+                                        ),
+                                      );
+                                    },
+                                    icon: Icon(Icons.edit, size: 16.sp),
+                                    label: Text(
+                                      'Edit',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.grey,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.h,
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      // Cancel functionality
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Cancel coming soon'),
+                                        ),
+                                      );
+                                    },
+                                    icon: Icon(Icons.close, size: 16.sp),
+                                    label: Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10.h),
+                            if (status == null)
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.amber[100],
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6.r),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    _showAttendanceDialog(context, sessionId);
+                                  },
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        'Mark as Attendance',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
                                           color: Colors.grey[800],
-                                          size: 18.r,
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              else if (status == 'attending')
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 8.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green[50],
-                                    borderRadius: BorderRadius.circular(6.r),
-                                    border: Border.all(
-                                      color: Colors.green[300]!,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
+                                      ),
                                       Icon(
-                                        Icons.check_circle,
-                                        color: Colors.green,
+                                        Icons.arrow_drop_down,
+                                        color: Colors.grey[800],
                                         size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        'Attending',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.green[700],
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            attendanceStatus[sessionId] = null;
-                                          });
-                                        },
-                                        child: Text(
-                                          'Change',
-                                          style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.blue,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              else if (status == 'not-attending')
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 8.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red[50],
-                                    borderRadius: BorderRadius.circular(6.r),
-                                    border: Border.all(
-                                      color: Colors.red[300]!,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.cancel,
-                                        color: Colors.red,
-                                        size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        'Not Attending',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.red[700],
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            attendanceStatus[sessionId] = null;
-                                            reasonForAbsence.remove(sessionId);
-                                          });
-                                        },
-                                        child: Text(
-                                          'Change',
-                                          style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.blue,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
-                            ],
-                          ),
+                              )
+                            else if (status == 'attending')
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 8.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green[50],
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  border: Border.all(
+                                    color: Colors.green[300]!,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle,
+                                      color: Colors.green,
+                                      size: 18.r,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      'Attending',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.green[700],
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          attendanceStatus[sessionId] = null;
+                                        });
+                                      },
+                                      child: Text(
+                                        'Change',
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          color: Colors.blue,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else if (status == 'not-attending')
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 8.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.red[50],
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  border: Border.all(
+                                    color: Colors.red[300]!,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.cancel,
+                                      color: Colors.red,
+                                      size: 18.r,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      'Not Attending',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.red[700],
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          attendanceStatus[sessionId] = null;
+                                          reasonForAbsence.remove(sessionId);
+                                        });
+                                      },
+                                      child: Text(
+                                        'Change',
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          color: Colors.blue,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     );
