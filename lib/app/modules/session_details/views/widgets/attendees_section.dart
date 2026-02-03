@@ -47,8 +47,7 @@ class AttendeesSectionWidget extends StatelessWidget {
                     final attendance = attendanceList[index];
                     final firstName =
                         attendance['playerId']['firstName'] ?? 'Player';
-                    final lastName =
-                        attendance['playerId']['lastName'] ?? '';
+                    final lastName = attendance['playerId']['lastName'] ?? '';
                     final playerName = lastName.isNotEmpty
                         ? '$firstName $lastName'
                         : firstName;
@@ -57,14 +56,14 @@ class AttendeesSectionWidget extends StatelessWidget {
                         _buildAttendeeAvatar(playerName, index, attendance),
                         SizedBox(height: 8.h),
                         SizedBox(
-                          width: 80.w,
+                          width: 70.w,
                           child: Text(
                             playerName,
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.sp,
+                              fontSize: 10.sp,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textColor,
                             ),
@@ -151,9 +150,9 @@ class AttendeesSectionWidget extends StatelessWidget {
     Map<String, dynamic> attendance,
   ) {
     final colors = [
-      const Color(0xFFFF6B6B),
-      const Color(0xFFFFD93D),
-      const Color(0xFF6BCB77),
+      const Color(0xFF4D96FF),
+      const Color(0xFF4D96FF),
+      const Color(0xFF4D96FF),
       const Color(0xFF4D96FF),
     ];
 

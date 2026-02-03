@@ -153,14 +153,16 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                                 Text(
                                   controller.sessionData['intensity'] != null
                                       ? controller.sessionData['intensity']
-                                          .toString()
-                                          .replaceFirst(
-                                            controller.sessionData['intensity']
-                                                .toString()[0],
-                                            controller.sessionData['intensity']
-                                                .toString()[0]
-                                                .toUpperCase(),
-                                          )
+                                            .toString()
+                                            .replaceFirst(
+                                              controller
+                                                  .sessionData['intensity']
+                                                  .toString()[0],
+                                              controller
+                                                  .sessionData['intensity']
+                                                  .toString()[0]
+                                                  .toUpperCase(),
+                                            )
                                       : '-',
                                   style: TextStyle(
                                     fontSize: 14.sp,
