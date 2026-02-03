@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/services/api_services/api_exception.dart';
 
 class PlayerRequest {
   final String id;
@@ -94,10 +95,24 @@ class PlayerRequestController extends GetxController {
   // Loading state
   final RxBool isLoading = false.obs;
   final RxString teamName = ''.obs;
+  final RxString teamSport = 'Soccer (Association Football)'.obs; // Default sport
 
   // For permissions
   final Rx<PlayerRequest?> selectedRequest = Rx<PlayerRequest?>(null);
   final RxMap<String, bool> permissions = <String, bool>{}.obs;
+  
+  // Role selection
+  final RxString selectedRole = 'Coach'.obs;
+  final List<String> roleOptions = ['Coach', 'Stats', 'Selector', 'Strength & Conditioning coach'];
+  
+  // Position selection for players
+  final RxString selectedPosition = 'Forward'.obs;
+  final List<String> positionOptions = [
+    'Forward',
+    'Midfielder',
+    'Defender',
+    'Goalkeeper',
+  ];
 
   @override
   void onInit() {
@@ -222,6 +237,9 @@ class PlayerRequestController extends GetxController {
 
   // Accept player request
   void initiateApproval(PlayerRequest request) {
+    // Set selected request for all roles
+    selectedRequest.value = request;
+    
     // Roles that need permissions
     final rolesNeedingPermissions = [
       'coach',
@@ -232,43 +250,169 @@ class PlayerRequestController extends GetxController {
     ];
 
     if (rolesNeedingPermissions.contains(request.role.toLowerCase())) {
-      selectedRequest.value = request;
+      // Set the role in dropdown
+      // Map the request role to dropdown options
+      switch (request.role.toLowerCase()) {
+        case 'coach':
+          selectedRole.value = 'Coach';
+          break;
+        case 'stat':
+          selectedRole.value = 'Stats';
+          break;
+        case 'selector':
+          selectedRole.value = 'Selector';
+          break;
+        default:
+          selectedRole.value = 'Coach'; // Default
+      }
+      
       _initializePermissions();
     } else {
-      // Direct approval for Player and Family members
-      _performApproval(request.id, request.role, null);
+      // For players, just set selectedRequest
+      // Position bottom sheet will be shown from view
+      selectedPosition.value = 'Forward'; // Reset to default
     }
   }
 
   void _initializePermissions() {
     permissions.assignAll({
-      'View Team Data': false,
-      'Edit Team Info': false,
-      'Manage Members': false,
-      'View Analytics': false,
-      'Create Sessions': false,
-      'Edit Sessions': false,
-      'View Reports': false,
-      'Export Data': false,
-      'Manage Permissions': false,
+      'createEditSessions': false,
+      'manageAttendance': false,
+      'approvedPlayer': false,
+      'inputMatchState': false,
+      'selectTeam': false,
+      'viewAnalytics': false,
+      'postAnnouncement': false,
+      'logInjuries': false,
+      'viewPlayerProfile': false,
     });
   }
 
-  String _getPermissionString() {
-    List<String> permValues = [];
-    permissions.forEach((key, value) {
-      permValues.add(value ? '1' : '0');
-    });
-    return permValues.join('');
+  // Convert dropdown role to API format
+  String _convertRoleToApiFormat(String dropdownRole) {
+    switch (dropdownRole) {
+      case 'Coach':
+        return 'coach';
+      case 'Stats':
+        return 'stat';
+      case 'Selector':
+        return 'selector';
+      case 'Strength & Conditioning coach':
+        return 'strengthCoach';
+      default:
+        return dropdownRole.toLowerCase();
+    }
   }
 
   void approveWithPermissions() async {
     final request = selectedRequest.value;
     if (request == null) return;
 
-    String permissionString = _getPermissionString();
-    await _performApproval(request.id, request.role, permissionString);
-    selectedRequest.value = null;
+    try {
+      // Get teamId
+      String? teamId = await storage.read(key: "teamId");
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+          if (teamIds.isNotEmpty) {
+            teamId = teamIds[0];
+          }
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Team ID not found',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      // Convert dropdown role to API format
+      String apiRole = _convertRoleToApiFormat(selectedRole.value);
+
+      // Prepare approval data
+      final approvalData = {
+        "userId": request.id,
+        "action": "approved",
+        "targetsRole": apiRole, // Use converted API role format
+        "permissions": {
+          "createEditSessions": permissions['createEditSessions'] ?? false,
+          "manageAttendance": permissions['manageAttendance'] ?? false,
+          "approvedPlayer": permissions['approvedPlayer'] ?? false,
+          "inputMatchState": permissions['inputMatchState'] ?? false,
+          "selectTeam": permissions['selectTeam'] ?? false,
+          "viewAnalytics": permissions['viewAnalytics'] ?? false,
+          "postAnnouncement": permissions['postAnnouncement'] ?? false,
+          "logInjuries": permissions['logInjuries'] ?? false,
+          "viewPlayerProfile": permissions['viewPlayerProfile'] ?? false,
+        }
+      };
+
+      debugPrint('📡 Approving request with data: $approvalData');
+      debugPrint('📡 API endpoint: /team/$teamId/approval');
+
+      // PATCH request to approve with permissions
+      final response = await _api.patch<Map<String, dynamic>>(
+        path: "/team/$teamId/approval",
+        data: approvalData,
+      );
+
+      debugPrint('✅ Approval response: $response');
+
+      // Remove from lists
+      pendingMembers.removeWhere((req) => req.id == request.id);
+      pendingParents.removeWhere((req) => req.id == request.id);
+      pendingCoaches.removeWhere((req) => req.id == request.id);
+      pendingStats.removeWhere((req) => req.id == request.id);
+      pendingSelectors.removeWhere((req) => req.id == request.id);
+      pendingKitman.removeWhere((req) => req.id == request.id);
+      pendingStrengthCoach.removeWhere((req) => req.id == request.id);
+      requests.removeWhere((req) => req.id == request.id);
+
+      Get.back(); // Close bottom sheet
+      
+      Get.snackbar(
+        'Success',
+        'Request approved successfully',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+
+      // Refresh the list
+      await loadPlayerRequests();
+      selectedRequest.value = null;
+    } on ApiException catch (e) {
+      debugPrint('❌ API Error: ${e.message}');
+      debugPrint('❌ Status Code: ${e.statusCode}');
+      debugPrint('❌ Error Details: ${e.toString()}');
+      
+      Get.snackbar(
+        'Error',
+        e.message ?? 'Failed to approve request',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 4),
+      );
+    } catch (e) {
+      debugPrint('❌ Error approving request: $e');
+      debugPrint('❌ Error type: ${e.runtimeType}');
+      
+      Get.snackbar(
+        'Error',
+        'Failed to approve request: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 4),
+      );
+    }
   }
 
   Future<void> _performApproval(
@@ -302,11 +446,12 @@ class PlayerRequestController extends GetxController {
       }
 
       final url = "/team/$teamId/approval";
+      
+      // For players, don't send permissions field at all
       final body = {
         "userId": requestId,
         "action": "approved",
         "targetsRole": role,
-        if (permissions != null) "permissions": permissions,
       };
 
       debugPrint('📤 Approving request: $url with body: $body');
@@ -434,8 +579,12 @@ class PlayerRequestController extends GetxController {
     }
   }
 
+
   // Approve player with position
-  Future<void> approvePlayerWithPosition(String userId, String position) async {
+  Future<void> approvePlayerWithPosition() async {
+    final request = selectedRequest.value;
+    if (request == null) return;
+
     try {
       isLoading.value = true;
       // Get teamId: check direct 'teamId' key first, fallback to 'myCreatedTeams'
@@ -471,10 +620,10 @@ class PlayerRequestController extends GetxController {
       final url = "/team/$teamId/approval"; 
       
       final body = {
-        "userId": userId,
+        "userId": request.id,
         "action": "approved",
         "targetsRole": "player",
-        "position": position
+        "position": selectedPosition.value.toLowerCase()
       };
 
       debugPrint('📤 Approving player with position: $url body: $body');
@@ -485,22 +634,26 @@ class PlayerRequestController extends GetxController {
       );
 
       if (response != null) {
-        debugPrint('✅ Player approved with position: $position');
+        debugPrint('✅ Player approved with position: ${selectedPosition.value}');
         
         // Remove from lists locally to update UI
-        pendingMembers.removeWhere((req) => req.id == userId);
-        pendingParents.removeWhere((req) => req.id == userId); // Added
-        requests.removeWhere((req) => req.id == userId);
+        pendingMembers.removeWhere((req) => req.id == request.id);
+        pendingParents.removeWhere((req) => req.id == request.id);
+        requests.removeWhere((req) => req.id == request.id);
 
         Get.back(); // Close bottom sheet
         Get.snackbar(
           'Success',
-          'Player approved as $position',
+          'Player approved as ${selectedPosition.value}',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: const Duration(seconds: 2),
         );
+        
+        // Refresh and reset
+        await loadPlayerRequests();
+        selectedRequest.value = null;
       }
     } catch (e) {
       debugPrint('❌ Error approving player: $e');

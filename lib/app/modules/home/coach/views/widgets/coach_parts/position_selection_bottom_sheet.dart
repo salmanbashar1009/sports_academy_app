@@ -210,8 +210,12 @@ class PositionSelectionBottomSheet extends StatelessWidget {
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: 14.sp, color: Colors.grey),
                     onTap: () {
+                      // Set selected request and position
+                      controller.selectedRequest.value = request;
+                      controller.selectedPosition.value = position;
+                      
                       // Trigger approval with selected position
-                      controller.approvePlayerWithPosition(request.id, position);
+                      controller.approvePlayerWithPosition();
                     },
                   );
                 },

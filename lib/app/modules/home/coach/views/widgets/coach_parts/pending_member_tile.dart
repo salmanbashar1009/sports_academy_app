@@ -25,6 +25,25 @@ class PendingMemberTile extends StatelessWidget {
     return "?";
   }
 
+  String _getRoleDisplayName(String role) {
+    switch (role.toLowerCase()) {
+      case 'coach':
+        return 'Management';
+      case 'stat':
+        return 'Stats';
+      case 'selector':
+        return 'Selector';
+      case 'strengthcoach':
+        return 'Strength Coach';
+      case 'player':
+        return 'Player';
+      case 'parent':
+        return 'Parent';
+      default:
+        return role.capitalizeFirst ?? role;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -129,7 +148,7 @@ class PendingMemberTile extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        member.role.capitalizeFirst ?? member.role,
+                        _getRoleDisplayName(member.role),
                         style: TextStyle(
                           color: const Color(0xFF1C4D65),
                           fontSize: 10.sp,
