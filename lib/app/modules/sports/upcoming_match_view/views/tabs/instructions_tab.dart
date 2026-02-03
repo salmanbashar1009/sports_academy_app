@@ -283,55 +283,55 @@ class _InstructionsTabState extends State<InstructionsTab> {
 
             SizedBox(height: 32.h),
 
-            // Matchday Checklist
-            Text(
-              'Match Day Checklist',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textColor,
-              ),
-            ),
-            SizedBox(height: 12.h),
-
-            Obx(
-                  () => Column(
-                children: List.generate(
-                  instructionController.checklistItems.length,
-                      (index) {
-                    final item = instructionController.checklistItems[index];
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4.h),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 24.w,
-                            height: 24.h,
-                            child: Checkbox(
-                              value: item.isChecked,
-                              onChanged: (val) => instructionController.toggleChecklistItem(index),
-                              activeColor: AppColors.secondaryColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Text(
-                              item.label,
-                              style: TextStyle(fontSize: 15.sp),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            SizedBox(height: 24.h),
+            // // Matchday Checklist
+            // Text(
+            //   'Match Day Checklist',
+            //   style: TextStyle(
+            //     fontSize: 18.sp,
+            //     fontWeight: FontWeight.w600,
+            //     color: AppColors.textColor,
+            //   ),
+            // ),
+            // SizedBox(height: 12.h),
+            //
+            // Obx(
+            //       () => Column(
+            //     children: List.generate(
+            //       instructionController.checklistItems.length,
+            //           (index) {
+            //         final item = instructionController.checklistItems[index];
+            //         return Padding(
+            //           padding: EdgeInsets.symmetric(vertical: 4.h),
+            //           child: Row(
+            //             children: [
+            //               SizedBox(
+            //                 width: 24.w,
+            //                 height: 24.h,
+            //                 child: Checkbox(
+            //                   value: item.isChecked,
+            //                   onChanged: (val) => instructionController.toggleChecklistItem(index),
+            //                   activeColor: AppColors.secondaryColor,
+            //                   shape: RoundedRectangleBorder(
+            //                     borderRadius: BorderRadius.circular(4.r),
+            //                   ),
+            //                 ),
+            //               ),
+            //               SizedBox(width: 12.w),
+            //               Expanded(
+            //                 child: Text(
+            //                   item.label,
+            //                   style: TextStyle(fontSize: 15.sp),
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         );
+            //       },
+            //     ),
+            //   ),
+            // ),
+            //
+            // SizedBox(height: 24.h),
 
             // Reminders
             Utils.customTextFieldWithLabel(
