@@ -44,6 +44,29 @@ class SessionFormApiService {
     }
   }
 
+  /// Fetch all teams list for opponent selection
+  Future<List<Map<String, dynamic>>> fetchOpponentTeams(String teamId) async {
+    try {
+      debugPrint('📤 Fetching team name list for teamId: $teamId');
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/team/$teamId/name-list',
+      );
+
+      if (response != null && response['success'] == true) {
+        final data = response['data'] as List<dynamic>?;
+        if (data != null) {
+          final teams = data.map((e) => e as Map<String, dynamic>).toList();
+          debugPrint('✅ Loaded ${teams.length} opponent teams');
+          return teams;
+        }
+      }
+      return [];
+    } catch (e) {
+      debugPrint('❌ Error fetching opponent teams: $e');
+      return [];
+    }
+  }
+
   /// Create a match session
   Future<bool> createMatchSession({
     required String token,
