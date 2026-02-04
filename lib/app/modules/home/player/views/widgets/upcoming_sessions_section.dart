@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
+import '../../../../../core/urls/urls.dart';
 
 class UpcomingSessionsSection extends StatefulWidget {
   const UpcomingSessionsSection({super.key});
@@ -31,7 +32,13 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
   @override
   void initState() {
     super.initState();
-    _dio = Dio();
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: Urls.baseUrl,
+        connectTimeout: const Duration(seconds: 90),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
     _fetchUpcomingSessions();
   }
 
@@ -42,29 +49,115 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
         errorMessage = null;
       });
 
-      // Get token from storage service
+      // Get credentials from storage service
       final token = storageService.authToken;
       final teamId = storageService.teamId;
+      final playerId = storageService.playerId;
 
-      if (token == null || teamId == null) {
-        throw Exception(
-          'Missing authentication credentials: token or teamId is null',
-        );
+      debugPrint(
+        '🔑 Auth Check - Token: ${token != null ? '✅' : '❌'}, TeamId: $teamId, PlayerId: $playerId',
+      );
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Missing authentication token');
+      }
+      if (teamId == null || teamId.isEmpty) {
+        throw Exception('Missing team ID');
+      }
+      if (playerId == null || playerId.isEmpty) {
+        throw Exception('Missing player ID - Please log in again');
       }
 
       final response = await _dio.get(
-        'http://76.13.22.47:5000/api/v1/sessions/team/$teamId',
+        Urls.getTeamSessions(teamId),
         options: Options(headers: {'Authorization': token}),
       );
 
       if (response.statusCode == 200) {
         final data = response.data;
         // Filter for upcoming sessions (you may need to adjust based on actual API response structure)
+        final allSessions = data is List ? data : data['data'] ?? [];
+
+        // Separate upcoming and past sessions
+        final now = DateTime.now();
+        final upcoming = <dynamic>[];
+
+        for (var session in allSessions) {
+          final dateTime = session['datetime'] != null
+              ? DateTime.parse(session['datetime'])
+              : DateTime.now();
+
+          // Only include sessions that haven't passed yet
+          if (dateTime.isAfter(now)) {
+            upcoming.add(session);
+
+            // Extract and restore attendance status from session data
+            final sessionId = session['_id'] ?? session['id'] ?? '';
+            if (sessionId.isNotEmpty) {
+              debugPrint('📋 Session ID: $sessionId');
+
+              // Extract current player's attendance from attendance array
+              final attendanceList = session['attendance'];
+              if (attendanceList is List) {
+                debugPrint(
+                  '📋 Found attendance array with ${attendanceList.length} records',
+                );
+
+                // Find current player's attendance record
+                dynamic currentPlayerAttendance;
+                for (var record in attendanceList) {
+                  if (record is Map) {
+                    final recordPlayerId =
+                        record['player']?['_id'] ?? record['playerId'];
+                    if (recordPlayerId == playerId) {
+                      currentPlayerAttendance = record;
+                      break;
+                    }
+                  }
+                }
+
+                if (currentPlayerAttendance != null) {
+                  final isAttending = currentPlayerAttendance['isAttending'];
+                  final absenceReason =
+                      currentPlayerAttendance['absenceReason'];
+
+                  debugPrint('📋 Found current player attendance record');
+                  debugPrint('📋 Is Attending: $isAttending');
+                  debugPrint('📋 Absence Reason: $absenceReason');
+
+                  if (isAttending == true) {
+                    attendanceStatus[sessionId] = 'attending';
+                    debugPrint('✅ Set attendance to: attending');
+                  } else if (isAttending == false) {
+                    attendanceStatus[sessionId] = 'not-attending';
+                    if (absenceReason != null) {
+                      reasonForAbsence[sessionId] = absenceReason;
+                    }
+                    debugPrint(
+                      '✅ Set attendance to: not-attending with reason: $absenceReason',
+                    );
+                  } else {
+                    debugPrint(
+                      '📋 Player has not yet responded to this session',
+                    );
+                  }
+                } else {
+                  debugPrint('⚠️ Current player not found in attendance array');
+                }
+              } else {
+                debugPrint('⚠️ No attendance array found in session');
+              }
+            }
+          }
+        }
+
         setState(() {
-          upcomingSessions = data is List ? data : data['data'] ?? [];
+          upcomingSessions = upcoming;
           isLoading = false;
         });
-        debugPrint('✅ Fetched ${upcomingSessions.length} sessions');
+        debugPrint(
+          '✅ Fetched ${upcomingSessions.length} upcoming sessions (filtered from ${allSessions.length} total)',
+        );
       }
     } catch (e) {
       setState(() {
@@ -217,146 +310,303 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                             Divider(height: 1, color: Colors.grey[300]),
                             SizedBox(height: 10.h),
                             // Action buttons row
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.blue,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
-                                        ),
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 8.h,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('View coming soon'),
-                                        ),
-                                      );
-                                    },
-                                    icon: Icon(Icons.visibility, size: 16.sp),
-                                    label: Text(
-                                      'View',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.orange,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
-                                        ),
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 8.h,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      // Edit functionality
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Edit coming soon'),
-                                        ),
-                                      );
-                                    },
-                                    icon: Icon(Icons.edit, size: 16.sp),
-                                    label: Text(
-                                      'Edit',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.grey,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
-                                        ),
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 8.h,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      _showCancelSessionDialog(
-                                        context,
-                                        sessionId,
-                                        session,
-                                      );
-                                    },
-                                    icon: Icon(Icons.close, size: 16.sp),
-                                    label: Text(
-                                      'Cancel',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 10.h),
+                            // View and Mark as Attendance buttons in a row
                             if (status == null)
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.amber[100],
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6.r),
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 70.w,
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 6.h,
+                                          horizontal: 4.w,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(Icons.visibility, size: 14.sp),
+                                      label: Text(
+                                        'View',
+                                        style: TextStyle(
+                                          fontSize: 10.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  onPressed: () {
-                                    _showAttendanceDialog(context, sessionId);
-                                  },
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        'Mark as Attendance',
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.amber[100],
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        _showAttendanceDialog(
+                                          context,
+                                          sessionId,
+                                        );
+                                      },
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Mark as Attendance',
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey[800],
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.grey[800],
+                                            size: 18.r,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else if (storageService.userRole != 'player')
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(Icons.visibility, size: 16.sp),
+                                      label: Text(
+                                        'View',
                                         style: TextStyle(
                                           fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.grey[800],
                                         ),
                                       ),
-                                      Icon(
-                                        Icons.arrow_drop_down,
-                                        color: Colors.grey[800],
-                                        size: 18.r,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.orange,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
-                                    ],
+                                      onPressed: () {
+                                        // Edit functionality
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Edit coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(Icons.edit, size: 16.sp),
+                                      label: Text(
+                                        'Edit',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.grey,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        _showCancelSessionDialog(
+                                          context,
+                                          sessionId,
+                                          session,
+                                        );
+                                      },
+                                      icon: Icon(Icons.close, size: 16.sp),
+                                      label: Text(
+                                        'Cancel',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else if (status == 'not-attending')
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: Colors.white,
+                                      ),
+                                      label: Text(
+                                        'View',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.cancel,
+                                            color: Colors.white,
+                                            size: 16.r,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Expanded(
+                                            child: Text(
+                                              'Not Attending',
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                                ),
+                                onPressed: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('View coming soon'),
+                                    ),
+                                  );
+                                },
+                                icon: Icon(Icons.visibility, size: 16.sp),
+                                label: Text(
+                                  'View',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              )
-                            else if (status == 'attending')
+                              ),
+                            SizedBox(height: 10.h),
+                            if (status == 'attending')
                               Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 12.w,
@@ -391,56 +641,6 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                       onTap: () {
                                         setState(() {
                                           attendanceStatus[sessionId] = null;
-                                        });
-                                      },
-                                      child: Text(
-                                        'Change',
-                                        style: TextStyle(
-                                          fontSize: 11.sp,
-                                          color: Colors.blue,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else if (status == 'not-attending')
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 8.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.red[50],
-                                  borderRadius: BorderRadius.circular(6.r),
-                                  border: Border.all(
-                                    color: Colors.red[300]!,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.cancel,
-                                      color: Colors.red,
-                                      size: 18.r,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      'Not Attending',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.red[700],
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          attendanceStatus[sessionId] = null;
-                                          reasonForAbsence.remove(sessionId);
                                         });
                                       },
                                       child: Text(
@@ -553,11 +753,10 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
       debugPrint('🗑️ Deleting session: $sessionId');
 
       // Make the DELETE request to the API
-      final endpoint = 'http://76.13.22.47:5000/api/v1/sessions/$sessionId';
       final token = storageService.authToken;
 
       final response = await _dio.delete(
-        endpoint,
+        Urls.deleteSession(sessionId),
         options: Options(headers: {'Authorization': token}),
       );
 
@@ -857,7 +1056,36 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                     onPressed: selectedAttendance == null
                         ? null
                         : () {
-                            // TODO: Call API for attendance
+                            // Validate reason for not attending
+                            if (selectedAttendance == 'not-attending') {
+                              if (selectedReason == null ||
+                                  selectedReason!.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please select a reason for absence',
+                                    ),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                                return;
+                              }
+                              // If reason is "Others", validate the text input has at least 5 characters
+                              if (selectedReason == 'Others') {
+                                // Note: In a real app, you'd capture the text from TextField
+                                // For now, we require selecting a predefined reason
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please enter a reason (at least 5 characters)',
+                                    ),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                                return;
+                              }
+                            }
+
                             _submitAttendance(
                               sessionId,
                               selectedAttendance!,
@@ -883,21 +1111,84 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
     );
   }
 
-  void _submitAttendance(String sessionId, String status, String? reason) {
-    // TODO: Replace this with actual API call
-    setState(() {
-      attendanceStatus[sessionId] = status;
-      if (status == 'not-attending' && reason != null) {
-        reasonForAbsence[sessionId] = reason;
-      }
-    });
+  Future<void> _submitAttendance(
+    String sessionId,
+    String status,
+    String? reason,
+  ) async {
+    try {
+      debugPrint('📤 Submitting Attendance:');
+      debugPrint('Session ID: $sessionId');
+      debugPrint('Status: $status');
+      debugPrint('Reason: $reason');
 
-    debugPrint('📤 Submitting Attendance:');
-    debugPrint('Session ID: $sessionId');
-    debugPrint('Status: $status');
-    debugPrint('Reason: $reason');
-    debugPrint(
-      'Ready to call API endpoint: /attendance or similar when provided',
-    );
+      final token = storageService.authToken;
+      if (token == null) {
+        throw Exception('Missing authentication token');
+      }
+
+      // Prepare request body
+      final requestBody = <String, dynamic>{
+        'isAttending': status == 'attending',
+      };
+
+      // Only add absenceReason if not attending
+      if (status == 'not-attending') {
+        requestBody['absenceReason'] = reason ?? '';
+      }
+
+      debugPrint('📤 Request Body: $requestBody');
+
+      final response = await _dio.patch(
+        Urls.submitPlayerResponse(sessionId),
+        data: requestBody,
+        options: Options(
+          headers: {'Authorization': token},
+          contentType: 'application/json',
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('✅ Attendance submitted successfully');
+
+        // Update local state
+        setState(() {
+          attendanceStatus[sessionId] = status;
+          if (status == 'not-attending' && reason != null) {
+            reasonForAbsence[sessionId] = reason;
+          }
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Attendance marked successfully'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        throw Exception('Failed to submit attendance: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('❌ Error submitting attendance: $e');
+
+      // Extract error details if it's a DioException
+      String errorMessage = 'Failed to submit attendance';
+      if (e is DioException) {
+        debugPrint('📋 Response Status: ${e.response?.statusCode}');
+        debugPrint('📋 Response Data: ${e.response?.data}');
+        debugPrint('📋 Response Message: ${e.message}');
+        errorMessage =
+            e.response?.data.toString() ?? e.message ?? 'Unknown error';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed: $errorMessage'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 }

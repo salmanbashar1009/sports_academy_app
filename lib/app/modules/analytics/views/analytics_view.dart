@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/analytics/bindings/individual_analysis_binding.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/individual_analysis.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/views/widget/toggle_button.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
@@ -191,6 +192,7 @@ class AnalyticTab extends StatelessWidget {
                               Get.delete<IndividualAnalysisController>();
                               Get.to(
                                 () => IndividualAnalysisScreen(),
+                                binding: IndividualAnalysisBinding(),
                                 arguments: {
                                   'playerId': player.player.id,
                                   'playerName': player.displayName,
@@ -286,6 +288,7 @@ class AnalyticTab extends StatelessWidget {
         Get.delete<IndividualAnalysisController>();
         Get.to(
           () => IndividualAnalysisScreen(),
+          binding: IndividualAnalysisBinding(),
           arguments: {
             'playerId': ranking.player.id,
             'playerName': ranking.playerName,

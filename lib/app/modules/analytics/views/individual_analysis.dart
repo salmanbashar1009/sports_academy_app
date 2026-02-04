@@ -12,9 +12,6 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
 
   @override
   Widget build(BuildContext context) {
-    // Initialize controller
-    Get.put(IndividualAnalysisController());
-
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -25,18 +22,13 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
           },
           icon: Icon(Icons.arrow_back, color: Colors.black),
         ),
-        title: Text(
-          'Player Analytics',
-          style: context.textTheme.titleMedium,
-        ),
+        title: Text('Player Analytics', style: context.textTheme.titleMedium),
       ),
       body: Obx(() {
         // Show loading indicator
         if (controller.isLoading.value) {
           return Center(
-            child: CircularProgressIndicator(
-              color: Color(0xFF2F7FA6),
-            ),
+            child: CircularProgressIndicator(color: Color(0xFF2F7FA6)),
           );
         }
 
@@ -48,16 +40,13 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 64,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.error_outline, size: 64, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
                     'No analytics data available',
-                    style: context.textTheme.titleMedium!
-                        .copyWith(color: Colors.grey),
+                    style: context.textTheme.titleMedium!.copyWith(
+                      color: Colors.grey,
+                    ),
                   ),
                 ],
               ),
@@ -83,11 +72,13 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     CircleAvatar(
                       radius: 30,
                       backgroundColor: Color(0xFF2F7FA6),
-                      backgroundImage: controller.playerImageUrl != null &&
+                      backgroundImage:
+                          controller.playerImageUrl != null &&
                               controller.playerImageUrl!.isNotEmpty
                           ? NetworkImage(controller.playerImageUrl!)
                           : null,
-                      child: controller.playerImageUrl == null ||
+                      child:
+                          controller.playerImageUrl == null ||
                               controller.playerImageUrl!.isEmpty
                           ? Text(
                               controller.playerName.isNotEmpty
@@ -115,8 +106,9 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                           SizedBox(height: 4),
                           Text(
                             'Player Analytics',
-                            style: context.textTheme.bodyMedium!
-                                .copyWith(color: Colors.grey),
+                            style: context.textTheme.bodyMedium!.copyWith(
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
                       ),
@@ -152,8 +144,9 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                   ),
                   child: Text(
                     'No matches found',
-                    style: context.textTheme.bodyLarge!
-                        .copyWith(color: Colors.grey),
+                    style: context.textTheme.bodyLarge!.copyWith(
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
 
@@ -246,10 +239,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                 ),
                 child: Column(
                   children: [
-                    Text(
-                      'Last Active',
-                      style: context.textTheme.titleMedium,
-                    ),
+                    Text('Last Active', style: context.textTheme.titleMedium),
                     SizedBox(height: 5),
                     Text(
                       _formatLastActive(analytics.lastActiveDate),
@@ -286,10 +276,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
             text: 'vs ${match.opponentTeamName}',
           ),
           SizedBox(height: 10),
-          IconTextRow(
-            icon: Icons.calendar_month,
-            text: 'Date: $formattedDate',
-          ),
+          IconTextRow(icon: Icons.calendar_month, text: 'Date: $formattedDate'),
           SizedBox(height: 10),
           IconTextRow(
             icon: Icons.location_on_outlined,
@@ -321,9 +308,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(
-                          color: Color(0xFF2F7FA6),
-                        ),
+                        CircularProgressIndicator(color: Color(0xFF2F7FA6)),
                         SizedBox(height: 16),
                         Text(
                           'Loading match statistics...',
@@ -357,13 +342,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey[700],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[700])),
         Text(
           '${percentage.toInt()}%',
           style: TextStyle(
@@ -426,7 +405,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     ),
                   ),
                   SizedBox(height: 16),
-                  
+
                   // Stats Grid
                   _buildStatsRow(
                     context,
@@ -508,7 +487,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     stats.getStatValue('Penalties Conceded'),
                   ),
                   SizedBox(height: 12),
-                  
+
                   // Yellow and Red Cards
                   Row(
                     children: [
@@ -524,7 +503,9 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                             ),
                             SizedBox(height: 8),
                             Text(
-                              stats.getStatValue('Yellow Cards') > 0 ? 'Yes' : 'No',
+                              stats.getStatValue('Yellow Cards') > 0
+                                  ? 'Yes'
+                                  : 'No',
                               style: context.textTheme.bodyLarge!.copyWith(
                                 color: Color(0xff1E546E),
                               ),
@@ -544,7 +525,9 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                             ),
                             SizedBox(height: 8),
                             Text(
-                              stats.getStatValue('Red Cards') > 0 ? 'Yes' : 'No',
+                              stats.getStatValue('Red Cards') > 0
+                                  ? 'Yes'
+                                  : 'No',
                               style: context.textTheme.bodyLarge!.copyWith(
                                 color: Color(0xff1E546E),
                               ),
@@ -572,21 +555,19 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
   ) {
     return Row(
       children: [
-        Expanded(
-          child: _buildStatField(context, label1, value1),
-        ),
+        Expanded(child: _buildStatField(context, label1, value1)),
         SizedBox(width: 12),
-        Expanded(
-          child: _buildStatField(context, label2, value2),
-        ),
+        Expanded(child: _buildStatField(context, label2, value2)),
       ],
     );
   }
 
   Widget _buildStatField(BuildContext context, String label, double value) {
     // Format value - if it's a whole number, show without decimals
-    final displayValue = value % 1 == 0 ? value.toInt().toString() : value.toString();
-    
+    final displayValue = value % 1 == 0
+        ? value.toInt().toString()
+        : value.toString();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -605,26 +586,18 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
             border: Border.all(color: Color(0xff1E546E)),
             color: Colors.white,
           ),
-          child: Text(
-            displayValue,
-            style: context.textTheme.bodyMedium,
-          ),
+          child: Text(displayValue, style: context.textTheme.bodyMedium),
         ),
       ],
     );
   }
 }
 
-
 class IconTextRow extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const IconTextRow({
-    super.key,
-    required this.icon,
-    required this.text,
-  });
+  const IconTextRow({super.key, required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -634,10 +607,7 @@ class IconTextRow extends StatelessWidget {
         Icon(icon, size: 22, color: Color(0xff1E546E)),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            text,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
+          child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
         ),
       ],
     );
