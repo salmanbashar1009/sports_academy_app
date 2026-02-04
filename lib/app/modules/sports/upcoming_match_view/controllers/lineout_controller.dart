@@ -95,7 +95,7 @@ class LineoutController extends GetxController {
           _validateCurrentFormation();
         }
         debugPrint(
-          '🎯 LineoutController: Sport updated to ${selectedSport.value} from ${sportValue}',
+          '🎯 LineoutController: Sport updated to ${selectedSport.value} from $sportValue',
         );
       });
       // Initial value
@@ -530,8 +530,9 @@ class LineoutController extends GetxController {
 
   void changeFormation(String newFormation) {
     if (newFormation == 'Select Formation' ||
-        newFormation == selectedFormationType.value)
+        newFormation == selectedFormationType.value) {
       return;
+    }
 
     selectedFormationType.value = newFormation;
     savedFormationCode.value = '';

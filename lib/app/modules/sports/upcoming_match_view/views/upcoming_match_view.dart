@@ -3,7 +3,6 @@ import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/tabs/roster_attendence.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/src/simple/get_view.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared_widgets/custom_event_appbar.dart';

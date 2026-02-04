@@ -6,8 +6,7 @@ import 'package:intl/intl.dart';
 class RepeatDatesSection extends StatelessWidget {
   final List<dynamic> repeatDates;
 
-  const RepeatDatesSection({Key? key, required this.repeatDates})
-    : super(key: key);
+  const RepeatDatesSection({super.key, required this.repeatDates});
 
   String formatDateTime(String dateTimeString) {
     try {
