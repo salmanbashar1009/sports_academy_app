@@ -62,7 +62,7 @@ class InfoTileColumn extends StatelessWidget {
               //   context,
               //   MaterialPageRoute(builder: (context) => const HandOverView()),
               // );
-              Get.to(()=> const HandOverView());
+              Get.to(()=>  HandOverView());
             },
           ),
           buildInfoTile(
