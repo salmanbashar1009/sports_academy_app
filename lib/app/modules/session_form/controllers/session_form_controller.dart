@@ -75,18 +75,32 @@ class SessionFormController extends GetxController {
   List<String> get members => state.members;
   List<String> get competitions => state.competitions;
   List<String> get exercisesList => state.exercisesList;
+  List<String> get opponentNames => state.opponentTeams
+      .map((t) => (t['teamName'] ?? '').toString())
+      .where((name) => name.isNotEmpty)
+      .toList();
 
   @override
   void onInit() {
     super.onInit();
-    fetchTeamMembers();
+    _initializeData();
   }
 
+  Future<void> _initializeData() async {
+    await fetchTeamMembers();
+    await fetchOpponentTeams();
+  }
+ 
   // ==================== TEAM MEMBERS ====================
   Future<void> fetchTeamMembers() async {
     try {
       String? teamId = await storage.read(key: 'teamId');
       final token = await storage.read(key: 'accessToken');
+      final userSport = await storage.read(key: 'sport');
+
+      if (userSport != null && userSport.isNotEmpty) {
+        state.selectedSport.value = userSport.toLowerCase();
+      }
 
       if (teamId == null || teamId.isEmpty) {
         String? myCreatedTeamsString = await storage.read(key: 'myCreatedTeams');
@@ -138,6 +152,44 @@ class SessionFormController extends GetxController {
       state.allMockPlayers.assignAll(processedPlayers);
     } catch (e) {
       debugPrint('❌ Error: $e');
+    }
+  }
+ 
+  // ==================== OPPONENT TEAMS ====================
+  Future<void> fetchOpponentTeams() async {
+    try {
+      String? teamId = await storage.read(key: 'teamId');
+      if (teamId == null || teamId.isEmpty) {
+        // Fallback for admin
+        String? myCreatedTeamsString = await storage.read(key: 'myCreatedTeams');
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) teamId = teamIds[0].toString();
+          } catch (_) {}
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) return;
+
+      final allTeams = await _apiService.fetchOpponentTeams(teamId);
+      final sport = state.selectedSport.value.toLowerCase();
+
+      // Filter: Match sport AND exclude own team
+      final filteredTeams = allTeams.where((t) {
+        final tSport = (t['sport'] ?? '').toString().toLowerCase();
+        final tId = (t['_id'] ?? t['id'] ?? '').toString();
+        
+        return tSport == sport && tId != teamId;
+      }).toList();
+
+      state.opponentTeams.assignAll(filteredTeams);
+      
+      if (filteredTeams.isNotEmpty && state.selectedOpponent.value.isEmpty) {
+        // Option to pre-select or keep as 'Select Opponent'
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching opponent teams: $e');
     }
   }
 

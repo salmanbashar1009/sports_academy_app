@@ -15,11 +15,20 @@ class MatchSection extends StatelessWidget {
     return Column(
       spacing: 20.h,
       children: [
-        Utils.customTextFieldWithLabel(
-          controller: controller.opponentTeamController,
-          context: context,
-          title: 'Opponent',
-          hintText: 'Enter opponent team name',
+        Obx(
+          () => Utils.customDropdownContainer(
+            context: context,
+            title: "Opponent",
+            value: controller.state.selectedOpponent.value.isEmpty
+                ? null
+                : controller.state.selectedOpponent.value,
+            items: controller.opponentNames,
+            hintText: 'Select opponent team',
+            onChanged: (value) {
+              controller.state.selectedOpponent.value = value ?? '';
+              controller.opponentTeamController.text = value ?? '';
+            },
+          ),
         ),
         Obx(() {
           if (controller.opponentError.value.isNotEmpty) {
