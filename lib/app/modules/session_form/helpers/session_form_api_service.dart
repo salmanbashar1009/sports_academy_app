@@ -114,22 +114,11 @@ class SessionFormApiService {
   Future<bool> createSession({
     required String token,
     required String formDataJson,
-    required List<String> mediaFilePaths,
   }) async {
     try {
-      debugPrint('📤 Creating session');
+      debugPrint('📤 Creating session (without media)');
 
       final formData = FormData.fromMap({'data': formDataJson});
-
-      // Add media files if any
-      for (var i = 0; i < mediaFilePaths.length; i++) {
-        final file = mediaFilePaths[i];
-        final multipartFile = await MultipartFile.fromFile(
-          file,
-          filename: 'media$i',
-        );
-        formData.files.add(MapEntry('media', multipartFile));
-      }
 
       final response = await _api.post<Map<String, dynamic>>(
         path: '/sessions',

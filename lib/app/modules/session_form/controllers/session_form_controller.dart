@@ -438,12 +438,10 @@ class SessionFormController extends GetxController {
     final formDataJson = SessionFormDataBuilder.sessionDataToFormDataJson(
       sessionData,
     );
-    final mediaFilePaths = state.selectedMediaFiles.map((f) => f.path).toList();
 
     final success = await _apiService.createSession(
       token: token,
       formDataJson: formDataJson,
-      mediaFilePaths: mediaFilePaths,
     );
 
     if (success) {
