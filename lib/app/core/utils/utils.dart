@@ -89,6 +89,7 @@ class Utils {
           child: TextFormField(
             controller: controller,
             readOnly: readOnly ?? false,
+            obscureText: obscureText ?? false,
             style: Theme.of(context).textTheme.bodyMedium,
             decoration: InputDecoration(
               hintText: hintText,

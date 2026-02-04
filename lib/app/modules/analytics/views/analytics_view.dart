@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../controllers/analytics_controller.dart';
+import 'package:bikelog_strive_app/app/modules/analytics/controllers/individual_analysis_controller.dart';
 
 class AnalyticsView extends GetView<AnalyticsController> {
   const AnalyticsView({super.key});
@@ -188,6 +189,7 @@ class AnalyticTab extends StatelessWidget {
                           final player = controller.playerList[index];
                           return GestureDetector(
                             onTap: () {
+                              Get.delete<IndividualAnalysisController>();
                               Get.to(
                                 () => IndividualAnalysisScreen(),
                                 binding: IndividualAnalysisBinding(),
@@ -283,6 +285,7 @@ class AnalyticTab extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        Get.delete<IndividualAnalysisController>();
         Get.to(
           () => IndividualAnalysisScreen(),
           binding: IndividualAnalysisBinding(),

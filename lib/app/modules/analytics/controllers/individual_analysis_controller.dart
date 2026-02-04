@@ -23,7 +23,11 @@ class IndividualAnalysisController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-
+    
+    // Reset state for new player
+    isLoading.value = true;
+    playerAnalytics.value = null;
+    
     // Get arguments from previous screen
     final args = Get.arguments as Map<String, dynamic>?;
     if (args != null) {
@@ -33,7 +37,13 @@ class IndividualAnalysisController extends GetxController {
 
       if (playerId.isNotEmpty) {
         fetchPlayerAnalytics();
+      } else {
+        isLoading.value = false;
+        debugPrint('⚠️ Player ID is empty in arguments');
       }
+    } else {
+      isLoading.value = false;
+      debugPrint('⚠️ No arguments found for IndividualAnalysisController');
     }
   }
 
