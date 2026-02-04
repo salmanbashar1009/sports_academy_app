@@ -1,5 +1,4 @@
 // lib/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart
-// ignore_for_file: unused_field
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,13 +23,11 @@ class LineoutTab extends StatefulWidget {
 class _LineoutTabState extends State<LineoutTab> {
   late final LineoutController controller;
   final upcomingMatchController = Get.find<UpcomingMatchViewController>();
-
   final _storage = const FlutterSecureStorage();
 
   @override
   void initState() {
     super.initState();
-
     controller = Get.find<LineoutController>();
 
     final matchController = Get.find<UpcomingMatchViewController>();
@@ -44,73 +41,97 @@ class _LineoutTabState extends State<LineoutTab> {
     });
   }
 
-  // ── Unified field-drop handler ───────────────────────────────────────────
-  // Called when anything is dropped onto a field slot.
-  // Reads DragData.sourceType to decide which LineupManager method to call.
   void _onFieldDrop(int targetPosition, DragData data) {
+    final player = data.player;
+
     switch (data.sourceType) {
       case DragSourceType.unassigned:
-        // Unassigned list → field slot
-        controller.lineupManager.assignPlayerToPosition(
+        controller.movePlayerToPosition(
+          player,
           targetPosition,
-          data.player,
+          isReserve: false,
         );
         break;
 
       case DragSourceType.field:
-        // Field slot → another field slot  (swap the two players)
         final sourcePos = data.fieldPosition!;
-        if (sourcePos == targetPosition) return; // dropped on itself – ignore
-        final currentAtTarget =
-            controller.lineupManager.assignedPlayers[targetPosition];
-        // Put dragged player into target
-        controller.lineupManager.assignedPlayers[targetPosition] = data.player;
-        // Put whatever was at target into the source slot
-        controller.lineupManager.assignedPlayers[sourcePos] = currentAtTarget;
-        controller.update();
+        if (sourcePos == targetPosition) return;
+
+        final targetPlayer = controller.assignedPlayers[targetPosition];
+
+        if (targetPlayer == null) {
+          controller.movePlayerToPosition(
+            player,
+            targetPosition,
+            isReserve: false,
+          );
+        } else {
+          controller.swapPlayers(player, targetPlayer);
+        }
         break;
 
       case DragSourceType.reserve:
-        // Reserve bench → field slot  (swap reserve ↔ field)
         final reserveIdx = data.reserveIndex!;
-        controller.lineupManager.swapReserveWithField(
-          reserveIdx,
-          targetPosition,
-        );
+        final targetPlayer = controller.assignedPlayers[targetPosition];
+
+        if (targetPlayer == null) {
+          controller.movePlayerToPosition(
+            player,
+            targetPosition,
+            isReserve: false,
+          );
+        } else {
+          controller.swapPlayers(player, targetPlayer);
+        }
         break;
     }
   }
 
-  // ── Unified reserve-drop handler ─────────────────────────────────────────
-  // Called when anything is dropped onto a reserve slot.
   void _onReserveDrop(int targetReserveIndex, DragData data) {
+    final player = data.player;
+
     switch (data.sourceType) {
       case DragSourceType.unassigned:
-        // Unassigned list → reserve slot
-        controller.lineupManager.assignPlayerToReserve(
-          targetReserveIndex,
-          data.player,
+        controller.movePlayerToPosition(
+          player,
+          0, // dummy position - not used when isReserve=true
+          isReserve: true,
+          reserveIndex: targetReserveIndex,
         );
         break;
 
       case DragSourceType.field:
-        // Field slot → reserve bench  (swap field ↔ reserve)
-        final fieldPos = data.fieldPosition!;
-        controller.lineupManager.swapReserveWithField(
-          targetReserveIndex,
-          fieldPos,
-        );
+        final sourcePos = data.fieldPosition!;
+        final targetPlayer = controller.reservePlayers[targetReserveIndex];
+
+        if (targetPlayer == null) {
+          controller.movePlayerToPosition(
+            player,
+            0,
+            isReserve: true,
+            reserveIndex: targetReserveIndex,
+          );
+        } else {
+          controller.swapPlayers(player, targetPlayer);
+        }
         break;
 
       case DragSourceType.reserve:
-        // Reserve slot → another reserve slot (swap the two reserves)
         final sourceIdx = data.reserveIndex!;
         if (sourceIdx == targetReserveIndex) return;
-        final tmp = controller.lineupManager.reservePlayers[targetReserveIndex];
-        controller.lineupManager.reservePlayers[targetReserveIndex] =
-            data.player;
-        controller.lineupManager.reservePlayers[sourceIdx] = tmp;
-        controller.update();
+
+        final targetPlayer = controller.reservePlayers[targetReserveIndex];
+
+        if (targetPlayer == null) {
+          controller.movePlayerToPosition(
+            player,
+            0,
+            isReserve: true,
+            reserveIndex: targetReserveIndex,
+          );
+        } else {
+          controller.swapPlayers(player, targetPlayer);
+        }
         break;
     }
   }
@@ -126,7 +147,7 @@ class _LineoutTabState extends State<LineoutTab> {
         controller.getCurrentFormationCode(),
       );
 
-      final unassigned = controller.lineupManager.unassignedPlayers;
+      final unassigned = controller.unassignedPlayers;
       final canEdit = controller.isEditable.value;
 
       return Padding(
@@ -144,7 +165,7 @@ class _LineoutTabState extends State<LineoutTab> {
                   ),
                   Text(
                     '${formation.formationName} Formation'
-                    '${controller.savedFormationCode.isNotEmpty ? ' (Saved)' : ''}',
+                        '${controller.savedFormationCode.value.isNotEmpty ? ' (Saved)' : ''}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.greyColor,
                     ),
@@ -196,7 +217,6 @@ class _LineoutTabState extends State<LineoutTab> {
               backgroundImagePath: controller.getPitchImagePath(),
               positions: positions,
               assignedPlayers: controller.assignedPlayers,
-              // Unified drop handler – null when not editable so slots are not draggable
               onFieldDrop: canEdit ? _onFieldDrop : null,
               playerWidgetBuilder: (receivedNumber, imageUrl, isHighlighted) {
                 return PlayerWidget1(
@@ -231,7 +251,6 @@ class _LineoutTabState extends State<LineoutTab> {
             return ReservePositionTarget(
               index: index,
               player: player,
-              // Unified drop handler – null when not editable
               onDrop: canEdit ? _onReserveDrop : null,
             );
           }),
@@ -239,17 +258,15 @@ class _LineoutTabState extends State<LineoutTab> {
         SizedBox(height: 32.h),
         if (canEdit)
           Obx(
-            () => LineupActionButtons(
+                () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
               onClear: controller.lineupManager.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
                   : () async {
-                      // Publish sends to server, then loadSavedLineup refreshes
-                      // the local state from the authoritative backend response.
-                      await controller.publishLineup();
-                      await upcomingMatchController.fetchMatchDetails();
-                    },
+                await controller.publishLineup();
+                await upcomingMatchController.fetchMatchDetails();
+              },
               confirmColor: AppColors.completedMatchInfoIcon,
               clearColor: AppColors.primaryColor.withAlpha(50),
               publishColor: AppColors.tertiaryColor,
