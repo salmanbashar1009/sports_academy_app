@@ -182,38 +182,45 @@ class _PlayerViewState extends State<PlayerView> {
         ),
       ),
 
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SizedBox(height: 10.h),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          final controller = Get.find<PlayerController>();
+          await controller.fetchAllSessions();
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              SizedBox(height: 10.h),
 
-            /// attendance summary title
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '🤾‍♀️Attendance Summary',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+              /// attendance summary title
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '🤾‍♀️Attendance Summary',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 10.h),
+              SizedBox(height: 10.h),
 
-            /// stat tiles row : show data based on the user role
-            StatCardRow(),
-            SizedBox(height: 30.h),
+              /// stat tiles row : show data based on the user role
+              StatCardRow(),
+              SizedBox(height: 30.h),
 
-            ///Upcoming session block
-            UpcomingSessionsSection(),
-            SizedBox(height: 30.h),
+              ///Upcoming session block
+              UpcomingSessionsSection(),
+              SizedBox(height: 30.h),
 
-            ///Completed session block
-            CompletedSessionsSection(),
-            SizedBox(height: 100.h),
-          ],
+              ///Completed session block
+              CompletedSessionsSection(),
+              SizedBox(height: 100.h),
+            ],
+          ),
         ),
       ),
     );

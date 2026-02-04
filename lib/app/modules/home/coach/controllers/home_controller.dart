@@ -280,6 +280,11 @@ class HomeController extends GetxController {
           backgroundColor: Colors.green.shade100,
           snackPosition: SnackPosition.BOTTOM,
         );
+
+        // Refresh the sessions list to ensure UI is fully synchronized
+        debugPrint('🔄 Refreshing sessions list after deletion...');
+        await Future.delayed(const Duration(milliseconds: 300));
+        await fetchMatchSessions();
       } else {
         debugPrint(
           '❌ Failed to delete session: ${response?['message'] ?? 'Unknown error'}',
