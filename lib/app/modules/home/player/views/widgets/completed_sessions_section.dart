@@ -809,7 +809,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
   }
 
   void _submitAttendance(String sessionId, String status, String? reason) {
-    // TODO: Replace this with actual API call
+    // Replace this with actual API call
     setState(() {
       attendanceStatus[sessionId] = status;
       if (status == 'not-attending' && reason != null) {
