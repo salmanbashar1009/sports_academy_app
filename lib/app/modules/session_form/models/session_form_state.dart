@@ -35,6 +35,8 @@ class SessionFormState {
   final selectedExercises = <String>[].obs;
   final selectedMediaFiles = <XFile>[].obs;
   final allMockPlayers = <Map<String, dynamic>>[].obs;
+  final opponentTeams = <Map<String, dynamic>>[].obs;
+  final selectedOpponent = ''.obs;
 
   // Loading & UI states
   final isLoading = false.obs;
@@ -83,6 +85,7 @@ class SessionFormState {
     selectedCompetition.value = 'League';
     setReminder.value = false;
     meetTime.value = null;
+    selectedOpponent.value = '';
     clearErrors();
   }
 }

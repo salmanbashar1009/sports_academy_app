@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/services/api_services/api_service.dart';
@@ -35,24 +36,24 @@ class HandOverController extends GetxController {
     newPasswordError.value = '';
     teamNameError.value = '';
 
-    // Passwords are now mandatory for the update
-    if (oldPasswordController.text.isEmpty) {
-      oldPasswordError.value = 'Old password is required';
-      isValid = false;
-    }
+    // Passwords validation only triggers if at least one password field is not empty
+    if (oldPasswordController.text.isNotEmpty || passwordController.text.isNotEmpty) {
+      if (oldPasswordController.text.isEmpty) {
+        oldPasswordError.value = 'Old password is required';
+        isValid = false;
+      }
 
-    if (passwordController.text.isEmpty) {
-      newPasswordError.value = 'New password is required';
-      isValid = false;
-    } else {
-      // Regex for at least one uppercase, one lowercase, one number, one symbol, and min 6 characters
-      final passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$');
-      
-      if (!passwordRegex.hasMatch(passwordController.text)) {
-        newPasswordError.value = 'Password must contain at least one uppercase, one lowercase, one number, one symbol, and be at least 6 characters long';
+      if (passwordController.text.isEmpty) {
+        newPasswordError.value = 'New password is required';
         isValid = false;
       } else {
-        newPasswordError.value = '';
+        // Regex for at least one uppercase, one lowercase, one number, one symbol, and min 6 characters
+        final passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$');
+        
+        if (!passwordRegex.hasMatch(passwordController.text)) {
+          newPasswordError.value = 'Password must contain at least one uppercase, one lowercase, one number, one symbol, and be at least 6 characters long';
+          isValid = false;
+        }
       }
     }
 
@@ -88,8 +89,30 @@ class HandOverController extends GetxController {
         debugPrint('Change Password Response: $response');
       }
 
-      // If team name or email are filled, we could potentially call an 'update profile' API here
-      // For now, we'll just show success for the action.
+      // 🏆 Update Team Name if present
+      if (teamNameController.text.isNotEmpty) {
+        final storage = const FlutterSecureStorage();
+        String? teamId = await storage.read(key: 'teamId');
+
+        if (teamId != null && teamId.isNotEmpty) {
+          final teamResponse = await _apiService.put(
+            path: '/team/$teamId',
+            data: {"teamName": teamNameController.text},
+          );
+          debugPrint('Update Team Response: $teamResponse');
+        } else {
+          debugPrint('⚠️ Team ID not found in storage for update');
+        }
+      }
+
+      // 📧 Update Email if present
+      if (emailController.text.isNotEmpty) {
+        final emailResponse = await _apiService.put(
+          path: '/user/profile',
+          data: {"email": emailController.text},
+        );
+        debugPrint('Update Email Response: $emailResponse');
+      }
 
       Get.snackbar(
         'Success',
@@ -101,7 +124,8 @@ class HandOverController extends GetxController {
       // Clear password fields for security
       oldPasswordController.clear();
       passwordController.clear();
-      
+      teamNameController.clear();
+      emailController.clear();
     } catch (e) {
       debugPrint('❌ Error changing password: $e');
       // ApiService already handles most error messages via snackbars or exceptions
