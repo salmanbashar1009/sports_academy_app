@@ -11,7 +11,9 @@ class IndividualAnalysisController extends GetxController {
   final ApiService _api = ApiService();
 
   // Player analytics data
-  final Rx<PlayerAnalyticsData?> playerAnalytics = Rx<PlayerAnalyticsData?>(null);
+  final Rx<PlayerAnalyticsData?> playerAnalytics = Rx<PlayerAnalyticsData?>(
+    null,
+  );
 
   // Player info passed from previous screen
   String playerId = '';
@@ -21,14 +23,14 @@ class IndividualAnalysisController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+
     // Get arguments from previous screen
     final args = Get.arguments as Map<String, dynamic>?;
     if (args != null) {
       playerId = args['playerId'] ?? '';
       playerName = args['playerName'] ?? '';
       playerImageUrl = args['playerImageUrl'];
-      
+
       if (playerId.isNotEmpty) {
         fetchPlayerAnalytics();
       }
@@ -42,27 +44,40 @@ class IndividualAnalysisController extends GetxController {
 
       debugPrint('📊 Fetching analytics for player: $playerId');
 
-      final response = await _api.get<Map<String, dynamic>>(
-        path: '/analytics/player/$playerId/player-analytics',
-      );
+      final response = await _api
+          .get<Map<String, dynamic>>(
+            path: '/analytics/player/$playerId/player-analytics',
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () =>
+                throw Exception('API request timed out after 15 seconds'),
+          );
 
       debugPrint('📥 Player Analytics Response: $response');
 
-      if (response != null && response['success'] == true) {
+      if (response != null) {
+        // Try to parse response - handle both success flag and direct data response
         final analyticsModel = PlayerAnalyticsModel.fromJson(response);
         playerAnalytics.value = analyticsModel.data;
 
         debugPrint('✅ Player analytics loaded successfully');
         debugPrint('📊 Matches: ${analyticsModel.data.playerMatches.length}');
-        debugPrint('📊 Average Attendance: ${analyticsModel.data.attendancePercentage.averagePercentage}%');
+        debugPrint(
+          '📊 Average Attendance: ${analyticsModel.data.attendancePercentage.averagePercentage}%',
+        );
+      } else {
+        throw Exception('API returned null response');
       }
     } catch (e) {
       debugPrint('❌ Error fetching player analytics: $e');
+      playerAnalytics.value = null;
       Get.snackbar(
         'Error',
-        'Failed to load player analytics',
+        'Failed to load player analytics: ${e.toString()}',
         backgroundColor: Colors.red.shade100,
         snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 3),
       );
     } finally {
       isLoading.value = false;
@@ -74,7 +89,9 @@ class IndividualAnalysisController extends GetxController {
     try {
       isLoadingMatchStats.value = true;
 
-      debugPrint('📊 Fetching match stats for player: $playerId, match: $matchId');
+      debugPrint(
+        '📊 Fetching match stats for player: $playerId, match: $matchId',
+      );
 
       final response = await _api.get<Map<String, dynamic>>(
         path: '/analytics/player/$playerId/match/$matchId/stats',
