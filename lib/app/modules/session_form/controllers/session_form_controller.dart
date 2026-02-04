@@ -12,6 +12,9 @@ import '../helpers/session_form_data_builder.dart';
 import '../helpers/session_form_api_service.dart';
 import '../../../shared_widgets/custom_date_picker.dart';
 import '../../../shared_widgets/custom_time_picker.dart';
+import '../../home/coach/controllers/home_controller.dart';
+import '../../home/player/controllers/player_controller.dart';
+import '../../sports/match/controllers/match_controller.dart';
 
 class SessionFormController extends GetxController {
   // ==================== DEPENDENCIES ====================
@@ -126,7 +129,12 @@ class SessionFormController extends GetxController {
         token,
       );
 
-      final processedPlayers = members.map((m) {
+      final approvedMembers = members.where((m) {
+        final status = (m['status'] ?? '').toString().toLowerCase();
+        return status != 'pending' && status != 'rejected';
+      }).toList();
+
+      final processedPlayers = approvedMembers.map((m) {
         if (m.containsKey('userId') && m['userId'] is Map<String, dynamic>) {
           final userData = m['userId'] as Map<String, dynamic>;
           return {
@@ -462,6 +470,23 @@ class SessionFormController extends GetxController {
 
     if (Get.isRegistered<AddNewSessionController>()) {
       await Get.find<AddNewSessionController>().loadSessions();
+    }
+    
+    // Refresh Home screen sessions (for Coach)
+    if (Get.isRegistered<HomeController>()) {
+      await Get.find<HomeController>().fetchMatchSessions();
+    }
+
+    // Refresh Home screen sessions (for Player)
+    if (Get.isRegistered<PlayerController>()) {
+      await Get.find<PlayerController>().fetchAllSessions();
+    }
+
+    // Refresh Match stats and lists
+    if (Get.isRegistered<MatchController>()) {
+      final matchController = Get.find<MatchController>();
+      await matchController.fetchMatchAnalytics();
+      await matchController.fetchUpcomingMatches();
     }
 
     if (Get.isDialogOpen ?? false) Get.back();
