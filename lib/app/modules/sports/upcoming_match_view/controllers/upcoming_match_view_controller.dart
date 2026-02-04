@@ -73,8 +73,8 @@ class UpcomingMatchViewController extends GetxController {
         dateTime.value = data['datetime'] != null
             ? DateTime.parse(data['datetime'])
             : (data['dateTime'] != null
-                ? DateTime.parse(data['dateTime'])
-                : null);
+                  ? DateTime.parse(data['dateTime'])
+                  : null);
 
         meetAt.value = data['meetAt'] != null
             ? DateTime.parse(data['meetAt'])
@@ -92,20 +92,19 @@ class UpcomingMatchViewController extends GetxController {
         final playersData = data['players'] ?? data['attendanceDetails'];
         if (playersData != null) {
           final attendanceList = List<Map<String, dynamic>>.from(
-            (playersData as List).map(
-              (item) {
-                final playerInfo = item['playerId'] ?? {};
-                return {
-                  'playerId': playerInfo['_id'] ?? '',
-                  'firstName': playerInfo['firstName'] ?? '',
-                  'lastName': playerInfo['lastName'] ?? '',
-                  'isAttending': item['isAttending'], // keeps null, true, or false
-                  'absenceReason': item['absenceReason'],
-                  'role': item['role'],
-                  'lineupPosition': item['lineupPosition'],
-                };
-              },
-            ),
+            (playersData as List).map((item) {
+              final playerInfo = item['playerId'] ?? {};
+              return {
+                'playerId': playerInfo['_id'] ?? '',
+                'firstName': playerInfo['firstName'] ?? '',
+                'lastName': playerInfo['lastName'] ?? '',
+                'isAttending':
+                    item['isAttending'], // keeps null, true, or false
+                'absenceReason': item['absenceReason'],
+                'role': item['role'],
+                'lineupPosition': item['lineupPosition'],
+              };
+            }),
           );
           attendanceDetails.assignAll(attendanceList);
         }
@@ -138,6 +137,63 @@ class UpcomingMatchViewController extends GetxController {
       }
     } catch (e) {
       debugPrint('❌ Error fetching match details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> deleteSession() async {
+    try {
+      isLoading.value = true;
+
+      if (matchId.value.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Session ID not found',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      debugPrint('🗑️ Deleting session: ${matchId.value}');
+
+      final response = await _api.delete<Map<String, dynamic>>(
+        path: '/sessions/${matchId.value}',
+      );
+
+      if (response != null) {
+        debugPrint('✅ Session deleted successfully');
+        Get.snackbar(
+          'Success',
+          'Session deleted successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        // Go back after successful deletion
+        await Future.delayed(const Duration(milliseconds: 500));
+        Get.back(result: true);
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to delete session',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Error deleting session: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to delete session: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }

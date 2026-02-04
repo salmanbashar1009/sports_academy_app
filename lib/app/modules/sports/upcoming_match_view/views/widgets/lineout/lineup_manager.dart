@@ -75,9 +75,9 @@ class LineupManager extends ChangeNotifier {
     });
 
     // Collect from reserve
-    reservePlayers.forEach((p) {
+    for (var p in reservePlayers) {
       if (p != null) toRestore.add(p);
-    });
+    }
 
     // Add back to availablePlayers (no duplicates)
     for (final player in toRestore) {

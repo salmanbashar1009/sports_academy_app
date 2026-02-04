@@ -254,28 +254,8 @@ class HomeController extends GetxController {
     try {
       debugPrint('🗑️ Deleting ${session.type} session: ${session.id}');
 
-      // Build the correct endpoint based on session type
-      String endpoint = '';
-      switch (session.type.toLowerCase()) {
-        case 'match':
-          endpoint = '/matchSession/${session.id}';
-          break;
-        case 'training':
-          endpoint = '/trainingSession/${session.id}';
-          break;
-        case 'gym':
-          endpoint = '/gymSession/${session.id}';
-          break;
-        case 'recovery':
-          endpoint = '/recoverySession/${session.id}';
-          break;
-        default:
-          debugPrint('❌ Unknown session type: ${session.type}');
-          Get.snackbar('Error', 'Unknown session type');
-          return;
-      }
-
-      // Make the DELETE request
+      // Make the DELETE request to the unified sessions endpoint
+      final endpoint = '/sessions/${session.id}';
       final response = await _api.delete<Map<String, dynamic>>(path: endpoint);
 
       debugPrint('📥 Delete response: $response');
