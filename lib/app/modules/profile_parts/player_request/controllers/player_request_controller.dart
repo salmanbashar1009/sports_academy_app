@@ -623,6 +623,10 @@ class PlayerRequestController extends GetxController {
           colorText: Colors.white,
           duration: const Duration(seconds: 2),
         );
+
+        // Silent refresh of the pending requests list
+        debugPrint('🔄 Refreshing pending requests...');
+        await loadPlayerRequests();
       }
     } catch (e) {
       debugPrint('❌ Error rejecting request: $e');

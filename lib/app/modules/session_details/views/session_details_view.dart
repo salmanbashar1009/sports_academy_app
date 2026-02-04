@@ -137,30 +137,6 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                           ),
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          Get.defaultDialog(
-                            title: 'Delete Session',
-                            middleText:
-                                'Are you sure you want to delete this session?',
-                            textConfirm: 'Delete',
-                            textCancel: 'Cancel',
-                            confirmTextColor: Colors.white,
-                            buttonColor: Colors.red,
-                            onConfirm: () {
-                              Get.back();
-                              controller.deleteSession(
-                                controller.sessionData['_id'] ?? '',
-                              );
-                            },
-                          );
-                        },
-                        child: Icon(
-                          Icons.close,
-                          color: Colors.red,
-                          size: 24.sp,
-                        ),
-                      ),
                     ],
                   ),
                 ),
