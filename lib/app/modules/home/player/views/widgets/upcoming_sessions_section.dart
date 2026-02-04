@@ -303,13 +303,10 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                       ),
                                     ),
                                     onPressed: () {
-                                      // Cancel functionality
-                                      ScaffoldMessenger.of(
+                                      _showCancelSessionDialog(
                                         context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Cancel coming soon'),
-                                        ),
+                                        sessionId,
+                                        session,
                                       );
                                     },
                                     icon: Icon(Icons.close, size: 16.sp),
@@ -512,6 +509,94 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
         ),
       ),
     );
+  }
+
+  void _showCancelSessionDialog(
+    BuildContext context,
+    String sessionId,
+    dynamic session,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('Cancel Session'),
+        content: const Text('Are you sure you want to cancel this session?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _deleteSession(sessionId);
+            },
+            child: const Text('Ok'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteSession(String sessionId) async {
+    try {
+      // Show loading indicator
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cancelling session...'),
+          duration: Duration(seconds: 1),
+        ),
+      );
+
+      debugPrint('🗑️ Deleting session: $sessionId');
+
+      // Make the DELETE request to the API
+      final endpoint = 'http://76.13.22.47:5000/api/v1/sessions/$sessionId';
+      final token = storageService.authToken;
+
+      final response = await _dio.delete(
+        endpoint,
+        options: Options(headers: {'Authorization': token}),
+      );
+
+      debugPrint('📥 Delete response: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        debugPrint('✅ Session deleted successfully');
+
+        // Remove from the session list
+        setState(() {
+          upcomingSessions.removeWhere(
+            (s) => (s['_id'] ?? s['id']) == sessionId,
+          );
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Session cancelled successfully'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+
+        // Silent refresh of the sessions list
+        debugPrint('🔄 Refreshing sessions list...');
+        _fetchUpcomingSessions();
+      } else {
+        throw Exception('Failed to delete session: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('❌ Error deleting session: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to cancel session: ${e.toString()}'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   // Track dialog state

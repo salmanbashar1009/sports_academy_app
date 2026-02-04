@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class PlayerSelectionContainer extends StatelessWidget {
   PlayerSelectionContainer({super.key});
 
-  final SessionFormController controller = Get.put(SessionFormController());
+  final SessionFormController controller = Get.find<SessionFormController>();
   final allSelected = false.obs;
 
   @override

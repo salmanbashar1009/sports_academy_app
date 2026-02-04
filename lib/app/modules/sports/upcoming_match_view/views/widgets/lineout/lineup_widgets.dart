@@ -85,10 +85,10 @@ class PlayerAvatar extends StatelessWidget {
   final double radius;
 
   const PlayerAvatar({
-    Key? key,
+    super.key,
     required this.player,
     this.radius = 30,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -297,14 +297,14 @@ class LineupActionButtons extends StatelessWidget {
   final bool? isPublishing;
 
   const LineupActionButtons({
-    Key? key,
+    super.key,
     required this.onClear,
     required this.onPublish,
     required this.confirmColor,
     required this.clearColor,
     required this.publishColor,
     this.isPublishing,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
