@@ -10,10 +10,10 @@ class ProfileHeader extends StatelessWidget {
     return Container(
       color: AppColors.secondaryColor,
       padding: EdgeInsets.only(
-        top: 16.h,
+        top: 36.h,
         left: 16.w,
         right: 16.w,
-        bottom: 24.h,
+        bottom: 10.h,
       ),
       child: Row(
         children: [
