@@ -26,39 +26,46 @@ class HomeView extends StatelessWidget {
       children: [
         HomeAppBar(),
         Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 30.h),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await controller.fetchMatchSessions();
+              await controller.fetchAttendanceData();
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 30.h),
 
-                /// attendance summary title
-                Padding(
-                  padding: EdgeInsets.only(left: 10.w),
-                  child: Text(
-                    '🤾‍♀️Attendance Summary',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  /// attendance summary title
+                  Padding(
+                    padding: EdgeInsets.only(left: 10.w),
+                    child: Text(
+                      '🤾‍♀️Attendance Summary',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: 16.h),
+                  SizedBox(height: 16.h),
 
-                /// stat tiles row : show data based on the user role
-                AttendanceSummaryWidget(),
-                SizedBox(height: 30.h),
+                  /// stat tiles row : show data based on the user role
+                  AttendanceSummaryWidget(),
+                  SizedBox(height: 30.h),
 
-                /// upcoming session block
-                UpcomingSessionSection(controller: controller),
-                SizedBox(height: 30.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: const TabViewMatches(showViewAll: true),
-                ),
-                SizedBox(height: 30.h),
-                PendingApprovalsPendingSection(),
-                SizedBox(height: 100.h),
-              ],
+                  /// upcoming session block
+                  UpcomingSessionSection(controller: controller),
+                  SizedBox(height: 30.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: const TabViewMatches(showViewAll: true),
+                  ),
+                  SizedBox(height: 30.h),
+                  PendingApprovalsPendingSection(),
+                  SizedBox(height: 100.h),
+                ],
+              ),
             ),
           ),
         ),
