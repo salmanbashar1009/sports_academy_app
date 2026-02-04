@@ -29,6 +29,7 @@ class PositionSelectionBottomSheet extends StatelessWidget {
       { "position": "Second Striker" },
       { "position": "Striker" }
     ],
+
     "Gaelic Football": [
       { "position": "Goalkeeper" },
       { "position": "Right Corner Back" },

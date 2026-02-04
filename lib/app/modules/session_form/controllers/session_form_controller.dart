@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide MultipartFile;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -84,18 +85,57 @@ class SessionFormController extends GetxController {
   // ==================== TEAM MEMBERS ====================
   Future<void> fetchTeamMembers() async {
     try {
-      final teamId = await storage.read(key: 'teamId');
+      String? teamId = await storage.read(key: 'teamId');
       final token = await storage.read(key: 'accessToken');
+
+      if (teamId == null || teamId.isEmpty) {
+        String? myCreatedTeamsString = await storage.read(key: 'myCreatedTeams');
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) {
+              teamId = teamIds[0].toString();
+            }
+          } catch (e) {
+            debugPrint('❌ Error parsing teamIds: $e');
+          }
+        }
+      }
 
       if (teamId == null || teamId.isEmpty) {
         debugPrint('❌ Team ID not found');
         return;
       }
 
-      state.allMockPlayers.value = await _apiService.fetchTeamMembers(
+      final members = await _apiService.fetchTeamMembers(
         teamId,
         token,
       );
+
+      final processedPlayers = members.map((m) {
+        if (m.containsKey('userId') && m['userId'] is Map<String, dynamic>) {
+          final userData = m['userId'] as Map<String, dynamic>;
+          return {
+            'userId': userData['_id'] ?? '',
+            'name':
+                '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
+                    .trim(),
+            'position': userData['position'] ?? m['position'] ?? '',
+          };
+        } else {
+          return {
+            'userId': (m['_id'] ?? (m['userId'] is String ? m['userId'] : ''))
+                .toString(),
+            'name': (m['name'] ??
+                    '${m['firstName'] ?? ''} ${m['lastName'] ?? ''}')
+                .toString()
+                .trim(),
+            'position': (m['position'] ?? '').toString(),
+          };
+        }
+      }).toList();
+
+      state.allMockPlayers.assignAll(processedPlayers);
     } catch (e) {
       debugPrint('❌ Error: $e');
     }
@@ -103,6 +143,7 @@ class SessionFormController extends GetxController {
 
   // ==================== PLAYER MANAGEMENT ====================
   void togglePlayerSelection(String userId) {
+    if (userId.isEmpty) return;
     if (state.players.contains(userId)) {
       state.players.remove(userId);
     } else {
@@ -110,8 +151,8 @@ class SessionFormController extends GetxController {
     }
   }
 
-  void removePlayer(String name) {
-    state.players.remove(name);
+  void removePlayer(String userId) {
+    state.players.remove(userId);
   }
 
   // ==================== EXERCISE MANAGEMENT ====================
