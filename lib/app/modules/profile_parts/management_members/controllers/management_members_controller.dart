@@ -30,7 +30,7 @@ class ManagementMember {
       final userData = json['userId'] as Map<String, dynamic>;
       final firstName = userData['firstName']?.toString() ?? '';
       final lastName = userData['lastName']?.toString() ?? '';
-      
+
       return ManagementMember(
         id: userData['_id']?.toString() ?? '',
         userId: userData['_id']?.toString() ?? '',
@@ -41,7 +41,7 @@ class ManagementMember {
         profilePicture: userData['profilePicture']?.toString(),
       );
     }
-    
+
     // Fallback for direct user object (if structure changes)
     return ManagementMember(
       id: json['_id']?.toString() ?? '',
@@ -71,7 +71,7 @@ class ManagementMembersController extends GetxController {
   var isLoading = true.obs;
   var members = <ManagementMember>[].obs;
   var errorMessage = ''.obs;
-  
+
   // Permissions management
   var permissions = <String, bool>{}.obs;
   var currentEditingMember = Rx<ManagementMember?>(null);
@@ -91,7 +91,9 @@ class ManagementMembersController extends GetxController {
       String? teamId = await storage.read(key: "teamId");
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -112,10 +114,14 @@ class ManagementMembersController extends GetxController {
 
       debugPrint('📡 Fetching management members for team: $teamId');
 
-      // Fetch team data - ApiService.get() returns the response body directly
-      final responseData = await _apiService.get<Map<String, dynamic>>(
-        path: "/team/$teamId",
-      );
+      // Fetch team data with timeout
+      final responseData = await _apiService
+          .get<Map<String, dynamic>>(path: "/team/$teamId")
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () =>
+                throw Exception('API request timed out after 15 seconds'),
+          );
 
       debugPrint('✅ Response received: $responseData');
 
@@ -127,7 +133,8 @@ class ManagementMembersController extends GetxController {
 
       // Extract team data - check if it's wrapped in a 'data' field
       Map<String, dynamic>? teamData;
-      if (responseData.containsKey('data') && responseData['data'] is Map<String, dynamic>) {
+      if (responseData.containsKey('data') &&
+          responseData['data'] is Map<String, dynamic>) {
         teamData = responseData['data'] as Map<String, dynamic>;
         debugPrint('📦 Extracted data from wrapper');
       } else {
@@ -137,9 +144,9 @@ class ManagementMembersController extends GetxController {
 
       if (teamData['members'] != null) {
         final List<dynamic> membersData = teamData['members'];
-        
+
         debugPrint('📋 Total members in response: ${membersData.length}');
-        
+
         // Filter members:
         // 1. Exclude "player" and "parent" roles
         // 2. Exclude "pending" and "rejected" status
@@ -147,42 +154,51 @@ class ManagementMembersController extends GetxController {
         final filteredMembers = membersData.where((member) {
           // Get role from nested userId object
           String role = '';
-          if (member['userId'] != null && member['userId'] is Map<String, dynamic>) {
+          if (member['userId'] != null &&
+              member['userId'] is Map<String, dynamic>) {
             role = member['userId']['role']?.toString().toLowerCase() ?? '';
           } else {
             role = member['role']?.toString().toLowerCase() ?? '';
           }
-          
+
           final status = member['status']?.toString().toLowerCase() ?? '';
-          
+
           debugPrint('🔍 Checking member - Role: $role, Status: $status');
-          
+
           // Exclude player and parent roles
           if (role == 'player' || role == 'parent' || role == 'parents') {
             debugPrint('❌ Excluded: player/parent role');
             return false;
           }
-          
+
           // Only include approved or approve status
           if (status != 'approved' && status != 'approve') {
             debugPrint('❌ Excluded: status is $status (not approved/approve)');
             return false;
           }
-          
+
           debugPrint('✅ Included: $role with status $status');
           return true;
         }).toList();
 
-        debugPrint('✅ Filtered ${filteredMembers.length} management members from ${membersData.length} total');
+        debugPrint(
+          '✅ Filtered ${filteredMembers.length} management members from ${membersData.length} total',
+        );
 
         members.value = filteredMembers
             .map((json) => ManagementMember.fromJson(json))
             .toList();
 
         debugPrint('✅ Loaded ${members.length} management members');
+
+        if (members.isEmpty) {
+          debugPrint('⚠️ Warning: No management members found after filtering');
+        }
       } else {
-        errorMessage.value = 'No members data found';
-        debugPrint('❌ No members array in response');
+        errorMessage.value = 'No members data found in response';
+        debugPrint(
+          '❌ No members array in response. Response keys: ${teamData.keys.toList()}',
+        );
       }
     } catch (e, stackTrace) {
       debugPrint('❌ Error loading management members: $e');
@@ -200,7 +216,7 @@ class ManagementMembersController extends GetxController {
   void editMember(ManagementMember member) {
     currentEditingMember.value = member;
     debugPrint('Edit member: ${member.name}');
-    
+
     // Show the assign capabilities dialog
     Get.dialog(
       AssignCapabilitiesDialog(member: member),
@@ -221,7 +237,7 @@ class ManagementMembersController extends GetxController {
       'logInjuries': false,
       'viewPlayerProfile': false,
     });
-    
+
     // TODO: Load existing permissions from API if available
     debugPrint('Initialized permissions for ${member.name}');
   }
@@ -249,7 +265,9 @@ class ManagementMembersController extends GetxController {
       // Get teamId from storage
       String? teamId = await storage.read(key: "teamId");
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: "myCreatedTeams");
+        String? myCreatedTeamsString = await storage.read(
+          key: "myCreatedTeams",
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
           if (teamIds.isNotEmpty) {
@@ -299,7 +317,7 @@ class ManagementMembersController extends GetxController {
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
         );
-        
+
         // Refresh the members list
         await refreshMembers();
       }

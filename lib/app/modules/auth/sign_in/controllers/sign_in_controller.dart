@@ -113,7 +113,7 @@ class SignInController extends GetxController {
       sportToSave ??= user.sport ?? loginRes.data.sport;
       // Attempt to find invitationToken in data (it might be in Team or User depending on role/API version)
       String? tokenToSave;
-      
+
       // extensive debugging for the user
       if (user.team != null) {
         debugPrint('Login Team Data: ${user.team!.toJson()}');
@@ -121,18 +121,22 @@ class SignInController extends GetxController {
           tokenToSave = user.team!.invitationToken;
         }
       }
-      
-      if (tokenToSave == null && user.invitationToken != null && user.invitationToken!.isNotEmpty) {
+
+      if (tokenToSave == null &&
+          user.invitationToken != null &&
+          user.invitationToken!.isNotEmpty) {
         tokenToSave = user.invitationToken;
       }
-      
+
       if (tokenToSave != null && tokenToSave.isNotEmpty) {
-         await storage.write(key: "invitationToken", value: tokenToSave);
-         debugPrint('INVITATION TOKEN: $tokenToSave');
-         print('INVITATION TOKEN: $tokenToSave'); // Duplicate with print to ensure visibility
+        await storage.write(key: "invitationToken", value: tokenToSave);
+        debugPrint('INVITATION TOKEN: $tokenToSave');
+        print(
+          'INVITATION TOKEN: $tokenToSave',
+        ); // Duplicate with print to ensure visibility
       } else {
-         debugPrint('INVITATION TOKEN: Not found in response');
-         print('INVITATION TOKEN: Not found in response');
+        debugPrint('INVITATION TOKEN: Not found in response');
+        print('INVITATION TOKEN: Not found in response');
       }
 
       if (teamNameToSave != null) {
@@ -169,6 +173,9 @@ class SignInController extends GetxController {
       await storageService.saveAuthToken(loginRes.data.accessToken);
       await storageService.saveRefreshToken(loginRes.data.refreshToken);
       await storageService.saveRole(userRole);
+      await storageService.savePlayerId(
+        user.id,
+      ); // Save player/user ID for session attendance
 
       // Save team members for player selection in session form
       if (user.team != null && user.team!.members.isNotEmpty) {

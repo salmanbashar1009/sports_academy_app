@@ -32,4 +32,10 @@ class Urls {
   static const String notifications = '$baseUrl/notifications';
   static const String markNotificationsRead =
       '$baseUrl/notifications/marked-as-read';
+
+  // Sessions API
+  static String getTeamSessions(String? teamId) => '/sessions/team/$teamId';
+  static String deleteSession(String? sessionId) => '/sessions/$sessionId';
+  static String submitPlayerResponse(String? sessionId) =>
+      '/sessions/$sessionId/playerResponse';
 }

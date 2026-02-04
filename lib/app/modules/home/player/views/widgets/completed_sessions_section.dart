@@ -264,156 +264,208 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                               Divider(height: 1, color: Colors.grey[300]),
                               SizedBox(height: 10.h),
                               if (status == null)
-                                // No status set - Show placeholder
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 8.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[100],
-                                    borderRadius: BorderRadius.circular(6.r),
-                                    border: Border.all(
-                                      color: Colors.grey[300]!,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.help_outline,
-                                        color: Colors.grey[600],
-                                        size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        'No attendance status',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.grey[600],
+                                // No status set - Show View button
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.blue,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8.h,
+                                          ),
                                         ),
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          _showAttendanceDialog(
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(
                                             context,
-                                            sessionId,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
                                           );
                                         },
-                                        child: Text(
-                                          'Mark',
+                                        icon: Icon(
+                                          Icons.visibility,
+                                          size: 16.sp,
+                                        ),
+                                        label: Text(
+                                          'View',
                                           style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.blue,
+                                            fontSize: 12.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 )
                               else if (status == 'attending')
-                                // Attending confirmed
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 8.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green[50],
-                                    borderRadius: BorderRadius.circular(6.r),
-                                    border: Border.all(
-                                      color: Colors.green[300]!,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Colors.green,
-                                        size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        'Attending',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.green[700],
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.blue,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8.h,
+                                          ),
                                         ),
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            attendanceStatus[sessionId] = null;
-                                          });
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
+                                          );
                                         },
-                                        child: Text(
-                                          'Change',
+                                        icon: Icon(
+                                          Icons.visibility,
+                                          size: 16.sp,
+                                        ),
+                                        label: Text(
+                                          'View',
                                           style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.blue,
+                                            fontSize: 12.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Expanded(
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 12.w,
+                                          vertical: 8.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green[50],
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.green[300]!,
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle,
+                                              color: Colors.green,
+                                              size: 16.r,
+                                            ),
+                                            SizedBox(width: 6.w),
+                                            Expanded(
+                                              child: Text(
+                                                'Attending',
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.green[700],
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 )
                               else if (status == 'not-attending')
-                                // Not attending confirmed
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 8.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red[50],
-                                    borderRadius: BorderRadius.circular(6.r),
-                                    border: Border.all(
-                                      color: Colors.red[300]!,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.cancel,
-                                        color: Colors.red,
-                                        size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        'Not Attending',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.red[700],
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.blue,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8.h,
+                                          ),
                                         ),
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            attendanceStatus[sessionId] = null;
-                                            reasonForAbsence.remove(sessionId);
-                                          });
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
+                                          );
                                         },
-                                        child: Text(
-                                          'Change',
+                                        icon: Icon(
+                                          Icons.visibility,
+                                          size: 16.sp,
+                                        ),
+                                        label: Text(
+                                          'View',
                                           style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.blue,
+                                            fontSize: 12.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Expanded(
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 10.w,
+                                          vertical: 8.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.cancel,
+                                              color: Colors.white,
+                                              size: 16.r,
+                                            ),
+                                            SizedBox(width: 6.w),
+                                            Expanded(
+                                              child: Text(
+                                                'Not Attending',
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                             ],
                           ),
