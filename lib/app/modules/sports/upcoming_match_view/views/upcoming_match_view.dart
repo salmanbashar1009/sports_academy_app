@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/tabs/lineout_tab.dart';
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/views/tabs/roster_attendence.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -78,6 +79,7 @@ class UpcomingMatchView extends GetView<UpcomingMatchViewController> {
                       ),
                     ),
                   ),
+                  16.verticalSpace,
                   Obx(
                     () => _buildTabContent(controller.selectedTabIndex.value),
                   ),
