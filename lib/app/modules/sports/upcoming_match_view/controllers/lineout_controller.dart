@@ -1,4 +1,3 @@
-// lib/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart
 import 'dart:async';
 
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
@@ -466,7 +465,7 @@ class LineoutController extends GetxController {
         // ── Step D: Refresh the parent match details (attendance counts etc.)
         //    This must come AFTER loadSavedLineup so it cannot race and
         //    trigger a stale initializeFromMatchData that stomps the lineup.
-        matchController.fetchMatchDetails();
+        await matchController.fetchMatchDetails(); // Updated to await for safety
 
         return true;
       } else {
@@ -486,22 +485,33 @@ class LineoutController extends GetxController {
   }
 
   Map<String, dynamic> getLineupForApi() {
-    final List<Map<String, dynamic>> lineup = [];
+    // Build lineUp array: only players on the field
+    final List<Map<String, dynamic>> lineUp = [];
 
     assignedPlayers.forEach((position, player) {
-      if (player != null) {
-        lineup.add({'userId': player.userId, 'position': position});
+      if (player != null && position > 0) {
+        lineUp.add({
+          'userId': player.userId,
+          'position': position,
+        });
       }
     });
 
-    final List<String> reserves = reservePlayers
+    // Build reservePlayers array: only userIds of reserves
+    final List<String> reservePlayersList = reservePlayers
         .whereType<LineupPlayer>()
         .map((p) => p.userId)
         .toList();
 
-    debugPrint('Local reserves before send: $reserves');
+    // Final payload — this is what your backend expects!
+    final payload = {
+      'lineUp': lineUp,
+      'reservePlayers': reservePlayersList,
+      // 'formation': getCurrentFormationCode(),
+    };
 
-    return {'lineUp': lineup, 'reservePlayers': reserves};
+    debugPrint('Correct payload → $payload');
+    return payload;
   }
 
   String getCurrentFormationCode() {
@@ -540,6 +550,116 @@ class LineoutController extends GetxController {
     _initializeLineupManager();
   }
 
+  // ── NEW: Helper to find current location of a player ─────────────────────
+  // Returns a record with the position type and index.
+  // Used in the view's onAccept to remove from old spot before assigning new.
+  ({bool isField, int? pos, int? reserveIndex})? findPlayerLocation(
+      LineupPlayer player) {
+    // Check field positions
+    for (final entry in assignedPlayers.entries) {
+      if (entry.value?.userId == player.userId) {
+        return (isField: true, pos: entry.key, reserveIndex: null);
+      }
+    }
+
+    // Check reserves
+    for (int i = 0; i < reservePlayers.length; i++) {
+      if (reservePlayers[i]?.userId == player.userId) {
+        return (isField: false, pos: null, reserveIndex: i);
+      }
+    }
+
+    // In unassigned / available
+    return null;
+  }
+
+  // ── NEW: Method to swap two players between positions ────────────────────
+  // Can be called from view when dropping on an occupied slot.
+  // Handles field-field, field-reserve, reserve-reserve.
+  void swapPlayers(
+      LineupPlayer sourcePlayer,
+      LineupPlayer targetPlayer,
+      ) {
+    final sourceLoc = findPlayerLocation(sourcePlayer);
+    final targetLoc = findPlayerLocation(targetPlayer);
+
+    if (sourceLoc == null || targetLoc == null) return;
+
+    // Temporarily remove both
+    if (sourceLoc.isField) {
+      lineupManager.removePlayerFromPosition(sourceLoc.pos!);
+    } else {
+      lineupManager.removePlayerFromReserve(sourceLoc.reserveIndex!);
+    }
+
+    if (targetLoc.isField) {
+      lineupManager.removePlayerFromPosition(targetLoc.pos!);
+    } else {
+      lineupManager.removePlayerFromReserve(targetLoc.reserveIndex!);
+    }
+
+    // Re-assign swapped
+    if (sourceLoc.isField) {
+      lineupManager.assignPlayerToPosition(sourceLoc.pos!, targetPlayer);
+    } else {
+      lineupManager.assignPlayerToReserve(sourceLoc.reserveIndex!, targetPlayer);
+    }
+
+    if (targetLoc.isField) {
+      lineupManager.assignPlayerToPosition(targetLoc.pos!, sourcePlayer);
+    } else {
+      lineupManager.assignPlayerToReserve(targetLoc.reserveIndex!, sourcePlayer);
+    }
+  }
+
+  // ── NEW: Method to move a player to a new empty position ─────────────────
+  // Handles removing from old location (field/reserve/unassigned) and assigning to new.
+  // Call from view's onAccept if target is empty.
+  void movePlayerToPosition(
+      LineupPlayer player,
+      int targetPos, {
+        bool isReserve = false,
+        int? reserveIndex,
+      }) {
+    final currentLoc = findPlayerLocation(player);
+
+    // Remove from current location
+    if (currentLoc != null) {
+      if (currentLoc.isField) {
+        lineupManager.removePlayerFromPosition(currentLoc.pos!);
+      } else {
+        lineupManager.removePlayerFromReserve(currentLoc.reserveIndex!);
+      }
+    } else {
+      // From unassigned
+      unassignedPlayers.removeWhere((p) => p.userId == player.userId);
+      availablePlayers.removeWhere((p) => p.userId == player.userId);
+    }
+
+    // Assign to new
+    if (isReserve) {
+      lineupManager.assignPlayerToReserve(reserveIndex!, player);
+    } else {
+      lineupManager.assignPlayerToPosition(targetPos, player);
+    }
+  }
+
+  // ── NEW: Method to reset / remove a player back to unassigned ────────────
+  // Call from view on long-press or drag-to-trash, etc.
+  void resetPlayer(LineupPlayer player) {
+    final currentLoc = findPlayerLocation(player);
+    if (currentLoc == null) return;
+
+    if (currentLoc.isField) {
+      lineupManager.removePlayerFromPosition(currentLoc.pos!);
+    } else {
+      lineupManager.removePlayerFromReserve(currentLoc.reserveIndex!);
+    }
+
+    // Add back to unassigned
+    unassignedPlayers.add(player);
+  }
+
   @override
   void onClose() {
     _pollingTimer?.cancel();
@@ -547,6 +667,3 @@ class LineoutController extends GetxController {
     super.onClose();
   }
 }
-
-
-

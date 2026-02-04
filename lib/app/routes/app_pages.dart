@@ -231,7 +231,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.UPCOMING_MATCH_VIEW,
-      page: () => const UpcomingMatchview(),
+      page: () => const UpcomingMatchView(),
       binding: UpcomingMatchViewBinding(),
     ),
     GetPage(

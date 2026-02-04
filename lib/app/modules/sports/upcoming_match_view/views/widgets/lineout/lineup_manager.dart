@@ -29,7 +29,7 @@ class LineupManager extends ChangeNotifier {
   }
 
   void assignPlayerToPosition(int position, LineupPlayer player) {
-    // Remove from other positions/reserves
+    // Remove from other positions/reserves if already there
     assignedPlayers.forEach((key, value) {
       if (value == player && key != position) assignedPlayers[key] = null;
     });
@@ -60,46 +60,73 @@ class LineupManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  void removePlayerFromPosition(int position) {
+    if (assignedPlayers.containsKey(position)) {
+      assignedPlayers[position] = null;
+      notifyListeners();
+    }
+  }
+
+  void removePlayerFromReserve(int index) {
+    if (index >= 0 && index < reservePlayers.length) {
+      reservePlayers[index] = null;
+      notifyListeners();
+    }
+  }
+
+  // ── NEW HELPER: Remove player from wherever they are (field or reserve)
+  void removePlayer(LineupPlayer player) {
+    bool removed = false;
+
+    // Try field
+    assignedPlayers.forEach((key, value) {
+      if (value?.userId == player.userId) {
+        assignedPlayers[key] = null;
+        removed = true;
+      }
+    });
+
+    // Try reserves
+    for (int i = 0; i < reservePlayers.length; i++) {
+      if (reservePlayers[i]?.userId == player.userId) {
+        reservePlayers[i] = null;
+        removed = true;
+      }
+    }
+
+    if (removed) {
+      notifyListeners();
+    }
+  }
+
   void updateSnapshot() {
     snapshotAssigned = Map.from(assignedPlayers);
     snapshotReserves = List.from(reservePlayers);
   }
 
-  /// CLEAR LINEUP: Full reset – field & reserve empty → all players back to available list
   void clearLineup() {
     final List<LineupPlayer> toRestore = [];
 
-    // Collect from field
     assignedPlayers.forEach((_, p) {
       if (p != null) toRestore.add(p);
     });
 
-    // Collect from reserve
     reservePlayers.forEach((p) {
       if (p != null) toRestore.add(p);
     });
 
-    // Add back to availablePlayers (no duplicates)
     for (final player in toRestore) {
       if (!availablePlayers.any((p) => p.userId == player.userId)) {
         availablePlayers.add(player);
       }
     }
 
-    // Clear field
     assignedPlayers.updateAll((_, __) => null);
-
-    // Clear reserve
     reservePlayers.fillRange(0, reservePlayers.length, null);
 
     notifyListeners();
 
     debugPrint("After clearLineup → available: ${availablePlayers.length}, unassigned: ${unassignedPlayers.length}");
-  }
-
-  void removePlayerFromReserve(int index) {
-    reservePlayers[index] = null;
-    notifyListeners();
   }
 
   String getLineupReport() {

@@ -7,11 +7,11 @@ class CustomEventAppbar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onBackPressed;
   final String title;
   final bool showCheckmark;
-  final String category;
-  final String matchType;
-  final String status;
-  final DateTime dateTime;
-  final String location;
+  final String? category;
+  final String? matchType;
+  final String? status;
+  final DateTime? dateTime;
+  final String? location;
   final Color primaryColor;
   final Color textColor;
   final Color subtleColor;
@@ -21,18 +21,21 @@ class CustomEventAppbar extends StatelessWidget implements PreferredSizeWidget {
     required this.onBackPressed,
     required this.title,
     this.showCheckmark = false,
-    required this.category,
-    required this.matchType,
-    required this.status,
-    required this.dateTime,
-    required this.location,
+    this.category,
+    this.matchType,
+    this.status,
+    this.dateTime,
+    this.location,
     this.primaryColor = AppColors.secondaryColor,
     this.textColor = AppColors.textColor,
     this.subtleColor = AppColors.greyColor,
   }) : super(key: key);
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight * 3.5);
+  Size get preferredSize => Size.fromHeight(
+      (category == null && matchType == null && status == null && dateTime == null && location == null)
+          ? kToolbarHeight * 1.5
+          : kToolbarHeight * 3.5);
 
   @override
   Widget build(BuildContext context) {
@@ -74,60 +77,70 @@ class CustomEventAppbar extends StatelessWidget implements PreferredSizeWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(category, style: TextStyle(fontSize: 14, color: subtleColor)),
-                              Text('•', style: TextStyle(color: subtleColor)),
-                              Text(matchType, style: TextStyle(fontSize: 14, color: subtleColor)),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: primaryColor.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  status,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: primaryColor,
+                          if (category != null || matchType != null || status != null) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                if (category != null)
+                                  Text(category!, style: TextStyle(fontSize: 14, color: subtleColor)),
+                                if (category != null && matchType != null)
+                                  Text('•', style: TextStyle(color: subtleColor)),
+                                if (matchType != null)
+                                  Text(matchType!, style: TextStyle(fontSize: 14, color: subtleColor)),
+                                if (status != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: primaryColor.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      status!,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: primaryColor,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (dateTime != null) ...[
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Icon(Icons.calendar_today, size: 16, color: subtleColor),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _formatDateTime(dateTime!),
+                                    style: TextStyle(fontSize: 14, color: textColor),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Icon(Icons.calendar_today, size: 16, color: subtleColor),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  _formatDateTime(dateTime),
-                                  style: TextStyle(fontSize: 14, color: textColor),
+                              ],
+                            ),
+                          ],
+                          if (location != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.location_on, size: 16, color: subtleColor),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    location!,
+                                    style: TextStyle(fontSize: 14, color: textColor),
+                                    softWrap: true,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.location_on, size: 16, color: subtleColor),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  location,
-                                  style: TextStyle(fontSize: 14, color: textColor),
-                                  softWrap: true,
-                                ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

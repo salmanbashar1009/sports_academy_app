@@ -41,10 +41,10 @@ class AvailablePlayersList extends StatelessWidget {
   final double height;
 
   const AvailablePlayersList({
-    Key? key,
+    super.key,
     required this.players,
     this.height = 100,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
