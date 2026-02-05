@@ -5,8 +5,17 @@ import '../../../../../core/constants/app_colors.dart';
 
 class SessionCardHeader extends StatelessWidget {
   final VoidCallback? onViewAll;
+  final String title;
+  final String emoji;
+  final String subtitle;
 
-  const SessionCardHeader({super.key, this.onViewAll});
+  const SessionCardHeader({
+    super.key,
+    this.onViewAll,
+    this.title = 'Upcoming\nSessions',
+    this.emoji = '🗓️ ',
+    this.subtitle = 'This Week',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,14 +29,14 @@ class SessionCardHeader extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    '🗓️ ',
+                    emoji,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontSize: 35.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    'Upcoming\nSessions',
+                    title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textColor,
@@ -50,7 +59,7 @@ class SessionCardHeader extends StatelessWidget {
             ],
           ),
           Text(
-            'This Week',
+            subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w500,
               color: Color(0xFF79573F),
