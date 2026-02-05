@@ -158,7 +158,7 @@ class _MatchInvitationsSectionState extends State<MatchInvitationsSection> {
               ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: matchSessions.length,
+                itemCount: matchSessions.length > 3 ? 3 : matchSessions.length,
                 itemBuilder: (context, index) {
                   final session = matchSessions[index];
                   final status = attendanceStatus[session.id] ?? '';
