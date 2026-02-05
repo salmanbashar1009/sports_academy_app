@@ -6,6 +6,7 @@ import 'dart:convert';
 import '../../../../data/models/match_model/match_model.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 
 enum MatchTab { upcoming, completed }
 
@@ -32,9 +33,23 @@ class MatchController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchMatchAnalytics();
-    fetchUpcomingMatches();
-    // fetchCompletedMatches(); // Now handled by fetchUpcomingMatches
+    _initializeMatchStats(); // Initialize with default values first
+    refreshData();
+  }
+
+  /// Centralized data fetching to manage loading state properly
+  Future<void> refreshData() async {
+    try {
+      isLoading.value = true;
+      await Future.wait([
+        fetchMatchAnalytics(),
+        fetchUpcomingMatches(),
+      ]);
+    } catch (e) {
+      debugPrint('❌ Error refreshing match data: $e');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   /// =====================
@@ -43,36 +58,41 @@ class MatchController extends GetxController {
   Future<void> fetchMatchAnalytics() async {
     try {
       final teamId = await storage.read(key: 'teamId');
+      final token = await storage.read(key: 'accessToken');
 
       if (teamId == null) {
         debugPrint('❌ Team ID not found');
         return;
       }
 
-      debugPrint('📊 Fetching match analytics for team: $teamId');
+      debugPrint('📊 Fetching team match analysis for team: $teamId');
 
-      // Attempting query parameter format as well if path format fails
+      // Use the specific analytics URL from Urls class
       final response = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/teamMatchAnalysis?teamId=$teamId',
+        path: Urls.getTeamMatchAnalysis(teamId),
+        token: token,
+        rawToken: true,
       );
+
+      debugPrint('📊 Analytics Response: $response');
 
       if (response != null && response['data'] != null) {
         final data = response['data'] as Map<String, dynamic>;
 
-        upcomingMatchesCount.value = data['upcomingMatches'] as int? ?? 0;
-        winMatches.value = data['winMatches'] as int? ?? 0;
-        drawMatches.value = data['drawMatches'] as int? ?? 0;
-        lossMatches.value = data['lossMatches'] as int? ?? 0;
-        winRate.value = data['winRate'] as int? ?? 0;
+        // Use num parsing for safety against numeric format mismatches
+        upcomingMatchesCount.value = (data['upcomingMatches'] as num?)?.toInt() ?? 0;
+        winMatches.value = (data['winMatches'] as num?)?.toInt() ?? 0;
+        drawMatches.value = (data['drawMatches'] as num?)?.toInt() ?? 0;
+        lossMatches.value = (data['lossMatches'] as num?)?.toInt() ?? 0;
+        winRate.value = (data['winRate'] as num?)?.toInt() ?? 0;
 
-        debugPrint('✅ Match analytics loaded successfully');
+        debugPrint('✅ Team match analysis loaded: Upcoming: ${upcomingMatchesCount.value}, Wins: ${winMatches.value}');
         _initializeMatchStats();
         update();
       }
     } catch (e) {
       debugPrint('❌ Error fetching match analytics: $e');
-      // Fallback to previous endpoint if the new one fails, or just keep it as is if it was working
-      // Based on logs, it was /matchSession/team/$teamId/teamMatchAnalysis that was likely failing
+      if (matchStats.isEmpty) _initializeMatchStats();
     }
   }
 
@@ -150,7 +170,6 @@ class MatchController extends GetxController {
     required DateTime dateTime,
   }) async {
     try {
-      final storage = const FlutterSecureStorage();
       final token = await storage.read(key: 'accessToken');
       final teamId = await storage.read(key: 'teamId');
 
@@ -168,11 +187,9 @@ class MatchController extends GetxController {
 
       debugPrint('📝 Creating match with opponent: $opponentTeamName');
 
-      // Map display competition values to API values
       final competitionValue = _mapCompetitionValue(competition);
       debugPrint('🏆 Competition mapped: $competition → $competitionValue');
 
-      // Prepare FormData (same as working session creation code)
       final formData = FormData();
       formData.fields.add(MapEntry('teamId', teamId));
       formData.fields.add(
@@ -189,7 +206,7 @@ class MatchController extends GetxController {
       formData.fields.add(MapEntry('note', note.trim()));
       formData.fields.add(MapEntry('sport', 'soccer'));
 
-      debugPrint('📦 FormData prepared with all fields');
+      debugPrint('📦 FormData prepared');
 
       final response = await _api.post<Map<String, dynamic>>(
         path: '/matchSession',
@@ -209,11 +226,8 @@ class MatchController extends GetxController {
           duration: const Duration(seconds: 2),
         );
 
-        // Refresh the match lists
         await Future.delayed(const Duration(seconds: 1));
-        await fetchMatchAnalytics();
-        await fetchUpcomingMatches();
-        await fetchCompletedMatches();
+        refreshData();
       } else {
         debugPrint('❌ Failed to create match: ${response?['message']}');
         Get.snackbar(
@@ -236,7 +250,6 @@ class MatchController extends GetxController {
     }
   }
 
-  /// Map display competition values to API values
   String _mapCompetitionValue(String competition) {
     final map = {
       'league': 'league',
@@ -250,12 +263,11 @@ class MatchController extends GetxController {
 
   Future<void> fetchUpcomingMatches() async {
     try {
-      isLoading.value = true;
       final teamId = await storage.read(key: 'teamId');
+      final token = await storage.read(key: 'accessToken');
 
       if (teamId == null) {
         debugPrint('❌ Team ID not found');
-        isLoading.value = false;
         return;
       }
 
@@ -263,6 +275,8 @@ class MatchController extends GetxController {
 
       final response = await _api.get<Map<String, dynamic>>(
         path: '/matchSession/team/$teamId',
+        token: token,
+        rawToken: true,
       );
 
       if (response != null && response['data'] != null) {
@@ -277,7 +291,6 @@ class MatchController extends GetxController {
 
         for (var data in matchesData) {
            final matchMap = data as Map<String, dynamic>;
-           // Parse Date
            String? dateStr = matchMap['date'] ?? matchMap['datetime'];
            DateTime? matchDate;
            if (dateStr != null) {
@@ -287,11 +300,13 @@ class MatchController extends GetxController {
 
            final match = Match(
               id: matchMap['_id'] ?? matchMap['id'] ?? '',
-              teamA: 'Your Team', // Static as it's 'result' logic usually implies perspective
+              teamA: 'Your Team',
               teamB: matchMap['opponentTeamName'] ?? 'Opponent',
               result: matchMap['matchResult'] ?? '-', 
               date: matchDate,
               locationName: matchMap['locationName'] ?? 'TBD',
+              sport: matchMap['sport'] ?? 'soccer',
+              competition: matchMap['competition'] ?? 'Match',
            );
 
            if (matchDate.isAfter(now)) {
@@ -301,9 +316,8 @@ class MatchController extends GetxController {
            }
         }
 
-        // Sort lists
-        upcoming.sort((a, b) => a.date.compareTo(b.date)); // Nearest first
-        completed.sort((a, b) => b.date.compareTo(a.date)); // Recent first
+        upcoming.sort((a, b) => a.date.compareTo(b.date));
+        completed.sort((a, b) => b.date.compareTo(a.date));
 
         upcomingMatches.assignAll(upcoming);
         completedMatches.assignAll(completed);
@@ -316,13 +330,9 @@ class MatchController extends GetxController {
       }
     } catch (e) {
       debugPrint('❌ Error fetching matches: $e');
-    } finally {
-      isLoading.value = false;
     }
   }
 
-  // Deprecated/Redundant - data loaded in fetchUpcomingMatches
   Future<void> fetchCompletedMatches() async {
-     // No-op or reload all if strictly needed, but avoid double fetch
   }
 }

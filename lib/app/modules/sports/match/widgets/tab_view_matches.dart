@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'match_tab_slider.dart';
 
 class TabViewMatches extends StatelessWidget {
-  final bool showViewAll;
+  final bool? showViewAll;
 
-  const TabViewMatches({super.key, this.showViewAll = false});
+  const TabViewMatches({super.key, this.showViewAll});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class TabViewMatches extends StatelessWidget {
             const SizedBox(height: 12),
             const MatchTabSlider(),
             const SizedBox(height: 12),
-            TabContent(showViewAll: showViewAll),
+            TabContent(showViewAll: showViewAll ?? false),
           ],
         ),
       ),

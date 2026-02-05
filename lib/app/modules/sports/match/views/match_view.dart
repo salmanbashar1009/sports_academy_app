@@ -18,13 +18,14 @@ class MatchView extends GetView<MatchController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Column(
         children: [
           CustomHeaderAppBar(
             title: 'Matches',
             subtitle: "Manage your team's match schedule and track performance",
             buttonText: 'Create',
-            // onBackPressed: () => Navigator.pop(context),
+            onBackPressed: () => Get.back(),
             onButtonPressed: () => showCreateMatchDialog(context),
           ),
           Expanded(
@@ -43,6 +44,7 @@ class MatchView extends GetView<MatchController> {
                     ignorePointers: true,
                     child: Column(
                       children: [
+                        16.verticalSpace,
                         const StatsGrid(),
                         const SizedBox(height: 16),
                         TabViewMatches(),
@@ -70,31 +72,29 @@ class StatsGrid extends GetView<MatchController> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 260.h,
-      child: Obx(
-            () => GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.4,
-          ),
-          itemCount: controller.matchStats.length,
-          itemBuilder: (context, index) {
-            final stat = controller.matchStats[index];
-            return CustomStatCard(
-              title: stat['title'] as String,
-              value: stat['value'] as String,
-              icon: stat['icon'] as IconData,
-              gradient: stat['gradient'] as LinearGradient,
-              iconColor: stat['iconColor'] as Color,
-              textColor: stat['textColor'] as Color,
-            );
-          },
+    return Obx(
+      () => GridView.builder(
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 16.w,
+          mainAxisSpacing: 16.h,
+          childAspectRatio: 1.4,
         ),
+        itemCount: controller.matchStats.length,
+        itemBuilder: (context, index) {
+          final stat = controller.matchStats[index];
+          return CustomStatCard(
+            title: stat['title'] as String,
+            value: stat['value'] as String,
+            icon: stat['icon'] as IconData,
+            gradient: stat['gradient'] as LinearGradient,
+            iconColor: stat['iconColor'] as Color,
+            textColor: stat['textColor'] as Color,
+          );
+        },
       ),
     );
   }
@@ -114,10 +114,10 @@ class TabContent extends GetView<MatchController> {
       switch (controller.selectedTab.value) {
         case MatchTab.upcoming:
           return  Padding(
-            padding: EdgeInsets.symmetric(horizontal: 0),
+            padding: const EdgeInsets.symmetric(horizontal: 0),
             child: Column(
               children: [
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 UpcomingMatchContent(
                   showViewAll: showViewAll
                 ),
@@ -127,10 +127,10 @@ class TabContent extends GetView<MatchController> {
 
         case MatchTab.completed:
           return  Padding(
-            padding: EdgeInsets.symmetric(horizontal: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 1),
             child: Column(
               children: [
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 CompletedMatchContent(
                   showViewAll:showViewAll,
                 ),
@@ -278,6 +278,3 @@ void _showSnackBar(BuildContext context, String message) {
     SnackBar(content: Text(message)),
   );
 }
-
-
-
