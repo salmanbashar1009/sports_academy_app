@@ -308,14 +308,12 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                             ),
                             SizedBox(height: 12.h),
                             Divider(height: 1, color: Colors.grey[300]),
-                            SizedBox(height: 10.h),
                             // Action buttons row
                             // View and Mark as Attendance buttons in a row
                             if (status == null)
                               Row(
                                 children: [
-                                  SizedBox(
-                                    width: 70.w,
+                                  Expanded(
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
@@ -326,8 +324,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                           ),
                                         ),
                                         padding: EdgeInsets.symmetric(
-                                          vertical: 6.h,
-                                          horizontal: 4.w,
+                                          vertical: 8.h,
                                         ),
                                       ),
                                       onPressed: () {
@@ -339,12 +336,17 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                           ),
                                         );
                                       },
-                                      icon: Icon(Icons.visibility, size: 14.sp),
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        color: Colors.white,
+                                        size: 16.sp,
+                                      ),
                                       label: Text(
                                         'View',
                                         style: TextStyle(
-                                          fontSize: 10.sp,
+                                          fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
@@ -581,7 +583,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                   ),
                                 ],
                               )
-                            else
+                            else if (status != 'attending')
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.blue,
@@ -598,64 +600,102 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                     ),
                                   );
                                 },
-                                icon: Icon(Icons.visibility, size: 16.sp),
+                                icon: Icon(
+                                  Icons.visibility,
+                                  size: 16.sp,
+                                  color: Colors.white,
+                                ),
                                 label: Text(
                                   'View',
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     fontWeight: FontWeight.w600,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
                             SizedBox(height: 10.h),
                             if (status == 'attending')
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 8.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.green[50],
-                                  borderRadius: BorderRadius.circular(6.r),
-                                  border: Border.all(
-                                    color: Colors.green[300]!,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.check_circle,
-                                      color: Colors.green,
-                                      size: 18.r,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      'Attending',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.green[700],
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
-                                    ),
-                                    const Spacer(),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          attendanceStatus[sessionId] = null;
-                                        });
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
                                       },
-                                      child: Text(
-                                        'Change',
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: Colors.white,
+                                      ),
+                                      label: Text(
+                                        'View',
                                         style: TextStyle(
-                                          fontSize: 11.sp,
-                                          color: Colors.blue,
+                                          fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green[50],
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.green[300]!,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.check_circle,
+                                            color: Colors.green,
+                                            size: 16.r,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Text(
+                                            'Attending',
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.green[700],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                           ],
                         ),

@@ -93,7 +93,7 @@ class SessionFormController extends GetxController {
     await fetchTeamMembers();
     await fetchOpponentTeams();
   }
- 
+
   // ==================== TEAM MEMBERS ====================
   Future<void> fetchTeamMembers() async {
     try {
@@ -106,7 +106,9 @@ class SessionFormController extends GetxController {
       }
 
       if (teamId == null || teamId.isEmpty) {
-        String? myCreatedTeamsString = await storage.read(key: 'myCreatedTeams');
+        String? myCreatedTeamsString = await storage.read(
+          key: 'myCreatedTeams',
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -124,52 +126,70 @@ class SessionFormController extends GetxController {
         return;
       }
 
-      final members = await _apiService.fetchTeamMembers(
-        teamId,
-        token,
-      );
+      final members = await _apiService.fetchTeamMembers(teamId, token);
+
+      debugPrint('🔹 Raw members from API: $members');
 
       final approvedMembers = members.where((m) {
         final status = (m['status'] ?? '').toString().toLowerCase();
         return status == 'approved';
       }).toList();
 
+      debugPrint(
+        '✅ Found ${approvedMembers.length} approved members out of ${members.length} total',
+      );
+
       final processedPlayers = approvedMembers.map((m) {
+        debugPrint('🔍 Processing member: $m');
+
         if (m.containsKey('userId') && m['userId'] is Map<String, dynamic>) {
           final userData = m['userId'] as Map<String, dynamic>;
+          final playerId = userData['_id'] ?? '';
+          debugPrint('  → userId is nested Map, extracted _id: $playerId');
           return {
-            'userId': userData['_id'] ?? '',
+            'userId': playerId,
             'name':
                 '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
                     .trim(),
             'position': userData['position'] ?? m['position'] ?? '',
+            'status': (m['status'] ?? '').toString().toLowerCase(),
           };
         } else {
+          final playerId =
+              (m['_id'] ?? (m['userId'] is String ? m['userId'] : ''))
+                  .toString();
+          debugPrint('  → userId is direct, extracted id: $playerId');
           return {
-            'userId': (m['_id'] ?? (m['userId'] is String ? m['userId'] : ''))
-                .toString(),
-            'name': (m['name'] ??
-                    '${m['firstName'] ?? ''} ${m['lastName'] ?? ''}')
-                .toString()
-                .trim(),
+            'userId': playerId,
+            'name':
+                (m['name'] ?? '${m['firstName'] ?? ''} ${m['lastName'] ?? ''}')
+                    .toString()
+                    .trim(),
             'position': (m['position'] ?? '').toString(),
+            'status': (m['status'] ?? '').toString().toLowerCase(),
           };
         }
       }).toList();
 
+      debugPrint(
+        '📋 Processed ${processedPlayers.length} approved players for selection',
+      );
+      debugPrint('🔹 Processed players: $processedPlayers');
       state.allMockPlayers.assignAll(processedPlayers);
     } catch (e) {
       debugPrint('❌ Error: $e');
     }
   }
- 
+
   // ==================== OPPONENT TEAMS ====================
   Future<void> fetchOpponentTeams() async {
     try {
       String? teamId = await storage.read(key: 'teamId');
       if (teamId == null || teamId.isEmpty) {
         // Fallback for admin
-        String? myCreatedTeamsString = await storage.read(key: 'myCreatedTeams');
+        String? myCreatedTeamsString = await storage.read(
+          key: 'myCreatedTeams',
+        );
         if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
           try {
             List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
@@ -187,12 +207,12 @@ class SessionFormController extends GetxController {
       final filteredTeams = allTeams.where((t) {
         final tSport = (t['sport'] ?? '').toString().toLowerCase();
         final tId = (t['_id'] ?? t['id'] ?? '').toString();
-        
+
         return tSport == sport && tId != teamId;
       }).toList();
 
       state.opponentTeams.assignAll(filteredTeams);
-      
+
       if (filteredTeams.isNotEmpty && state.selectedOpponent.value.isEmpty) {
         // Option to pre-select or keep as 'Select Opponent'
       }
@@ -375,6 +395,32 @@ class SessionFormController extends GetxController {
     final teamId = await storage.read(key: 'teamId');
     if (teamId == null) return;
 
+    // Filter only approved players - ensure we're only sending approved player IDs
+    final approvedPlayerIds = state.players.where((userId) {
+      final player = allMockPlayers.firstWhere(
+        (p) => p['userId'] == userId,
+        orElse: () => {},
+      );
+      if (player.isNotEmpty) {
+        final status = (player['status'] ?? '').toString().toLowerCase();
+        final isApproved = status == 'approved' || status == 'approve';
+        debugPrint(
+          '🔍 Match - Player $userId: status=$status, approved=$isApproved',
+        );
+        return isApproved;
+      }
+      debugPrint('🔍 Match - Player $userId: NOT FOUND in approved list!');
+      return false;
+    }).toList();
+
+    debugPrint('📋 Match - Selected players: ${state.players}');
+    debugPrint('✅ Match - Approved players being sent: $approvedPlayerIds');
+    if (approvedPlayerIds.length != state.players.length) {
+      debugPrint(
+        '⚠️ WARNING: ${state.players.length - approvedPlayerIds.length} unapproved players were filtered out!',
+      );
+    }
+
     final matchData = SessionFormDataBuilder.buildMatchSessionData(
       teamId: teamId,
       sport: state.selectedSport.value,
@@ -382,15 +428,14 @@ class SessionFormController extends GetxController {
         state.selectedCompetition.value,
       ),
       opponentTeamName: opponentTeamController.text.trim(),
-      assignPlayers: state.players.toList(),
+      assignPlayers: approvedPlayerIds, // Send only approved players
       sessionDateTime: _buildDateTime(
         state.selectedDate.value!,
         state.selectedTime.value!,
       ),
-      meetDateTime: _buildDateTime(
-        state.selectedDate.value!,
-        state.meetTime.value!,
-      ),
+      meetDateTime: state.meetTime.value != null
+          ? _buildDateTime(state.selectedDate.value!, state.meetTime.value!)
+          : null, // Truly optional - send null if not specified
       locationName: locationController.text.trim(),
       note: notesController.text.trim(),
       isReminder: state.setReminder.value,
@@ -417,6 +462,34 @@ class SessionFormController extends GetxController {
       state.selectedIntensity.value,
     );
 
+    // Filter only approved players - ensure we're only sending approved player IDs
+    final approvedPlayerIds = state.players.where((userId) {
+      final player = allMockPlayers.firstWhere(
+        (p) => p['userId'] == userId,
+        orElse: () => {},
+      );
+      if (player.isNotEmpty) {
+        final status = (player['status'] ?? '').toString().toLowerCase();
+        final isApproved = status == 'approved' || status == 'approve';
+        debugPrint(
+          '🔍 Training - Player $userId: status=$status, approved=$isApproved',
+        );
+        return isApproved;
+      }
+      debugPrint('🔍 Training - Player $userId: NOT FOUND in approved list!');
+      return false;
+    }).toList();
+
+    debugPrint('📋 Training - Selected players: ${state.players.length}');
+    debugPrint(
+      '✅ Training - Approved players being sent: ${approvedPlayerIds.length}',
+    );
+    if (approvedPlayerIds.length != state.players.length) {
+      debugPrint(
+        '⚠️ WARNING: ${state.players.length - approvedPlayerIds.length} unapproved players were filtered out!',
+      );
+    }
+
     final sessionData = SessionFormDataBuilder.buildSessionData(
       teamId: teamId,
       type: sessionType,
@@ -425,7 +498,7 @@ class SessionFormController extends GetxController {
         state.selectedTime.value!,
       ),
       durationInMinutes: state.selectedDuration.value,
-      assignPlayers: state.players.toList(),
+      assignPlayers: approvedPlayerIds, // Send only approved players
       intensity: intensity,
       locationName: locationController.text.trim(),
       note: notesController.text.trim(),
@@ -469,7 +542,7 @@ class SessionFormController extends GetxController {
     if (Get.isRegistered<AddNewSessionController>()) {
       await Get.find<AddNewSessionController>().loadSessions();
     }
-    
+
     // Refresh Home screen sessions (for Coach)
     if (Get.isRegistered<HomeController>()) {
       await Get.find<HomeController>().fetchMatchSessions();
