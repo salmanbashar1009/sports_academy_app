@@ -34,7 +34,6 @@ class HomeView extends StatelessWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: () async {
-<<<<<<< HEAD
               // Call all data fetching methods across controllers
               final List<Future> futures = [
                 controller.fetchTeamMembers(),
@@ -55,6 +54,17 @@ class HomeView extends StatelessWidget {
 
               await Future.wait(futures);
             },
+            // child: SingleChildScrollView(
+            //   // physics: const AlwaysScrollableScrollPhysics(),
+            // //   child: Column(
+            // //     crossAxisAlignment: CrossAxisAlignment.start,
+            // //     children: [
+            // //       SizedBox(height: 30.h),
+            // //
+            // //
+            // //   //await controller.fetchMatchSessions();
+            // //   // await controller.fetchAttendanceData();
+            // // },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
@@ -62,18 +72,6 @@ class HomeView extends StatelessWidget {
                 children: [
                   SizedBox(height: 30.h),
 
-=======
-              await controller.fetchMatchSessions();
-              await controller.fetchAttendanceData();
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 30.h),
-
->>>>>>> b373d5af9b2741ef101a314c72bb2615845967a6
                   /// attendance summary title
                   Padding(
                     padding: EdgeInsets.only(left: 10.w),
@@ -95,11 +93,9 @@ class HomeView extends StatelessWidget {
                   SizedBox(height: 30.h),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
-<<<<<<< HEAD
-                    child: TabViewMatches(showViewAll: true),
-=======
+                    // child: TabViewMatches(showViewAll: true),
                     child: const TabViewMatches(showViewAll: true),
->>>>>>> b373d5af9b2741ef101a314c72bb2615845967a6
+
                   ),
                   SizedBox(height: 30.h),
                   PendingApprovalsPendingSection(),
