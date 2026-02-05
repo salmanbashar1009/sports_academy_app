@@ -132,12 +132,7 @@ class SessionFormController extends GetxController {
 
       final approvedMembers = members.where((m) {
         final status = (m['status'] ?? '').toString().toLowerCase();
-        // Only include explicitly approved members
-        final isApproved = status == 'approved' || status == 'approve';
-        debugPrint(
-          '🔍 Player status check: $status -> isApproved: $isApproved',
-        );
-        return isApproved;
+        return status == 'approved';
       }).toList();
 
       debugPrint(
