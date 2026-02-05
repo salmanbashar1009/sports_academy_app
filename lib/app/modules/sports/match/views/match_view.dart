@@ -47,7 +47,8 @@ class MatchView extends GetView<MatchController> {
                         16.verticalSpace,
                         const StatsGrid(),
                         const SizedBox(height: 16),
-                        TabViewMatches(),
+                        // Match view screen: show all matches, no "View all" button
+                        const TabViewMatches(showViewAll: false),
                         const SizedBox(height: 24),
                       ],
                     ),

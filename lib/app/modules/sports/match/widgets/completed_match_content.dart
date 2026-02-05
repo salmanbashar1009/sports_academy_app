@@ -8,6 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../routes/app_pages.dart';
+
 class CompletedMatchContent extends StatelessWidget {
   final bool showViewAll;
   final int? maxItems;
@@ -42,7 +44,7 @@ class CompletedMatchContent extends StatelessWidget {
               if (showViewAll)
                 TextButton(
                   onPressed: () {
-                    Get.toNamed('/match');
+                    Get.toNamed(Routes.MATCH);
                   },
                   child: Text(
                     'View all',
@@ -85,8 +87,10 @@ class CompletedMatchContent extends StatelessWidget {
               );
             }
 
-            final displayMatches = maxItems != null
-                ? controller.completedMatches.take(maxItems!).toList()
+            // If showViewAll is true (Home Screen), show max 3.
+            // If false (Match Screen), show all matches.
+            final displayMatches = showViewAll
+                ? controller.completedMatches.take(3).toList()
                 : controller.completedMatches;
 
             return Column(
@@ -102,12 +106,13 @@ class CompletedMatchContent extends StatelessWidget {
                     statusColor: AppColors.gradientEnd.withOpacity(0.2),
                     dateLabel: formattedDate,
                     locationLabel: match.locationName,
-                    categoryLabel: 'Soccer - League',
+                    categoryLabel: '${match.sport} - ${match.competition}',
                     resultLabel: match.result,
                     buttonTitle: 'View',
                     buttonColor: AppColors.completedMatchViewButtonBg,
                     onTap: () {
-                      Get.toNamed('/completed-match-view');
+                      // Note: COMPLETED_MATCH route is defined in app_routes.dart
+                      Get.toNamed(Routes.COMPLETED_MATCH);
                     },
                     leadingIcon: Icons.sports_baseball,
                   ),

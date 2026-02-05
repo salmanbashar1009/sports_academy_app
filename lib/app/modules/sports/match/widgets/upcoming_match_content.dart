@@ -19,9 +19,11 @@ class UpcomingMatchContent extends GetView<MatchController> {
         return const Center(child: Text('No upcoming matches'));
       }
 
+      // If showViewAll is true (Home Screen), show max 3. 
+      // If false (Match Screen), show all matches.
       final matches = showViewAll
-          ? controller.upcomingMatches
-          : controller.upcomingMatches.take(2).toList();
+          ? controller.upcomingMatches.take(3).toList()
+          : controller.upcomingMatches;
 
       return Padding(
         padding:  EdgeInsets.symmetric(horizontal: 12.w),
@@ -32,7 +34,7 @@ class UpcomingMatchContent extends GetView<MatchController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "✅ Upcoming Matches",
+                  "🗓️ Upcoming Matches",
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,
@@ -42,7 +44,7 @@ class UpcomingMatchContent extends GetView<MatchController> {
                 if (showViewAll)
                   TextButton(
                     onPressed: () {
-                      Get.toNamed('/match');
+                      Get.toNamed(Routes.MATCH);
                     },
                     child: Text(
                       'View all',

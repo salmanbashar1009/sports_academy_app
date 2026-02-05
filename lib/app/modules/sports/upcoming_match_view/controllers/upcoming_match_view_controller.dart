@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/lineout_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
@@ -49,17 +50,15 @@ class UpcomingMatchViewController extends GetxController {
       isLoading.value = true;
       debugPrint('📅 Fetching match details for ID: ${matchId.value}');
 
-      final token = await storage.read(key: 'accessToken');
-
+      // Rely on ApiService interceptor for token authentication
       final response = await _api.get<Map<String, dynamic>>(
         path: '/matchSession/${matchId.value}',
-        token: token,
       );
 
       if (response != null && response['success'] == true) {
         final data = response['data'] ?? response;
 
-        debugPrint('✅ Match details received: ${data['opponentTeamName']}');
+        debugPrint('✅ Match details received for: ${data['opponentTeamName']}');
 
         // Team Info
         if (data['teamId'] != null) {
@@ -91,37 +90,38 @@ class UpcomingMatchViewController extends GetxController {
         // Attendance Mapping
         final playersData = data['players'] ?? data['attendanceDetails'];
         if (playersData != null) {
-          final attendanceList = List<Map<String, dynamic>>.from(
-            (playersData as List).map((item) {
-              final playerInfo = item['playerId'] ?? {};
-              return {
-                'playerId': playerInfo['_id'] ?? '',
-                'firstName': playerInfo['firstName'] ?? '',
-                'lastName': playerInfo['lastName'] ?? '',
-                'isAttending':
-                    item['isAttending'], // keeps null, true, or false
-                'absenceReason': item['absenceReason'],
-                'role': item['role'],
-                'lineupPosition': item['lineupPosition'],
-              };
-            }),
-          );
+          final List<Map<String, dynamic>> attendanceList = [];
+          
+          for (var item in (playersData as List)) {
+            final playerInfo = item['playerId'] ?? {};
+            
+            // Log for debugging
+            debugPrint('👤 Player: ${playerInfo['firstName']} - isAttending: ${item['isAttending']} (${item['isAttending'].runtimeType})');
+            
+            attendanceList.add({
+              'playerId': playerInfo['_id'] ?? '',
+              'firstName': playerInfo['firstName'] ?? '',
+              'lastName': playerInfo['lastName'] ?? '',
+              'isAttending': item['isAttending'], // keeps null, true, or false
+              'absenceReason': item['absenceReason'],
+              'role': item['role'],
+              'lineupPosition': item['lineupPosition'],
+            });
+          }
+          
           attendanceDetails.assignAll(attendanceList);
+          attendanceDetails.refresh(); // Crucial: Force UI to rebuild for nested map updates
         }
 
         // Lineup Mapping
-        // If playerMatchup is explicitly provided in the root, use it.
-        // Otherwise, you might want to derive it from players with 'main' role.
         final matchup = data['playerMatchup'] ?? data['lineUp'] ?? [];
         playerMatchup.assignAll(List<Map<String, dynamic>>.from(matchup));
 
         // Reserve Players Mapping
-        // If reservePlayers is explicitly provided in the root, use it.
         final reserves = data['reservePlayers'] ?? [];
         if (reserves.isNotEmpty) {
           reservePlayers.assignAll(List<dynamic>.from(reserves));
         } else if (playersData != null) {
-          // Fallback: derive from players array if root reservePlayers is empty
           final derivedReserves = (playersData as List)
               .where((p) => p['role'] == 'reserve')
               .toList();
@@ -132,6 +132,15 @@ class UpcomingMatchViewController extends GetxController {
           '✅ Loaded Match: ${attendanceDetails.length} players. '
           'Lineup: ${playerMatchup.length}, Reserves: ${reservePlayers.length}',
         );
+
+        // SYNC WITH LINEOUT CONTROLLER
+        if (Get.isRegistered<LineoutController>()) {
+          Get.find<LineoutController>().initializeFromMatchData(
+            sport: sport.value,
+            attendanceDetails: attendanceDetails,
+            matchId: matchId.value,
+          );
+        }
       } else {
         debugPrint('❌ No match data found or success is false');
       }
@@ -140,6 +149,11 @@ class UpcomingMatchViewController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Manually trigger a refresh of the match data
+  Future<void> refreshData() async {
+    await fetchMatchDetails();
   }
 
   Future<void> deleteSession() async {

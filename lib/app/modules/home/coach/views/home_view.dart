@@ -4,6 +4,7 @@ import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_pa
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/upcoming_session_section_coach.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/player_request/controllers/player_request_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/widgets/tab_view_matches.dart';
+import 'package:bikelog_strive_app/app/modules/sports/match/controllers/match_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -20,45 +21,74 @@ class HomeView extends StatelessWidget {
     if (!Get.isRegistered<PlayerRequestController>()) {
       Get.put(PlayerRequestController());
     }
-    Get.find<PlayerRequestController>();
+    
+    // Ensure MatchController is available for the RefreshIndicator to call
+    if (!Get.isRegistered<MatchController>()) {
+      Get.put(MatchController());
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeAppBar(),
         Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 30.h),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              // Call all data fetching methods across controllers
+              final List<Future> futures = [
+                controller.fetchTeamMembers(),
+                controller.fetchMatchSessions(),
+                controller.fetchAttendanceData(),
+              ];
 
-                /// attendance summary title
-                Padding(
-                  padding: EdgeInsets.only(left: 10.w),
-                  child: Text(
-                    '🤾‍♀️Attendance Summary',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+              // If PlayerRequestController exists, refresh it too
+              if (Get.isRegistered<PlayerRequestController>()) {
+                // Corrected method name from fetchPlayerRequests to loadPlayerRequests
+                futures.add(Get.find<PlayerRequestController>().loadPlayerRequests());
+              }
+
+              // Refresh Match data used in TabViewMatches
+              if (Get.isRegistered<MatchController>()) {
+                futures.add(Get.find<MatchController>().refreshData());
+              }
+
+              await Future.wait(futures);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 30.h),
+
+                  /// attendance summary title
+                  Padding(
+                    padding: EdgeInsets.only(left: 10.w),
+                    child: Text(
+                      '🤾‍♀️Attendance Summary',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: 16.h),
+                  SizedBox(height: 16.h),
 
-                /// stat tiles row : show data based on the user role
-                AttendanceSummaryWidget(),
-                SizedBox(height: 30.h),
+                  /// stat tiles row : show data based on the user role
+                  AttendanceSummaryWidget(),
+                  SizedBox(height: 30.h),
 
-                /// upcoming session block
-                UpcomingSessionSection(controller: controller),
-                SizedBox(height: 30.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child:  TabViewMatches(showViewAll: true),
-                ),
-                SizedBox(height: 30.h),
-                PendingApprovalsPendingSection(),
-                SizedBox(height: 100.h),
-              ],
+                  /// upcoming session block
+                  UpcomingSessionSection(controller: controller),
+                  SizedBox(height: 30.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: TabViewMatches(showViewAll: true),
+                  ),
+                  SizedBox(height: 30.h),
+                  PendingApprovalsPendingSection(),
+                  SizedBox(height: 100.h),
+                ],
+              ),
             ),
           ),
         ),
