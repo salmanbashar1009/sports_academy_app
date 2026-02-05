@@ -1,5 +1,4 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
-import 'package:bikelog_strive_app/app/modules/home/player/views/all_sessions_view.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
