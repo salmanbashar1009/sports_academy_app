@@ -20,7 +20,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
   // Track attendance status for each session
   final Map<String, String?> attendanceStatus =
       {}; // sessionId -> 'attending'/'not-attending'
-  final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text
+  final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text--
 
   // API variables
   late Dio _dio;
