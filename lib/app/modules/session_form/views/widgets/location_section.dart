@@ -85,7 +85,7 @@ class LocationSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Meet at *',
+                      'Meet at',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontSize: 16.sp,
                         color: AppColors.greyColor,

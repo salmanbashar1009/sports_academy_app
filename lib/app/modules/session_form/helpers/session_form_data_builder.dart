@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:bikelog_strive_app/app/modules/session_form/constants/session_form_constants.dart';
+import 'package:flutter/foundation.dart';
 
 /// Builds session data structures for API submission
 class SessionFormDataBuilder {
@@ -11,24 +12,35 @@ class SessionFormDataBuilder {
     required String opponentTeamName,
     required List<String> assignPlayers,
     required DateTime sessionDateTime,
-    required DateTime meetDateTime,
+    DateTime? meetDateTime,
     required String locationName,
     required String note,
     required bool isReminder,
   }) {
-    return {
-      'teamId': teamId,
-      'sport': sport,
-      'competition': competition,
-      'opponentTeamName': opponentTeamName,
-      'assignPlayers': assignPlayers,
-      'datetime': sessionDateTime.toIso8601String(),
-      'meetAt': meetDateTime.toIso8601String(),
-      'location': {'lat': 40.7128, 'lng': 120.456},
-      'locationName': locationName,
-      'note': note,
-      'isReminder': isReminder,
-    };
+    final data = <String, dynamic>{};
+
+    // Only add non-null/non-empty fields
+    if (teamId.isNotEmpty) data['teamId'] = teamId;
+    if (sport.isNotEmpty) data['sport'] = sport;
+    if (competition.isNotEmpty) data['competition'] = competition;
+    if (opponentTeamName.isNotEmpty) {
+      data['opponentTeamName'] = opponentTeamName;
+    }
+    if (assignPlayers.isNotEmpty) data['assignPlayers'] = assignPlayers;
+
+    data['datetime'] = sessionDateTime.toIso8601String();
+
+    // Only include meetAt if provided
+    if (meetDateTime != null) data['meetAt'] = meetDateTime.toIso8601String();
+
+    data['location'] = {'lat': 40.7128, 'lng': 120.456};
+
+    if (locationName.isNotEmpty) data['locationName'] = locationName;
+    if (note.isNotEmpty) data['note'] = note;
+
+    data['isReminder'] = isReminder;
+
+    return data;
   }
 
   /// Build training/recovery/gym session data
@@ -46,19 +58,25 @@ class SessionFormDataBuilder {
     List<DateTime>? repeatDates,
     String? subType,
   }) {
-    final data = {
-      'teamId': teamId,
-      'type': type,
-      'datetime': sessionDateTime.toIso8601String(),
-      'durationInMinutes': durationInMinutes,
-      'assignPlayers': assignPlayers,
-      'intensity': intensity,
-      'location': {'lat': 40.7128, 'lng': 120.456},
-      'locationName': locationName,
-      'note': note,
-      'isReminder': isReminder,
-      'isRepeat': isRepeat && (repeatDates?.isNotEmpty ?? false),
-    };
+    final data = <String, dynamic>{};
+
+    // Only add non-null/non-empty fields
+    if (teamId.isNotEmpty) data['teamId'] = teamId;
+    if (type.isNotEmpty) data['type'] = type;
+
+    data['datetime'] = sessionDateTime.toIso8601String();
+    data['durationInMinutes'] = durationInMinutes;
+
+    if (assignPlayers.isNotEmpty) data['assignPlayers'] = assignPlayers;
+    if (intensity.isNotEmpty) data['intensity'] = intensity;
+
+    data['location'] = {'lat': 40.7128, 'lng': 120.456};
+
+    if (locationName.isNotEmpty) data['locationName'] = locationName;
+    if (note.isNotEmpty) data['note'] = note;
+
+    data['isReminder'] = isReminder;
+    data['isRepeat'] = isRepeat && (repeatDates?.isNotEmpty ?? false);
 
     // Add repeat dates if present
     if (isRepeat && (repeatDates?.isNotEmpty ?? false)) {
@@ -90,7 +108,10 @@ class SessionFormDataBuilder {
 
   /// Convert session data to FormData JSON string
   static String sessionDataToFormDataJson(Map<String, dynamic> sessionData) {
-    return jsonEncode(sessionData);
+    debugPrint('🔍 Session data before JSON encoding: $sessionData');
+    final jsonString = jsonEncode(sessionData);
+    debugPrint('📤 Session data JSON: $jsonString');
+    return jsonString;
   }
 
   /// Get competition value from friendly name

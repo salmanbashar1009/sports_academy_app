@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:sticky_headers/sticky_headers.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -23,7 +22,6 @@ class LineoutTab extends StatefulWidget {
 class _LineoutTabState extends State<LineoutTab> {
   late final LineoutController controller;
   final upcomingMatchController = Get.find<UpcomingMatchViewController>();
-  final _storage = const FlutterSecureStorage();
 
   @override
   void initState() {
@@ -71,7 +69,6 @@ class _LineoutTabState extends State<LineoutTab> {
         break;
 
       case DragSourceType.reserve:
-        final reserveIdx = data.reserveIndex!;
         final targetPlayer = controller.assignedPlayers[targetPosition];
 
         if (targetPlayer == null) {
@@ -101,7 +98,6 @@ class _LineoutTabState extends State<LineoutTab> {
         break;
 
       case DragSourceType.field:
-        final sourcePos = data.fieldPosition!;
         final targetPlayer = controller.reservePlayers[targetReserveIndex];
 
         if (targetPlayer == null) {
