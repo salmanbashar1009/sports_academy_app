@@ -111,9 +111,9 @@ class LineupManager extends ChangeNotifier {
       if (p != null) toRestore.add(p);
     });
 
-    reservePlayers.forEach((p) {
+    for (var p in reservePlayers) {
       if (p != null) toRestore.add(p);
-    });
+    }
 
     for (final player in toRestore) {
       if (!availablePlayers.any((p) => p.userId == player.userId)) {

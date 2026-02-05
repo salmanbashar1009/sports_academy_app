@@ -1,6 +1,8 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
+import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
+import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/match_invitations_section.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -182,38 +184,51 @@ class _PlayerViewState extends State<PlayerView> {
         ),
       ),
 
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SizedBox(height: 10.h),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          final controller = Get.find<PlayerController>();
+          await controller.fetchAllSessions();
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              SizedBox(height: 10.h),
 
-            /// attendance summary title
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '🤾‍♀️Attendance Summary',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+              /// attendance summary title
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '🤾‍♀️Attendance Summary',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 10.h),
+              SizedBox(height: 10.h),
 
-            /// stat tiles row : show data based on the user role
-            StatCardRow(),
-            SizedBox(height: 30.h),
+              /// stat tiles row : show data based on the user role
+              StatCardRow(),
+              SizedBox(height: 30.h),
 
-            ///Upcoming session block
-            UpcomingSessionsSection(),
-            SizedBox(height: 30.h),
+              ///Upcoming match block
+              const UpcomingMatchesSection(),
+              ///Match Invitations block
+              MatchInvitationsSection(),
+              SizedBox(height: 30.h),
 
-            ///Completed session block
-            CompletedSessionsSection(),
-            SizedBox(height: 100.h),
-          ],
+              ///Upcoming session block
+              const UpcomingSessionsSection(),
+              SizedBox(height: 30.h),
+
+              ///Completed session block
+              const CompletedSessionsSection(),
+              SizedBox(height: 100.h),
+            ],
+          ),
         ),
       ),
     );

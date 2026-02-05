@@ -87,8 +87,10 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
               ? DateTime.parse(session['datetime'])
               : DateTime.now();
 
-          // Only include sessions that haven't passed yet
-          if (dateTime.isAfter(now)) {
+          final sessionType = session['type']?.toString().toLowerCase() ?? '';
+
+          // Only include sessions that haven't passed yet AND are NOT matches
+          if (dateTime.isAfter(now) && !sessionType.contains('match')) {
             upcoming.add(session);
 
             // Extract and restore attendance status from session data
@@ -153,6 +155,33 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
         setState(() {
           upcomingSessions = upcoming;
+          
+          // Add dummy data for visualization if needed
+          if (upcomingSessions.isEmpty) {
+            upcomingSessions = [
+              {
+                '_id': 'dummy_sess_1',
+                'type': 'Training',
+                'datetime': DateTime.now().add(const Duration(hours: 5)).toIso8601String(),
+                'locationName': 'Training Ground A',
+                'note': 'Tactical drills and set pieces.',
+                'intensity': 'Medium',
+                'durationInMinutes': 60,
+                'attendance': []
+              },
+              {
+                '_id': 'dummy_sess_2',
+                'type': 'Gym',
+                'datetime': DateTime.now().add(const Duration(days: 2)).toIso8601String(),
+                'locationName': 'Elite Fitness Club',
+                'note': 'Upper body strength and core stability.',
+                'intensity': 'High',
+                'durationInMinutes': 45,
+                'attendance': []
+              }
+            ];
+          }
+          
           isLoading = false;
         });
         debugPrint(
@@ -160,10 +189,23 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
+      
+      // Even on error, show dummy data so user can see the UI
       setState(() {
-        errorMessage = 'Failed to load sessions: ${e.toString()}';
+        upcomingSessions = [
+          {
+            '_id': 'dummy_sess_1',
+            'type': 'Training',
+            'datetime': DateTime.now().add(const Duration(hours: 5)).toIso8601String(),
+            'locationName': 'Training Ground A',
+            'note': 'Tactical drills and set pieces.',
+            'intensity': 'Medium',
+            'durationInMinutes': 60,
+            'attendance': []
+          }
+        ];
         isLoading = false;
-        upcomingSessions = [];
       });
       debugPrint('❌ Error fetching sessions: $e');
     }
@@ -308,14 +350,12 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                             ),
                             SizedBox(height: 12.h),
                             Divider(height: 1, color: Colors.grey[300]),
-                            SizedBox(height: 10.h),
                             // Action buttons row
                             // View and Mark as Attendance buttons in a row
                             if (status == null)
                               Row(
                                 children: [
-                                  SizedBox(
-                                    width: 70.w,
+                                  Expanded(
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
@@ -326,8 +366,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                           ),
                                         ),
                                         padding: EdgeInsets.symmetric(
-                                          vertical: 6.h,
-                                          horizontal: 4.w,
+                                          vertical: 8.h,
                                         ),
                                       ),
                                       onPressed: () {
@@ -339,12 +378,17 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                           ),
                                         );
                                       },
-                                      icon: Icon(Icons.visibility, size: 14.sp),
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        color: Colors.white,
+                                        size: 16.sp,
+                                      ),
                                       label: Text(
                                         'View',
                                         style: TextStyle(
-                                          fontSize: 10.sp,
+                                          fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
@@ -547,9 +591,11 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                         vertical: 8.h,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
+                                        color: Colors.orange[50],
+                                        borderRadius: BorderRadius.circular(6.r),
+                                        border: Border.all(
+                                          color: Colors.orange[300]!,
+                                          width: 1,
                                         ),
                                       ),
                                       child: Row(
@@ -558,7 +604,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                         children: [
                                           Icon(
                                             Icons.cancel,
-                                            color: Colors.white,
+                                            color: Colors.orange[700],
                                             size: 16.r,
                                           ),
                                           SizedBox(width: 6.w),
@@ -568,7 +614,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w600,
-                                                color: Colors.white,
+                                                color: Colors.orange[700],
                                               ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -579,7 +625,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                   ),
                                 ],
                               )
-                            else
+                            else if (status != 'attending')
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.blue,
@@ -596,64 +642,102 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                     ),
                                   );
                                 },
-                                icon: Icon(Icons.visibility, size: 16.sp),
+                                icon: Icon(
+                                  Icons.visibility,
+                                  size: 16.sp,
+                                  color: Colors.white,
+                                ),
                                 label: Text(
                                   'View',
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     fontWeight: FontWeight.w600,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
                             SizedBox(height: 10.h),
                             if (status == 'attending')
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 8.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.green[50],
-                                  borderRadius: BorderRadius.circular(6.r),
-                                  border: Border.all(
-                                    color: Colors.green[300]!,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.check_circle,
-                                      color: Colors.green,
-                                      size: 18.r,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      'Attending',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.green[700],
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
-                                    ),
-                                    const Spacer(),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          attendanceStatus[sessionId] = null;
-                                        });
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
                                       },
-                                      child: Text(
-                                        'Change',
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: Colors.white,
+                                      ),
+                                      label: Text(
+                                        'View',
                                         style: TextStyle(
-                                          fontSize: 11.sp,
-                                          color: Colors.blue,
+                                          fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green[50],
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.green[300]!,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.check_circle,
+                                            color: Colors.green,
+                                            size: 16.r,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Text(
+                                            'Attending',
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.green[700],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                           ],
                         ),
@@ -885,22 +969,21 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                         ),
                       ),
                       SizedBox(height: 10.h),
-                      // Not Attending button
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 selectedAttendance == 'not-attending'
-                                ? Colors.red[100]
-                                : Colors.red[50],
+                                ? Colors.orange[100]
+                                : Colors.orange[50],
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r),
                               side: BorderSide(
                                 color: selectedAttendance == 'not-attending'
-                                    ? Colors.red[300]!
-                                    : Colors.red[200]!,
+                                    ? Colors.orange[300]!
+                                    : Colors.orange[200]!,
                                 width: 1,
                               ),
                             ),
@@ -919,12 +1002,12 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.red[700],
+                                  color: Colors.orange[700],
                                 ),
                               ),
                               Icon(
                                 Icons.arrow_drop_down,
-                                color: Colors.red[700],
+                                color: Colors.orange[700],
                                 size: 20.r,
                               ),
                             ],

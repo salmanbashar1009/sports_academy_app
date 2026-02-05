@@ -42,7 +42,10 @@ class Urls {
 
   // Sessions API
   static String getTeamSessions(String? teamId) => '/sessions/team/$teamId';
+  static String getTeamMatchSessions(String? teamId) => '/matchSession/team/$teamId';
   static String deleteSession(String? sessionId) => '/sessions/$sessionId';
   static String submitPlayerResponse(String? sessionId) =>
       '/sessions/$sessionId/playerResponse';
+  static String submitMatchPlayerResponse(String? matchId) =>
+      '/matchSession/$matchId/playerResponse';
 }

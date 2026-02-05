@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 import 'package:bikelog_strive_app/app/core/services/api_services/api_service.dart';
+import 'package:bikelog_strive_app/app/core/services/api_services/api_exception.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/helpers/session_form_validators.dart';
 
 /// Handles all API requests for session form operations
@@ -114,22 +115,12 @@ class SessionFormApiService {
   Future<bool> createSession({
     required String token,
     required String formDataJson,
-    required List<String> mediaFilePaths,
   }) async {
     try {
-      debugPrint('📤 Creating session');
+      debugPrint('📤 Creating session (without media)');
+      debugPrint('📋 Payload: $formDataJson');
 
       final formData = FormData.fromMap({'data': formDataJson});
-
-      // Add media files if any
-      for (var i = 0; i < mediaFilePaths.length; i++) {
-        final file = mediaFilePaths[i];
-        final multipartFile = await MultipartFile.fromFile(
-          file,
-          filename: 'media$i',
-        );
-        formData.files.add(MapEntry('media', multipartFile));
-      }
 
       final response = await _api.post<Map<String, dynamic>>(
         path: '/sessions',
@@ -144,11 +135,28 @@ class SessionFormApiService {
         return true;
       } else {
         final errorMsg = response?['message'] ?? 'Failed to create session';
+        final errorSources = response?['errorSources'];
+        if (errorSources != null) {
+          debugPrint('🔴 Validation Error Sources: $errorSources');
+        }
         SessionFormValidators.showError(errorMsg);
         return false;
       }
     } catch (e, stack) {
-      debugPrint('❌ Error: $e\n$stack');
+      debugPrint('❌ Error: $e');
+      debugPrint('📋 Stack: $stack');
+
+      // Try to extract validation details from exception
+      if (e is ApiException && e.data != null) {
+        debugPrint('🔴 API Exception Data: ${e.data}');
+        if (e.data is Map) {
+          final errorSources = e.data?['errorSources'];
+          if (errorSources != null) {
+            debugPrint('🔴 Error Sources: $errorSources');
+          }
+        }
+      }
+
       SessionFormValidators.showError('An error occurred');
       return false;
     }
