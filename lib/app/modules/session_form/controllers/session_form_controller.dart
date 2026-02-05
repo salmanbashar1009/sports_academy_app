@@ -131,7 +131,7 @@ class SessionFormController extends GetxController {
 
       final approvedMembers = members.where((m) {
         final status = (m['status'] ?? '').toString().toLowerCase();
-        return status != 'pending' && status != 'rejected';
+        return status == 'approved';
       }).toList();
 
       final processedPlayers = approvedMembers.map((m) {

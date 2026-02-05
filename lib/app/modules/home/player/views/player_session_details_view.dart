@@ -137,13 +137,13 @@ class PlayerSessionDetailsView extends StatelessWidget {
                                     color: isAttending == true
                                         ? Colors.green[100]
                                         : (isAttending == false
-                                              ? Colors.red[100]
+                                              ? Colors.orange[100]
                                               : Colors.grey[100]),
                                     border: Border.all(
                                       color: isAttending == true
                                           ? Colors.green
                                           : (isAttending == false
-                                                ? Colors.red
+                                                ? Colors.orange
                                                 : Colors.grey),
                                     ),
                                     borderRadius: BorderRadius.circular(8.r),
@@ -156,7 +156,7 @@ class PlayerSessionDetailsView extends StatelessWidget {
                                             : Icons.cancel,
                                         color: isAttending == true
                                             ? Colors.green
-                                            : Colors.red,
+                                            : Colors.orange,
                                         size: 24.r,
                                       ),
                                       SizedBox(width: 12.w),
@@ -177,7 +177,7 @@ class PlayerSessionDetailsView extends StatelessWidget {
                                                 color: isAttending == true
                                                     ? Colors.green[800]
                                                     : (isAttending == false
-                                                          ? Colors.red[800]
+                                                          ? Colors.orange[800]
                                                           : Colors.grey[800]),
                                               ),
                                             ),
@@ -267,7 +267,7 @@ class PlayerSessionDetailsView extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: isAttending == false
-                                                ? Colors.red
+                                                ? Colors.orange
                                                 : Colors.grey[300],
                                             borderRadius: BorderRadius.circular(
                                               8.r,

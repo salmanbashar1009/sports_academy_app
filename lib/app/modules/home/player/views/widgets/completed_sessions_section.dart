@@ -435,9 +435,13 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                           vertical: 8.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.red,
+                                          color: Colors.orange[50],
                                           borderRadius: BorderRadius.circular(
                                             6.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.orange[300]!,
+                                            width: 1,
                                           ),
                                         ),
                                         child: Row(
@@ -446,7 +450,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                           children: [
                                             Icon(
                                               Icons.cancel,
-                                              color: Colors.white,
+                                              color: Colors.orange[700],
                                               size: 16.r,
                                             ),
                                             SizedBox(width: 6.w),
@@ -456,7 +460,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                                 style: TextStyle(
                                                   fontSize: 12.sp,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Colors.white,
+                                                  color: Colors.orange[700],
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -618,15 +622,15 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 selectedAttendance == 'not-attending'
-                                ? Colors.red[100]
-                                : Colors.red[50],
+                                ? Colors.orange[100]
+                                : Colors.orange[50],
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r),
                               side: BorderSide(
                                 color: selectedAttendance == 'not-attending'
-                                    ? Colors.red[300]!
-                                    : Colors.red[200]!,
+                                    ? Colors.orange[300]!
+                                    : Colors.orange[200]!,
                                 width: 1,
                               ),
                             ),
@@ -645,12 +649,12 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.red[700],
+                                  color: Colors.orange[700],
                                 ),
                               ),
                               Icon(
                                 Icons.arrow_drop_down,
-                                color: Colors.red[700],
+                                color: Colors.orange[700],
                                 size: 20.r,
                               ),
                             ],
