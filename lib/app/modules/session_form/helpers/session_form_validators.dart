@@ -31,13 +31,10 @@ class SessionFormValidators {
       return 'Note must be at least 10 characters long';
     }
 
-    // For match sessions, validate opponent and meetAt time
+    // For match sessions, validate opponent (meetAt time is now optional)
     if (sessionType == 'Match') {
       if (opponentTeam?.trim().isEmpty ?? true) {
         return 'Please enter opponent team name';
-      }
-      if (meetTime == null) {
-        return 'Please select meet time';
       }
     }
 
