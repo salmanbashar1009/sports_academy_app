@@ -161,4 +161,107 @@ class SessionFormApiService {
       return false;
     }
   }
+
+  /// Fetch full session details by session ID for editing
+  Future<Map<String, dynamic>?> getSessionDetails(String sessionId) async {
+    try {
+      debugPrint('📤 Fetching session details for ID: $sessionId');
+
+      final response = await _api.get<Map<String, dynamic>>(
+        path: '/sessions/$sessionId',
+      );
+
+      if (response != null && response['success'] == true) {
+        final data = response['data'] as Map<String, dynamic>?;
+        if (data != null) {
+          debugPrint('✅ Full session details loaded');
+          return data;
+        }
+      }
+      return null;
+    } catch (e) {
+      debugPrint('❌ Error fetching session details: $e');
+      return null;
+    }
+  }
+
+  /// Update a training/recovery/gym session
+  Future<bool> updateSession({
+    required String sessionId,
+    required String token,
+    required String formDataJson,
+  }) async {
+    try {
+      debugPrint('📤 Updating session: $sessionId');
+      debugPrint('📋 Payload: $formDataJson');
+
+      final formData = FormData.fromMap({'data': formDataJson});
+
+      final response = await _api.put<Map<String, dynamic>>(
+        path: '/sessions/$sessionId',
+        data: formData,
+      );
+
+      debugPrint('📥 Response: $response');
+
+      if (response != null &&
+          (response['success'] == true || response['success'] == 'true')) {
+        debugPrint('✅ Session updated successfully!');
+        return true;
+      } else {
+        final errorMsg = response?['message'] ?? 'Failed to update session';
+        SessionFormValidators.showError(errorMsg);
+        return false;
+      }
+    } catch (e, stack) {
+      debugPrint('❌ Error: $e');
+      debugPrint('📋 Stack: $stack');
+      SessionFormValidators.showError('An error occurred');
+      return false;
+    }
+  }
+
+  /// Update a match session
+  Future<bool> updateMatchSession({
+    required String sessionId,
+    required String token,
+    required String formDataJson,
+  }) async {
+    try {
+      debugPrint('📤 Updating match session: $sessionId');
+
+      var formData = FormData.fromMap({'data': formDataJson});
+
+      var headers = {'Authorization': token};
+
+      final response = await _dio.request(
+        '${Urls.baseUrl}/matchSession/$sessionId',
+        options: Options(
+          method: 'PUT',
+          headers: headers,
+          validateStatus: (status) => true,
+        ),
+        data: formData,
+      );
+
+      debugPrint('📥 Response status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('✅ Match session updated successfully!');
+        return true;
+      } else {
+        debugPrint('❌ API ERROR: ${response.statusCode}');
+        debugPrint('Response: ${response.data}');
+        final errorMsg = response.data?['message'] ?? 'Unknown error';
+        SessionFormValidators.showError(
+          'Error ${response.statusCode}: $errorMsg',
+        );
+        return false;
+      }
+    } catch (e, stack) {
+      debugPrint('❌ NETWORK ERROR: $e\n$stack');
+      SessionFormValidators.showError('Network error: $e');
+      return false;
+    }
+  }
 }

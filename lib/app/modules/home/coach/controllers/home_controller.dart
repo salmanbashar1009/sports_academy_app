@@ -224,12 +224,14 @@ class HomeController extends GetxController {
   }
 
   void editSession(UpcomingSession session) {
-    // Navigate to edit session with session ID and type
+    // Navigate to create session form with session data for editing
     Get.toNamed(
-      Routes.editSession,
+      Routes.addNewSession,
       arguments: {
         'sessionId': session.id,
         'sessionType': session.type, // Match, GYM, Recovery, Training
+        'isEditing': true,
+        'sessionData': session,
       },
     );
   }
