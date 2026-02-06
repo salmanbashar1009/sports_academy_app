@@ -570,21 +570,33 @@ class HomeController extends GetxController {
       debugPrint('📊 Raw attendance response: $response');
 
       if (response != null) {
-        // Check if response has 'data' wrapper
-        Map<String, dynamic> dataToProcess;
-        if (response.containsKey('data') && response['data'] is Map) {
-          dataToProcess = response['data'];
+        if (response.containsKey('data') && response['data'] is List) {
+          // New Structure: data is a list
+          final List<dynamic> listData = response['data'];
+          final attendanceData_ = AttendanceData.fromList(listData);
+          attendanceData.value = attendanceData_;
+
+          debugPrint('✅ Loaded attendance data for team: $teamId using fromList');
+          debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
         } else {
-          dataToProcess = response;
+          // Fallback or Old Structure
+          Map<String, dynamic> dataToProcess;
+          if (response.containsKey('data') && response['data'] is Map) {
+            dataToProcess = response['data'];
+          } else {
+            dataToProcess = response;
+          }
+
+          final attendanceData_ = AttendanceData.fromJson(dataToProcess);
+          attendanceData.value = attendanceData_;
+          debugPrint('✅ Loaded attendance data for team: $teamId using fromJson');
         }
-
-        final attendanceData_ = AttendanceData.fromJson(dataToProcess);
-        attendanceData.value = attendanceData_;
-
-        debugPrint('✅ Loaded attendance data for team: $teamId');
-        debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
-        debugPrint('📊 Training avg: ${attendanceData_.trainingAverage}');
-        debugPrint('📊 Overall avg: ${attendanceData_.overallAverage}');
+        
+        if (attendanceData.value != null) {
+           debugPrint('📊 Final Match avg: ${attendanceData.value!.matchAverage}');
+           debugPrint('📊 Final Training avg: ${attendanceData.value!.trainingAverage}');
+           debugPrint('📊 Final Overall avg: ${attendanceData.value!.overallAverage}');
+        }
       }
     } catch (e) {
       debugPrint('❌ Error fetching attendance data: $e');
