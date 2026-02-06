@@ -267,39 +267,38 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                 // No status set - Show View button
                                 Row(
                                   children: [
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.blue,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              6.r,
-                                            ),
-                                          ),
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 8.h,
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
                                           ),
                                         ),
-                                        onPressed: () {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text('View coming soon'),
-                                            ),
-                                          );
-                                        },
-                                        icon: Icon(
-                                          Icons.visibility,
-                                          size: 16.sp,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                          horizontal: 12.w,
                                         ),
-                                        label: Text(
-                                          'View',
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
+                                      ),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
                                           ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                      ),
+                                      label: Text(
+                                        'View',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -435,13 +434,9 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                           vertical: 8.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.orange[50],
+                                          color: Colors.red,
                                           borderRadius: BorderRadius.circular(
                                             6.r,
-                                          ),
-                                          border: Border.all(
-                                            color: Colors.orange[300]!,
-                                            width: 1,
                                           ),
                                         ),
                                         child: Row(
@@ -450,7 +445,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                           children: [
                                             Icon(
                                               Icons.cancel,
-                                              color: Colors.orange[700],
+                                              color: Colors.white,
                                               size: 16.r,
                                             ),
                                             SizedBox(width: 6.w),
@@ -460,7 +455,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                                 style: TextStyle(
                                                   fontSize: 12.sp,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Colors.orange[700],
+                                                  color: Colors.white,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -622,15 +617,15 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 selectedAttendance == 'not-attending'
-                                ? Colors.orange[100]
-                                : Colors.orange[50],
+                                ? Colors.red[100]
+                                : Colors.red[50],
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r),
                               side: BorderSide(
                                 color: selectedAttendance == 'not-attending'
-                                    ? Colors.orange[300]!
-                                    : Colors.orange[200]!,
+                                    ? Colors.red[300]!
+                                    : Colors.red[200]!,
                                 width: 1,
                               ),
                             ),
@@ -649,12 +644,12 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.orange[700],
+                                  color: Colors.red[700],
                                 ),
                               ),
                               Icon(
                                 Icons.arrow_drop_down,
-                                color: Colors.orange[700],
+                                color: Colors.red[700],
                                 size: 20.r,
                               ),
                             ],

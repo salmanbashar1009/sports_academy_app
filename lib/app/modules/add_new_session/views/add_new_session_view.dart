@@ -16,12 +16,20 @@ class AddNewSessionView extends GetView<AddNewSessionController> {
     final sessionFormController = Get.put(SessionFormController());
     final isMobile = MediaQuery.of(context).size.width < 800;
 
+    // Check if in edit mode
+    final arguments = Get.arguments;
+    final isEditing =
+        arguments != null &&
+        arguments is Map &&
+        (arguments['isEditing'] as bool? ?? false);
+    final title = isEditing ? 'Edit Session' : 'Add New Session';
+
     return Scaffold(
       body: Column(
         children: [
           Utils.buildAppBarTitle(
             context: context,
-            title: 'Add New Session',
+            title: title,
             icon: Icons.calendar_today_outlined,
           ),
           Expanded(

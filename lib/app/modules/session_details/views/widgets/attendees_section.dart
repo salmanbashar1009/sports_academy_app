@@ -41,63 +41,35 @@ class AttendeesSectionWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
               children: [
-                ...List.generate(
-                  attendanceList.length > 4 ? 4 : attendanceList.length,
-                  (index) {
-                    final attendance = attendanceList[index];
-                    final firstName =
-                        attendance['playerId']['firstName'] ?? 'Player';
-                    final lastName = attendance['playerId']['lastName'] ?? '';
-                    final playerName = lastName.isNotEmpty
-                        ? '$firstName $lastName'
-                        : firstName;
-                    return Column(
-                      children: [
-                        _buildAttendeeAvatar(playerName, index, attendance),
-                        SizedBox(height: 8.h),
-                        SizedBox(
-                          width: 70.w,
-                          child: Text(
-                            playerName,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                if (attendanceList.length > 4)
-                  Padding(
-                    padding: EdgeInsets.only(left: 8.w),
-                    child: GestureDetector(
-                      onTap: onViewAll,
-                      child: Container(
-                        width: 56.w,
-                        height: 56.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primaryColor.withOpacity(0.2),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '+${attendanceList.length - 4}',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primaryColor,
-                            ),
+                ...List.generate(attendanceList.length, (index) {
+                  final attendance = attendanceList[index];
+                  final firstName =
+                      attendance['playerId']['firstName'] ?? 'Player';
+                  final lastName = attendance['playerId']['lastName'] ?? '';
+                  final playerName = lastName.isNotEmpty
+                      ? '$firstName $lastName'
+                      : firstName;
+                  return Column(
+                    children: [
+                      _buildAttendeeAvatar(playerName, index, attendance),
+                      SizedBox(height: 8.h),
+                      SizedBox(
+                        width: 70.w,
+                        child: Text(
+                          playerName,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textColor,
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    ],
+                  );
+                }),
               ],
             ),
           ),
@@ -149,9 +121,7 @@ class AttendeesSectionWidget extends StatelessWidget {
     int index,
     Map<String, dynamic> attendance,
   ) {
-    final colors = [
-      AppColors.secondaryColor.withAlpha(200),
-    ];
+    final colors = [AppColors.secondaryColor.withAlpha(200)];
 
     final initials = name
         .split(' ')
