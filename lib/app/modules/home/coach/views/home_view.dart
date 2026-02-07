@@ -90,7 +90,18 @@ class HomeView extends StatelessWidget {
 
                   /// upcoming session block
                   UpcomingSessionSection(controller: controller),
-                  SizedBox(height: 30.h),
+                  SizedBox(height:36.h),
+
+                  Padding(
+                    padding: EdgeInsets.only(left: 10.w),
+                    child: Text(
+                      '🏟️ Matches',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     // child: TabViewMatches(showViewAll: true),

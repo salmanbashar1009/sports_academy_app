@@ -444,13 +444,14 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              24.verticalSpace,
               Row(
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(Get.context!),
                     child: Icon(Icons.arrow_back, color: Colors.white),
                   ),
-                  SizedBox(width: 12.w),
+                 Spacer(),
                   Text(
                     'Fitness Test History',
                     style: TextStyle(
@@ -459,6 +460,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                       color: Colors.white,
                     ),
                   ),
+                  Spacer(),
                 ],
               ),
             ],

@@ -291,6 +291,7 @@ class SportFieldWidget extends StatelessWidget {
 class LineupActionButtons extends StatelessWidget {
   final VoidCallback onClear;
   final VoidCallback onPublish;
+  final VoidCallback onSave;
   final Color confirmColor;
   final Color clearColor;
   final Color publishColor;
@@ -300,6 +301,7 @@ class LineupActionButtons extends StatelessWidget {
     super.key,
     required this.onClear,
     required this.onPublish,
+    required this.onSave,
     required this.confirmColor,
     required this.clearColor,
     required this.publishColor,
@@ -310,6 +312,15 @@ class LineupActionButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        _buildButton(
+          context,
+          icon: Icons.delete_outline_rounded,
+          label: 'Save Lineout',
+          textColor: AppColors.primaryColor,
+          color: AppColors.secondaryColor,
+          onTap: onSave,
+        ),
+        SizedBox(height: 10),
         _buildButton(
           context,
           icon: Icons.delete_outline_rounded,
