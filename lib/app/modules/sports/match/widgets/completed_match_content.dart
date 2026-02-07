@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/services/storage_service/storage_service.dart';
 import '../../../../routes/app_pages.dart';
 
 class CompletedMatchContent extends StatelessWidget {
@@ -23,6 +24,8 @@ class CompletedMatchContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MatchController>();
+    final storage = StorageService();
+    final userRole = storage.userRole;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.r),
@@ -108,7 +111,7 @@ class CompletedMatchContent extends StatelessWidget {
                     locationLabel: match.locationName,
                     categoryLabel: '${match.sport} - ${match.competition}',
                     resultLabel: match.result,
-                    buttonTitle: 'View',
+                    buttonTitle: userRole == 'player' ? 'View' : 'View & Edit',
                     buttonColor: AppColors.completedMatchViewButtonBg,
                     onTap: () {
                       // Note: COMPLETED_MATCH route is defined in app_routes.dart

@@ -20,6 +20,7 @@ class UpcomingMatchViewController extends GetxController {
   final note = ''.obs;
   final matchResult = Rx<String?>(null);
   final isReminder = false.obs;
+  final status = ''.obs;
 
   // Attendance details
   final attendanceDetails = <Map<String, dynamic>>[].obs;
@@ -86,6 +87,7 @@ class UpcomingMatchViewController extends GetxController {
         isReminder.value = data['isReminder'] ?? false;
         matchResult.value = data['matchResult'];
         savedFormation.value = data['formation'] ?? '';
+        status.value = data['status'] ?? '';
 
         // Attendance Mapping
         final playersData = data['players'] ?? data['attendanceDetails'];

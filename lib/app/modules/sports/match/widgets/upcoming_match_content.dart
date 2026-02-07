@@ -1,8 +1,10 @@
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/controllers/match_controller.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/widgets/match_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -12,8 +14,12 @@ class UpcomingMatchContent extends GetView<MatchController> {
   final bool showViewAll;
   const UpcomingMatchContent({super.key, required this.showViewAll});
 
+
   @override
   Widget build(BuildContext context) {
+    final storage = StorageService();
+    final userRole = storage.userRole;
+
     return Obx(() {
       if (controller.upcomingMatches.isEmpty) {
         return const Center(child: Text('No upcoming matches'));
@@ -78,6 +84,7 @@ class UpcomingMatchContent extends GetView<MatchController> {
                   dateLabel: formattedDate,
                   locationLabel: match.locationName,
                   categoryLabel: '${match.sport} - ${match.competition}',
+                  buttonTitle: userRole == 'player' ? 'View' : 'View & Edit',
                   onTap: () {
                     Get.toNamed(
                       Routes.UPCOMING_MATCH_VIEW,

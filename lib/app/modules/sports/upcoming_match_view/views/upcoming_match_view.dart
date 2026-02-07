@@ -60,7 +60,7 @@ class UpcomingMatchView extends GetView<UpcomingMatchViewController> {
                       return _buildMatchInfoCard(
                         category: controller.sport.value,
                         matchType: controller.competition.value,
-                        status: 'upcoming',
+                        status: controller.status.value, //'upcoming',
                         dateTime: controller.dateTime.value ?? DateTime.now(),
                         location: controller.locationName.value,
                       );
