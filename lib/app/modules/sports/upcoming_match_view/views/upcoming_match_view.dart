@@ -34,57 +34,61 @@ class UpcomingMatchView extends GetView<UpcomingMatchViewController> {
             );
           }),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Obx(() {
-                    if (controller.isLoading.value) {
-                      return Skeletonizer(
-                        effect: ShimmerEffect(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                        ),
-                        child: _buildMatchInfoCard(
-                          category: 'Sport',
-                          matchType: 'Match Type',
-                          status: 'upcoming',
-                          dateTime: DateTime.now(),
-                          location: 'Stadium Name',
-                        ),
-                      );
-                    }
+            child: RefreshIndicator(
+              onRefresh: () => controller.refreshData(),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    Obx(() {
+                      if (controller.isLoading.value) {
+                        return Skeletonizer(
+                          effect: ShimmerEffect(
+                            baseColor: Colors.grey[300]!,
+                            highlightColor: Colors.grey[100]!,
+                          ),
+                          child: _buildMatchInfoCard(
+                            category: 'Sport',
+                            matchType: 'Match Type',
+                            status: 'upcoming',
+                            dateTime: DateTime.now(),
+                            location: 'Stadium Name',
+                          ),
+                        );
+                      }
 
-                    return _buildMatchInfoCard(
-                      category: controller.sport.value,
-                      matchType: controller.competition.value,
-                      status: 'upcoming',
-                      dateTime: controller.dateTime.value ?? DateTime.now(),
-                      location: controller.locationName.value,
-                    );
-                  }),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: Obx(
-                      () => DynamicTabBar(
-                        height: 80,
-                        tabs: const [
-                          'Roster &\n Attendance',
-                          'Lineout',
-                          'Instructions',
-                        ],
-                        selectedIndex: controller.selectedTabIndex.value,
-                        onTabChanged: (index) {
-                          controller.selectedTabIndex.value = index;
-                        },
+                      return _buildMatchInfoCard(
+                        category: controller.sport.value,
+                        matchType: controller.competition.value,
+                        status: controller.status.value, //'upcoming',
+                        dateTime: controller.dateTime.value ?? DateTime.now(),
+                        location: controller.locationName.value,
+                      );
+                    }),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Obx(
+                        () => DynamicTabBar(
+                          height: 80,
+                          tabs: const [
+                            'Roster &\n Attendance',
+                            'Lineout',
+                            'Instructions',
+                          ],
+                          selectedIndex: controller.selectedTabIndex.value,
+                          onTabChanged: (index) {
+                            controller.selectedTabIndex.value = index;
+                          },
+                        ),
                       ),
                     ),
-                  ),
-                  16.verticalSpace,
-                  Obx(
-                    () => _buildTabContent(controller.selectedTabIndex.value),
-                  ),
-                  const SizedBox(height: 30),
-                ],
+                    16.verticalSpace,
+                    Obx(
+                      () => _buildTabContent(controller.selectedTabIndex.value),
+                    ),
+                    const SizedBox(height: 30),
+                  ],
+                ),
               ),
             ),
           ),
@@ -177,13 +181,13 @@ class UpcomingMatchView extends GetView<UpcomingMatchViewController> {
   Widget _buildTabContent(int tabIndex) {
     switch (tabIndex) {
       case 0:
-        return RosterAttendanceTab();
+        return const RosterAttendanceTab();
       case 1:
         return LineoutTab();
       case 2:
         return InstructionsTab();
       default:
-        return _DefaultTab();
+        return const _DefaultTab();
     }
   }
 }

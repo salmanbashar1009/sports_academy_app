@@ -19,7 +19,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
   // Track attendance status for each session
   final Map<String, String?> attendanceStatus =
       {}; // sessionId -> 'attending'/'not-attending'
-  final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text
+  final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text--
 
   // API variables
   late Dio _dio;
@@ -355,7 +355,8 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                             if (status == null)
                               Row(
                                 children: [
-                                  Expanded(
+                                  SizedBox(
+                                    width: 100.w,
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
@@ -419,7 +420,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                             MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            'Mark as Attendance',
+                                            'Mark Attendance',
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               fontWeight: FontWeight.w600,

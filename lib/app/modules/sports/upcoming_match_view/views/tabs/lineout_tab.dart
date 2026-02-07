@@ -256,12 +256,13 @@ class _LineoutTabState extends State<LineoutTab> {
           Obx(
                 () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
+              onSave: (){},
               onClear: controller.lineupManager.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
                   : () async {
                 await controller.publishLineup();
-                await upcomingMatchController.fetchMatchDetails();
+                //await upcomingMatchController.fetchMatchDetails();
               },
               confirmColor: AppColors.completedMatchInfoIcon,
               clearColor: AppColors.primaryColor.withAlpha(50),

@@ -179,7 +179,7 @@ class SessionDetailsView extends GetView<SessionDetailsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Traning Details',
+                        'Training Details',
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
