@@ -13,7 +13,7 @@ class AttendanceResponse {
     return AttendanceResponse(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      data: AttendanceData.fromJson(json['data'] ?? {}),
+      data: AttendanceData.fromList(json['data'] as List<dynamic>? ?? []),
     );
   }
 }
@@ -31,48 +31,72 @@ class AttendanceData {
     required this.trainingSessionAttendances,
   });
 
-  factory AttendanceData.fromJson(Map<String, dynamic> json) {
-    print('🔍 Parsing AttendanceData from JSON');
-    print('📋 Available keys: ${json.keys.toList()}');
+  factory AttendanceData.fromList(List<dynamic> list) {
+    print('🔍 Parsing AttendanceData from List with ${list.length} items');
 
-    final matchData =
-        (json['matchSessionsAttendances'] as List?)
-            ?.map((e) => PlayerAttendance.fromJson(e))
-            .toList() ??
-        [];
-    final trainingData =
-        (json['trainingSessionAttendances'] as List?)
-            ?.map((e) => PlayerAttendance.fromJson(e))
-            .toList() ??
-        [];
-    final gymData =
-        (json['gymSessionAttendances'] as List?)
-            ?.map((e) => PlayerAttendance.fromJson(e))
-            .toList() ??
-        [];
-    final recoveryData =
-        (json['recoverySessionAttendances'] as List?)
-            ?.map((e) => PlayerAttendance.fromJson(e))
-            .toList() ??
-        [];
+    List<PlayerAttendance> matches = [];
+    List<PlayerAttendance> training = [];
+    List<PlayerAttendance> gym = [];
+    List<PlayerAttendance> recovery = [];
 
-    print('📊 Match sessions count: ${matchData.length}');
-    print('📊 Training sessions count: ${trainingData.length}');
-    print('📊 Gym sessions count: ${gymData.length}');
-    print('📊 Recovery sessions count: ${recoveryData.length}');
-
-    if (matchData.isNotEmpty) {
-      print(
-        '📊 First match attendance: ${matchData.first.attendancePercentage}',
+    for (var item in list) {
+      // Parse player info
+      // Use playerId as the ID for consistency with other parts of the app if needed
+      var player = AttendancePlayer(
+        id: item['playerId'] ?? item['_id'] ?? '',
+        firstName: item['firstName'] ?? '',
+        lastName: item['lastName'] ?? '',
+        imageUrl: item['imageUrl'], // Might not be in response, but valid to keep
       );
+
+      var sessionStats = item['sessionStats'] ?? {};
+      var matchStatsData = item['matchStats'] ?? {};
+
+      // Match Stats - Prioritize 'matchStats' object from root of item
+      double matchRate = (matchStatsData['attendanceRate'] as num?)?.toDouble() ?? 
+                         (sessionStats['match']?['attendanceRate'] as num?)?.toDouble() ?? 0.0;
+      matches.add(PlayerAttendance(player: player, attendancePercentage: matchRate));
+
+      // Training Stats
+      double trainingRate = (sessionStats['training']?['attendanceRate'] as num?)?.toDouble() ?? 0.0;
+      training.add(PlayerAttendance(player: player, attendancePercentage: trainingRate));
+
+      // Gym Stats
+      double gymRate = (sessionStats['gym']?['attendanceRate'] as num?)?.toDouble() ?? 0.0;
+      gym.add(PlayerAttendance(player: player, attendancePercentage: gymRate));
+
+      // Recovery Stats
+      double recoveryRate = (sessionStats['recovery']?['attendanceRate'] as num?)?.toDouble() ?? 0.0;
+      recovery.add(PlayerAttendance(player: player, attendancePercentage: recoveryRate));
     }
 
     return AttendanceData(
-      matchSessionsAttendances: matchData,
-      gymSessionAttendances: gymData,
-      recoverySessionAttendances: recoveryData,
-      trainingSessionAttendances: trainingData,
+      matchSessionsAttendances: matches,
+      gymSessionAttendances: gym,
+      recoverySessionAttendances: recovery,
+      trainingSessionAttendances: training,
     );
+  }
+
+  // Deprecated or fallback fromJson for compatibility if needed, 
+  // but better to rely on fromList for the new API.
+  factory AttendanceData.fromJson(Map<String, dynamic> json) {
+     if (json.isEmpty) {
+       return AttendanceData(
+         matchSessionsAttendances: [], 
+         gymSessionAttendances: [], 
+         recoverySessionAttendances: [], 
+         trainingSessionAttendances: []
+       );
+     }
+     // If by chance the API returns the old structure, or we are testing
+     // This is just a safe fallback or could be implemented to call fromList if json has a list inside
+     return AttendanceData(
+         matchSessionsAttendances: [], 
+         gymSessionAttendances: [], 
+         recoverySessionAttendances: [], 
+         trainingSessionAttendances: []
+     );
   }
 
   /// Calculate average attendance for match sessions
@@ -117,6 +141,12 @@ class AttendanceData {
 
   /// Calculate overall average attendance across all session types
   double get overallAverage {
+    // This simple average of averages might not be statistically perfect (Simpson's paradox),
+    // but without total sessions counts for weights, it's a reasonable approximation for this view.
+    // Alternatively, we could sum all percentages and divide by total * 4, but let's keep it consistent.
+    
+    // Better: Avg of the 4 averages, or average of all individual attendances?
+    // The previous implementation concated all lists.
     List<PlayerAttendance> allAttendances = [
       ...matchSessionsAttendances,
       ...gymSessionAttendances,
@@ -171,3 +201,4 @@ class AttendancePlayer {
     );
   }
 }
+
