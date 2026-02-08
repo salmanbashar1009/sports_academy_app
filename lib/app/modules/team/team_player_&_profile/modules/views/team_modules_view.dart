@@ -4,9 +4,7 @@ import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../../leader_board/modules/views/leader_board_modules_view.dart';
-
 import '../controllers/team_modules_controller.dart';
 
 class TeamModulesView extends GetView<TeamModulesController> {
@@ -277,29 +275,38 @@ class TeamModulesView extends GetView<TeamModulesController> {
               children: [
                 // Rank Badge
                 if (rank > 0)
-                  Container(
-                    height: 36.h,
-                    width: 36.h,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _getRankColor(rank),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '#$rank',
-                        style: theme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14.sp,
-                          color: Colors.white,
+                  rank <= 3
+                      ? SizedBox(
+                          height: 40.h,
+                          width: 40.h,
+                          child: Image.asset(
+                            'assets/analytics/rank_$rank.png',
+                            fit: BoxFit.contain,
+                          ),
+                        )
+                      : Container(
+                          height: 32.h,
+                          width: 32.h,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _getRankColor(rank),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '#$rank',
+                              style: theme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.sp,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
                 SizedBox(width: 8.w),
                 // Avatar with initials
                 Container(
-                  height: 48.h,
-                  width: 48.h,
+                  height: 31.h,
+                  width: 31.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: const Color(0xFF2F7FA6),
@@ -309,7 +316,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
                       _getInitials(fullName),
                       style: theme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontSize: 18.sp,
+                        fontSize: 16.sp,
                         color: Colors.white,
                       ),
                     ),
