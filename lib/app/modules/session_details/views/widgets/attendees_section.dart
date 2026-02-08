@@ -1,7 +1,10 @@
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
   final List<Map<String, dynamic>> attendanceList;
@@ -23,13 +26,32 @@ class AttendeesSectionWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Players Attending',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textColor,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Players Attending ',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textColor,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      //Routes.ATTENDEES_DETAILS;
+                      Get.toNamed(Routes.ATTENDEES_DETAILS);
+                    },
+                    child: Text(
+                      'View All',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 8.h),
             ],
