@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/utils.dart';
+import '../../../data/models/analytics/player_analytics_model.dart';
 import '../controllers/individual_analysis_controller.dart';
 
 class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
@@ -168,7 +169,7 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     ),
                     SizedBox(height: 10),
                     Text(
-                      '${analytics.attendancePercentage.averagePercentage.toInt()}%',
+                      '${analytics.attendanceSummary.overallPercentage.toInt()}%',
                       style: context.textTheme.headlineMedium!.copyWith(
                         color: Color(0xff1E546E),
                         fontWeight: FontWeight.bold,
@@ -178,22 +179,22 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
                     // Breakdown
                     _buildAttendanceRow(
                       'Match',
-                      analytics.attendancePercentage.matchAttendance,
+                      analytics.attendanceSummary.matchAttendance,
                     ),
                     SizedBox(height: 8),
                     _buildAttendanceRow(
                       'Training',
-                      analytics.attendancePercentage.trainingAttendance,
+                      analytics.attendanceSummary.trainingAttendance,
                     ),
                     SizedBox(height: 8),
                     _buildAttendanceRow(
                       'GYM',
-                      analytics.attendancePercentage.gymAttendance,
+                      analytics.attendanceSummary.gymAttendance,
                     ),
                     SizedBox(height: 8),
                     _buildAttendanceRow(
                       'Recovery',
-                      analytics.attendancePercentage.recoveryAttendance,
+                      analytics.attendanceSummary.recoveryAttendance,
                     ),
                   ],
                 ),
@@ -338,18 +339,32 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
     );
   }
 
-  Widget _buildAttendanceRow(String label, double percentage) {
+  Widget _buildAttendanceRow(String label, AttendanceStats stats) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[700])),
-        Text(
-          '${percentage.toInt()}%',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Color(0xff1E546E),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 14, color: Colors.grey[700]),
           ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '${stats.percentage.toInt()}%',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Color(0xff1E546E),
+              ),
+            ),
+            Text(
+              '${stats.attended}/${stats.total}',
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            ),
+          ],
         ),
       ],
     );

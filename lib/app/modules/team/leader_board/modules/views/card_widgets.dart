@@ -125,8 +125,10 @@ class PlayerProfileCardleader extends StatelessWidget {
   }
 }
 
-class AttendancePlayerCard extends StatelessWidget {
-  const AttendancePlayerCard({
+/// Simple player card WITHOUT stats - displayed in "Team" tab
+/// (Note: "Team" tab shows Leaderboard content due to swapped layout)
+class SimpleTeamPlayerCard extends StatelessWidget {
+  const SimpleTeamPlayerCard({
     super.key,
     required this.record,
     required this.index,
@@ -155,10 +157,7 @@ class AttendancePlayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    (_calculatePercentage(
-      record.overall.attended,
-      record.overall.total,
-    ));
+    (_calculatePercentage(record.overall.attended, record.overall.total));
 
     return GestureDetector(
       onTap: onTap,

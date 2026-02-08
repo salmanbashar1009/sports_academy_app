@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../../../data/models/chat/caht_model.dart';
@@ -26,12 +26,7 @@ class ChatItem {
 class ChatModulesController extends GetxController {
   RxInt selectedIndex = 0.obs;
 
-  final List<String> tabs = [
-    "All",
-    "Team",
-    "Management",
-    "Direct",
-  ];
+  final List<String> tabs = ["All", "Team", "Management", "Direct"];
 
   // Chat data
   final RxList<ChatItem> _allChats = <ChatItem>[
@@ -114,12 +109,12 @@ class ChatModulesController extends GetxController {
 
   void handleAttachment() {
     // Handle attachment functionality
-    print('Attachment button pressed');
+    debugPrint('Attachment button pressed');
   }
 
   void handleVoiceRecording() {
     // Handle voice recording functionality
-    print('Voice recording started');
+    debugPrint('Voice recording started');
   }
 
   // Get filtered chats based on selected tab
@@ -128,16 +123,15 @@ class ChatModulesController extends GetxController {
       return _allChats; // Show all chats
     } else {
       String selectedCategory = tabs[selectedIndex.value];
-      return _allChats.where((chat) => chat.category == selectedCategory).toList();
+      return _allChats
+          .where((chat) => chat.category == selectedCategory)
+          .toList();
     }
   }
 
   // Method to show start chat dialog
   void showStartChatDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => const StartChatDialog(),
-    );
+    showDialog(context: context, builder: (context) => const StartChatDialog());
   }
 
   // Method to add new chat (you can expand this later)

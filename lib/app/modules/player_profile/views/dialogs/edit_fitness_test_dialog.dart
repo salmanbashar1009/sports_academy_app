@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -593,7 +594,7 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
           msg: 'Failed to update test: ${e.toString()}',
           backgroundColor: Colors.red,
         );
-        print('Update error: $e');
+        debugPrint('Update error: $e');
       }
     }
   }

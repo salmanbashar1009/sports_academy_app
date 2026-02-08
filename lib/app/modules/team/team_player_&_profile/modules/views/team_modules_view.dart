@@ -7,6 +7,10 @@ import 'package:get/get.dart';
 import '../../../leader_board/modules/views/leader_board_modules_view.dart';
 import '../controllers/team_modules_controller.dart';
 
+/// NOTE: This view is displayed in the "Leaderboard" tab (due to swapped content)
+/// - "Team" toggle shows Team Roster WITH stats (Training, Matches, Gym)
+/// - "Leaderboard" toggle shows simple players WITHOUT stats
+/// The "Team" tab shows LeaderBoardModulesView which displays simple player cards
 class TeamModulesView extends GetView<TeamModulesController> {
   TeamModulesView({super.key});
 
@@ -26,6 +30,12 @@ class TeamModulesView extends GetView<TeamModulesController> {
     if (rank == 2) return const Color(0xFFC0C0C0); // Silver
     if (rank == 3) return const Color(0xFFCD7F32); // Bronze
     return const Color(0xFF2F7FA6); // Default blue
+  }
+
+  /// Calculate percentage from attended and total
+  double _calculatePercentage(int attended, int total) {
+    if (total == 0) return 0;
+    return (attended / total) * 100;
   }
 
   @override
@@ -372,16 +382,34 @@ class TeamModulesView extends GetView<TeamModulesController> {
             ),
             SizedBox(height: 16.h),
             // Stats row: Training, Matches, Gym using Chips
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildStatChip(context, 'Training', 0),
-                SizedBox(width: 8.w),
-                _buildStatChip(context, 'Matches', 0),
-                SizedBox(width: 8.w),
-                _buildStatChip(context, 'Gym', 0),
-              ],
-            ),
+            // Get attendance stats from API data
+            Obx(() {
+              final attendance = controller.getAttendanceForPlayer(userId);
+              final trainingPercent = attendance != null
+                  ? _calculatePercentage(
+                      attendance.sessionStats.attended,
+                      attendance.sessionStats.total,
+                    )
+                  : 0.0;
+              final matchesPercent = attendance != null
+                  ? _calculatePercentage(
+                      attendance.matchStats.attended,
+                      attendance.matchStats.total,
+                    )
+                  : 0.0;
+              final gymPercent = attendance?.overall.attendanceRate ?? 0.0;
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildStatChip(context, 'Training', trainingPercent),
+                  SizedBox(width: 8.w),
+                  _buildStatChip(context, 'Matches', matchesPercent),
+                  SizedBox(width: 8.w),
+                  _buildStatChip(context, 'Gym', gymPercent),
+                ],
+              );
+            }),
           ],
         ),
       ),

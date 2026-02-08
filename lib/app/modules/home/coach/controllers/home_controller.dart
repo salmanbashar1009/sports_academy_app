@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/data/models/home/approval_model.dart';
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
 import 'package:bikelog_strive_app/app/data/models/home/attendance_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import 'dart:convert';
@@ -311,14 +312,14 @@ class HomeController extends GetxController {
 
   void viewSession(UpcomingSession session) {
     // Navigate to session details with session ID and type
-    print('[Navigation] viewSession called');
-    print('[Navigation] Session ID: ${session.id}');
-    print('[Navigation] Session Type: ${session.type}');
-    print('[Navigation] Session Location: ${session.location}');
-    print('[Navigation] Session DateTime: ${session.dateTime}');
+    debugPrint('[Navigation] viewSession called');
+    debugPrint('[Navigation] Session ID: ${session.id}');
+    debugPrint('[Navigation] Session Type: ${session.type}');
+    debugPrint('[Navigation] Session Location: ${session.location}');
+    debugPrint('[Navigation] Session DateTime: ${session.dateTime}');
 
     if (session.id.isEmpty) {
-      print('[Navigation] ❌ ERROR: Session ID is empty!');
+      debugPrint('[Navigation] ❌ ERROR: Session ID is empty!');
       Get.snackbar(
         'Error',
         'Session ID is empty. Cannot load session details.',
@@ -328,7 +329,7 @@ class HomeController extends GetxController {
       return;
     }
 
-    print('[Navigation] Navigating to session details...');
+    debugPrint('[Navigation] Navigating to session details...');
     Get.toNamed(
       Routes.sessionDetails,
       arguments: {
@@ -576,7 +577,9 @@ class HomeController extends GetxController {
           final attendanceData_ = AttendanceData.fromList(listData);
           attendanceData.value = attendanceData_;
 
-          debugPrint('✅ Loaded attendance data for team: $teamId using fromList');
+          debugPrint(
+            '✅ Loaded attendance data for team: $teamId using fromList',
+          );
           debugPrint('📊 Match avg: ${attendanceData_.matchAverage}');
         } else {
           // Fallback or Old Structure
@@ -589,13 +592,21 @@ class HomeController extends GetxController {
 
           final attendanceData_ = AttendanceData.fromJson(dataToProcess);
           attendanceData.value = attendanceData_;
-          debugPrint('✅ Loaded attendance data for team: $teamId using fromJson');
+          debugPrint(
+            '✅ Loaded attendance data for team: $teamId using fromJson',
+          );
         }
-        
+
         if (attendanceData.value != null) {
-           debugPrint('📊 Final Match avg: ${attendanceData.value!.matchAverage}');
-           debugPrint('📊 Final Training avg: ${attendanceData.value!.trainingAverage}');
-           debugPrint('📊 Final Overall avg: ${attendanceData.value!.overallAverage}');
+          debugPrint(
+            '📊 Final Match avg: ${attendanceData.value!.matchAverage}',
+          );
+          debugPrint(
+            '📊 Final Training avg: ${attendanceData.value!.trainingAverage}',
+          );
+          debugPrint(
+            '📊 Final Overall avg: ${attendanceData.value!.overallAverage}',
+          );
         }
       }
     } catch (e) {

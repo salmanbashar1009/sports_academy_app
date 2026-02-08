@@ -1,9 +1,12 @@
+// ignore_for_file: unused_import
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/api_services/api_service.dart';
 import '../../../data/models/analytics/player_analytics_model.dart';
 import '../../../data/models/analytics/player_match_stats_model.dart';
+import './analytics_controller.dart';
 
 class IndividualAnalysisController extends GetxController {
   final isLoading = true.obs;
@@ -23,11 +26,11 @@ class IndividualAnalysisController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+
     // Reset state for new player
     isLoading.value = true;
     playerAnalytics.value = null;
-    
+
     // Get arguments from previous screen
     final args = Get.arguments as Map<String, dynamic>?;
     if (args != null) {
@@ -47,12 +50,27 @@ class IndividualAnalysisController extends GetxController {
     }
   }
 
-  /// Fetch player analytics from API
+  /// Fetch player analytics from API - now gets all data including lastActive and matches
   Future<void> fetchPlayerAnalytics() async {
     try {
       isLoading.value = true;
 
       debugPrint('📊 Fetching analytics for player: $playerId');
+
+      // Always fetch from API to get complete data including lastActive and matches
+      await _fetchFromAPI();
+    } catch (e) {
+      debugPrint('❌ Error fetching player analytics: $e');
+      playerAnalytics.value = null;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Fetch player analytics from API - gets all data including lastActive and matches
+  Future<void> _fetchFromAPI() async {
+    try {
+      debugPrint('📊 Fetching player analytics from API for player: $playerId');
 
       final response = await _api
           .get<Map<String, dynamic>>(
@@ -67,20 +85,21 @@ class IndividualAnalysisController extends GetxController {
       debugPrint('📥 Player Analytics Response: $response');
 
       if (response != null) {
-        // Try to parse response - handle both success flag and direct data response
+        // Parse response - includes lastActive, matches, and attendance data
         final analyticsModel = PlayerAnalyticsModel.fromJson(response);
         playerAnalytics.value = analyticsModel.data;
 
-        debugPrint('✅ Player analytics loaded successfully');
+        debugPrint('✅ Player analytics loaded successfully from API');
         debugPrint('📊 Matches: ${analyticsModel.data.playerMatches.length}');
+        debugPrint('📅 Last Active: ${analyticsModel.data.lastActive}');
         debugPrint(
-          '📊 Average Attendance: ${analyticsModel.data.attendancePercentage.averagePercentage}%',
+          '📊 Average Attendance: ${analyticsModel.data.attendanceSummary.overallPercentage}%',
         );
       } else {
         throw Exception('API returned null response');
       }
     } catch (e) {
-      debugPrint('❌ Error fetching player analytics: $e');
+      debugPrint('❌ Error fetching player analytics from API: $e');
       playerAnalytics.value = null;
       Get.snackbar(
         'Error',
@@ -89,8 +108,6 @@ class IndividualAnalysisController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 3),
       );
-    } finally {
-      isLoading.value = false;
     }
   }
 

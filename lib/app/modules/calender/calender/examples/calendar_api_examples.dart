@@ -2,6 +2,7 @@
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/modules/calender/calender/controllers/calender_controller.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 /// Example 1: Setting up team and player IDs after login
@@ -12,7 +13,7 @@ Future<void> setupAfterLogin(String teamId, String playerId) async {
   await storageService.saveTeamId(teamId);
   await storageService.savePlayerId(playerId);
 
-  print('✅ Team ID and Player ID saved to storage');
+  debugPrint('✅ Team ID and Player ID saved to storage');
 }
 
 /// Example 2: Manually updating IDs in calendar
@@ -39,9 +40,11 @@ void getSessionsForSpecificDay(int day) {
   final calendarController = Get.find<CalenderController>();
   final sessions = calendarController.getSessionsForDay(day);
 
-  print('Sessions on day $day:');
+  debugPrint('Sessions on day $day:');
   for (var session in sessions) {
-    print('- ${session.type}: ${session.timeRange} at ${session.location}');
+    debugPrint(
+      '- ${session.type}: ${session.timeRange} at ${session.location}',
+    );
   }
 }
 
@@ -49,14 +52,14 @@ void getSessionsForSpecificDay(int day) {
 void checkCalendarState() {
   final calendarController = Get.find<CalenderController>();
 
-  print('Team ID: ${calendarController.teamId.value}');
-  print('Player ID: ${calendarController.playerId.value}');
-  print('Current Month: ${calendarController.currentMonthYear}');
-  print(
+  debugPrint('Team ID: ${calendarController.teamId.value}');
+  debugPrint('Player ID: ${calendarController.playerId.value}');
+  debugPrint('Current Month: ${calendarController.currentMonthYear}');
+  debugPrint(
     'View Mode: ${calendarController.isMonthView.value ? "Month" : "Week"}',
   );
-  print('Total Sessions: ${calendarController.sessions.length}');
-  print('Loading: ${calendarController.isLoading.value}');
+  debugPrint('Total Sessions: ${calendarController.sessions.length}');
+  debugPrint('Loading: ${calendarController.isLoading.value}');
 }
 
 /// Example 6: Navigate calendar
@@ -96,7 +99,7 @@ class LoginControllerExample {
     final token = loginResponse['token'];
     await storageService.saveAuthToken(token);
 
-    print('✅ Login successful, IDs saved');
+    debugPrint('✅ Login successful, IDs saved');
 
     // Navigate to home/calendar
     // Get.offAllNamed(Routes.home);
@@ -135,7 +138,7 @@ void setupTestData() async {
   await storageService.saveTeamId('6911ba5a8a8cdc09a7b98909');
   await storageService.savePlayerId('6912c3b0beb0f2689dc8efe9');
 
-  print('✅ Test data configured');
+  debugPrint('✅ Test data configured');
 
   // Now when you open the calendar, it will use these IDs
 }
@@ -146,11 +149,11 @@ void listenToSessionChanges() {
 
   // Listen to sessions list changes
   ever(calendarController.sessions, (sessions) {
-    print('Sessions updated! Total: ${sessions.length}');
+    debugPrint('Sessions updated! Total: ${sessions.length}');
   });
 
   // Listen to loading state
   ever(calendarController.isLoading, (isLoading) {
-    print('Loading state: $isLoading');
+    debugPrint('Loading state: $isLoading');
   });
 }

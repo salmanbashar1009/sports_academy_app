@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -7,13 +8,13 @@ import '../../../../core/utils/utils.dart';
 import '../controllers/assign_capabilities_controller.dart';
 
 class PermissionsBottomSheet extends GetView<AssignCapabilitiesController> {
-   PermissionsBottomSheet({super.key});
+  PermissionsBottomSheet({super.key});
 
   void saveChanges(BuildContext context) {
     // Get only enabled permissions
     List<String> enabledPermissions = controller.getEnabledPermissions();
 
-    print('Saving permissions: ${controller.permissions}');
+    debugPrint('Saving permissions: ${controller.permissions}');
 
     // Close the bottom sheet first
     Navigator.pop(context);
@@ -21,6 +22,7 @@ class PermissionsBottomSheet extends GetView<AssignCapabilitiesController> {
     // Show success dialog
     showSuccessDialog(context, enabledPermissions);
   }
+
   @override
   final controller = Get.put(AssignCapabilitiesController());
 
@@ -154,9 +156,7 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
     context: context,
     barrierDismissible: false,
     builder: (context) => Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         color: Colors.white,
         padding: const EdgeInsets.all(24),
@@ -189,11 +189,7 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
                   color: Colors.green,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 50,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 50),
               ),
             ),
             const SizedBox(height: 24),
@@ -212,10 +208,7 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
             // Subtitle
             const Text(
               'John Murphy-Coach',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.textColor,
-              ),
+              style: TextStyle(fontSize: 16, color: AppColors.textColor),
             ),
             const SizedBox(height: 24),
 
@@ -240,24 +233,25 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...enabledCapabilities.map((capability) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            const Text('• ', style: TextStyle(fontSize: 16)),
-                            Expanded(
-                              child: Text(
-                                capability,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  color: AppColors.textColor,
-                                ),
+                  ...enabledCapabilities.map(
+                    (capability) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          const Text('• ', style: TextStyle(fontSize: 16)),
+                          Expanded(
+                            child: Text(
+                              capability,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: AppColors.textColor,
                               ),
                             ),
-                          ],
-                        ),
-                      ))
-                      ,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -268,16 +262,17 @@ void showSuccessDialog(BuildContext context, List<String> enabledCapabilities) {
               width: double.infinity,
               height: 50,
               child: Utils.primaryButton(
-                  context: context,
-                  backgroundColor: AppColors.secondaryColor,
-                  radius: 16.r,
-                  title: 'Done',
-                  fontSize: 16.sp,
-                  textColor: AppColors.primaryColor,
-                  onTap: () {
-                    Navigator.pop(context);
-                    //Get.to(AssignCapabilitiesView());
-                  }),
+                context: context,
+                backgroundColor: AppColors.secondaryColor,
+                radius: 16.r,
+                title: 'Done',
+                fontSize: 16.sp,
+                textColor: AppColors.primaryColor,
+                onTap: () {
+                  Navigator.pop(context);
+                  //Get.to(AssignCapabilitiesView());
+                },
+              ),
             ),
           ],
         ),
@@ -293,6 +288,6 @@ void showPermissionsBottomSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) =>  PermissionsBottomSheet(),
+    builder: (context) => PermissionsBottomSheet(),
   );
 }

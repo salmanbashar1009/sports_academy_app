@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 class CustomTestModalSheetController extends GetxController {
@@ -100,7 +101,7 @@ class CustomTestModalSheetController extends GetxController {
       };
 
       // TODO: Implement your API call or local storage logic here
-      print('Test Data Saved: $testData');
+      debugPrint('Test Data Saved: $testData');
 
       // Show success message
       Get.snackbar(

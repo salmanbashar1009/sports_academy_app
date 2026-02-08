@@ -1,7 +1,6 @@
-// ignore_for_file: avoid_print
-
 import 'package:bikelog_strive_app/app/modules/setting/modules/views/gps_screen.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/bindings/team_modules_binding.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../modules/add_new_session/bindings/add_new_session_binding.dart';
 import '../modules/add_new_session/views/add_new_session_view.dart';
@@ -293,9 +292,9 @@ class AppPages {
       name: _Paths.PLAYER_SESSION_DETAILS,
       page: () {
         final sessionId = Get.parameters['sessionId'];
-        print('🔍 Route received sessionId: "$sessionId"');
+        debugPrint('🔍 Route received sessionId: "$sessionId"');
         if (sessionId == null || sessionId.isEmpty) {
-          print('❌ Session ID is null or empty!');
+          debugPrint('❌ Session ID is null or empty!');
         }
         return PlayerSessionDetailsView(sessionId: sessionId ?? '');
       },

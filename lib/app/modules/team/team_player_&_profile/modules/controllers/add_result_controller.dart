@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 class AddResultController extends GetxController {
@@ -101,7 +102,7 @@ class AddResultController extends GetxController {
       };
 
       // TODO: Send data to API or database
-      print('Result Data: $resultData');
+      debugPrint('Result Data: $resultData');
 
       Get.snackbar('Success', 'Result saved successfully');
       Get.back();
