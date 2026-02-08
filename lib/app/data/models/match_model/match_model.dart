@@ -5,6 +5,8 @@ class Match {
   final String result;
   final DateTime date;
   final String locationName;
+  final String sport;
+  final String competition;
 
   Match({
     required this.id,
@@ -13,5 +15,7 @@ class Match {
     required this.result,
     required this.date,
     this.locationName = 'TBD',
+    this.sport = 'soccer',
+    this.competition = 'Match',
   });
 }

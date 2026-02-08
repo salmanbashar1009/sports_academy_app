@@ -7,15 +7,19 @@ class Urls {
     'API_BASE_URL',
     defaultValue: 'http://76.13.22.47:5000/api/v1',
   );
+
+  /// user urls
   static const String createAccount = '$baseUrl/user';
   static const String userLogin = '/auth/login';
   static String deleteAccount(String? userId) => '/user/$userId';
 
+  /// auth urls
   static const String sendOtp = '/auth/send-otp';
   static const String verifyOtp = '/auth/verify-otp';
   static const String resetPassword = '/auth/reset-password';
   static const String changePassword = '/auth/change-password';
 
+  /// team and sessions urls
   static String getUserById(String? userId) => '/user/$userId';
   static String getMatchById(String? matchId) =>
       '$baseUrl/matchSession/$matchId';
@@ -25,6 +29,9 @@ class Urls {
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
+  static String getTeamMatchAnalysis(String teamId) => '/matchSession/team/$teamId/teamMatchAnalysis';
+
+
   // Calendar API
   static const String calendarSessions = '$baseUrl/calender/sessions';
 

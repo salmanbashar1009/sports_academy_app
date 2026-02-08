@@ -25,7 +25,7 @@ class MatchTabSlider extends GetView<MatchController> {
             _buildTab(
               context,
               icon: Icons.calendar_today_outlined,
-              label: 'Upcoming\nMatches',
+              label: 'Upcoming',
               count: controller.upcomingMatches.length,
               tab: MatchTab.upcoming,
               isSelected: controller.selectedTab.value == MatchTab.upcoming,
@@ -34,7 +34,7 @@ class MatchTabSlider extends GetView<MatchController> {
             _buildTab(
               context,
               icon: Icons.emoji_events_outlined,
-              label: 'Completed\nMatches',
+              label: 'Completed',
               count: controller.completedMatches.length,
               tab: MatchTab.completed,
               isSelected: controller.selectedTab.value == MatchTab.completed,

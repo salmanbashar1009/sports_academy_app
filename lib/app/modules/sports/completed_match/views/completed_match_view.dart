@@ -18,12 +18,12 @@ class CompletedMatchView extends GetView<CompletedMatchController> {
       appBar: CustomEventAppbar(
         onBackPressed: () => Navigator.pop(context),
         title: 'vs Galway Hurling Club',
-        showCheckmark: true,
-        category: 'Soccer',
-        matchType: 'League Match',
-        status: 'Completed',
-        dateTime: DateTime(2024, 10, 15, 02, 30),
-        location: 'Pearse Stadium',
+        // showCheckmark: true,
+        // category: 'Soccer',
+        // matchType: 'League Match',
+        // status: 'Completed',
+        // dateTime: DateTime(2024, 10, 15, 02, 30),
+        // location: 'Pearse Stadium',
       ),
       body: Column(
         children: [
