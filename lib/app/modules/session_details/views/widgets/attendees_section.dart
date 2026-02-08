@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+import 'package:get/get.dart';
+import '../../controllers/session_details_controller.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
   final List<Map<String, dynamic>> attendanceList;
@@ -23,13 +26,35 @@ class AttendeesSectionWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Players Attending',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textColor,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Players Attending ',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textColor,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      final controller = Get.find<SessionDetailsController>();
+                      Get.toNamed(
+                        Routes.ATTENDEES_DETAILS,
+                        arguments: controller.sessionData.toJson(),
+                      );
+                    },
+                    child: Text(
+                      'View All',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 8.h),
             ],
