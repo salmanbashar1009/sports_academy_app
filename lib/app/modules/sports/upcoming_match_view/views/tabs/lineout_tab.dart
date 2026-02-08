@@ -257,7 +257,7 @@ class _LineoutTabState extends State<LineoutTab> {
                 () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
               onSave: (){},
-              onClear: controller.lineupManager.clearLineup,
+              onClear: controller.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
                   : () async {

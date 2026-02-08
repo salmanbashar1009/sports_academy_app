@@ -267,38 +267,42 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                 // No status set - Show View button
                                 Row(
                                   children: [
-                                    ElevatedButton.icon(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.blue,
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            6.r,
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.secondaryColor,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8.h,
+                                            horizontal: 12.w,
                                           ),
                                         ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 8.h,
-                                          horizontal: 12.w,
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
+                                          );
+                                        },
+                                        icon: Icon(
+                                          Icons.visibility,
+                                          size: 16.sp,
+                                          color: AppColors.primaryColor,
                                         ),
-                                      ),
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('View coming soon'),
+                                        label: Text(
+                                          'View',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: AppColors.primaryColor,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                        );
-                                      },
-                                      icon: Icon(
-                                        Icons.visibility,
-                                        size: 16.sp,
-                                      ),
-                                      label: Text(
-                                        'View',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
