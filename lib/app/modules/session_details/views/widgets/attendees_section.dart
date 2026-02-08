@@ -1,10 +1,10 @@
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+import 'package:get/get.dart';
+import '../../controllers/session_details_controller.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
   final List<Map<String, dynamic>> attendanceList;
@@ -39,8 +39,11 @@ class AttendeesSectionWidget extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () {
-                      //Routes.ATTENDEES_DETAILS;
-                      Get.toNamed(Routes.ATTENDEES_DETAILS);
+                      final controller = Get.find<SessionDetailsController>();
+                      Get.toNamed(
+                        Routes.ATTENDEES_DETAILS,
+                        arguments: controller.sessionData.toJson(),
+                      );
                     },
                     child: Text(
                       'View All',
