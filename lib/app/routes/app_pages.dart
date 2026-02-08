@@ -1,3 +1,7 @@
+// ignore_for_file: avoid_print
+
+import 'package:bikelog_strive_app/app/modules/attendees_details/bindings/attendees_details_binding.dart';
+import 'package:bikelog_strive_app/app/modules/attendees_details/views/attendees_details_view.dart';
 import 'package:bikelog_strive_app/app/modules/setting/modules/views/gps_screen.dart';
 import 'package:bikelog_strive_app/app/modules/team/team_player_&_profile/modules/bindings/team_modules_binding.dart';
 import 'package:flutter/foundation.dart';
@@ -343,6 +347,12 @@ class AppPages {
       name: _Paths.TEAM_MODULES_VIEW,
       page: () => TeamModulesView(),
       binding: TeamModulesBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.ATTENDEES_DETAILS,
+      page: () => const AttendeesDetailsView(),
+      binding: AttendeesDetailsBinding(),
       transition: Transition.rightToLeft,
     ),
   ];

@@ -23,11 +23,13 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Utils.buildAppBarTitle(
-            context: context,
-            title: 'Match Attendance',
-            subTitle: 'vs Tigers',
-            child: Image.asset(AppIcons.profileHeaderIcon,width: 20.w,)
+          Obx(
+            () => Utils.buildAppBarTitle(
+              context: context,
+              title: 'Match Attendance',
+              subTitle: controller.session.value?.title ?? '',
+              child: Image.asset(AppIcons.profileHeaderIcon, width: 20.w),
+            ),
           ),
           SizedBox(height: 20.h),
           Padding(
@@ -36,7 +38,11 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
               spacing: 20.h,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tue, 12 May • 7:00 PM • Pearse Stadium'),
+                Obx(
+                  () => Text(
+                    '${controller.session.value?.datetime != null ? controller.session.value!.formattedDateTime : ''} • ${controller.session.value?.locationName ?? ''}',
+                  ),
+                ),
                 Obx(
                   () => DynamicTabBar(
                     tabs: controller.tabs,
@@ -55,10 +61,12 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text(
-                      '3 attending . 2 pending',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.secondaryColor,
+                    Obx(
+                      () => Text(
+                        '${controller.attendingPlayers.length} attending . ${controller.pendingPlayers.length} pending',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.secondaryColor,
+                        ),
                       ),
                     ),
                   ],
@@ -74,21 +82,27 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 20.h,
                   children: [
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 5,
-                      itemBuilder: (context, index) {
-                        return PlayerCard();
-                      },
+                    Obx(() {
+                      final players = controller.currentPlayers;
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: players.length,
+                        itemBuilder: (context, index) {
+                          return PlayerCard(attendance: players[index]);
+                        },
+                      );
+                    }),
+                    Obx(
+                      () => AttendanceStatusWidget(
+                        attendingCount: controller.attendingPlayers.length,
+                        notAttendingCount:
+                            controller.notAttendingPlayers.length,
+                        pendingCount: controller.pendingPlayers.length,
+                      ),
                     ),
-                    AttendanceStatusWidget(
-                      attendingCount: 5,
-                      notAttendingCount: 2,
-                      pendingCount: 3,
-                    ),
-                    CoachActionsWidget(),
-                    QuickFiltersWidget(),
+                    const CoachActionsWidget(),
+                    const QuickFiltersWidget(),
                     SizedBox(height: 24.h),
                   ],
                 ),
