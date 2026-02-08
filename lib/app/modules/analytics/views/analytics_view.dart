@@ -389,26 +389,6 @@ class AnalyticTab extends StatelessWidget {
                     ],
                   ),
                 ),
-                Column(
-                  children: [
-                    Text(
-                      '${ranking.overallAttendance.toStringAsFixed(0)}%',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2F7FA6),
-                      ),
-                    ),
-                    Text(
-                      'Overall',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF2F7FA6).withOpacity(0.6),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
             SizedBox(height: 10),

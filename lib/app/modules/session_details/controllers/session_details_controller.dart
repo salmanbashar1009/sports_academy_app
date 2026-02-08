@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 
 class SessionDetailsController extends GetxController {
   // Session details data
@@ -12,9 +14,8 @@ class SessionDetailsController extends GetxController {
   final attendanceList = <Map<String, dynamic>>[].obs;
 
   // API Configuration
-  final String apiBaseUrl = 'http://76.13.22.47:5000/api/v1';
-  final String authToken =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTdkOTZjNWE4OTg5YzQ0YTA4YjM3ODUiLCJlbWFpbCI6InRlc3RhZG1pbjJAZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDk1MzcxLCJleHAiOjE3NzA3MDAxNzF9.cIUtPhS8_wagR5fTU_fCyxfi4Fklpedt4NoM5344cY8';
+  final String apiBaseUrl = Urls.baseUrl;
+  final StorageService storageService = StorageService();
 
   late Dio dio;
 
@@ -52,7 +53,10 @@ class SessionDetailsController extends GetxController {
 
   void _initDio() {
     dio = Dio();
-    dio.options.headers['Authorization'] = authToken;
+    final authToken = storageService.authToken;
+    if (authToken != null) {
+      dio.options.headers['Authorization'] = authToken;
+    }
   }
 
   Future<void> loadSessionDetails(String sessionId) async {
@@ -60,10 +64,17 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
+      final authToken = storageService.authToken;
       print('[SessionDetailsAPI] ========== API CALL START ==========');
       print('[SessionDetailsAPI] Fetching session: $sessionId');
       print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
-      print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
+      if (authToken != null) {
+        print(
+          '[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...',
+        );
+      } else {
+        print('[SessionDetailsAPI] Auth Token: Not available');
+      }
 
       final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
 
