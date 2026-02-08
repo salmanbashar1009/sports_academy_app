@@ -31,8 +31,9 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
               title: 'Notice Board',
               textColor: AppColors.secondaryColor,
               backgroundColor: AppColors.primaryColor,
-              iconPath: AppIcons.noticeIcon,
+              // iconPath: AppIcons.noticeIcon,
               elevation: 0,
+              showBackButton: false
             ),
 
             // The rest of the page is now scrollable
