@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable
+
 import 'dart:async';
 
 import 'package:bikelog_strive_app/app/modules/sports/upcoming_match_view/controllers/upcoming_match_view_controller.dart';
@@ -238,6 +240,7 @@ class LineoutController extends GetxController {
       lineupManager.reservePlayers.fillRange(0, lineupManager.reservePlayers.length, null);
 
       final playersList = (data['players'] as List? ?? []).cast<Map<String, dynamic>>();
+
 
       int assignedCount = 0;
       int reserveCount = 0;
