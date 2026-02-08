@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 

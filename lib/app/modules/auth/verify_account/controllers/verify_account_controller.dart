@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';

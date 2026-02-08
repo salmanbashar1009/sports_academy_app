@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/auth/verify_account/controllers/verify_account_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';

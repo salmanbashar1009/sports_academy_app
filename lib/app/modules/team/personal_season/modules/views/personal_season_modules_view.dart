@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/modules/team/personal_season/modules/views/widgets/card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 

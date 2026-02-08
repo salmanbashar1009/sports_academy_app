@@ -3,7 +3,6 @@ import 'package:bikelog_strive_app/app/modules/auth/reset_password/views/widgets
 import 'package:bikelog_strive_app/app/modules/auth/reset_password/views/widgets/reset_password_input_fields.dart';
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
