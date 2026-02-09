@@ -23,13 +23,8 @@ class SessionFormValidators {
       return 'Please select at least one player';
     }
 
-    // Check note
-    if (note.trim().isEmpty) {
-      return 'Please add a note for this session';
-    }
-    if (note.trim().length < 10) {
-      return 'Note must be at least 10 characters long';
-    }
+    // Check note - REMOVED mandatory validation and 10-char limit as requested
+    // Note is now optional.
 
     // For match sessions, validate opponent (meetAt time is now optional)
     if (sessionType == 'Match') {
