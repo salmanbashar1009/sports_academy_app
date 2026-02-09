@@ -35,7 +35,6 @@ class PlayerProfileView extends GetView<PlayerProfileController> {
         if (controller.errorMessage.value.isNotEmpty) {
           return _buildErrorState(context);
         }
-
         final profile = controller.userProfile.value;
 
         if (profile == null) {
