@@ -138,7 +138,6 @@ class TabContent extends GetView<MatchController> {
               ],
             ),
           );
-
       }
     });
   }

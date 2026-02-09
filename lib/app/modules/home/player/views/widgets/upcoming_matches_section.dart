@@ -2,10 +2,12 @@ import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
 import '../../../../../core/urls/urls.dart';
+import '../../../../../routes/app_pages.dart';
 
 class UpcomingMatchesSection extends StatefulWidget {
   const UpcomingMatchesSection({super.key});
@@ -338,9 +340,14 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                         padding: EdgeInsets.symmetric(vertical: 8.h),
                                       ),
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('View coming soon')),
+                                        // ScaffoldMessenger.of(context).showSnackBar(
+                                        //   const SnackBar(content: Text('View coming soon')),
+                                        // );
+                                        Get.toNamed(
+                                          Routes.UPCOMING_MATCH_VIEW,
+                                          arguments: {'matchId': sessionId},
                                         );
+
                                       },
                                       icon: Icon(Icons.visibility, color: Colors.white, size: 16.sp),
                                       label: Text(
