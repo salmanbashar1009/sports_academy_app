@@ -14,7 +14,6 @@ class AnalyticsController extends GetxController
     with GetSingleTickerProviderStateMixin {
   late TabController tabController;
 
-  final isOverview = true.obs;
   final isLoading = true.obs;
   final isLoadingPlayers = false.obs;
   final isLoadingFitness = false.obs;
@@ -57,6 +56,11 @@ class AnalyticsController extends GetxController
     );
 
     fetchAttendanceAnalytics();
+
+    // If starting on Fitness Analytics tab, fetch it immediately
+    if (initialIndex == 1) {
+      fetchFitnessAnalytics();
+    }
 
     // Listen to tab changes
     tabController.addListener(() {

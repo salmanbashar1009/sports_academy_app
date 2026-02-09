@@ -463,7 +463,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           onTap: () {
             // Navigate to analytics with fitness tab selected
             Get.back();
-            Future.delayed(Duration(milliseconds: 100), () {
+            Future.delayed(Duration(milliseconds: 300), () {
               Get.toNamed(
                 '/analytics',
                 arguments: {'selectedTab': 1}, // 1 = Fitness Analytics tab

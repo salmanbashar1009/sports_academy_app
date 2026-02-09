@@ -54,6 +54,14 @@ class PlayerProfileView extends GetView<PlayerProfileController> {
                     Obx(
                       () => ProfileCard(
                         profile: profile,
+                        // ⚠️ ISSUE: controller.playerAnalytics.value is NULL
+                        // This is showing N/A for Training Attendance, Match Attendance, Personal Sessions
+                        //
+                        // FIX NEEDED: The fetchPlayerAnalytics() method in PlayerProfileController needs to:
+                        // 1. Get teamId from FlutterSecureStorage (key: 'teamId')
+                        // 2. Call API: /analytics/team/{teamId}/player/{userId}/attendance
+                        // 3. Parse response and populate playerAnalytics.value with AttendanceSummary data
+                        // 4. The data contains: sessionStats.training.attendanceRate, matchStats.attendanceRate, etc.
                         analytics: controller.playerAnalytics.value,
                         onAddInjury: (ctx) => _showAddInjuryDialog(ctx),
                         onAddFitnessTest: (ctx) =>

@@ -41,6 +41,9 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
           )
           .toList();
 
+      // Sort alphabetically by full name (A-Z ascending order)
+      filteredRecords.sort((a, b) => a.fullName.compareTo(b.fullName));
+
       return Column(
         children: [
           /// -------------------- Search Bar --------------------

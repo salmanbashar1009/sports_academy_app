@@ -142,19 +142,30 @@ class ProfileCard extends StatelessWidget {
   }
 
   Widget _buildStatCards() {
+    // ⚠️ PROBLEM: These show 'N/A' because analytics is NULL or empty
+    // The values default to 'N/A' when analytics?.attendanceSummary.xxx is null
     final trainingAttendance =
         analytics?.attendanceSummary.trainingAttendance.displayPercentage ??
-        'N/A';
+        'N/A'; // Shows N/A when analytics is null
     final matchAttendance =
-        analytics?.attendanceSummary.matchAttendance.displayPercentage ?? 'N/A';
-    final personalSessions = analytics?.personalSessions.toString() ?? 'N/A';
+        analytics?.attendanceSummary.matchAttendance.displayPercentage ??
+        'N/A'; // Shows N/A when analytics is null
+    final personalSessions =
+        analytics?.personalSessions.toString() ??
+        'N/A'; // Shows N/A when analytics is null
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _buildStatCard(trainingAttendance, 'Training\nAttendance'),
-        _buildStatCard(matchAttendance, 'Match\nAttendance'),
-        _buildStatCard(personalSessions, 'Personal\nSessions'),
+        _buildStatCard(
+          trainingAttendance,
+          'Training\nAttendance',
+        ), // Currently: N/A
+        _buildStatCard(matchAttendance, 'Match\nAttendance'), // Currently: N/A
+        _buildStatCard(
+          personalSessions,
+          'Personal\nSessions',
+        ), // Currently: N/A
       ],
     );
   }
