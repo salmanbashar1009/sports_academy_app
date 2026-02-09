@@ -1,3 +1,5 @@
+import 'attendance_model.dart';
+
 class CalendarResponse {
   final bool success;
   final String message;
@@ -46,7 +48,7 @@ class Session {
   final List<dynamic> media;
   final String type;
   final String title;
-  final List<dynamic> attendance;
+  final List<AttendanceModel> attendance;
 
   Session({
     required this.id,
@@ -70,7 +72,11 @@ class Session {
       media: json['media'] ?? [],
       type: json['type'] ?? '',
       title: json['title'] ?? '',
-      attendance: json['attendance'] ?? [],
+      attendance: json['attendance'] != null
+          ? (json['attendance'] as List)
+                .map((i) => AttendanceModel.fromJson(i))
+                .toList()
+          : [],
     );
   }
 
@@ -83,7 +89,7 @@ class Session {
     'media': media,
     'type': type,
     'title': title,
-    'attendance': attendance,
+    'attendance': attendance.map((i) => i.toJson()).toList(),
   };
 
   String get formattedDate {

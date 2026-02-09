@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/data/models/attendance_model.dart';
 import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/edit_attendance_dialog.dart';
 import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/player_status_chip.dart';
 import 'package:flutter/material.dart';
@@ -7,32 +8,31 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/utils/utils.dart';
 
-
-
 class PlayerCard extends StatelessWidget {
-  const PlayerCard({
-    super.key,
-    // required this.controller,
-    // required this.approval,
-    // required this.index,
-  });
+  final AttendanceModel attendance;
 
-  // final HomeController controller;
-  // final Approval approval;
-  // final int index;
+  const PlayerCard({super.key, required this.attendance});
 
   @override
   Widget build(BuildContext context) {
+    final player = attendance.player;
+    final status = attendance.isAttending == null
+        ? 'Pending'
+        : (attendance.isAttending == true ? 'Attending' : 'Not Attending');
+
     return Container(
       margin: EdgeInsets.only(bottom: 15.h),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
       decoration: BoxDecoration(
-        border: Border.all(color: Color(0xFFFFD6A7).withAlpha(128)),
+        border: Border.all(color: const Color(0xFFFFD6A7).withAlpha(128)),
         borderRadius: BorderRadius.circular(16.r),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFF9F5), Color(0xFFFFE5D9).withAlpha(78)],
+          colors: [
+            const Color(0xFFFFF9F5),
+            const Color(0xFFFFE5D9).withAlpha(78),
+          ],
         ),
       ),
       child: Column(
@@ -41,7 +41,7 @@ class PlayerCard extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerRight,
-            child: PlayerStatusChip(title: 'Attending'),
+            child: PlayerStatusChip(title: status),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -57,7 +57,7 @@ class PlayerCard extends StatelessWidget {
                       color: Colors.black.withAlpha(25),
                       spreadRadius: 0.5,
                       blurRadius: 3,
-                      offset: Offset(1, 2),
+                      offset: const Offset(1, 2),
                     ),
                   ],
                   image: DecorationImage(
@@ -72,16 +72,18 @@ class PlayerCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'John Wilson',
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(color: Color(0xFF101828)),
+                      player?.fullName ?? 'Unknown Player',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: const Color(0xFF101828),
+                      ),
                     ),
-                    Text(
-                      "jwilson@gmail.com",
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: Color(0xFF6A7282)),
-                    ),
+                    if (player?.id != null)
+                      Text(
+                        player!.id!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF6A7282),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -94,21 +96,21 @@ class PlayerCard extends StatelessWidget {
               width: 95.w,
               height: 30.h,
               radius: 100.r,
-              borderColor: Color(0xFF1447E6).withAlpha(28),
+              borderColor: const Color(0xFF1447E6).withAlpha(28),
               child: Row(
                 spacing: 8.w,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.edit_note,
-                    color: Color(0xFF1447E6),
+                    color: const Color(0xFF1447E6),
                     size: 16.r,
                   ),
                   Text(
                     'Edit',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith( color: Color(0xFF1447E6),),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF1447E6),
+                    ),
                   ),
                 ],
               ),
