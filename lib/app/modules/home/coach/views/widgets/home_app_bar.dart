@@ -74,6 +74,7 @@ class HomeAppBar extends StatelessWidget {
             /// title and subtitle
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -82,10 +83,11 @@ class HomeAppBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      fontSize: 20.sp,
+                      fontSize: 16.sp,
                       color: Colors.black,
                     ),
                   ),
+                  4.verticalSpace,
                   Text(
                     'Team Management Dashboard',
                     maxLines: 1,

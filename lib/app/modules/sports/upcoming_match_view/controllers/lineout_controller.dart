@@ -237,13 +237,13 @@ class LineoutController extends GetxController {
       }
 
       lineupManager.assignedPlayers.updateAll((_, __) => null);
-      lineupManager.reservePlayers.fillRange(0, lineupManager.reservePlayers.length, null);
+      
+      // Clear and rebuild reservePlayers to match backend if necessary
+      // But for now, let's just clear what we have
+      lineupManager.reservePlayers.clear();
+      lineupManager.reservePlayers.addAll([null, null, null]);
 
       final playersList = (data['players'] as List? ?? []).cast<Map<String, dynamic>>();
-
-
-      int assignedCount = 0;
-      int reserveCount = 0;
 
       for (final entry in playersList) {
         final userId = _extractUserId(entry['playerId']);
@@ -259,11 +259,12 @@ class LineoutController extends GetxController {
           final freeIndex = lineupManager.reservePlayers.indexWhere((p) => p == null);
           if (freeIndex != -1) {
             lineupManager.assignPlayerToReserve(freeIndex, player);
-            reserveCount++;
+          } else {
+            // If no free index, we might need to add one
+            lineupManager.reservePlayers.add(player);
           }
         } else if (pos != null && pos > 0) {
           lineupManager.assignPlayerToPosition(pos, player);
-          assignedCount++;
         }
       }
 
@@ -331,6 +332,45 @@ class LineoutController extends GetxController {
     } catch (e) {
       Get.snackbar('Error', 'Failed to publish: $e');
       return false;
+    } finally {
+      isPublishing.value = false;
+      update();
+    }
+  }
+
+  Future<void> clearLineup() async {
+    if (!isEditable.value || isPublishing.value) return;
+
+    try {
+      final matchController = Get.find<UpcomingMatchViewController>();
+      final matchId = matchController.matchId.value;
+      if (matchId.isEmpty) return;
+
+      isPublishing.value = true;
+      final api = ApiService();
+      final url = Urls.clearLineUp(matchId);
+
+      // Using DELETE method as it's common for clearing/deleting resources
+      final response = await api.delete<Map<String, dynamic>>(path: url);
+
+      if (response != null && response['success'] == true) {
+        lineupManager.clearLineup();
+
+        // Sync the controller's observable lists with the manager's updated state
+        assignedPlayers.assignAll(lineupManager.assignedPlayers);
+        reservePlayers.assignAll(lineupManager.reservePlayers);
+        unassignedPlayers.assignAll(lineupManager.unassignedPlayers);
+
+        Get.snackbar('Success', response['message'] ?? 'Successfully Cleared Line-Up');
+
+        // Refresh match details to stay in sync
+        await matchController.fetchMatchDetails();
+      } else {
+        Get.snackbar('Error', response?['message'] ?? 'Failed to clear lineup');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to clear lineup: $e');
+      debugPrint('clearLineup error: $e');
     } finally {
       isPublishing.value = false;
       update();
@@ -428,6 +468,10 @@ class LineoutController extends GetxController {
     } else {
       lineupManager.assignPlayerToPosition(targetPos, player);
     }
+  }
+
+  void addReserveSlot() {
+    lineupManager.addReserveSlot();
   }
 
   void resetPlayer(LineupPlayer player) {

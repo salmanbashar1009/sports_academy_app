@@ -228,28 +228,49 @@ class _LineoutTabState extends State<LineoutTab> {
           },
         ),
         SizedBox(height: 24.h),
-        Center(
-          child: Text(
-            'Reserve Bench',
-            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Reserve Bench',
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+            ),
+            if (canEdit)
+              TextButton.icon(
+                onPressed: () => controller.addReserveSlot(),
+                icon: Icon(Icons.add_circle_outline, color: AppColors.secondaryColor, size: 20.sp),
+                label: Text(
+                  'Add New',
+                  style: TextStyle(
+                    color: AppColors.secondaryColor,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                ),
+              ),
+          ],
         ),
         SizedBox(height: 12.h),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 10.w,
-          runSpacing: 10.h,
-          children: List.generate(3, (index) {
-            final player = index < controller.reservePlayers.length
-                ? controller.reservePlayers[index]
-                : null;
-
-            return ReservePositionTarget(
-              index: index,
-              player: player,
-              onDrop: canEdit ? _onReserveDrop : null,
-            );
-          }),
+        SizedBox(
+          height: 130.h,
+          child: Obx(
+            () => ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: controller.reservePlayers.length,
+              separatorBuilder: (context, index) => SizedBox(width: 10.w),
+              itemBuilder: (context, index) {
+                final player = controller.reservePlayers[index];
+                return ReservePositionTarget(
+                  index: index,
+                  player: player,
+                  onDrop: canEdit ? _onReserveDrop : null,
+                );
+              },
+            ),
+          ),
         ),
         SizedBox(height: 32.h),
         if (canEdit)
@@ -257,7 +278,7 @@ class _LineoutTabState extends State<LineoutTab> {
                 () => LineupActionButtons(
               isPublishing: controller.isPublishing.value,
               onSave: (){},
-              onClear: controller.lineupManager.clearLineup,
+              onClear: controller.clearLineup,
               onPublish: controller.isPublishing.value
                   ? () {}
                   : () async {

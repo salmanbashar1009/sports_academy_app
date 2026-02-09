@@ -356,6 +356,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                               Row(
                                 children: [
                                   Expanded(
+                                    flex:1,
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
@@ -395,6 +396,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                   ),
                                   SizedBox(width: 8.w),
                                   Expanded(
+                                    flex: 2,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.amber[100],
