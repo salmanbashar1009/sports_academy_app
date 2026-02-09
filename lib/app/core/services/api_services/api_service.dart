@@ -99,7 +99,7 @@ class ApiService {
             options.headers['Authorization'] = token;
             debugPrint('🔑 Auth Token attached to request: ${options.path}');
           } else {
-             debugPrint('⚠️ No Auth Token found for request: ${options.path}');
+            debugPrint('⚠️ No Auth Token found for request: ${options.path}');
           }
 
           return handler.next(options);
@@ -466,7 +466,7 @@ class ApiService {
 
     final streamedResponse = await request.send();
     final response = await http.Response.fromStream(streamedResponse);
-    
+
     debugPrint('📥 Multipart Response Code: ${response.statusCode}');
     debugPrint('📄 Multipart Response Body: ${response.body}');
 
@@ -482,24 +482,21 @@ class ApiService {
   // --------------------------------------------------------------
   Future<Map<String, dynamic>?> fetchNotifications() async {
     try {
-      return await get<Map<String, dynamic>>(
-        path: Urls.notifications,
-      );
+      return await get<Map<String, dynamic>>(path: Urls.notifications);
     } catch (e) {
       debugPrint('❌ Error fetching notifications: $e');
       rethrow;
     }
   }
 
-  Future<bool> markNotificationsAsRead() async {
+  Future<Map<String, dynamic>?> markNotificationsAsRead() async {
     try {
-      final response = await patch<Map<String, dynamic>>(
+      return await patch<Map<String, dynamic>>(
         path: Urls.markNotificationsRead,
       );
-      return response?['success'] ?? false;
     } catch (e) {
       debugPrint('❌ Error marking notifications as read: $e');
-      return false;
+      return null;
     }
   }
 }
