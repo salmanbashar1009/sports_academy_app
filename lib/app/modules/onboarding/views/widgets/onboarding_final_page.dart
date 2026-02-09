@@ -51,7 +51,7 @@ class OnboardingFinalPage extends StatelessWidget {
                 Expanded(
                   child: buildGestureDetector(
                     context: context,
-                    title: 'Sing Up',
+                    title: 'Sign Up',
                     iconPath: AppIcons.loginIcon,
                     onTap: () async {
                       final storageService = Get.put(StorageService());

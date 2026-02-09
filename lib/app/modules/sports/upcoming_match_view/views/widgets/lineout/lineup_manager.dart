@@ -74,6 +74,11 @@ class LineupManager extends ChangeNotifier {
     }
   }
 
+  void addReserveSlot() {
+    reservePlayers.insert(0, null);
+    notifyListeners();
+  }
+
   // ── NEW HELPER: Remove player from wherever they are (field or reserve)
   void removePlayer(LineupPlayer player) {
     bool removed = false;
