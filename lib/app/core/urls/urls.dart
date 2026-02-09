@@ -26,13 +26,14 @@ class Urls {
   static String editProfile(String? userId) => '$baseUrl/user/$userId';
   static String setupLineUp(String? matchId) =>
       '/matchSession/$matchId/line-up';
-  static String clearLineUp(String? matchId) => '/matchSession/$matchId/line-up';
+  static String clearLineUp(String? matchId) =>
+      '/matchSession/$matchId/line-up';
 
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
-  static String getTeamMatchAnalysis(String teamId) => '/matchSession/team/$teamId/teamMatchAnalysis';
-
+  static String getTeamMatchAnalysis(String teamId) =>
+      '/matchSession/team/$teamId/teamMatchAnalysis';
 
   // Calendar API
   static const String calendarSessions = '$baseUrl/calender/sessions';
@@ -44,10 +45,18 @@ class Urls {
 
   // Sessions API
   static String getTeamSessions(String? teamId) => '/sessions/team/$teamId';
-  static String getTeamMatchSessions(String? teamId) => '/matchSession/team/$teamId';
+  static String getAllSessions(String? teamId) => '/allSessions/$teamId';
+  static String getTeamMatchSessions(String? teamId) =>
+      '/matchSession/team/$teamId';
   static String deleteSession(String? sessionId) => '/sessions/$sessionId';
   static String submitPlayerResponse(String? sessionId) =>
       '/sessions/$sessionId/playerResponse';
   static String submitMatchPlayerResponse(String? matchId) =>
       '/matchSession/$matchId/playerResponse';
+  static String deleteMatchSession(String? matchId) => '/matchSession/$matchId';
+
+  static String getUpcommingCompletedSessions(
+    String? teamId,
+    String? payerId,
+  ) => '/sessions/team/$teamId/player/$payerId';
 }
