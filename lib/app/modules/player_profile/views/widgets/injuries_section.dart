@@ -59,7 +59,10 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                           appBar: AppBar(
                             title: const Text('All Injuries'),
                             leading: IconButton(
-                              icon: const Icon(Icons.arrow_back, color: Color(0xFF2F7FA6),),
+                              icon: const Icon(
+                                Icons.arrow_back,
+                                color: Color(0xFF2F7FA6),
+                              ),
                               onPressed: () => Navigator.pop(context),
                             ),
                           ),
@@ -97,16 +100,15 @@ class _InjuriesSectionState extends State<InjuriesSection> {
     final displayInjuries = injuryData.data.take(2).toList();
 
     return Column(
-      children: List.generate(
-        displayInjuries.length,
-        (index) {
-          final injury = displayInjuries[index];
-          return Padding(
-            padding: EdgeInsets.only(bottom: index < displayInjuries.length - 1 ? 12.h : 0),
-            child: _buildInjuryCard(injury),
-          );
-        },
-      ),
+      children: List.generate(displayInjuries.length, (index) {
+        final injury = displayInjuries[index];
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: index < displayInjuries.length - 1 ? 12.h : 0,
+          ),
+          child: _buildInjuryCard(injury),
+        );
+      }),
     );
   }
 
@@ -202,7 +204,7 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                 onTap: () {
                   // Handle edit action
                 },
-                child: Container(  
+                child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
                     color: AppColors.statWinsText,
