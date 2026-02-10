@@ -2,13 +2,12 @@ import 'package:bikelog_strive_app/app/modules/session_form/constants/session_fo
 
 /// Validation helpers for session form
 class SessionFormValidator {
-  /// Validate note field
+  /// Validate note field - notes are optional
   static String? validateNote(String note) {
     final trimmed = note.trim();
-    if (trimmed.isEmpty) {
-      return 'Note is required';
-    }
-    if (trimmed.length < SessionFormConstants.minNoteLength) {
+    // Notes are optional, only validate length if provided
+    if (trimmed.isNotEmpty &&
+        trimmed.length < SessionFormConstants.minNoteLength) {
       return 'Note must be at least ${SessionFormConstants.minNoteLength} characters';
     }
     return null;

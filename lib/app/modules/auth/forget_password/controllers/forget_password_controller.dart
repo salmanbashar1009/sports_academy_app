@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
 
@@ -20,13 +21,13 @@ class ForgetPasswordController extends GetxController {
     // Validate email
     if (email.value.isEmpty) {
       emailError.value = 'Email is required';
-      print("⚠️ Email is empty");
+      debugPrint("⚠️ Email is empty");
       return;
     }
 
     if (!isValidEmail(email.value)) {
       emailError.value = 'Please enter a valid email address';
-      print("⚠️ Invalid email format");
+      debugPrint("⚠️ Invalid email format");
       return;
     }
 
@@ -38,9 +39,9 @@ class ForgetPasswordController extends GetxController {
         data: {"email": email.value},
       );
 
-      print("📩 OTP Sent Response → $response");
+      debugPrint("📩 OTP Sent Response → $response");
     } catch (e) {
-      print("❌ OTP Send Error → $e");
+      debugPrint("❌ OTP Send Error → $e");
       emailError.value = 'Failed to send OTP. Please try again.';
     } finally {
       isLoading.value = false;

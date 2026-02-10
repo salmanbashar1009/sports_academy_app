@@ -4,7 +4,6 @@ import 'package:bikelog_strive_app/app/modules/sports/match/widgets/match_card.d
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';

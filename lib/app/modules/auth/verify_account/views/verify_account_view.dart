@@ -42,7 +42,6 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
               () => DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-
                   border: Border(
                     bottom: BorderSide(color: Color(0xFF1C4E66), width: 2.r),
                   ),
@@ -50,7 +49,7 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
                 ),
                 child: Utils.primaryButton(
                   context: context,
-                  backgroundColor:AppColors.secondaryColor,
+                  backgroundColor: AppColors.secondaryColor,
                   radius: 16.r,
                   child: controller.isLoading.value
                       ? SizedBox(
@@ -66,33 +65,46 @@ class VerifyAccountView extends GetView<VerifyAccountController> {
                           children: [
                             Text(
                               "Verify Account",
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                color: AppColors.primaryColor,
-                              ),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: AppColors.primaryColor),
                             ),
                             SizedBox(width: 16.w),
-                            Icon(Icons.arrow_forward, color: AppColors.primaryColor),
+                            Icon(
+                              Icons.arrow_forward,
+                              color: AppColors.primaryColor,
+                            ),
                           ],
                         ),
                   onTap: controller.isLoading.value
                       ? null
                       : () async {
-                          print("🔵 Button clicked - Starting OTP verification");
-                          print("📧 Email: ${controller.email.value}");
-                          print("🔢 OTP: ${controller.otp.value}");
-                          
+                          debugPrint(
+                            "🔵 Button clicked - Starting OTP verification",
+                          );
+                          debugPrint("📧 Email: ${controller.email.value}");
+                          debugPrint("🔢 OTP: ${controller.otp.value}");
+
                           final success = await controller.verifyOtp();
-                          
-                          print("📊 Verification result: $success");
-                          
+
+                          debugPrint("📊 Verification result: $success");
+
                           if (success) {
-                            print("✅ Verification successful - Navigating to reset password");
-                            print("📧 Passing email to Reset Password: ${controller.email.value}");
-                            Get.toNamed(Routes.resetPassword, arguments: controller.email.value);
+                            debugPrint(
+                              "✅ Verification successful - Navigating to reset password",
+                            );
+                            debugPrint(
+                              "📧 Passing email to Reset Password: ${controller.email.value}",
+                            );
+                            Get.toNamed(
+                              Routes.resetPassword,
+                              arguments: controller.email.value,
+                            );
                           } else {
-                            print("❌ Verification failed - Staying on current screen");
+                            debugPrint(
+                              "❌ Verification failed - Staying on current screen",
+                            );
                           }
-                        }
+                        },
                 ),
               ),
             ),

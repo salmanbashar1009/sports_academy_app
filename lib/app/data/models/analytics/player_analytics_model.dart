@@ -20,13 +20,13 @@ class PlayerAnalyticsModel {
 
 class PlayerAnalyticsData {
   final String lastActive;
-  final AttendancePercentage attendancePercentage;
+  final AttendanceSummary attendanceSummary;
   final List<PlayerMatch> playerMatches;
   final int personalSessions;
 
   PlayerAnalyticsData({
     required this.lastActive,
-    required this.attendancePercentage,
+    required this.attendanceSummary,
     required this.playerMatches,
     required this.personalSessions,
   });
@@ -34,10 +34,11 @@ class PlayerAnalyticsData {
   factory PlayerAnalyticsData.fromJson(Map<String, dynamic> json) {
     return PlayerAnalyticsData(
       lastActive: json['lastActive'] ?? '',
-      attendancePercentage: AttendancePercentage.fromJson(
-        json['attendancePercentage'] ?? {},
+      attendanceSummary: AttendanceSummary.fromJson(
+        json['attendanceSummery'] ?? {},
       ),
-      playerMatches: (json['playerMatches'] as List?)
+      playerMatches:
+          (json['playerMatches'] as List?)
               ?.map((e) => PlayerMatch.fromJson(e))
               .toList() ??
           [],
@@ -55,28 +56,79 @@ class PlayerAnalyticsData {
   }
 }
 
-class AttendancePercentage {
-  final double matchAttendance;
-  final double trainingAttendance;
-  final double gymAttendance;
-  final double recoveryAttendance;
-  final double averagePercentage;
+class AttendanceSummary {
+  final Player player;
+  final String teamId;
+  final AttendanceStats matchAttendance;
+  final AttendanceStats trainingAttendance;
+  final AttendanceStats gymAttendance;
+  final AttendanceStats recoveryAttendance;
+  final double overallPercentage;
 
-  AttendancePercentage({
+  AttendanceSummary({
+    required this.player,
+    required this.teamId,
     required this.matchAttendance,
     required this.trainingAttendance,
     required this.gymAttendance,
     required this.recoveryAttendance,
-    required this.averagePercentage,
+    required this.overallPercentage,
   });
 
-  factory AttendancePercentage.fromJson(Map<String, dynamic> json) {
-    return AttendancePercentage(
-      matchAttendance: (json['matchAttendance'] ?? 0).toDouble(),
-      trainingAttendance: (json['trainingAttendance'] ?? 0).toDouble(),
-      gymAttendance: (json['gymAttendance'] ?? 0).toDouble(),
-      recoveryAttendance: (json['recoveryAttendance'] ?? 0).toDouble(),
-      averagePercentage: (json['averagePercentage'] ?? 0).toDouble(),
+  factory AttendanceSummary.fromJson(Map<String, dynamic> json) {
+    return AttendanceSummary(
+      player: Player.fromJson(json['player'] ?? {}),
+      teamId: json['teamId'] ?? '',
+      matchAttendance: AttendanceStats.fromJson(json['matchAttendance'] ?? {}),
+      trainingAttendance: AttendanceStats.fromJson(
+        json['trainingAttendance'] ?? {},
+      ),
+      gymAttendance: AttendanceStats.fromJson(json['gymAttendance'] ?? {}),
+      recoveryAttendance: AttendanceStats.fromJson(
+        json['recoveryAttendance'] ?? {},
+      ),
+      overallPercentage: (json['overallPercentage'] ?? 0).toDouble(),
+    );
+  }
+}
+
+class Player {
+  final String id;
+  final String firstName;
+  final String lastName;
+
+  Player({required this.id, required this.firstName, required this.lastName});
+
+  factory Player.fromJson(Map<String, dynamic> json) {
+    return Player(
+      id: json['id'] ?? '',
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+    );
+  }
+
+  String get fullName => '$firstName $lastName';
+}
+
+class AttendanceStats {
+  final int total;
+  final int attended;
+  final int missed;
+  final double percentage;
+
+  AttendanceStats({
+    required this.total,
+    required this.attended,
+    required this.missed,
+    required this.percentage,
+  });
+
+  factory AttendanceStats.fromJson(Map<String, dynamic> json) {
+    return AttendanceStats(
+      total: json['total'] ?? 0,
+      attended: json['attended'] ?? 0,
+      missed: json['missed'] ?? 0,
+      percentage: (json['percentage'] ?? 0).toDouble(),
     );
   }
 }

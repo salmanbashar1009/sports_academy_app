@@ -85,7 +85,16 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
           else
             _buildEmptyState('No fitness test results yet'),
           SizedBox(height: 24.h),
-          _buildAddButton(widget.onAddFitnessTest),
+          Row(
+            children: [
+              Expanded(
+                flex: 1,
+                child: _buildAddButton(widget.onAddFitnessTest),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(flex: 1, child: _buildViewAnalyticsButton()),
+            ],
+          ),
           SizedBox(height: 24.h),
         ],
       );
@@ -414,7 +423,61 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
               Icon(Icons.add_circle_outline, color: Colors.white, size: 22.sp),
               SizedBox(width: 8.w),
               Text(
-                'Add Fitness Test',
+                'Add Test',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Poppins',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildViewAnalyticsButton() {
+    return Container(
+      width: double.infinity,
+      height: 50.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.blue.shade600, Colors.blue.shade400],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.shade400.withOpacity(0.3),
+            blurRadius: 8,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            // Navigate to analytics with fitness tab selected
+            Get.back();
+            Future.delayed(Duration(milliseconds: 200), () {
+              Get.toNamed(
+                '/analytics',
+                arguments: {'selectedTab': 1}, // 1 = Fitness Analytics tab
+              );
+            });
+          },
+          borderRadius: BorderRadius.circular(14.r),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.analytics_outlined, color: Colors.white, size: 22.sp),
+              SizedBox(width: 8.w),
+              Text(
+                'Analytics',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 15.sp,
@@ -451,7 +514,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                     onTap: () => Navigator.pop(Get.context!),
                     child: Icon(Icons.arrow_back, color: Colors.white),
                   ),
-                 Spacer(),
+                  Spacer(),
                   Text(
                     'Fitness Test History',
                     style: TextStyle(

@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 
-
 class OtpTimer extends StatelessWidget {
   const OtpTimer({super.key, required this.controller});
 
@@ -20,7 +19,7 @@ class OtpTimer extends StatelessWidget {
           Text(
             "Didn't receive OTP?",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textColor.withAlpha(150)
+              color: AppColors.textColor.withAlpha(150),
             ),
           ),
 
@@ -30,7 +29,7 @@ class OtpTimer extends StatelessWidget {
               // Show Resend Code button when timer is 0
               return GestureDetector(
                 onTap: () {
-                  print("🔄 Resend Code button clicked");
+                  debugPrint("🔄 Resend Code button clicked");
                   controller.resendCode();
                 },
                 child: Container(
@@ -54,13 +53,11 @@ class OtpTimer extends StatelessWidget {
                 text: TextSpan(
                   style: Theme.of(context).textTheme.bodyMedium,
                   children: [
-                    TextSpan(
-                      text: 'Re-send code in ',
-                    ),
+                    TextSpan(text: 'Re-send code in '),
                     TextSpan(
                       text: controller.formattedTime,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -72,5 +69,4 @@ class OtpTimer extends StatelessWidget {
       ),
     );
   }
-
 }

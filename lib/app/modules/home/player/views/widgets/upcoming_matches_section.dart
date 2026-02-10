@@ -119,7 +119,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                   if (playerIdField is String) {
                     recordPlayerId = playerIdField.trim();
                   } else if (playerIdField is Map) {
-                    recordPlayerId = (playerIdField['_id'] ?? playerIdField['id'])?.toString()?.trim();
+                    recordPlayerId = (playerIdField['_id'] ?? playerIdField['id'])?.toString().trim();
                   }
 
                   if (recordPlayerId == normalizedPlayerId) {
@@ -128,7 +128,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                       attendanceStatus[sessionId] = 'attending';
                     } else if (isAttending == false) {
                       attendanceStatus[sessionId] = 'not-attending';
-                      final reason = record['absenceReason']?.toString()?.trim();
+                      final reason = record['absenceReason']?.toString().trim();
                       if (reason != null && reason.isNotEmpty) {
                         reasonForAbsence[sessionId] = reason;
                       }
