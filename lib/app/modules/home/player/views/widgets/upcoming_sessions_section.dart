@@ -155,33 +155,37 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
         setState(() {
           upcomingSessions = upcoming;
-          
+
           // Add dummy data for visualization if needed
           if (upcomingSessions.isEmpty) {
             upcomingSessions = [
               {
                 '_id': 'dummy_sess_1',
                 'type': 'Training',
-                'datetime': DateTime.now().add(const Duration(hours: 5)).toIso8601String(),
+                'datetime': DateTime.now()
+                    .add(const Duration(hours: 5))
+                    .toIso8601String(),
                 'locationName': 'Training Ground A',
                 'note': 'Tactical drills and set pieces.',
                 'intensity': 'Medium',
                 'durationInMinutes': 60,
-                'attendance': []
+                'attendance': [],
               },
               {
                 '_id': 'dummy_sess_2',
                 'type': 'Gym',
-                'datetime': DateTime.now().add(const Duration(days: 2)).toIso8601String(),
+                'datetime': DateTime.now()
+                    .add(const Duration(days: 2))
+                    .toIso8601String(),
                 'locationName': 'Elite Fitness Club',
                 'note': 'Upper body strength and core stability.',
                 'intensity': 'High',
                 'durationInMinutes': 45,
-                'attendance': []
-              }
+                'attendance': [],
+              },
             ];
           }
-          
+
           isLoading = false;
         });
         debugPrint(
@@ -190,20 +194,22 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       // Even on error, show dummy data so user can see the UI
       setState(() {
         upcomingSessions = [
           {
             '_id': 'dummy_sess_1',
             'type': 'Training',
-            'datetime': DateTime.now().add(const Duration(hours: 5)).toIso8601String(),
+            'datetime': DateTime.now()
+                .add(const Duration(hours: 5))
+                .toIso8601String(),
             'locationName': 'Training Ground A',
             'note': 'Tactical drills and set pieces.',
             'intensity': 'Medium',
             'durationInMinutes': 60,
-            'attendance': []
-          }
+            'attendance': [],
+          },
         ];
         isLoading = false;
       });
@@ -356,7 +362,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                               Row(
                                 children: [
                                   Expanded(
-                                    flex:1,
+                                    flex: 1,
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
@@ -414,6 +420,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                         _showAttendanceDialog(
                                           context,
                                           sessionId,
+                                          sessionType,
                                         );
                                       },
                                       child: Row(
@@ -529,6 +536,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                         _showCancelSessionDialog(
                                           context,
                                           sessionId,
+                                          sessionType,
                                           session,
                                         );
                                       },
@@ -594,7 +602,9 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.orange[50],
-                                        borderRadius: BorderRadius.circular(6.r),
+                                        borderRadius: BorderRadius.circular(
+                                          6.r,
+                                        ),
                                         border: Border.all(
                                           color: Colors.orange[300]!,
                                           width: 1,
@@ -800,6 +810,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
   void _showCancelSessionDialog(
     BuildContext context,
     String sessionId,
+    String sessionType,
     dynamic session,
   ) {
     showDialog(
@@ -817,7 +828,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext);
-              _deleteSession(sessionId);
+              _deleteSession(sessionId, sessionType);
             },
             child: const Text('Ok'),
           ),
@@ -826,7 +837,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
     );
   }
 
-  Future<void> _deleteSession(String sessionId) async {
+  Future<void> _deleteSession(String sessionId, String sessionType) async {
     try {
       // Show loading indicator
       ScaffoldMessenger.of(context).showSnackBar(
@@ -841,8 +852,12 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
       // Make the DELETE request to the API
       final token = storageService.authToken;
 
+      final endpoint = sessionType == 'Match'
+          ? Urls.deleteMatchSession(sessionId)
+          : Urls.deleteSession(sessionId);
+
       final response = await _dio.delete(
-        Urls.deleteSession(sessionId),
+        endpoint,
         options: Options(headers: {'Authorization': token}),
       );
 
@@ -888,7 +903,11 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
   final Map<String, String?> dialogSelectedReason =
       {}; // sessionId -> selected reason
 
-  void _showAttendanceDialog(BuildContext context, String sessionId) {
+  void _showAttendanceDialog(
+    BuildContext context,
+    String sessionId,
+    String sessionType,
+  ) {
     String? selectedAttendance; // 'attending' or 'not-attending'
     String? selectedReason;
 
@@ -1173,6 +1192,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
                             _submitAttendance(
                               sessionId,
+                              sessionType,
                               selectedAttendance!,
                               selectedReason,
                             );
@@ -1198,6 +1218,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
   Future<void> _submitAttendance(
     String sessionId,
+    String sessionType,
     String status,
     String? reason,
   ) async {
@@ -1224,8 +1245,13 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
       debugPrint('📤 Request Body: $requestBody');
 
+      // Determine endpoint based on session type
+      final endpoint = sessionType == 'Match'
+          ? Urls.submitMatchPlayerResponse(sessionId)
+          : Urls.submitPlayerResponse(sessionId);
+
       final response = await _dio.patch(
-        Urls.submitPlayerResponse(sessionId),
+        endpoint,
         data: requestBody,
         options: Options(
           headers: {'Authorization': token},
