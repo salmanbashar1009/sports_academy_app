@@ -72,10 +72,7 @@ class _SportsStatsContainerState extends State<SportsStatsContainer> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10.0),
-              child: Divider(
-                thickness: 1,
-                color: Colors.black.withAlpha(26),
-              ),
+              child: Divider(thickness: 1, color: Colors.black.withAlpha(26)),
             ),
             StatsSection(
               title: 'Points Scored',
@@ -148,7 +145,9 @@ class _SportsStatsContainerState extends State<SportsStatsContainer> {
                         controller: yellowController,
                         backgroundColor: const Color(0xFF2F7FA6), // Yellow
                         onChanged: (value) {
-                          print('Yellow Card Selected: ${value ? "Yes" : "No"}');
+                          debugPrint(
+                            'Yellow Card Selected: ${value ? "Yes" : "No"}',
+                          );
                         },
                       ),
                     ],
@@ -173,7 +172,9 @@ class _SportsStatsContainerState extends State<SportsStatsContainer> {
                         controller: redController,
                         backgroundColor: const Color(0xFF2F7FA6), // Red
                         onChanged: (value) {
-                          print('Red Card Selected: ${value ? "Yes" : "No"}');
+                          debugPrint(
+                            'Red Card Selected: ${value ? "Yes" : "No"}',
+                          );
                         },
                       ),
                     ],

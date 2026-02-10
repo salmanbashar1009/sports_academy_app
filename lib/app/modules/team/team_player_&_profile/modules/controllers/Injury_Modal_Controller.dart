@@ -92,11 +92,11 @@ class InjuryController extends GetxController {
         return;
       }
 
-      print('Saving Injury:');
-      print('Discipline: ${selectedDiscipline.value}');
-      print('Injury Date: ${injuryDate.value}');
-      print('Return to Training: ${returnToTrainingDate.value}');
-      print('Notes: ${notes.value}');
+      debugPrint('Saving Injury:');
+      debugPrint('Discipline: ${selectedDiscipline.value}');
+      debugPrint('Injury Date: ${injuryDate.value}');
+      debugPrint('Return to Training: ${returnToTrainingDate.value}');
+      debugPrint('Notes: ${notes.value}');
 
       Get.snackbar(
         'Success',

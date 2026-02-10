@@ -593,7 +593,7 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
           msg: 'Failed to update test: ${e.toString()}',
           backgroundColor: Colors.red,
         );
-        print('Update error: $e');
+        debugPrint('Update error: $e');
       }
     }
   }

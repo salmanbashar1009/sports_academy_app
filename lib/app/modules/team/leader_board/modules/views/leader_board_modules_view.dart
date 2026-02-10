@@ -6,6 +6,9 @@ import '../../../../../routes/app_pages.dart';
 import '../controllers/leader_board_modules_controller.dart';
 import 'card_widgets.dart';
 
+/// NOTE: This view is displayed in the "Team" tab (due to swapped content)
+/// It shows simple player cards WITHOUT stats
+/// The "Leaderboard" tab shows the Team Roster content WITH stats
 class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
   LeaderBoardModulesView({super.key});
 
@@ -37,6 +40,9 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
                 record.playerId.toLowerCase().contains(searchQuery.value),
           )
           .toList();
+
+      // Sort alphabetically by full name (A-Z ascending order)
+      filteredRecords.sort((a, b) => a.fullName.compareTo(b.fullName));
 
       return Column(
         children: [
@@ -99,7 +105,7 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
             itemCount: filteredRecords.length,
             itemBuilder: (context, index) {
               final record = filteredRecords[index];
-              return AttendancePlayerCard(
+              return SimpleTeamPlayerCard(
                 record: record,
                 index: index + 1,
                 onTap: () {

@@ -144,7 +144,7 @@ void showEditAttendanceDialog(BuildContext context) {
   ).then((result) {
     if (result != null) {
       // Handle the saved status
-      print('New status: $result');
+      debugPrint('New status: $result');
     }
   });
 }

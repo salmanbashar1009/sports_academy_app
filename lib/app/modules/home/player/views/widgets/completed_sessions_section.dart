@@ -7,6 +7,7 @@ import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
+import '../../../../../core/urls/urls.dart';
 
 class CompletedSessionsSection extends StatefulWidget {
   const CompletedSessionsSection({super.key});
@@ -54,7 +55,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
       }
 
       final response = await _dio.get(
-        'http://76.13.22.47:5000/api/v1/sessions/team/$teamId',
+        '${Urls.baseUrl}${Urls.getTeamSessions(teamId)}',
         options: Options(headers: {'Authorization': token}),
       );
 

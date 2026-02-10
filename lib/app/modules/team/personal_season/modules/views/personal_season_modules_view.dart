@@ -94,7 +94,7 @@ class PersonalSeasonModulesView
                         gymLocation: session.gymLocation,
                         mapRadius: session.mapRadius,
                         onTap: () {
-                          print('Tapped session ID: ${session.id}');
+                          debugPrint('Tapped session ID: ${session.id}');
                           controller.navigateToDetails(session.id);
                         },
                       ),

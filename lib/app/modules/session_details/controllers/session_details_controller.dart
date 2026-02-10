@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 
 class SessionDetailsController extends GetxController {
   // Session details data
@@ -12,9 +14,8 @@ class SessionDetailsController extends GetxController {
   final attendanceList = <Map<String, dynamic>>[].obs;
 
   // API Configuration
-  final String apiBaseUrl = 'http://76.13.22.47:5000/api/v1';
-  final String authToken =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTdkOTZjNWE4OTg5YzQ0YTA4YjM3ODUiLCJlbWFpbCI6InRlc3RhZG1pbjJAZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDk1MzcxLCJleHAiOjE3NzA3MDAxNzF9.cIUtPhS8_wagR5fTU_fCyxfi4Fklpedt4NoM5344cY8';
+  final String apiBaseUrl = Urls.baseUrl;
+  final StorageService storageService = StorageService();
 
   late Dio dio;
 
@@ -25,17 +26,19 @@ class SessionDetailsController extends GetxController {
 
     // Get sessionId from arguments if available
     final args = Get.arguments;
-    print('[SessionDetailsAPI] onInit - Arguments received: $args');
+    debugPrint('[SessionDetailsAPI] onInit - Arguments received: $args');
 
     String? sessionId;
 
     if (args != null && args['sessionId'] != null) {
       sessionId = args['sessionId'];
-      print('[SessionDetailsAPI] SessionId found from arguments: $sessionId');
+      debugPrint(
+        '[SessionDetailsAPI] SessionId found from arguments: $sessionId',
+      );
     } else {
       // For testing: use hardcoded sessionId from API example
       sessionId = '6979f4b06ecbc9da7d264c1d';
-      print(
+      debugPrint(
         '[SessionDetailsAPI] No sessionId in arguments, using test sessionId: $sessionId',
       );
     }
@@ -43,7 +46,7 @@ class SessionDetailsController extends GetxController {
     if (sessionId != null && sessionId.isNotEmpty) {
       loadSessionDetails(sessionId);
     } else {
-      print(
+      debugPrint(
         '[SessionDetailsAPI] SessionId is null or empty, loading sample data',
       );
       loadSampleData();
@@ -52,7 +55,10 @@ class SessionDetailsController extends GetxController {
 
   void _initDio() {
     dio = Dio();
-    dio.options.headers['Authorization'] = authToken;
+    final authToken = storageService.authToken;
+    if (authToken != null) {
+      dio.options.headers['Authorization'] = authToken;
+    }
   }
 
   Future<void> loadSessionDetails(String sessionId) async {
@@ -60,26 +66,35 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      print('[SessionDetailsAPI] ========== API CALL START ==========');
-      print('[SessionDetailsAPI] Fetching session: $sessionId');
-      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
-      print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
+      final authToken = storageService.authToken;
+      debugPrint('[SessionDetailsAPI] ========== API CALL START ==========');
+      debugPrint('[SessionDetailsAPI] Fetching session: $sessionId');
+      debugPrint('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      if (authToken != null) {
+        debugPrint(
+          '[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...',
+        );
+      } else {
+        debugPrint('[SessionDetailsAPI] Auth Token: Not available');
+      }
 
       final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
 
-      print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
-      print('[SessionDetailsAPI] Response Data: ${response.data}');
+      debugPrint('[SessionDetailsAPI] Status Code: ${response.statusCode}');
+      debugPrint('[SessionDetailsAPI] Response Data: ${response.data}');
 
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is Map<String, dynamic>) {
           if (data['success'] == true && data['data'] != null) {
-            print('[SessionDetailsAPI] ✅ SUCCESS - Loading real API data');
+            debugPrint('[SessionDetailsAPI] ✅ SUCCESS - Loading real API data');
             updateSessionData(data['data']);
-            print('[SessionDetailsAPI] ========== API CALL SUCCESS ==========');
+            debugPrint(
+              '[SessionDetailsAPI] ========== API CALL SUCCESS ==========',
+            );
           } else {
             error.value = data['message'] ?? 'Failed to load session details';
-            print('[SessionDetailsAPI] ❌ API Error: ${error.value}');
+            debugPrint('[SessionDetailsAPI] ❌ API Error: ${error.value}');
             loadSampleData();
           }
         }
@@ -87,29 +102,31 @@ class SessionDetailsController extends GetxController {
         error.value =
             response.statusMessage ??
             'Failed to load session details (Status: ${response.statusCode})';
-        print('[SessionDetailsAPI] ❌ Error Status: ${error.value}');
+        debugPrint('[SessionDetailsAPI] ❌ Error Status: ${error.value}');
         loadSampleData();
       }
     } catch (e) {
       error.value = 'Exception: ${e.toString()}';
-      print('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
-      print('[SessionDetailsAPI] Exception Type: ${e.runtimeType}');
+      debugPrint('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
+      debugPrint('[SessionDetailsAPI] Exception Type: ${e.runtimeType}');
       if (e is DioException) {
-        print('[SessionDetailsAPI] DioException - Message: ${e.message}');
-        print('[SessionDetailsAPI] DioException - Response: ${e.response}');
-        print('[SessionDetailsAPI] DioException - Error: ${e.error}');
+        debugPrint('[SessionDetailsAPI] DioException - Message: ${e.message}');
+        debugPrint(
+          '[SessionDetailsAPI] DioException - Response: ${e.response}',
+        );
+        debugPrint('[SessionDetailsAPI] DioException - Error: ${e.error}');
       }
-      print('[SessionDetailsAPI] Loading sample data as fallback');
+      debugPrint('[SessionDetailsAPI] Loading sample data as fallback');
       // On error, load sample data for testing
       loadSampleData();
     } finally {
       isLoading.value = false;
-      print('[SessionDetailsAPI] ========== API CALL END ==========');
+      debugPrint('[SessionDetailsAPI] ========== API CALL END ==========');
     }
   }
 
   void loadSampleData() {
-    print('[SessionDetailsAPI] Loading sample/dummy data for testing');
+    debugPrint('[SessionDetailsAPI] Loading sample/dummy data for testing');
     final sampleData = {
       "_id": "697ef4beb5cb8c291d1d3ad9",
       "teamId": "697d96c5a8989c44a08b3787",
@@ -225,17 +242,19 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      print('[SessionDetailsAPI] ========== DELETE SESSION START ==========');
-      print('[SessionDetailsAPI] Deleting session: $sessionId');
-      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      debugPrint(
+        '[SessionDetailsAPI] ========== DELETE SESSION START ==========',
+      );
+      debugPrint('[SessionDetailsAPI] Deleting session: $sessionId');
+      debugPrint('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
 
       final response = await dio.delete('$apiBaseUrl/sessions/$sessionId');
 
-      print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
-      print('[SessionDetailsAPI] Response Data: ${response.data}');
+      debugPrint('[SessionDetailsAPI] Status Code: ${response.statusCode}');
+      debugPrint('[SessionDetailsAPI] Response Data: ${response.data}');
 
       if (response.statusCode == 200) {
-        print('[SessionDetailsAPI] ✅ Session deleted successfully');
+        debugPrint('[SessionDetailsAPI] ✅ Session deleted successfully');
         Get.snackbar(
           'Success',
           'Session deleted successfully',
@@ -249,7 +268,9 @@ class SessionDetailsController extends GetxController {
         Get.back(result: true); // Return true to indicate refresh needed
       } else {
         error.value = 'Failed to delete session';
-        print('[SessionDetailsAPI] ❌ Delete failed: ${response.statusCode}');
+        debugPrint(
+          '[SessionDetailsAPI] ❌ Delete failed: ${response.statusCode}',
+        );
         Get.snackbar(
           'Error',
           'Failed to delete session',
@@ -260,10 +281,12 @@ class SessionDetailsController extends GetxController {
       }
     } catch (e) {
       error.value = 'Exception: ${e.toString()}';
-      print('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
+      debugPrint('[SessionDetailsAPI] ❌ EXCEPTION: ${e.toString()}');
       if (e is DioException) {
-        print('[SessionDetailsAPI] DioException - Message: ${e.message}');
-        print('[SessionDetailsAPI] DioException - Response: ${e.response}');
+        debugPrint('[SessionDetailsAPI] DioException - Message: ${e.message}');
+        debugPrint(
+          '[SessionDetailsAPI] DioException - Response: ${e.response}',
+        );
       }
       Get.snackbar(
         'Error',
@@ -274,7 +297,9 @@ class SessionDetailsController extends GetxController {
       );
     } finally {
       isLoading.value = false;
-      print('[SessionDetailsAPI] ========== DELETE SESSION END ==========');
+      debugPrint(
+        '[SessionDetailsAPI] ========== DELETE SESSION END ==========',
+      );
     }
   }
 }

@@ -1,7 +1,8 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
+// ignore_for_file: prefer_interpolation_to_compose_strings
 
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/core/urls/urls.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:dio/dio.dart';
@@ -203,7 +204,7 @@ class NoticeBoardModulesController extends GetxController {
 
     try {
       final String url = '${Urls.baseUrl}/post/$postId/comment';
-      print('💬 Posting comment to: $url');
+      debugPrint('💬 Posting comment to: $url');
 
       final response = await _dio.post(
         url,
@@ -211,16 +212,16 @@ class NoticeBoardModulesController extends GetxController {
         data: {'commentText': commentText},
       );
 
-      print('📋 Comment response status: ${response.statusCode}');
+      debugPrint('📋 Comment response status: ${response.statusCode}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('✅ Comment posted successfully');
+        debugPrint('✅ Comment posted successfully');
         return true;
       }
-      print('❌ Comment failed with status: ${response.statusCode}');
+      debugPrint('❌ Comment failed with status: ${response.statusCode}');
       return false;
     } catch (e) {
-      print('❌ Error posting comment: $e');
+      debugPrint('❌ Error posting comment: $e');
       return false;
     }
   }
@@ -245,7 +246,7 @@ class NoticeBoardModulesController extends GetxController {
   Future<void> fetchPosts({bool forceRefresh = false}) async {
     if (authToken.isEmpty) {
       // No token configured; skip remote fetch.
-      print('❌ Error: authToken is empty');
+      debugPrint('❌ Error: authToken is empty');
       return;
     }
 
@@ -253,16 +254,16 @@ class NoticeBoardModulesController extends GetxController {
       final storageService = StorageService();
       final teamId = storageService.teamId;
 
-      print('🔍 fetchPosts called - teamId from StorageService: $teamId');
+      debugPrint('🔍 fetchPosts called - teamId from StorageService: $teamId');
 
       if (teamId == null || teamId.isEmpty) {
         // No team ID available; skip fetch
-        print('❌ Error: teamId not found in StorageService');
+        debugPrint('❌ Error: teamId not found in StorageService');
         return;
       }
 
       final String url = '${Urls.baseUrl}/post/team/$teamId';
-      print('📡 Fetching posts from: $url');
+      debugPrint('📡 Fetching posts from: $url');
       final response = await _dio.get(
         url,
         options: Options(headers: {'Authorization': authToken}),
@@ -272,7 +273,7 @@ class NoticeBoardModulesController extends GetxController {
         final body = response.data;
         if (body is Map && (body['success'] == true || body['data'] != null)) {
           final data = body['data'] as List<dynamic>;
-          print('✅ Fetched ${data.length} posts');
+          debugPrint('✅ Fetched ${data.length} posts');
           final fetched = data
               .map((e) => Post.fromJson(Map<String, dynamic>.from(e)))
               .toList();
@@ -292,7 +293,7 @@ class NoticeBoardModulesController extends GetxController {
       }
     } catch (e) {
       // avoid_print
-      print('Error fetching posts: $e');
+      debugPrint('Error fetching posts: $e');
     }
   }
 
@@ -347,7 +348,7 @@ class NoticeBoardModulesController extends GetxController {
       }
     } catch (e) {
       // avoid_print
-      print('Error fetching post details: $e');
+      debugPrint('Error fetching post details: $e');
     }
 
     return null;
@@ -399,7 +400,7 @@ class NoticeBoardModulesController extends GetxController {
       return false;
     } catch (e) {
       // avoid_print
-      print('Error updating post: $e');
+      debugPrint('Error updating post: $e');
       return false;
     }
   }
@@ -410,25 +411,25 @@ class NoticeBoardModulesController extends GetxController {
 
     try {
       final String url = '${Urls.baseUrl}/post/$postId';
-      print('🗑️ Deleting post: $postId from $url');
+      debugPrint('🗑️ Deleting post: $postId from $url');
 
       final response = await _dio.delete(
         url,
         options: Options(headers: {'Authorization': authToken}),
       );
 
-      print('📋 Delete response status: ${response.statusCode}');
+      debugPrint('📋 Delete response status: ${response.statusCode}');
 
       if (response.statusCode == 200 || response.statusCode == 204) {
-        print('✅ Post deleted successfully');
+        debugPrint('✅ Post deleted successfully');
         // Refresh posts after successful deletion
         await fetchPosts(forceRefresh: true);
         return true;
       }
-      print('❌ Delete failed with status: ${response.statusCode}');
+      debugPrint('❌ Delete failed with status: ${response.statusCode}');
       return false;
     } catch (e) {
-      print('❌ Error deleting post: $e');
+      debugPrint('❌ Error deleting post: $e');
       return false;
     }
   }
@@ -439,23 +440,23 @@ class NoticeBoardModulesController extends GetxController {
 
     try {
       final String url = '${Urls.baseUrl}/post/$postId/share';
-      print('📤 Sharing post: $postId to $url');
+      debugPrint('📤 Sharing post: $postId to $url');
 
       final response = await _dio.post(
         url,
         options: Options(headers: {'Authorization': authToken}),
       );
 
-      print('📋 Share response status: ${response.statusCode}');
+      debugPrint('📋 Share response status: ${response.statusCode}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('✅ Post shared successfully');
+        debugPrint('✅ Post shared successfully');
         return true;
       }
-      print('❌ Share failed with status: ${response.statusCode}');
+      debugPrint('❌ Share failed with status: ${response.statusCode}');
       return false;
     } catch (e) {
-      print('❌ Error sharing post: $e');
+      debugPrint('❌ Error sharing post: $e');
       return false;
     }
   }

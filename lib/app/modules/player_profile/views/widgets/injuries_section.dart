@@ -48,7 +48,7 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
-              if (hasData && injuryData.data.length > 3)
+              if (hasData)
                 TextButton(
                   onPressed: () {
                     // Navigate to full injuries history
@@ -56,7 +56,16 @@ class _InjuriesSectionState extends State<InjuriesSection> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => Scaffold(
-                          appBar: AppBar(title: const Text('All Injuries')),
+                          appBar: AppBar(
+                            title: const Text('All Injuries'),
+                            leading: IconButton(
+                              icon: const Icon(
+                                Icons.arrow_back,
+                                color: Color(0xFF2F7FA6),
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ),
                           body: _buildInjuriesHistoryContent(injuryData),
                         ),
                       ),
@@ -87,18 +96,19 @@ class _InjuriesSectionState extends State<InjuriesSection> {
   }
 
   Widget _buildInjuriesCards(InjuryResponse injuryData) {
-    // Show only first 3 injuries in profile view
-    final displayInjuries = injuryData.data.take(3).toList();
+    // Show only first 2 injuries in profile view
+    final displayInjuries = injuryData.data.take(2).toList();
 
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: displayInjuries.length,
-      separatorBuilder: (context, index) => SizedBox(height: 12.h),
-      itemBuilder: (context, index) {
+    return Column(
+      children: List.generate(displayInjuries.length, (index) {
         final injury = displayInjuries[index];
-        return _buildInjuryCard(injury);
-      },
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: index < displayInjuries.length - 1 ? 12.h : 0,
+          ),
+          child: _buildInjuryCard(injury),
+        );
+      }),
     );
   }
 

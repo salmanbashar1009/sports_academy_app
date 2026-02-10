@@ -5,6 +5,7 @@ import 'package:bikelog_strive_app/app/core/services/storage_service/storage_ser
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
@@ -131,12 +132,8 @@ class SignInController extends GetxController {
       if (tokenToSave != null && tokenToSave.isNotEmpty) {
         await storage.write(key: "invitationToken", value: tokenToSave);
         debugPrint('INVITATION TOKEN: $tokenToSave');
-        print(
-          'INVITATION TOKEN: $tokenToSave',
-        ); // Duplicate with print to ensure visibility
       } else {
         debugPrint('INVITATION TOKEN: Not found in response');
-        print('INVITATION TOKEN: Not found in response');
       }
 
       if (teamNameToSave != null) {
