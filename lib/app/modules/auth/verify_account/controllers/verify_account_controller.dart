@@ -24,7 +24,7 @@ class VerifyAccountController extends GetxController {
   // ==============================
   Future<bool> verifyOtp() async {
     if (email.value.isEmpty || otp.value.isEmpty) {
-      print("⚠️ Email or OTP missing");
+      debugPrint("⚠️ Email or OTP missing");
       Get.snackbar(
         "Error",
         "Email or OTP is missing",
@@ -43,7 +43,7 @@ class VerifyAccountController extends GetxController {
         data: {"email": email.value, "otp": otp.value},
       );
 
-      print("✅ OTP Verified → $response");
+      debugPrint("✅ OTP Verified → $response");
 
       // Get.snackbar(
       //   "Success",
@@ -54,7 +54,7 @@ class VerifyAccountController extends GetxController {
 
       return true; // ✅ Success
     } catch (e) {
-      print("❌ Verify OTP Error → $e");
+      debugPrint("❌ Verify OTP Error → $e");
 
       Get.snackbar(
         "Error",
@@ -85,7 +85,7 @@ class VerifyAccountController extends GetxController {
         data: {"email": email.value},
       );
 
-      print("🔄 OTP Resent → $response");
+      debugPrint("🔄 OTP Resent → $response");
 
       Get.snackbar(
         'OTP Sent',
@@ -94,7 +94,7 @@ class VerifyAccountController extends GetxController {
         duration: const Duration(seconds: 2),
       );
     } catch (e) {
-      print("❌ Resend OTP Error → $e");
+      debugPrint("❌ Resend OTP Error → $e");
       Get.snackbar(
         "Error",
         "Failed to resend OTP",

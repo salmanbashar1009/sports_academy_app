@@ -125,8 +125,10 @@ class PlayerProfileCardleader extends StatelessWidget {
   }
 }
 
-class AttendancePlayerCard extends StatelessWidget {
-  const AttendancePlayerCard({
+/// Simple player card WITHOUT stats - displayed in "Team" tab
+/// (Note: "Team" tab shows Leaderboard content due to swapped layout)
+class SimpleTeamPlayerCard extends StatelessWidget {
+  const SimpleTeamPlayerCard({
     super.key,
     required this.record,
     required this.index,
@@ -152,14 +154,10 @@ class AttendancePlayerCard extends StatelessWidget {
     return record.fullName.isNotEmpty ? record.fullName[0].toUpperCase() : 'P';
   }
 
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final overallPercentage = (_calculatePercentage(
-      record.overall.attended,
-      record.overall.total,
-    ));
+    (_calculatePercentage(record.overall.attended, record.overall.total));
 
     return GestureDetector(
       onTap: onTap,
@@ -181,22 +179,22 @@ class AttendancePlayerCard extends StatelessWidget {
               children: [
                 // Avatar
                 Container(
-                  height: 48.h,
-                  width: 48.h,
+                  height: 31.h,
+                  width: 31.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.primaryColor,
+                      color: AppColors.secondaryColor,
                       width: 2.w,
                     ),
-                    color: AppColors.primaryColor.withOpacity(0.3),
+                    color: AppColors.secondaryColor.withOpacity(0.3),
                   ),
                   child: Center(
                     child: Text(
                       _getInitials(),
                       style: theme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 18.sp,
+                        fontSize: 14.sp,
                         color: AppColors.primaryColor,
                       ),
                     ),
@@ -228,29 +226,30 @@ class AttendancePlayerCard extends StatelessWidget {
                     ],
                   ),
                 ),
-
-                // Overall Percentage
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${overallPercentage.toStringAsFixed(0)}%',
-                      style: theme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24.sp,
-                        color: AppColors.primaryColor,
-                      ),
-                    ),
-                    Text(
-                      'Overall',
-                      style: theme.bodySmall?.copyWith(
-                        fontSize: 10.sp,
-                        color: AppColors.greyColor,
-                      ),
-                    ),
-                  ],
-                ),
               ],
+            ),
+            SizedBox(height: 16.h),
+            // View Details Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onTap,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondaryColor,
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  'View Details',
+                  style: theme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

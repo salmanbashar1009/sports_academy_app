@@ -100,7 +100,7 @@ class CustomTestModalSheetController extends GetxController {
       };
 
       // TODO: Implement your API call or local storage logic here
-      print('Test Data Saved: $testData');
+      debugPrint('Test Data Saved: $testData');
 
       // Show success message
       Get.snackbar(

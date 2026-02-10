@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dart:convert';
 import '../../../core/services/api_services/api_service.dart';
 import '../../../core/urls/urls.dart';
 import '../../../data/models/user_profile_model.dart';
@@ -76,27 +77,147 @@ class PlayerProfileController extends GetxController {
 
       debugPrint('📊 Fetching player analytics for ID: $userId');
 
+      // Get authorization token
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        debugPrint('⚠️ No auth token available for analytics');
+        return;
+      }
+      debugPrint('✅ Found auth token');
+
+      // Get teamId from storage
+      String? teamId = await _storage.read(key: 'teamId');
+
+      if (teamId == null || teamId.isEmpty) {
+        debugPrint('⚠️ teamId not found, trying myCreatedTeams...');
+        String? myCreatedTeamsString = await _storage.read(
+          key: 'myCreatedTeams',
+        );
+        if (myCreatedTeamsString != null && myCreatedTeamsString.isNotEmpty) {
+          try {
+            List<dynamic> teamIds = jsonDecode(myCreatedTeamsString);
+            if (teamIds.isNotEmpty) {
+              teamId = teamIds[0].toString();
+              debugPrint('✅ Found teamId from myCreatedTeams: $teamId');
+            }
+          } catch (e) {
+            debugPrint('❌ Error parsing myCreatedTeams: $e');
+          }
+        }
+      }
+
+      if (teamId == null || teamId.isEmpty) {
+        debugPrint('❌ Team ID not found, cannot fetch analytics');
+        return;
+      }
+
+      // CORRECT ENDPOINT: /analytics/team/{teamId}/player/{userId}/attendance
       final String url =
-          '${Urls.baseUrl}/analytics/player/$userId/player-analytics';
+          '${Urls.baseUrl}/analytics/team/$teamId/player/$userId/attendance';
       debugPrint('🔗 Analytics URL: $url');
 
       final response = await _dio.get(
         url,
         options: Options(
           method: 'GET',
-          validateStatus: (status) => true, // Accept all status codes
+          headers: {'Authorization': token}, // ✅ SEND AUTHORIZATION TOKEN
+          validateStatus: (status) => true,
         ),
       );
 
       debugPrint('📥 Analytics Response Status: ${response.statusCode}');
+      debugPrint('📥 Response Data: ${response.data}');
 
       if (response.statusCode == 200) {
         final jsonData = response.data;
 
         if (jsonData is Map<String, dynamic>) {
-          if (jsonData['success'] == true && jsonData['data'] != null) {
-            playerAnalytics.value = PlayerAnalytics.fromJson(jsonData['data']);
-            debugPrint('✅ Player analytics fetched successfully');
+          if (jsonData['success'] == true && jsonData['data'] is Map) {
+            final playerData = jsonData['data'] as Map<String, dynamic>;
+
+            debugPrint('✅ Found player attendance data');
+
+            // Extract attendance rates
+            final trainingRate =
+                (playerData['sessionStats']?['training']?['attendanceRate']
+                        as num?)
+                    ?.toDouble() ??
+                0.0;
+            final matchRate =
+                (playerData['matchStats']?['attendanceRate'] as num?)
+                    ?.toDouble() ??
+                0.0;
+            final gymRate =
+                (playerData['sessionStats']?['gym']?['attendanceRate'] as num?)
+                    ?.toDouble() ??
+                0.0;
+            final personalRate =
+                (playerData['sessionStats']?['personal']?['attendanceRate']
+                        as num?)
+                    ?.toDouble() ??
+                0.0;
+
+            // Create analytics object
+            playerAnalytics.value = PlayerAnalytics(
+              lastActive: DateTime.now().toIso8601String(),
+              attendanceSummary: AttendanceSummary(
+                player: PlayerInfo(
+                  id: playerData['playerId'] ?? '',
+                  firstName: playerData['firstName'] ?? '',
+                  lastName: playerData['lastName'] ?? '',
+                ),
+                teamId: teamId,
+                matchAttendance: Attendance(
+                  total: playerData['matchStats']?['total'] ?? 0,
+                  attended: playerData['matchStats']?['attended'] ?? 0,
+                  missed:
+                      (playerData['matchStats']?['total'] ?? 0) -
+                      (playerData['matchStats']?['attended'] ?? 0),
+                  percentage: matchRate,
+                ),
+                trainingAttendance: Attendance(
+                  total: playerData['sessionStats']?['training']?['total'] ?? 0,
+                  attended:
+                      playerData['sessionStats']?['training']?['attended'] ?? 0,
+                  missed:
+                      (playerData['sessionStats']?['training']?['total'] ?? 0) -
+                      (playerData['sessionStats']?['training']?['attended'] ??
+                          0),
+                  percentage: trainingRate,
+                ),
+                gymAttendance: Attendance(
+                  total: playerData['sessionStats']?['gym']?['total'] ?? 0,
+                  attended:
+                      playerData['sessionStats']?['gym']?['attended'] ?? 0,
+                  missed:
+                      (playerData['sessionStats']?['gym']?['total'] ?? 0) -
+                      (playerData['sessionStats']?['gym']?['attended'] ?? 0),
+                  percentage: gymRate,
+                ),
+                recoveryAttendance: Attendance(
+                  total: playerData['sessionStats']?['recovery']?['total'] ?? 0,
+                  attended:
+                      playerData['sessionStats']?['recovery']?['attended'] ?? 0,
+                  missed:
+                      (playerData['sessionStats']?['recovery']?['total'] ?? 0) -
+                      (playerData['sessionStats']?['recovery']?['attended'] ??
+                          0),
+                  percentage:
+                      (playerData['sessionStats']?['recovery']?['attendanceRate']
+                              as num?)
+                          ?.toDouble() ??
+                      0.0,
+                ),
+                overallPercentage:
+                    (playerData['overall']?['attendanceRate'] as num?)
+                        ?.toDouble() ??
+                    0.0,
+              ),
+              playerMatches: [],
+              personalSessions: personalRate.toInt(),
+            );
+
+            debugPrint('✅ Player analytics created successfully');
             debugPrint(
               '📈 Match Attendance: ${playerAnalytics.value?.attendanceSummary.matchAttendance.displayPercentage}',
             );
@@ -107,19 +228,20 @@ class PlayerProfileController extends GetxController {
               '💪 Personal Sessions: ${playerAnalytics.value?.personalSessions}',
             );
           } else {
-            debugPrint('❌ Analytics API returned success=false');
+            debugPrint('❌ Analytics API returned invalid format');
+            debugPrint(
+              'Success: ${jsonData['success']}, Data type: ${jsonData['data'].runtimeType}',
+            );
             debugPrint('Message: ${jsonData['message']}');
           }
         }
       } else {
         debugPrint('❌ Analytics API Error: ${response.statusCode}');
         debugPrint('Error: ${response.statusMessage}');
-        debugPrint('Response: ${response.data}');
       }
     } catch (e, stackTrace) {
       debugPrint('❌ Error fetching player analytics: $e');
       debugPrint('StackTrace: $stackTrace');
-      // Don't set errorMessage for analytics failure - it's optional data
     } finally {
       isLoadingAnalytics.value = false;
     }

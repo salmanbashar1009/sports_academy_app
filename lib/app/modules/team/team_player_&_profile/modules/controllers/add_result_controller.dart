@@ -101,7 +101,7 @@ class AddResultController extends GetxController {
       };
 
       // TODO: Send data to API or database
-      print('Result Data: $resultData');
+      debugPrint('Result Data: $resultData');
 
       Get.snackbar('Success', 'Result saved successfully');
       Get.back();
