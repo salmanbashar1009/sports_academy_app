@@ -130,11 +130,7 @@ class NotificationView extends GetView<NotificationController> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: const Icon(
-        Icons.notifications,
-        color: Colors.white,
-        size: 22,
-      ),
+      child: const Icon(Icons.notifications, color: Colors.white, size: 22),
     );
   }
 
@@ -142,25 +138,34 @@ class NotificationView extends GetView<NotificationController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       alignment: Alignment.centerRight,
-      child: ElevatedButton(
-        onPressed: () => controller.markAllAsRead(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.secondaryColor,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+      child: Obx(() {
+        final isMarking = controller.isMarkingAllAsRead.value;
+        return ElevatedButton(
+          onPressed: isMarking ? null : () => controller.markAllAsRead(),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.secondaryColor,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            elevation: 2,
           ),
-          elevation: 2,
-        ),
-        child: const Text(
-          'Mark All as Read',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+          child: isMarking
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Text(
+                  'Mark All as Read',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+        );
+      }),
     );
   }
 
@@ -178,10 +183,7 @@ class NotificationView extends GetView<NotificationController> {
             SizedBox(height: 16),
             Text(
               'No notifications',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.greyColor,
-              ),
+              style: TextStyle(fontSize: 16, color: AppColors.greyColor),
             ),
           ],
         ),
@@ -199,19 +201,25 @@ class NotificationView extends GetView<NotificationController> {
   }
 
   Widget _buildNotificationItem(NotificationData notification) {
+    final bool isUnread = !notification.isRead;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isUnread
+            ? AppColors.secondaryColor.withOpacity(0.05)
+            : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.strokeColor.withOpacity(0.5),
-          width: 1,
+          color: isUnread
+              ? AppColors.secondaryColor.withOpacity(0.2)
+              : AppColors.strokeColor.withOpacity(0.5),
+          width: isUnread ? 1.5 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
+            color: Colors.grey.withOpacity(isUnread ? 0.05 : 0.08),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -307,29 +315,41 @@ class NotificationView extends GetView<NotificationController> {
         return Icons.sports_gymnastics;
       case NotificationType.recovery:
         return Icons.spa;
+      case NotificationType.notice:
+        return Icons.campaign;
+      case NotificationType.profile:
+        return Icons.person;
+      case NotificationType.rosterUpdate:
+        return Icons.group_add;
+      case NotificationType.teamJoin:
+        return Icons.group_add;
     }
   }
 
   Widget _buildActionButton(NotificationData notification) {
+    // Show action button for notifications with identifiable landing spots
+    final hasAction =
+        notification.data?.sessionId != null ||
+        notification.data?.matchId != null ||
+        notification.data?.noticeId != null ||
+        notification.data?.link != null ||
+        notification.data?.teamId != null;
+
+    if (!hasAction) return const SizedBox.shrink();
+
     return ElevatedButton(
       onPressed: () => controller.handleNotificationAction(notification),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.secondaryColor,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         elevation: 0,
       ),
       child: const Text(
         'View',
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
   }
 }
-

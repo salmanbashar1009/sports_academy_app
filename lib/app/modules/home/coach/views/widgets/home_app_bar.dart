@@ -141,6 +141,7 @@ class HomeAppBar extends StatelessWidget {
               ),
             ),
             SizedBox(width: 4.w),
+
             GestureDetector(
               onTap: () {
                 Get.toNamed(Routes.NOTICE_BOARD_MODULES);
@@ -163,6 +164,32 @@ class HomeAppBar extends StatelessWidget {
                 child: Image.asset(
                   AppIcons.noticeMic,
                 ), // notice icon for coach & notification icon for player
+              ),
+            ),
+
+            SizedBox(width: 4.w),
+            //notification
+            GestureDetector(
+              onTap: () => Get.toNamed('/notification'),
+              child: Container(
+                width: 50,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: Color(0xFFBABABB),
+                  borderRadius: BorderRadius.circular(10.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8.r,
+                      offset: Offset(0, 4.h),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.notifications_none,
+                  size: 20.r,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -205,7 +232,7 @@ class HomeAppBar extends StatelessWidget {
       // height: 20,
       decoration: BoxDecoration(
         color: Colors.grey.shade200,
-        shape: BoxShape.circle
+        shape: BoxShape.circle,
       ),
       child: Icon(Icons.person, color: Colors.grey.shade600),
     );

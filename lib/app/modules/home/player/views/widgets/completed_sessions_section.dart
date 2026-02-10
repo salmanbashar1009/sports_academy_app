@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
@@ -270,7 +271,8 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                     Expanded(
                                       child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.secondaryColor,
+                                          backgroundColor:
+                                              AppColors.secondaryColor,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -508,7 +510,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                             );
                           },
                           child: Text(
-                            'View all',
+                            'View all ',
                             style: TextStyle(
                               color: AppColors.secondaryColor,
                               fontSize: 14.sp,
@@ -531,7 +533,11 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
   final Map<String, String?> dialogSelectedReason =
       {}; // sessionId -> selected reason
 
-  void _showAttendanceDialog(BuildContext context, String sessionId) {
+  void _showAttendanceDialog(
+    BuildContext context,
+    String sessionId,
+    String sessionType,
+  ) {
     String? selectedAttendance; // 'attending' or 'not-attending'
     String? selectedReason;
 
@@ -785,9 +791,9 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                     onPressed: selectedAttendance == null
                         ? null
                         : () {
-                            // TODO: Call API for attendance
                             _submitAttendance(
                               sessionId,
+                              sessionType,
                               selectedAttendance!,
                               selectedReason,
                             );
@@ -811,21 +817,90 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
     );
   }
 
-  void _submitAttendance(String sessionId, String status, String? reason) {
-    // Replace this with actual API call
-    setState(() {
-      attendanceStatus[sessionId] = status;
-      if (status == 'not-attending' && reason != null) {
-        reasonForAbsence[sessionId] = reason;
-      }
-    });
+  Future<void> _submitAttendance(
+    String sessionId,
+    String sessionType,
+    String status,
+    String? reason,
+  ) async {
+    try {
+      debugPrint('📤 Submitting Attendance:');
+      debugPrint('Session ID: $sessionId');
+      debugPrint('Status: $status');
+      debugPrint('Reason: $reason');
 
-    debugPrint('📤 Submitting Attendance:');
-    debugPrint('Session ID: $sessionId');
-    debugPrint('Status: $status');
-    debugPrint('Reason: $reason');
-    debugPrint(
-      'Ready to call API endpoint: /attendance or similar when provided',
-    );
+      final token = storageService.authToken;
+      if (token == null) {
+        throw Exception('Missing authentication token');
+      }
+
+      // Prepare request body
+      final requestBody = <String, dynamic>{
+        'isAttending': status == 'attending',
+      };
+
+      // Only add absenceReason if not attending
+      if (status == 'not-attending') {
+        requestBody['absenceReason'] = reason ?? '';
+      }
+
+      debugPrint('📤 Request Body: $requestBody');
+
+      // Determine endpoint based on session type
+      final endpoint = sessionType == 'Match'
+          ? Urls.submitMatchPlayerResponse(sessionId)
+          : Urls.submitPlayerResponse(sessionId);
+
+      final response = await _dio.patch(
+        endpoint,
+        data: requestBody,
+        options: Options(
+          headers: {'Authorization': token},
+          contentType: 'application/json',
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('✅ Attendance submitted successfully');
+
+        // Update local state
+        setState(() {
+          attendanceStatus[sessionId] = status;
+          if (status == 'not-attending' && reason != null) {
+            reasonForAbsence[sessionId] = reason;
+          }
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Attendance marked successfully'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        throw Exception('Failed to submit attendance: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('❌ Error submitting attendance: $e');
+
+      // Extract error details if it's a DioException
+      String errorMessage = 'Failed to submit attendance';
+      if (e is DioException) {
+        debugPrint('📋 Response Status: ${e.response?.statusCode}');
+        debugPrint('📋 Response Data: ${e.response?.data}');
+        debugPrint('📋 Response Message: ${e.message}');
+        errorMessage =
+            e.response?.data.toString() ?? e.message ?? 'Unknown error';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed: $errorMessage'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 }
