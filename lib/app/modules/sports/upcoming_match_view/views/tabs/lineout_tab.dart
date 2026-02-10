@@ -21,7 +21,6 @@ class LineoutTab extends StatefulWidget {
 
 class _LineoutTabState extends State<LineoutTab> {
   late final LineoutController controller;
-  final upcomingMatchController = Get.find<UpcomingMatchViewController>();
 
   @override
   void initState() {
@@ -179,19 +178,17 @@ class _LineoutTabState extends State<LineoutTab> {
             ),
             SizedBox(height: 10.h),
 
-            if (canEdit)
-              StickyHeader(
-                header: Container(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: UnassignedPlayersHorizontalList(
-                    unassignedPlayers: unassigned,
-                  ),
+            StickyHeader(
+              header: Container(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                padding: const EdgeInsets.only(bottom: 8),
+                child: UnassignedPlayersHorizontalList(
+                  unassignedPlayers: unassigned,
+                  canDrag: canEdit,
                 ),
-                content: _buildMainContent(formation, canEdit),
-              )
-            else
-              _buildMainContent(formation, canEdit),
+              ),
+              content: _buildMainContent(formation, canEdit),
+            ),
 
             SizedBox(height: 16.h),
           ],
@@ -283,7 +280,6 @@ class _LineoutTabState extends State<LineoutTab> {
                   ? () {}
                   : () async {
                 await controller.publishLineup();
-                //await upcomingMatchController.fetchMatchDetails();
               },
               confirmColor: AppColors.completedMatchInfoIcon,
               clearColor: AppColors.primaryColor.withAlpha(50),
