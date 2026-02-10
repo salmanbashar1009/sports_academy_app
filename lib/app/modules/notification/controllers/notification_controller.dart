@@ -1,14 +1,17 @@
 import 'package:get/get.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../core/services/api_services/api_service.dart';
 import '../models/notification_response_model.dart';
 import '../../../routes/app_pages.dart';
 
 class NotificationController extends GetxController {
   final ApiService _apiService = ApiService();
-  
+
   final RxList<NotificationData> notifications = <NotificationData>[].obs;
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
+
+  final RxBool isMarkingAllAsRead = false.obs;
 
   @override
   void onInit() {
@@ -25,7 +28,7 @@ class NotificationController extends GetxController {
 
       if (response != null) {
         final notificationResponse = NotificationResponse.fromJson(response);
-        
+
         if (notificationResponse.success) {
           notifications.value = notificationResponse.data;
         } else {
@@ -45,22 +48,49 @@ class NotificationController extends GetxController {
   }
 
   Future<void> markAllAsRead() async {
-    final success = await _apiService.markNotificationsAsRead();
-    if (success) {
-      for (var notification in notifications) {
-        notification.isRead = true;
+    try {
+      isMarkingAllAsRead.value = true;
+      final response = await _apiService.markNotificationsAsRead();
+
+      if (response != null && response['success'] == true) {
+        // Update local state
+        for (var notification in notifications) {
+          notification.isRead = true;
+        }
+        notifications.refresh();
+
+        final modifiedCount = response['data']?['modifiedCount'] ?? 0;
+        final message = modifiedCount > 0
+            ? '$modifiedCount notifications marked as read'
+            : 'All notifications are already read';
+
+        Get.snackbar(
+          'Success',
+          message,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.secondaryColor.withOpacity(0.1),
+          colorText: AppColors.secondaryColor,
+        );
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to mark notifications as read',
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
-      notifications.refresh();
+    } catch (e) {
       Get.snackbar(
-        'Success',
-        'All notifications marked as read',
+        'Error',
+        'An error occurred: $e',
         snackPosition: SnackPosition.BOTTOM,
       );
+    } finally {
+      isMarkingAllAsRead.value = false;
     }
   }
 
   void markAsRead(String id) {
-    // Currently API only supports marking all as read, 
+    // Currently API only supports marking all as read,
     // but we can optimistically update UI for single item
     final index = notifications.indexWhere((n) => n.id == id);
     if (index != -1) {
@@ -71,13 +101,37 @@ class NotificationController extends GetxController {
 
   void handleNotificationAction(NotificationData notification) {
     markAsRead(notification.id);
-    // Navigate to notification details view
-    Get.toNamed(Routes.NOTIFICATION_DETAILS, arguments: notification);
+
+    final data = notification.data;
+    if (data == null) return;
+
+    if (data.sessionId != null) {
+      Get.toNamed(
+        Routes.PLAYER_SESSION_DETAILS,
+        parameters: {'sessionId': data.sessionId!},
+      );
+    } else if (data.matchId != null) {
+      Get.toNamed(Routes.MATCH, arguments: {'matchId': data.matchId});
+    } else if (data.noticeId != null) {
+      Get.toNamed(
+        Routes.NOTICE_BOARD_MODULES,
+        arguments: {'noticeId': data.noticeId},
+      );
+    } else if (data.link != null) {
+      // Basic deep linking logic
+      if (data.link == '/settings/profile') {
+        Get.toNamed(Routes.editProfile);
+      }
+    } else if (data.teamId != null) {
+      Get.toNamed(Routes.TEAM_MODULES_VIEW, arguments: {'teamId': data.teamId});
+    } else {
+      // Fallback
+      Get.toNamed(Routes.NOTIFICATION_DETAILS, arguments: notification);
+    }
   }
 
   void handleCalendarAction(NotificationData notification) {
     // Navigate to Calendar
-    // We can pass the date if the calendar supports it
     if (notification.data?.dateTime != null) {
       Get.toNamed(Routes.CALENDER, arguments: notification.data!.dateTime);
     } else {
@@ -90,4 +144,3 @@ class NotificationController extends GetxController {
     await fetchNotifications();
   }
 }
-
