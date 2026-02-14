@@ -352,6 +352,7 @@ class PlayerSelectionContainer extends StatelessWidget {
   }
 }
 
+
 class PlayerTag extends StatelessWidget {
   final String name;
   final VoidCallback onDelete;

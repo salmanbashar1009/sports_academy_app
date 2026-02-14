@@ -27,7 +27,7 @@ class SessionFormState {
   final selectedSessionType = 'Training'.obs;
   final strengthSessionType = 'Select Type'.obs;
   final customGymType = ''.obs;
-  final selectedMember = 'Coach'.obs;
+  final selectedMember = 'Admin'.obs;
   final selectedCompetition = 'League'.obs;
 
   // Collections

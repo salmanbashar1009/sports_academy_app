@@ -5,7 +5,7 @@ class Urls {
   /// For production: Set via environment variable
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://76.13.22.47:5000/api/v1',
+    defaultValue: 'http://76.13.22.47:5100/api/v1',
   );
 
   /// user urls
