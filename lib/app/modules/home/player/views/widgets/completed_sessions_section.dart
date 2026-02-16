@@ -32,7 +32,13 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
   @override
   void initState() {
     super.initState();
-    _dio = Dio();
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: Urls.baseUrl,
+        connectTimeout: const Duration(seconds: 90),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
     _fetchCompletedSessions();
   }
 
@@ -43,39 +49,92 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
         errorMessage = null;
       });
 
-      // Get token from storage service
+      // Get credentials from storage service
       final token = storageService.authToken;
       final teamId = storageService.teamId;
+      final playerId = storageService.playerId;
 
-      if (token == null || teamId == null) {
-        throw Exception(
-          'Missing authentication credentials: token or teamId is null',
-        );
+      debugPrint(
+        '🔑 Auth Check - Token: ${token != null ? '✅' : '❌'}, TeamId: $teamId, PlayerId: $playerId',
+      );
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Missing authentication token');
+      }
+      if (teamId == null || teamId.isEmpty) {
+        throw Exception('Missing team ID');
+      }
+      if (playerId == null || playerId.isEmpty) {
+        throw Exception('Missing player ID - Please log in again');
       }
 
       final response = await _dio.get(
-        'http://76.13.22.47:5000/api/v1/sessions/team/$teamId',
+        Urls.getUpcommingCompletedSessions(teamId, playerId),
         options: Options(headers: {'Authorization': token}),
       );
 
+      debugPrint('📥 Completed sessions response: ${response.data}');
+
       if (response.statusCode == 200) {
         final data = response.data;
-        final allSessions = data is List ? data : data['data'] ?? [];
+        final allSessions = data is Map && data['data'] != null
+            ? data['data'] as List
+            : (data is List ? data : []);
 
-        // Filter for past sessions
-        final now = DateTime.now();
-        final pastSessions = (allSessions as List).where((session) {
-          final datetime = session['datetime'] != null
-              ? DateTime.parse(session['datetime'])
-              : DateTime.now();
-          return datetime.isBefore(now);
-        }).toList();
+        debugPrint('📋 Total sessions received: ${allSessions.length}');
+
+        // Filter for completed sessions and extract session data
+        final completedList = <dynamic>[];
+
+        for (var item in allSessions) {
+          // Check if this is a completed session
+          final status = item['status']?.toString().toLowerCase();
+
+          if (status == 'completed') {
+            // Extract session details from nested sessionId object
+            final sessionData = item['sessionId'];
+
+            if (sessionData != null) {
+              // Create a flattened session object with attendance info
+              final flattenedSession = {
+                '_id': sessionData['_id'] ?? '',
+                'type': sessionData['type'] ?? 'Session',
+                'datetime': sessionData['datetime'],
+                'locationName': sessionData['locationName'] ?? 'TBD',
+                'note': sessionData['note'] ?? '',
+                'intensity': sessionData['intensity'] ?? 'unknown',
+                'durationInMinutes': sessionData['durationInMinutes'] ?? 0,
+                // Add attendance information from the parent object
+                'isAttending': item['isAttending'],
+                'absenceReason': item['absenceReason'],
+                'attendanceStatus': item['status'],
+              };
+
+              completedList.add(flattenedSession);
+
+              // Set attendance status for UI
+              final sessionId = flattenedSession['_id'] as String;
+              final isAttending = item['isAttending'];
+
+              if (isAttending == true) {
+                attendanceStatus[sessionId] = 'attending';
+              } else if (isAttending == false) {
+                attendanceStatus[sessionId] = 'not-attending';
+                if (item['absenceReason'] != null) {
+                  reasonForAbsence[sessionId] = item['absenceReason'];
+                }
+              }
+            }
+          }
+        }
 
         setState(() {
-          completedSessions = pastSessions;
+          completedSessions = completedList;
           isLoading = false;
         });
+
         debugPrint('✅ Fetched ${completedSessions.length} completed sessions');
+        debugPrint('📊 Attendance status map: $attendanceStatus');
       }
     } catch (e) {
       setState(() {
@@ -83,7 +142,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
         isLoading = false;
         completedSessions = [];
       });
-      debugPrint('❌ Error fetching sessions: $e');
+      debugPrint('❌ Error fetching completed sessions: $e');
     }
   }
 

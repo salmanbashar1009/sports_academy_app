@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../core/urls/urls.dart';
+import '../../../core/services/storage_service/storage_service.dart';
 
 class SessionDetailsController extends GetxController {
   // Session details data
@@ -11,10 +13,8 @@ class SessionDetailsController extends GetxController {
   // Attendance data
   final attendanceList = <Map<String, dynamic>>[].obs;
 
-  // API Configuration
-  final String apiBaseUrl = 'http://76.13.22.47:5000/api/v1';
-  final String authToken =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTdkOTZjNWE4OTg5YzQ0YTA4YjM3ODUiLCJlbWFpbCI6InRlc3RhZG1pbjJAZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDk1MzcxLCJleHAiOjE3NzA3MDAxNzF9.cIUtPhS8_wagR5fTU_fCyxfi4Fklpedt4NoM5344cY8';
+  // Services
+  final storageService = StorageService();
 
   late Dio dio;
 
@@ -51,8 +51,19 @@ class SessionDetailsController extends GetxController {
   }
 
   void _initDio() {
-    dio = Dio();
-    dio.options.headers['Authorization'] = authToken;
+    dio = Dio(
+      BaseOptions(
+        baseUrl: Urls.baseUrl,
+        connectTimeout: const Duration(seconds: 90),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
+
+    // Get auth token from storage
+    final token = storageService.authToken;
+    if (token != null) {
+      dio.options.headers['Authorization'] = token;
+    }
   }
 
   Future<void> loadSessionDetails(String sessionId) async {
@@ -62,10 +73,14 @@ class SessionDetailsController extends GetxController {
 
       print('[SessionDetailsAPI] ========== API CALL START ==========');
       print('[SessionDetailsAPI] Fetching session: $sessionId');
-      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
-      print('[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...');
+      print('[SessionDetailsAPI] URL: ${Urls.baseUrl}/sessions/$sessionId');
 
-      final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
+      final token = storageService.authToken;
+      if (token != null) {
+        print('[SessionDetailsAPI] Auth Token: ${token.substring(0, 50)}...');
+      }
+
+      final response = await dio.get('/sessions/$sessionId');
 
       print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       print('[SessionDetailsAPI] Response Data: ${response.data}');
@@ -227,9 +242,9 @@ class SessionDetailsController extends GetxController {
 
       print('[SessionDetailsAPI] ========== DELETE SESSION START ==========');
       print('[SessionDetailsAPI] Deleting session: $sessionId');
-      print('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      print('[SessionDetailsAPI] URL: ${Urls.baseUrl}/sessions/$sessionId');
 
-      final response = await dio.delete('$apiBaseUrl/sessions/$sessionId');
+      final response = await dio.delete('/sessions/$sessionId');
 
       print('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       print('[SessionDetailsAPI] Response Data: ${response.data}');
