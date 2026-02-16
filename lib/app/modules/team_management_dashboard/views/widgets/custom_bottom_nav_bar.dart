@@ -19,7 +19,7 @@ class CustomBottomNavBar extends StatelessWidget {
   final int pageCount;
 
   List<Map<String, dynamic>> get items {
-    if (userRole == 'player') {
+    if (userRole == 'player' || userRole == 'parent') {
       // Player navigation (4 items)
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
@@ -39,7 +39,6 @@ class CustomBottomNavBar extends StatelessWidget {
       ];
     }
   }
-
 
   @override
   Widget build(BuildContext context) {

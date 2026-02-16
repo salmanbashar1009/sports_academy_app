@@ -7,7 +7,6 @@ import 'package:bikelog_strive_app/app/core/urls/urls.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
-import '../../../../../core/urls/urls.dart';
 
 class CompletedSessionsSection extends StatefulWidget {
   const CompletedSessionsSection({super.key});

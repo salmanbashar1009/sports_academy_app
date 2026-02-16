@@ -2,6 +2,7 @@ import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/home_view.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/player_view.dart';
+import 'package:bikelog_strive_app/app/modules/home/parent/views/parent_view.dart';
 import 'package:bikelog_strive_app/app/modules/notice_board/modules/views/notice_board_modules_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
 import 'package:bikelog_strive_app/app/modules/team/match_log/modules/views/match_log_modules_view.dart';
@@ -31,7 +32,9 @@ class TeamManagementDashboardView
     debugPrint('📋 UserRole from storage: "$userRole"');
     debugPrint('📏 UserRole length: ${userRole.length}');
     debugPrint('🔍 UserRole bytes: ${userRole.codeUnits}');
-    debugPrint('✅ Is player? ${userRole == 'player'}');
+    debugPrint(
+      '✅ Is player or parent? ${userRole == 'player' || userRole == 'parent'}',
+    );
     debugPrint('═══════════════════════════════════════════════');
 
     // Build pages list based on user role
@@ -39,13 +42,24 @@ class TeamManagementDashboardView
 
     if (userRole == 'player') {
       debugPrint(
-        '🎮 Building PLAYER pages: [PlayerView, Calendar, Analytics, Profile]',
+        '🎮 Building PLAYER pages: [PlayerView, Calendar, MatchLog, NoticeBoard, Profile]',
       );
       pages = [
         const PlayerView(),
         CalenderView(),
-         MatchLogModulesView(),
-        NoticeBoardModulesView(), // AnalyticsView(),
+        MatchLogModulesView(),
+        NoticeBoardModulesView(),
+        ProfileView(),
+      ];
+    } else if (userRole == 'parent') {
+      debugPrint(
+        '👨‍👩‍👧 Building PARENT pages: [ParentView, Calendar, MatchLog, NoticeBoard, Profile]',
+      );
+      pages = [
+        const ParentView(),
+        CalenderView(),
+        MatchLogModulesView(),
+        NoticeBoardModulesView(),
         ProfileView(),
       ];
     } else {
@@ -85,10 +99,8 @@ class TeamManagementDashboardView
               pageCount: pages.length,
             ),
           ),
-
         ],
       ),
-      
     );
   }
 }

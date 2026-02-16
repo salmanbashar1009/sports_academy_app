@@ -61,6 +61,7 @@ abstract class _Paths {
   static const GPS_SCREEN = '/gps-screen';
   static const CHANGE_PASSWORD_VIEW = '/change-password-view';
   static const sessionDetails = '/session-details';
+  static const PARENT = '/parent';
 }
 
 abstract class Routes {
@@ -121,4 +122,5 @@ abstract class Routes {
   static const GPS_SCREEN = _Paths.GPS_SCREEN;
   static const CHANGE_PASSWORD_VIEW = _Paths.CHANGE_PASSWORD_VIEW;
   static const sessionDetails = _Paths.sessionDetails;
+  static const PARENT = _Paths.PARENT;
 }
