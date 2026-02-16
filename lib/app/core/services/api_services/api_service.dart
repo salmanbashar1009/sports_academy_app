@@ -478,6 +478,56 @@ class ApiService {
   }
 
   // --------------------------------------------------------------
+  // CHILDREN
+  // --------------------------------------------------------------
+  Future<Map<String, dynamic>?> getChildren() async {
+    try {
+      return await get<Map<String, dynamic>>(path: Urls.getChildren());
+    } catch (e) {
+      debugPrint('❌ Error fetching children: $e');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>?> createChild(Map<String, dynamic> data) async {
+    try {
+      return await post<Map<String, dynamic>>(
+        path: Urls.createChild(),
+        data: data,
+      );
+    } catch (e) {
+      debugPrint('❌ Error creating child: $e');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>?> updateChild(
+    String childId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await patch<Map<String, dynamic>>(
+        path: Urls.updateChild(childId),
+        data: data,
+      );
+    } catch (e) {
+      debugPrint('❌ Error updating child: $e');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>?> deleteChild(String childId) async {
+    try {
+      return await delete<Map<String, dynamic>>(
+        path: Urls.deleteChild(childId),
+      );
+    } catch (e) {
+      debugPrint('❌ Error deleting child: $e');
+      rethrow;
+    }
+  }
+
+  // --------------------------------------------------------------
   // NOTIFICATIONS
   // --------------------------------------------------------------
   Future<Map<String, dynamic>?> fetchNotifications() async {

@@ -59,4 +59,9 @@ class Urls {
     String? teamId,
     String? payerId,
   ) => '/sessions/team/$teamId/player/$payerId';
+
+  static String getChildren() => '/user/my-children';
+  static String createChild() => '/user/add-child';
+  static String updateChild(String? childId) => '/user/child/$childId';
+  static String deleteChild(String? childId) => '/user/child/$childId';
 }

@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:bikelog_strive_app/app/core/urls/urls.dart';
-import 'package:bikelog_strive_app/app/core/services/storage_service/storage_service.dart';
+import '../../../core/urls/urls.dart';
+import '../../../core/services/storage_service/storage_service.dart';
 
 class SessionDetailsController extends GetxController {
   // Session details data
@@ -13,9 +13,8 @@ class SessionDetailsController extends GetxController {
   // Attendance data
   final attendanceList = <Map<String, dynamic>>[].obs;
 
-  // API Configuration
-  final String apiBaseUrl = Urls.baseUrl;
-  final StorageService storageService = StorageService();
+  // Services
+  final storageService = StorageService();
 
   late Dio dio;
 
@@ -54,10 +53,18 @@ class SessionDetailsController extends GetxController {
   }
 
   void _initDio() {
-    dio = Dio();
-    final authToken = storageService.authToken;
-    if (authToken != null) {
-      dio.options.headers['Authorization'] = authToken;
+    dio = Dio(
+      BaseOptions(
+        baseUrl: Urls.baseUrl,
+        connectTimeout: const Duration(seconds: 90),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
+
+    // Get auth token from storage
+    final token = storageService.authToken;
+    if (token != null) {
+      dio.options.headers['Authorization'] = token;
     }
   }
 
@@ -66,19 +73,16 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      final authToken = storageService.authToken;
-      debugPrint('[SessionDetailsAPI] ========== API CALL START ==========');
-      debugPrint('[SessionDetailsAPI] Fetching session: $sessionId');
-      debugPrint('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
-      if (authToken != null) {
-        debugPrint(
-          '[SessionDetailsAPI] Auth Token: ${authToken.substring(0, 50)}...',
-        );
-      } else {
-        debugPrint('[SessionDetailsAPI] Auth Token: Not available');
+      print('[SessionDetailsAPI] ========== API CALL START ==========');
+      print('[SessionDetailsAPI] Fetching session: $sessionId');
+      print('[SessionDetailsAPI] URL: ${Urls.baseUrl}/sessions/$sessionId');
+
+      final token = storageService.authToken;
+      if (token != null) {
+        print('[SessionDetailsAPI] Auth Token: ${token.substring(0, 50)}...');
       }
 
-      final response = await dio.get('$apiBaseUrl/sessions/$sessionId');
+      final response = await dio.get('/sessions/$sessionId');
 
       debugPrint('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       debugPrint('[SessionDetailsAPI] Response Data: ${response.data}');
@@ -242,13 +246,11 @@ class SessionDetailsController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      debugPrint(
-        '[SessionDetailsAPI] ========== DELETE SESSION START ==========',
-      );
-      debugPrint('[SessionDetailsAPI] Deleting session: $sessionId');
-      debugPrint('[SessionDetailsAPI] URL: $apiBaseUrl/sessions/$sessionId');
+      print('[SessionDetailsAPI] ========== DELETE SESSION START ==========');
+      print('[SessionDetailsAPI] Deleting session: $sessionId');
+      print('[SessionDetailsAPI] URL: ${Urls.baseUrl}/sessions/$sessionId');
 
-      final response = await dio.delete('$apiBaseUrl/sessions/$sessionId');
+      final response = await dio.delete('/sessions/$sessionId');
 
       debugPrint('[SessionDetailsAPI] Status Code: ${response.statusCode}');
       debugPrint('[SessionDetailsAPI] Response Data: ${response.data}');
