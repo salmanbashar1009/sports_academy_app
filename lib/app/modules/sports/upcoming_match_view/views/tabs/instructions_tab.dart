@@ -43,7 +43,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
               // General Instructions
               Utils.customTextFieldWithLabel(
                 title: 'General Instructions',
-                hintText: canEdit ? "Enter general instructions here..." : "No instructions provided",
+                hintText: canEdit
+                    ? "Enter general instructions here..."
+                    : "No instructions provided",
                 textColor: AppColors.textColor,
                 controller: instructionController.generalInstructionsController,
                 context: context,
@@ -75,20 +77,23 @@ class _InstructionsTabState extends State<InstructionsTab> {
                     Text(
                       'Formation',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.greyColor,
-                          ),
+                        color: AppColors.greyColor,
+                      ),
                     ),
                     SizedBox(height: 2.h),
                     Container(
                       alignment: Alignment.centerLeft,
-                      padding: EdgeInsets.symmetric(horizontal: 14.h, vertical: 12.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.h,
+                        vertical: 12.h,
+                      ),
                       width: double.infinity,
                       decoration: BoxDecoration(
                         border: Border.all(color: AppColors.strokeColor),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Text(
-                        lineoutController.selectedFormationType.value ?? 'No formation selected',
+                        lineoutController.selectedFormationType.value,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
@@ -97,7 +102,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
 
               SizedBox(height: 8.h),
               Utils.customTextFieldWithLabel(
-                hintText: canEdit ? "Add formation notes here..." : "No formation notes",
+                hintText: canEdit
+                    ? "Add formation notes here..."
+                    : "No formation notes",
                 textColor: AppColors.textColor,
                 controller: instructionController.formationNotesController,
                 context: context,
@@ -128,7 +135,11 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.add, color: AppColors.primaryColor, size: 22.sp),
+                      Icon(
+                        Icons.add,
+                        color: AppColors.primaryColor,
+                        size: 22.sp,
+                      ),
                       SizedBox(width: 8.w),
                       Text(
                         'Add Matchup',
@@ -148,7 +159,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
               // Set Pieces
               Utils.customTextFieldWithLabel(
                 title: 'Set Pieces',
-                hintText: canEdit ? "Add notes for set pieces..." : "No notes for set pieces",
+                hintText: canEdit
+                    ? "Add notes for set pieces..."
+                    : "No notes for set pieces",
                 textColor: AppColors.textColor,
                 controller: instructionController.setPiecesController,
                 context: context,
@@ -160,7 +173,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
               // Restarts
               Utils.customTextFieldWithLabel(
                 title: 'Restarts',
-                hintText: canEdit ? "Add notes for restarts..." : "No notes for restarts",
+                hintText: canEdit
+                    ? "Add notes for restarts..."
+                    : "No notes for restarts",
                 textColor: AppColors.textColor,
                 controller: instructionController.restartsController,
                 context: context,
@@ -177,16 +192,26 @@ class _InstructionsTabState extends State<InstructionsTab> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.camera_alt_outlined, color: AppColors.primaryColor, size: 20.sp),
+                      Icon(
+                        Icons.camera_alt_outlined,
+                        color: AppColors.primaryColor,
+                        size: 20.sp,
+                      ),
                       SizedBox(width: 8.w),
                       Text(
                         'Add Media',
-                        style: TextStyle(color: AppColors.primaryColor, fontSize: 15.sp),
+                        style: TextStyle(
+                          color: AppColors.primaryColor,
+                          fontSize: 15.sp,
+                        ),
                       ),
                     ],
                   ),
                   onTap: () {
-                    Get.snackbar('Coming Soon', 'Media upload feature not implemented yet');
+                    Get.snackbar(
+                      'Coming Soon',
+                      'Media upload feature not implemented yet',
+                    );
                   },
                 ),
                 SizedBox(height: 32.h),
@@ -195,7 +220,9 @@ class _InstructionsTabState extends State<InstructionsTab> {
               // Reminders
               Utils.customTextFieldWithLabel(
                 title: 'Reminders',
-                hintText: canEdit ? "Write reminders messages..." : "No reminders",
+                hintText: canEdit
+                    ? "Write reminders messages..."
+                    : "No reminders",
                 textColor: AppColors.textColor,
                 controller: instructionController.remindersController,
                 context: context,
@@ -217,9 +244,13 @@ class _InstructionsTabState extends State<InstructionsTab> {
                       fontSize: 15.sp,
                     ),
                   ),
-                  onTap: instructionController.isSaving.value || instructionController.isPublishing.value
+                  onTap:
+                      instructionController.isSaving.value ||
+                          instructionController.isPublishing.value
                       ? null
-                      : () => instructionController.saveInstructions(publish: true),
+                      : () => instructionController.saveInstructions(
+                          publish: true,
+                        ),
                 ),
               ],
 
@@ -265,14 +296,17 @@ class _InstructionsTabState extends State<InstructionsTab> {
         itemCount: instructionController.matchupItems.length,
         itemBuilder: (context, index) {
           final item = instructionController.matchupItems[index];
-          final oppController = instructionController.opponentControllers[item.id]!;
+          final oppController =
+              instructionController.opponentControllers[item.id]!;
 
           return SizedBox(
             width: 145.w,
             child: Card(
               elevation: 2,
               color: AppColors.primaryColor,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
               margin: EdgeInsets.only(right: 12.w),
               child: Padding(
                 padding: EdgeInsets.all(12.w),
@@ -284,7 +318,8 @@ class _InstructionsTabState extends State<InstructionsTab> {
                       Align(
                         alignment: Alignment.topRight,
                         child: GestureDetector(
-                          onTap: () => instructionController.removeMatchup(item.id),
+                          onTap: () =>
+                              instructionController.removeMatchup(item.id),
                           child: Container(
                             padding: EdgeInsets.all(6.w),
                             decoration: BoxDecoration(
@@ -305,9 +340,13 @@ class _InstructionsTabState extends State<InstructionsTab> {
                     GestureDetector(
                       onTap: canEdit
                           ? () {
-                              final available = instructionController.availablePlayersForSelection;
+                              final available = instructionController
+                                  .availablePlayersForSelection;
                               if (available.isEmpty) {
-                                Get.snackbar("Info", "No more available players");
+                                Get.snackbar(
+                                  "Info",
+                                  "No more available players",
+                                );
                                 return;
                               }
 
@@ -315,12 +354,15 @@ class _InstructionsTabState extends State<InstructionsTab> {
                                 context: context,
                                 isScrollControlled: true,
                                 shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(20),
+                                  ),
                                 ),
                                 builder: (context) {
                                   return PlayerListBottomSheet(
                                     available: available,
-                                    instructionController: instructionController,
+                                    instructionController:
+                                        instructionController,
                                     item: item,
                                   );
                                 },
@@ -331,13 +373,18 @@ class _InstructionsTabState extends State<InstructionsTab> {
                         alignment: Alignment.center,
                         height: 42.h,
                         width: double.infinity,
-                        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 10.h,
+                          horizontal: 8.w,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(color: AppColors.strokeColor),
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          item.selectedPlayer != null ? item.selectedPlayer!.name : "Select Player",
+                          item.selectedPlayer != null
+                              ? item.selectedPlayer!.name
+                              : "Select Player",
                           style: TextStyle(
                             fontSize: 11.sp,
                             color: item.selectedPlayer != null

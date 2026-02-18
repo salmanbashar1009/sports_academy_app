@@ -2,7 +2,6 @@ import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_car
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
-import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/match_invitations_section.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -216,9 +215,6 @@ class _ParentViewState extends State<ParentView> {
 
               ///Upcoming match block
               const UpcomingMatchesSection(),
-
-              ///Match Invitations block
-              MatchInvitationsSection(),
               SizedBox(height: 30.h),
 
               ///Upcoming session block

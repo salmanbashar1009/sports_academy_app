@@ -1,6 +1,8 @@
 import 'package:bikelog_strive_app/app/modules/profile_parts/hand_over/views/hand_over_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/bindings/management_members_binding.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/views/management_members_view.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/my_children/bindings/my_children_binding.dart';
+import 'package:bikelog_strive_app/app/modules/profile_parts/my_children/views/my_children_view.dart';
 
 import 'package:bikelog_strive_app/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +34,19 @@ class InfoTileColumn extends StatelessWidget {
                 : user?.data?.sport,
           ),
 
+          // Child section - only show for parents
+          if (controller.storageRole.value.toLowerCase() == 'parent')
+            buildInfoTile(
+              context: context,
+              title: 'Child',
+              onTap: () {
+                Get.to(
+                  () => const MyChildrenView(),
+                  binding: MyChildrenBinding(),
+                );
+              },
+            ),
+
           buildInfoTile(
             context: context,
             title: 'Chat',
@@ -62,7 +77,7 @@ class InfoTileColumn extends StatelessWidget {
               //   context,
               //   MaterialPageRoute(builder: (context) => const HandOverView()),
               // );
-              Get.to(()=>  HandOverView());
+              Get.to(() => HandOverView());
             },
           ),
           buildInfoTile(
@@ -106,7 +121,7 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'About us',
             onTap: () {
-             Get.toNamed(Routes.ABOUT_US);
+              Get.toNamed(Routes.ABOUT_US);
             },
           ),
           buildInfoTile(
