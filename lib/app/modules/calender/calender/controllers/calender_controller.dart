@@ -79,65 +79,10 @@ class CalenderController extends GetxController {
 
   // Fetch sessions from API
   Future<void> fetchSessions() async {
-    if (teamId.value == null) {
-      debugPrint('⚠️ TeamId is null, cannot fetch sessions');
-      return;
-    }
-
-    try {
-      isLoading.value = true;
-
-      // Build query parameters dynamically
-      final queryParams = {
-        'teamId': teamId.value!,
-        'view': isMonthView.value ? 'month' : 'week',
-        'year': currentDate.value.year.toString(),
-        'month': currentDate.value.month.toString(),
-        'week': currentWeekNumber.toString(),
-      };
-
-      // Add playerId if available
-      if (playerId.value != null) {
-        queryParams['playerId'] = playerId.value!;
-      }
-
-      debugPrint('📅 Fetching calendar sessions with params: $queryParams');
-
-      final response = await _apiService.get<Map<String, dynamic>>(
-        path: Urls.calendarSessions,
-        query: queryParams,
-      );
-
-      if (response != null) {
-        debugPrint('📦 API Response: $response');
-        debugPrint('📦 Response data type: ${response['data'].runtimeType}');
-
-        final sessionResponse = CalendarSessionResponse.fromJson(response);
-        sessions.value = sessionResponse.data;
-        _updateCalendarDays(); // Update calendar with new sessions
-        debugPrint('✅ Fetched ${sessions.length} sessions');
-
-        // Log each session for debugging
-        for (var session in sessions) {
-          debugPrint(
-            '  - ${session.type}: ${session.timeRange} at ${session.location}',
-          );
-        }
-      } else {
-        debugPrint('⚠️ API returned null response');
-      }
-    } catch (e) {
-      debugPrint('❌ Error fetching calendar sessions: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to load calendar sessions',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withOpacity(0.8),
-        colorText: Colors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    // TODO: Implement calendar API call
+    // This method needs to be re-implemented with proper API integration
+    debugPrint('⚠️ fetchSessions() API not yet implemented');
+    isLoading.value = false;
   }
 
   // Generate calendar days for the current month
