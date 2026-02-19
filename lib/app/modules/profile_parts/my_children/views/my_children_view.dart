@@ -1,7 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../controllers/my_children_controller.dart';
+import 'widgets/add_child_dialog.dart';
+import 'widgets/edit_child_dialog.dart';
 
 class MyChildrenView extends GetView<MyChildrenController> {
   const MyChildrenView({super.key});
@@ -101,7 +105,10 @@ class MyChildrenView extends GetView<MyChildrenController> {
                       final isAddSelected =
                           controller.selectedTab.value == 'add';
                       return GestureDetector(
-                        onTap: () => controller.switchTab('add'),
+                        onTap: () {
+                          controller.clearDialogFields();
+                          Get.dialog(const AddChildDialog());
+                        },
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 16.w,
@@ -160,7 +167,7 @@ class MyChildrenView extends GetView<MyChildrenController> {
               // Content Area
               Obx(() {
                 if (controller.isLoading.value) {
-                  return Center(child: CircularProgressIndicator());
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 if (controller.children.isEmpty) {
@@ -172,17 +179,8 @@ class MyChildrenView extends GetView<MyChildrenController> {
                     ),
                     child: Column(
                       children: [
-                        Text(
-                          'You have no children yet. Click ',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontFamily: 'Poppins',
-                            color: Colors.black,
-                            height: 1.5,
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
                         RichText(
+                          textAlign: TextAlign.center,
                           text: TextSpan(
                             children: [
                               TextSpan(
@@ -199,8 +197,13 @@ class MyChildrenView extends GetView<MyChildrenController> {
                                   fontSize: 14.sp,
                                   fontFamily: 'Poppins',
                                   color: const Color(0xFF4CAF50),
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.bold,
                                 ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () {
+                                    controller.clearDialogFields();
+                                    Get.dialog(const AddChildDialog());
+                                  },
                               ),
                               TextSpan(
                                 text: ' to get started.',
@@ -220,52 +223,286 @@ class MyChildrenView extends GetView<MyChildrenController> {
 
                 return ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: controller.children.length,
                   itemBuilder: (context, index) {
                     final child = controller.children[index];
+                    final isApproved =
+                        child.status?.toLowerCase() == 'approved';
+                    final isPending = child.status?.toLowerCase() == 'pending';
+
                     return Container(
-                      margin: EdgeInsets.only(bottom: 12.h),
-                      padding: EdgeInsets.all(12.r),
+                      margin: EdgeInsets.only(bottom: 16.h),
+                      padding: EdgeInsets.all(16.r),
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(10.r),
+                        color: Colors.white,
+                        border: Border.all(color: Colors.grey.shade200),
+                        borderRadius: BorderRadius.circular(12.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.02),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: 24.r,
-                            backgroundColor: Colors.grey.shade300,
-                            child: Icon(Icons.person, color: Colors.white),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  child['name'] ?? 'Child',
-                                  style: TextStyle(
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins',
-                                  ),
+                          // Header Section
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 20.r,
+                                backgroundImage: NetworkImage(
+                                  "https://ui-avatars.com/api/?name=${child.name?.replaceAll(' ', '+') ?? 'Child'}&background=random",
                                 ),
-                                Text(
-                                  child['team'] ?? 'No team',
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      child.name ?? "Child",
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF1A4D6D),
+                                        fontFamily: 'Poppins',
+                                      ),
+                                    ),
+                                    Text(
+                                      "${child.position ?? 'Player'} • ${child.age ?? 'N/A'} yrs",
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: Colors.grey.shade600,
+                                        fontFamily: 'Poppins',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 16.w,
+                                  vertical: 8.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isApproved
+                                      ? const Color(0xFFE8F9EE)
+                                      : (isPending
+                                            ? const Color(0xFFFFF7E6)
+                                            : Colors.grey.shade100),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Text(
+                                  (child.status ?? "ACTIVE").toUpperCase(),
                                   style: TextStyle(
+                                    color: isApproved
+                                        ? const Color(0xFF2E7D32)
+                                        : (isPending
+                                              ? const Color(0xFFD48806)
+                                              : Colors.grey.shade700),
                                     fontSize: 12.sp,
-                                    color: Colors.grey.shade600,
+                                    fontWeight: FontWeight.bold,
                                     fontFamily: 'Poppins',
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16.r,
-                            color: Colors.grey.shade400,
+                          SizedBox(height: 16.h),
+
+                          // Team Badge
+                          if (child.teamName != null)
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12.w,
+                                vertical: 6.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE9EEF2),
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              child: Text(
+                                child.teamName!,
+                                style: TextStyle(
+                                  color: Colors.black87,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: 'Poppins',
+                                ),
+                              ),
+                            ),
+                          if (child.teamName != null) SizedBox(height: 16.h),
+
+                          // Details Row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              RichText(
+                                text: TextSpan(
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    color: Colors.black87,
+                                    fontFamily: 'Poppins',
+                                  ),
+                                  children: [
+                                    const TextSpan(text: 'Joined: '),
+                                    TextSpan(
+                                      text: child.joinedAt != null
+                                          ? DateFormat(
+                                              'dd/MM/yyyy',
+                                            ).format(child.joinedAt!)
+                                          : 'N/A',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              RichText(
+                                text: TextSpan(
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    color: Colors.black87,
+                                    fontFamily: 'Poppins',
+                                  ),
+                                  children: [
+                                    const TextSpan(text: 'Team: '),
+                                    TextSpan(
+                                      text: child.teamName ?? 'N/A',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 20.h),
+
+                          // Action Buttons
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: Container(
+                                  height: 40.h,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF3282B8),
+                                    borderRadius: BorderRadius.circular(10.r),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(
+                                          0xFF3282B8,
+                                        ).withOpacity(0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      "View Profile",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                        fontFamily: 'Poppins',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    controller.prepopulateFields(child);
+                                    Get.dialog(
+                                      EditChildDialog(
+                                        childId: child.childId ?? '',
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 40.h,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE9EEF2),
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        "Edit",
+                                        style: TextStyle(
+                                          color: Colors.black87,
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Get.dialog(
+                                      AlertDialog(
+                                        title: const Text('Remove Child'),
+                                        content: const Text(
+                                          'Are you sure you want to remove this child?',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Get.back(),
+                                            child: const Text('Cancel'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              Get.back();
+                                              controller.deleteChild(
+                                                child.childId ?? '',
+                                              );
+                                            },
+                                            child: const Text(
+                                              'Remove',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 40.h,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFDE7E7),
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        "Remove",
+                                        style: TextStyle(
+                                          color: Colors.red,
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
