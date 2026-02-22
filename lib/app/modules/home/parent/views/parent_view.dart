@@ -1,7 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
-import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -222,7 +221,7 @@ class _ParentViewState extends State<ParentView> {
               SizedBox(height: 30.h),
 
               ///Completed session block
-              const CompletedSessionsSection(),
+              // const CompletedSessionsSection(),
               SizedBox(height: 100.h),
             ],
           ),

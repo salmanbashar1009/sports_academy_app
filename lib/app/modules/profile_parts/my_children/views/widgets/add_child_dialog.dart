@@ -89,7 +89,7 @@ class AddChildDialog extends GetView<MyChildrenController> {
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  Container(
+                  SizedBox(
                     height: 44.h,
                     child: ElevatedButton(
                       onPressed: () {

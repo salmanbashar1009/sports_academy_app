@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/services/storage_service/storage_service.dart';
-import '../../../../core/urls/urls.dart';
 import '../models/calendar_session_model.dart';
 
 class CalenderController extends GetxController {
-  final ApiService _apiService = ApiService();
   final StorageService _storageService = StorageService();
 
   // Observable variables

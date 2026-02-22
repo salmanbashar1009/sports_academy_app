@@ -1,7 +1,6 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
-import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/completed_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/match_invitations_section.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -216,6 +215,7 @@ class _PlayerViewState extends State<PlayerView> {
 
               ///Upcoming match block
               const UpcomingMatchesSection(),
+
               ///Match Invitations block
               MatchInvitationsSection(),
               SizedBox(height: 30.h),
@@ -225,7 +225,7 @@ class _PlayerViewState extends State<PlayerView> {
               SizedBox(height: 30.h),
 
               ///Completed session block
-              const CompletedSessionsSection(),
+              // const CompletedSessionsSection(),
               SizedBox(height: 100.h),
             ],
           ),
