@@ -5,8 +5,16 @@ import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
 
+enum ParentSessionTab { upcoming, completed }
+
 class ParentController extends GetxController {
-  //TODO: Implement ParentController
+  // Tab state for sessions
+  final selectedTab = ParentSessionTab.upcoming.obs;
+
+  void setSelectedTab(ParentSessionTab tab) {
+    selectedTab.value = tab;
+    update();
+  }
 
   final count = 0.obs;
 
@@ -81,44 +89,63 @@ class ParentController extends GetxController {
         // but for parent match API we need an ID.
       }
 
-      debugPrint('📋 Fetching ALL sessions for team: $teamId, userId: $userId');
+      debugPrint('📋 Fetching ALL sessions for userId: $userId');
 
-      // Fetch from both endpoints
+      // 1. Fetch sessions (training, gym, recovery, etc.)
       final allSessionsResponse = await _api.get<Map<String, dynamic>>(
-        path: '/allSessions/$teamId',
+        path: (role == 'parent' && parentId != null)
+            ? Urls.getUpcomingCompletedSessions(parentId)
+            : '/allSessions/$teamId',
       );
 
+      // 2. Fetch matches
       final matchSessionsResponse = await _api.get<Map<String, dynamic>>(
         path: parentId != null
             ? Urls.getUpcomingMatches(parentId)
             : '/matchSession/team/$teamId',
       );
 
-      debugPrint('📥 All Sessions Response received: $allSessionsResponse');
-      debugPrint('📥 Match Sessions Response received: $matchSessionsResponse');
+      debugPrint(
+        '📥 All Sessions Response: ${allSessionsResponse != null ? '✅' : '❌'}',
+      );
+      debugPrint(
+        '📥 Match Sessions Response: ${matchSessionsResponse != null ? '✅' : '❌'}',
+      );
 
       final List<dynamic> allSessionsData = [];
 
       // Add general sessions
       if (allSessionsResponse != null && allSessionsResponse['data'] != null) {
         final data = allSessionsResponse['data'];
-        if (data is List) {
-          allSessionsData.addAll(data);
+        if (role == 'parent') {
+          // Parent API structure: data is already the list of sessions
+          if (data is List) allSessionsData.addAll(data);
         } else {
-          allSessionsData.add(data);
+          if (data is List) {
+            allSessionsData.addAll(data);
+          } else {
+            allSessionsData.add(data);
+          }
         }
       }
 
-      // Add match sessions (Parent API structure has matches list inside data['data'])
+      // Add match sessions
       if (matchSessionsResponse != null &&
           matchSessionsResponse['data'] != null) {
         final data = matchSessionsResponse['data'];
-        if (data is Map && data['data'] is List) {
-          allSessionsData.addAll(data['data']);
-        } else if (data is List) {
-          allSessionsData.addAll(data);
+        if (role == 'parent') {
+          // Match API structure for parents: data['data']
+          if (data is Map && data['data'] is List) {
+            allSessionsData.addAll(data['data']);
+          } else if (data is List) {
+            allSessionsData.addAll(data);
+          }
         } else {
-          allSessionsData.add(data);
+          if (data is List) {
+            allSessionsData.addAll(data);
+          } else {
+            allSessionsData.add(data);
+          }
         }
       }
 

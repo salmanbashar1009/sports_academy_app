@@ -9,7 +9,8 @@ import '../../../../../core/services/storage_service/storage_service.dart';
 import '../../../../../core/urls/urls.dart';
 
 class UpcomingSessionsSection extends StatefulWidget {
-  const UpcomingSessionsSection({super.key});
+  final bool showHeader;
+  const UpcomingSessionsSection({super.key, this.showHeader = true});
 
   @override
   State<UpcomingSessionsSection> createState() =>
@@ -51,103 +52,140 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
 
       // Get credentials from storage service
       final token = storageService.authToken;
-      final teamId = storageService.teamId;
+      final role = storageService.userRole;
+      final userId = storageService.userId;
       final playerId = storageService.playerId;
 
+      // Use userId as parentId if role is parent, else fallback to playerId
+      final effectiveId = (role == 'parent') ? (userId ?? playerId) : playerId;
+
       debugPrint(
-        '🔑 Auth Check - Token: ${token != null ? '✅' : '❌'}, TeamId: $teamId, PlayerId: $playerId',
+        '🔑 Upcoming Sessions - Role: $role, ID: $effectiveId, Token: ${token != null ? '✅' : '❌'}',
       );
 
       if (token == null || token.isEmpty) {
         throw Exception('Missing authentication token');
       }
-      if (teamId == null || teamId.isEmpty) {
-        throw Exception('Missing team ID');
-      }
-      if (playerId == null || playerId.isEmpty) {
-        throw Exception('Missing player ID - Please log in again');
+      if (effectiveId == null || effectiveId.isEmpty) {
+        throw Exception('Missing user ID');
       }
 
       final response = await _dio.get(
-        Urls.getTeamSessions(teamId),
-        options: Options(headers: {'Authorization': token}),
+        (role == 'parent')
+            ? Urls.getUpcomingCompletedSessions(effectiveId)
+            : Urls.getTeamSessions(storageService.teamId ?? ''),
+        options: Options(
+          headers: {
+            'Authorization': token.startsWith('Bearer')
+                ? token
+                : 'Bearer $token',
+          },
+        ),
       );
+
+      debugPrint('📥 Upcoming Sessions API Response: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = response.data;
-        // Filter for upcoming sessions (you may need to adjust based on actual API response structure)
-        final allSessions = data is List ? data : data['data'] ?? [];
+        List<dynamic> allMatches;
 
-        // Separate upcoming and past sessions
+        if (role == 'parent') {
+          // Parent API structure: data['data']
+          allMatches = data['data'] is List ? data['data'] : [];
+        } else {
+          allMatches = data is List ? data : data['data'] ?? [];
+        }
+
+        debugPrint('📊 Processing ${allMatches.length} raw sessions');
+
+        // Filter for upcoming sessions and sessions that are NOT matches
         final now = DateTime.now();
         final upcoming = <dynamic>[];
 
-        for (var session in allSessions) {
-          final dateTime = session['datetime'] != null
-              ? DateTime.parse(session['datetime'])
-              : DateTime.now();
-
+        for (var session in allMatches) {
+          final status = session['status']?.toString().toLowerCase() ?? '';
           final sessionType = session['type']?.toString().toLowerCase() ?? '';
 
-          // Only include sessions that haven't passed yet AND are NOT matches
-          if (dateTime.isAfter(now) && !sessionType.contains('match')) {
+          // For player API, we might still need to check time if status isn't reliable
+          // But for parent API, we rely on "status": "upcoming"
+          bool isUpcoming = false;
+          if (role == 'parent') {
+            isUpcoming = status == 'upcoming';
+          } else {
+            final dtStr = session['datetime'] ?? session['date'];
+            final dt = dtStr != null ? DateTime.parse(dtStr) : DateTime.now();
+            isUpcoming = dt.isAfter(now);
+          }
+
+          if (isUpcoming && !sessionType.contains('match')) {
             upcoming.add(session);
 
-            // Extract and restore attendance status from session data
+            // Extract attendance status
             final sessionId = session['_id'] ?? session['id'] ?? '';
             if (sessionId.isNotEmpty) {
-              debugPrint('📋 Session ID: $sessionId');
-
-              // Extract current player's attendance from attendance array
-              final attendanceList = session['attendance'];
-              if (attendanceList is List) {
-                debugPrint(
-                  '📋 Found attendance array with ${attendanceList.length} records',
-                );
-
-                // Find current player's attendance record
-                dynamic currentPlayerAttendance;
-                for (var record in attendanceList) {
-                  if (record is Map) {
-                    final recordPlayerId =
-                        record['player']?['_id'] ?? record['playerId'];
-                    if (recordPlayerId == playerId) {
-                      currentPlayerAttendance = record;
-                      break;
-                    }
-                  }
-                }
-
-                if (currentPlayerAttendance != null) {
-                  final isAttending = currentPlayerAttendance['isAttending'];
-                  final absenceReason =
-                      currentPlayerAttendance['absenceReason'];
-
-                  debugPrint('📋 Found current player attendance record');
-                  debugPrint('📋 Is Attending: $isAttending');
-                  debugPrint('📋 Absence Reason: $absenceReason');
-
+              if (role == 'parent') {
+                // Handle parent-view attendance from 'attendance' array
+                final attendanceList = session['attendance'];
+                if (attendanceList is List && attendanceList.isNotEmpty) {
+                  // For the preview, use the first child's attendance
+                  final record = attendanceList.first;
+                  final isAttending = record['isAttending'];
                   if (isAttending == true) {
                     attendanceStatus[sessionId] = 'attending';
-                    debugPrint('✅ Set attendance to: attending');
                   } else if (isAttending == false) {
                     attendanceStatus[sessionId] = 'not-attending';
-                    if (absenceReason != null) {
-                      reasonForAbsence[sessionId] = absenceReason;
+                    final reason = record['absenceReason']?.toString().trim();
+                    if (reason != null && reason.isNotEmpty) {
+                      reasonForAbsence[sessionId] = reason;
                     }
-                    debugPrint(
-                      '✅ Set attendance to: not-attending with reason: $absenceReason',
-                    );
-                  } else {
-                    debugPrint(
-                      '📋 Player has not yet responded to this session',
-                    );
                   }
-                } else {
-                  debugPrint('⚠️ Current player not found in attendance array');
                 }
               } else {
-                debugPrint('⚠️ No attendance array found in session');
+                debugPrint('📋 Session ID: $sessionId');
+
+                // Extract current player's attendance from attendance array
+                final attendanceList = session['attendance'];
+                if (attendanceList is List) {
+                  debugPrint(
+                    '📋 Found attendance array with ${attendanceList.length} records',
+                  );
+
+                  // Find current player's attendance record
+                  dynamic currentPlayerAttendance;
+                  for (var record in attendanceList) {
+                    if (record is Map) {
+                      final recordPlayerId =
+                          record['player']?['_id'] ?? record['playerId'];
+                      if (recordPlayerId == playerId) {
+                        currentPlayerAttendance = record;
+                        break;
+                      }
+                    }
+                  }
+
+                  if (currentPlayerAttendance != null) {
+                    final isAttending = currentPlayerAttendance['isAttending'];
+                    final absenceReason =
+                        currentPlayerAttendance['absenceReason'];
+
+                    debugPrint('📋 Found current player attendance record');
+                    debugPrint('📋 Is Attending: $isAttending');
+                    debugPrint('📋 Absence Reason: $absenceReason');
+
+                    if (isAttending == true) {
+                      attendanceStatus[sessionId] = 'attending';
+                      debugPrint('✅ Set attendance to: attending');
+                    } else if (isAttending == false) {
+                      attendanceStatus[sessionId] = 'not-attending';
+                      if (absenceReason != null) {
+                        reasonForAbsence[sessionId] = absenceReason;
+                      }
+                      debugPrint(
+                        '✅ Set attendance to: not-attending with reason: $absenceReason',
+                      );
+                    }
+                  }
+                }
               }
             }
           }
@@ -157,7 +195,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
           upcomingSessions = upcoming;
 
           // Add dummy data for visualization if needed
-          if (upcomingSessions.isEmpty) {
+          if (upcomingSessions.isEmpty && allMatches.isEmpty) {
             upcomingSessions = [
               {
                 '_id': 'dummy_sess_1',
@@ -189,7 +227,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
           isLoading = false;
         });
         debugPrint(
-          '✅ Fetched ${upcomingSessions.length} upcoming sessions (filtered from ${allSessions.length} total)',
+          '✅ Fetched ${upcomingSessions.length} upcoming sessions (filtered from ${allMatches.length} total)',
         );
       }
     } catch (e) {
@@ -227,8 +265,8 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
         padding: EdgeInsets.only(top: 12.h),
         child: Column(
           children: [
-            SessionCardHeader(),
-            SizedBox(height: 8.h),
+            if (widget.showHeader) const SessionCardHeader(),
+            if (widget.showHeader) SizedBox(height: 8.h),
             // Show loading or error state
             if (isLoading)
               Padding(
@@ -271,6 +309,7 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                     final description = session['note'] ?? '';
                     final intensity = session['intensity'] ?? 'unknown';
                     final duration = session['durationInMinutes'] ?? 0;
+                    final attendance = session['attendance'] ?? [];
 
                     return Container(
                       margin: EdgeInsets.symmetric(
@@ -318,6 +357,34 @@ class _UpcomingSessionsSectionState extends State<UpcomingSessionsSection> {
                               ],
                             ),
                             SizedBox(height: 8.h),
+                            if (storageService.userRole == 'parent' &&
+                                attendance is List &&
+                                attendance.isNotEmpty)
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 8.h),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.people_outline,
+                                      size: 14.sp,
+                                      color: Colors.grey[600],
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Expanded(
+                                      child: Text(
+                                        'For: ${attendance.map((e) => (e['player'] != null) ? "${e['player']['firstName'] ?? ''} ${e['player']['lastName'] ?? ''}".trim() : "Child").join(", ")}',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey[700],
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             if (description.isNotEmpty)
                               Text(
                                 description,

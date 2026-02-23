@@ -1,5 +1,3 @@
-
-
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_card_button_row.dart';
 import 'package:bikelog_strive_app/app/data/models/add_new_session/upcoming_session_model.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +10,12 @@ import '../session_icon.dart';
 import '../session_type_chip.dart';
 
 class SessionCard extends StatelessWidget {
-  const SessionCard({super.key,required this.session,required this.index,required this.controller});
+  const SessionCard({
+    super.key,
+    required this.session,
+    required this.index,
+    required this.controller,
+  });
 
   final UpcomingSession session;
   final int index;
@@ -25,12 +28,10 @@ class SessionCard extends StatelessWidget {
     final formattedDate = dateFormatter.format(session.dateTime);
 
     return Container(
-      margin:  EdgeInsets.only(bottom: 20.h,left: 10.w,right: 10.w),
+      margin: EdgeInsets.only(bottom: 20.h, left: 10.w, right: 10.w),
       padding: EdgeInsets.only(bottom: 10.h),
       decoration: BoxDecoration(
-          border: Border(
-              bottom: BorderSide(color: AppColors.strokeColor)
-          )
+        border: Border(bottom: BorderSide(color: AppColors.strokeColor)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -39,7 +40,7 @@ class SessionCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               SessionIcon(type: session.type),
-              SessionTypeChip(type:  session.type),
+              SessionTypeChip(type: session.type),
               SizedBox(
                 width: 80.w,
                 child: Text(
@@ -52,7 +53,10 @@ class SessionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(session.location, style: const TextStyle(fontSize: 14)),
+                    Text(
+                      session.location,
+                      style: const TextStyle(fontSize: 14),
+                    ),
                     SizedBox(height: 4.h),
                     Text(
                       session.opponent ?? 'TBD',
@@ -63,12 +67,12 @@ class SessionCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height:10.h),
+          SizedBox(height: 10.h),
           SessionCardButtonRow(
-            sessionIndex: index, 
+            sessionIndex: index,
             controller: controller,
             session: session,
-          )
+          ),
         ],
       ),
     );

@@ -9,7 +9,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
 
 class CompletedSessionsSection extends StatefulWidget {
-  const CompletedSessionsSection({super.key});
+  final bool showHeader;
+  const CompletedSessionsSection({super.key, this.showHeader = true});
 
   @override
   State<CompletedSessionsSection> createState() =>
@@ -51,77 +52,113 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
 
       // Get credentials from storage service
       final token = storageService.authToken;
-      final teamId = storageService.teamId;
+      final role = storageService.userRole;
+      final userId = storageService.userId;
       final playerId = storageService.playerId;
 
+      // Use userId as parentId if role is parent, else fallback to playerId
+      final effectiveId = (role == 'parent') ? (userId ?? playerId) : playerId;
+
       debugPrint(
-        '🔑 Auth Check - Token: ${token != null ? '✅' : '❌'}, TeamId: $teamId, PlayerId: $playerId',
+        '🔑 Completed Sessions - Role: $role, ID: $effectiveId, Token: ${token != null ? '✅' : '❌'}',
       );
 
       if (token == null || token.isEmpty) {
         throw Exception('Missing authentication token');
       }
-      if (teamId == null || teamId.isEmpty) {
-        throw Exception('Missing team ID');
-      }
-      if (playerId == null || playerId.isEmpty) {
-        throw Exception('Missing player ID - Please log in again');
+      if (effectiveId == null || effectiveId.isEmpty) {
+        throw Exception('Missing user ID');
       }
 
       final response = await _dio.get(
-        Urls.getUpcommingCompletedSessions(teamId, playerId),
-        options: Options(headers: {'Authorization': token}),
+        (role == 'parent')
+            ? Urls.getUpcomingCompletedSessions(effectiveId)
+            : Urls.getUpcommingCompletedSessions(
+                storageService.teamId ?? '',
+                effectiveId,
+              ),
+        options: Options(
+          headers: {
+            'Authorization': token.startsWith('Bearer')
+                ? token
+                : 'Bearer $token',
+          },
+        ),
       );
 
-      debugPrint('📥 Completed sessions response: ${response.data}');
+      debugPrint('📥 Completed sessions response: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = response.data;
-        final allSessions = data is Map && data['data'] != null
-            ? data['data'] as List
-            : (data is List ? data : []);
+        List<dynamic> rawSessions;
 
-        debugPrint('📋 Total sessions received: ${allSessions.length}');
+        if (role == 'parent') {
+          rawSessions = data['data'] is List ? data['data'] : [];
+        } else {
+          rawSessions = data is Map && data['data'] != null
+              ? data['data'] as List
+              : (data is List ? data : []);
+        }
+
+        debugPrint('📋 Total sessions received: ${rawSessions.length}');
 
         // Filter for completed sessions and extract session data
         final completedList = <dynamic>[];
 
-        for (var item in allSessions) {
-          // Check if this is a completed session
+        for (var item in rawSessions) {
           final status = item['status']?.toString().toLowerCase();
 
           if (status == 'completed') {
-            // Extract session details from nested sessionId object
-            final sessionData = item['sessionId'];
+            if (role == 'parent') {
+              // Parent structure: session is the top-level object
+              completedList.add(item);
 
-            if (sessionData != null) {
-              // Create a flattened session object with attendance info
-              final flattenedSession = {
-                '_id': sessionData['_id'] ?? '',
-                'type': sessionData['type'] ?? 'Session',
-                'datetime': sessionData['datetime'],
-                'locationName': sessionData['locationName'] ?? 'TBD',
-                'note': sessionData['note'] ?? '',
-                'intensity': sessionData['intensity'] ?? 'unknown',
-                'durationInMinutes': sessionData['durationInMinutes'] ?? 0,
-                // Add attendance information from the parent object
-                'isAttending': item['isAttending'],
-                'absenceReason': item['absenceReason'],
-                'attendanceStatus': item['status'],
-              };
+              // Extract attendance for the UI mapping (first child for preview)
+              final sessionId = item['_id'] ?? item['id'] ?? '';
+              final attendanceList = item['attendance'];
+              if (attendanceList is List && attendanceList.isNotEmpty) {
+                final record = attendanceList.first;
+                final isAttending = record['isAttending'];
+                if (isAttending == true) {
+                  attendanceStatus[sessionId] = 'attending';
+                } else if (isAttending == false) {
+                  attendanceStatus[sessionId] = 'not-attending';
+                  reasonForAbsence[sessionId] =
+                      record['absenceReason']?.toString() ??
+                      'No reason provided';
+                }
+              }
+            } else {
+              // Player structure: details are inside 'sessionId'
+              final sessionData = item['sessionId'];
+              if (sessionData != null) {
+                final flattenedSession = {
+                  '_id': sessionData['_id'] ?? '',
+                  'type': sessionData['type'] ?? 'Session',
+                  'datetime': sessionData['datetime'],
+                  'locationName': sessionData['locationName'] ?? 'TBD',
+                  'note': sessionData['note'] ?? '',
+                  'intensity': sessionData['intensity'] ?? 'unknown',
+                  'durationInMinutes': sessionData['durationInMinutes'] ?? 0,
+                  'isAttending': item['isAttending'],
+                  'absenceReason': item['absenceReason'],
+                  'attendanceStatus': item['status'],
+                  'attendance': [
+                    {
+                      'isAttending': item['isAttending'],
+                      'absenceReason': item['absenceReason'],
+                    },
+                  ],
+                };
+                completedList.add(flattenedSession);
 
-              completedList.add(flattenedSession);
-
-              // Set attendance status for UI
-              final sessionId = flattenedSession['_id'] as String;
-              final isAttending = item['isAttending'];
-
-              if (isAttending == true) {
-                attendanceStatus[sessionId] = 'attending';
-              } else if (isAttending == false) {
-                attendanceStatus[sessionId] = 'not-attending';
-                if (item['absenceReason'] != null) {
-                  reasonForAbsence[sessionId] = item['absenceReason'];
+                final sessionId = flattenedSession['_id'] as String;
+                final isAttending = item['isAttending'];
+                if (isAttending == true) {
+                  attendanceStatus[sessionId] = 'attending';
+                } else if (isAttending == false) {
+                  attendanceStatus[sessionId] = 'not-attending';
+                  reasonForAbsence[sessionId] = item['absenceReason'] ?? '';
                 }
               }
             }
@@ -134,9 +171,9 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
         });
 
         debugPrint('✅ Fetched ${completedSessions.length} completed sessions');
-        debugPrint('📊 Attendance status map: $attendanceStatus');
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         errorMessage = 'Failed to load sessions: ${e.toString()}';
         isLoading = false;
@@ -157,32 +194,32 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
         child: Column(
           children: [
             /// Completed sessions header
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
-              child: Row(
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        '✅ ',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontSize: 35.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                      Text(
-                        'Completed\nSessions',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
+            if (widget.showHeader)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: Row(
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          '✅ ',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontSize: 35.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        Text(
+                          'Completed\nSessions',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 8.h),
+            if (widget.showHeader) SizedBox(height: 8.h),
             // Show loading or error state
             if (isLoading)
               Padding(
@@ -225,6 +262,7 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                     final description = session['note'] ?? '';
                     final intensity = session['intensity'] ?? 'unknown';
                     final duration = session['durationInMinutes'] ?? 0;
+                    final attendance = session['attendance'] ?? [];
 
                     return Container(
                       margin: EdgeInsets.symmetric(
@@ -283,6 +321,34 @@ class _CompletedSessionsSectionState extends State<CompletedSessionsSection> {
                                 ],
                               ),
                               SizedBox(height: 8.h),
+                              if (storageService.userRole == 'parent' &&
+                                  attendance is List &&
+                                  attendance.isNotEmpty)
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 8.h),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.people_outline,
+                                        size: 14.sp,
+                                        color: Colors.grey[600],
+                                      ),
+                                      SizedBox(width: 4.w),
+                                      Expanded(
+                                        child: Text(
+                                          'For: ${attendance.map((e) => (e['player'] != null) ? "${e['player']['firstName'] ?? ''} ${e['player']['lastName'] ?? ''}".trim() : "Child").join(", ")}',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.grey[700],
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               if (description.isNotEmpty)
                                 Text(
                                   description,
