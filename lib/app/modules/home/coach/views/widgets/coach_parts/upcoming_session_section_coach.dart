@@ -29,8 +29,88 @@ class UpcomingSessionSection extends StatelessWidget {
               },
             ),
             SizedBox(height: 8.h),
+            // Session tab slider (Upcoming / Completed)
             Obx(() {
-              final displaySessions = controller.upcomingSessions.take(3).toList();
+              final isUpcoming =
+                  controller.selectedSessionTab.value == SessionTab.upcoming;
+              return Container(
+                margin: EdgeInsets.symmetric(horizontal: 12.w),
+                padding: EdgeInsets.all(4.h),
+                decoration: BoxDecoration(
+                  color: AppColors.whiteOpacity,
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => controller.setSelectedSessionTab(
+                          SessionTab.upcoming,
+                        ),
+                        child: Container(
+                          height: 36.h,
+                          decoration: BoxDecoration(
+                            color: isUpcoming
+                                ? AppColors.primaryColor
+                                : AppColors.transparent,
+                            borderRadius: BorderRadius.circular(30.r),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Upcoming',
+                            style: TextStyle(
+                              color: isUpcoming
+                                  ? AppColors.textColor
+                                  : AppColors.lightGreyColor,
+                              fontWeight: isUpcoming
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => controller.setSelectedSessionTab(
+                          SessionTab.completed,
+                        ),
+                        child: Container(
+                          height: 36.h,
+                          decoration: BoxDecoration(
+                            color: !isUpcoming
+                                ? AppColors.primaryColor
+                                : AppColors.transparent,
+                            borderRadius: BorderRadius.circular(30.r),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Completed',
+                            style: TextStyle(
+                              color: !isUpcoming
+                                  ? AppColors.textColor
+                                  : AppColors.lightGreyColor,
+                              fontWeight: !isUpcoming
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            SizedBox(height: 8.h),
+            Obx(() {
+              final isUpcoming =
+                  controller.selectedSessionTab.value == SessionTab.upcoming;
+              final source = isUpcoming
+                  ? controller.upcomingSessions
+                  : controller.completedSessions;
+              final displaySessions = source.take(3).toList();
 
               if (displaySessions.isEmpty) {
                 return Padding(

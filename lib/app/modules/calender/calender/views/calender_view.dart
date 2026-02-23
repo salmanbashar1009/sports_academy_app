@@ -6,7 +6,7 @@ import 'player_calender_view.dart';
 import 'parent_calender_view.dart';
 
 class CalenderView extends StatelessWidget {
-  CalenderView({super.key});
+  const CalenderView({super.key});
 
   @override
   Widget build(BuildContext context) {

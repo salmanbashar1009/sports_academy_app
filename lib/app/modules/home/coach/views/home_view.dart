@@ -21,7 +21,7 @@ class HomeView extends StatelessWidget {
     if (!Get.isRegistered<PlayerRequestController>()) {
       Get.put(PlayerRequestController());
     }
-    
+
     // Ensure MatchController is available for the RefreshIndicator to call
     if (!Get.isRegistered<MatchController>()) {
       Get.put(MatchController());
@@ -44,7 +44,9 @@ class HomeView extends StatelessWidget {
               // If PlayerRequestController exists, refresh it too
               if (Get.isRegistered<PlayerRequestController>()) {
                 // Corrected method name from fetchPlayerRequests to loadPlayerRequests
-                futures.add(Get.find<PlayerRequestController>().loadPlayerRequests());
+                futures.add(
+                  Get.find<PlayerRequestController>().loadPlayerRequests(),
+                );
               }
 
               // Refresh Match data used in TabViewMatches
@@ -54,17 +56,6 @@ class HomeView extends StatelessWidget {
 
               await Future.wait(futures);
             },
-            // child: SingleChildScrollView(
-            //   // physics: const AlwaysScrollableScrollPhysics(),
-            // //   child: Column(
-            // //     crossAxisAlignment: CrossAxisAlignment.start,
-            // //     children: [
-            // //       SizedBox(height: 30.h),
-            // //
-            // //
-            // //   //await controller.fetchMatchSessions();
-            // //   // await controller.fetchAttendanceData();
-            // // },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
@@ -90,7 +81,7 @@ class HomeView extends StatelessWidget {
 
                   /// upcoming session block
                   UpcomingSessionSection(controller: controller),
-                  SizedBox(height:36.h),
+                  SizedBox(height: 36.h),
 
                   Padding(
                     padding: EdgeInsets.only(left: 10.w),
@@ -106,7 +97,6 @@ class HomeView extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     // child: TabViewMatches(showViewAll: true),
                     child: const TabViewMatches(showViewAll: true),
-
                   ),
                   SizedBox(height: 30.h),
                   PendingApprovalsPendingSection(),

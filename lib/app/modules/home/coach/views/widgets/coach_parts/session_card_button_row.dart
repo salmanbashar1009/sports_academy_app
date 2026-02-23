@@ -19,54 +19,64 @@ class SessionCardButtonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final isCompleted = session.dateTime.isBefore(now);
+
+    // If session is completed, only show the 'View' button.
+    final buttons = isCompleted
+        ? [
+            {'label': 'View', 'color': Colors.green},
+          ]
+        : [
+            {'label': 'View', 'color': Colors.green},
+            {'label': 'Edit', 'color': Colors.yellow},
+            {'label': 'Cancel', 'color': Colors.red},
+          ];
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.max,
-      children: List.generate(3, (index) {
-        final buttons = [
-          {'label': 'View', 'color': Colors.green},
-          {'label': 'Edit', 'color': Colors.yellow},
-          {'label': 'Cancel', 'color': Colors.red},
-        ];
-
+      children: List.generate(buttons.length, (index) {
         final button = buttons[index];
         final color = button['color'] as MaterialColor;
         final label = button['label'] as String;
 
-        return FittedBox(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: index != buttons.length - 1 ? 14.w : 0,
-            ),
-            child: Utils.primaryButton(
-              context: context,
-              width: 80.w,
-              height: 35.h,
-              radius: 8.r,
-              borderColor: color,
-              textColor: label == 'Edit' ? Colors.black : color,
-              fontSize: 14.sp,
-              backgroundColor: color.shade100.withAlpha(100),
-              title: button['label'] as String,
-              onTap: () {
-                switch (label) {
-                  case 'View':
-                    controller.viewSession(session); // Pass session object
-                    break;
-                  case 'Cancel':
-                    controller.cancelSession(
-                      sessionIndex,
-                      session,
-                    ); // Pass session with index
-                    break;
-                  case 'Edit':
-                    controller.editSession(session); // Pass session object
-                    break;
-                }
-              },
-            ),
+        final buttonWidget = Padding(
+          padding: EdgeInsets.only(
+            right: index != buttons.length - 1 ? 14.w : 0,
+          ),
+          child: Utils.primaryButton(
+            context: context,
+            width: 80.w,
+            height: 35.h,
+            radius: 8.r,
+            borderColor: color,
+            textColor: label == 'Edit' ? Colors.black : color,
+            fontSize: 14.sp,
+            backgroundColor: color.shade100.withAlpha(100),
+            title: label,
+            onTap: () {
+              switch (label) {
+                case 'View':
+                  controller.viewSession(session);
+                  break;
+                case 'Cancel':
+                  controller.cancelSession(sessionIndex, session);
+                  break;
+                case 'Edit':
+                  controller.editSession(session);
+                  break;
+              }
+            },
           ),
         );
+
+        // If this is the only button (completed session -> only 'View'), make it full width
+        if (buttons.length == 1) {
+          return Expanded(child: buttonWidget);
+        }
+
+        return FittedBox(child: buttonWidget);
       }),
     );
   }

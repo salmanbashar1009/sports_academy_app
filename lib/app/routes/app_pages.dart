@@ -38,6 +38,8 @@ import '../modules/home/player/views/player_session_details_view.dart';
 import '../modules/notification/views/notification_details_view.dart';
 import '../modules/player_profile/bindings/player_profile_binding.dart';
 import '../modules/player_profile/views/player_profile_view.dart';
+import '../modules/medicalinfo/bindings/medicalinfo_binding.dart';
+import '../modules/medicalinfo/views/medicalinfo_view.dart';
 import '../modules/sports/completed_match/bindings/completed_match_binding.dart';
 import '../modules/sports/completed_match/views/completed_match_view.dart';
 import '../modules/sports/match/bindings/match_binding.dart';
@@ -316,6 +318,11 @@ class AppPages {
         return const PlayerProfileView();
       },
       binding: PlayerProfileBinding(),
+    ),
+    GetPage(
+      name: _Paths.MEDICALINFO,
+      page: () => const MedicalinfoView(),
+      binding: MedicalinfoBinding(),
     ),
     GetPage(
       name: _Paths.CHAT_MODULES,

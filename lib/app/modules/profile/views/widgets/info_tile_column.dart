@@ -23,6 +23,8 @@ class InfoTileColumn extends StatelessWidget {
     return Obx(() {
       final user = controller.userResponse.value;
 
+      final roleLower = controller.storageRole.value.toLowerCase();
+
       return Column(
         children: [
           // Sports - just display the sport name
@@ -47,6 +49,16 @@ class InfoTileColumn extends StatelessWidget {
               },
             ),
 
+          // Player-only: Medical Info
+          if (roleLower == 'player' || roleLower == 'parent')
+            buildInfoTile(
+              context: context,
+              title: 'Medical Info',
+              onTap: () {
+                Get.toNamed(Routes.MEDICALINFO);
+              },
+            ),
+
           buildInfoTile(
             context: context,
             title: 'Chat',
@@ -58,44 +70,33 @@ class InfoTileColumn extends StatelessWidget {
               Get.toNamed(Routes.CHAT_MODULES);
             },
           ),
-          buildInfoTile(
-            context: context,
-            title: 'Request',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => RequestView()),
-              // );
-              Get.toNamed(Routes.PLAYER_REQUEST);
-            },
-          ),
-          buildInfoTile(
-            context: context,
-            title: 'Hand Over',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => const HandOverView()),
-              // );
-              Get.to(() => HandOverView());
-            },
-          ),
-          buildInfoTile(
-            context: context,
-            title: 'Management Members',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (context) => const ManagementMembersView(),
-              //   ),
-              // );
-              Get.to(
-                () => const ManagementMembersView(),
-                binding: ManagementMembersBinding(),
-              );
-            },
-          ),
+          // Admin/Coach-only actions
+          if (roleLower == 'admin') ...[
+            buildInfoTile(
+              context: context,
+              title: 'Request',
+              onTap: () {
+                Get.toNamed(Routes.PLAYER_REQUEST);
+              },
+            ),
+            buildInfoTile(
+              context: context,
+              title: 'Hand Over',
+              onTap: () {
+                Get.to(() => HandOverView());
+              },
+            ),
+            buildInfoTile(
+              context: context,
+              title: 'Management Members',
+              onTap: () {
+                Get.to(
+                  () => const ManagementMembersView(),
+                  binding: ManagementMembersBinding(),
+                );
+              },
+            ),
+          ],
           if (user?.data?.role == 'admin')
             buildInfoTile(
               context: context,

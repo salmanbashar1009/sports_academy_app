@@ -12,8 +12,18 @@ import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
 import '../../../../routes/app_pages.dart';
 
+enum SessionTab { upcoming, completed }
+
 class HomeController extends GetxController {
-  //TODO: Implement HomeController
+  // Session tab for Upcoming / Completed in Home view
+  // Use this to toggle which sessions list the UI should display
+  final selectedSessionTab = SessionTab.upcoming.obs;
+
+  void setSelectedSessionTab(SessionTab tab) {
+    selectedSessionTab.value = tab;
+  }
+
+  // Implement HomeController
   var sessions = <Session>[].obs;
   var upcomingSessions = <UpcomingSession>[].obs;
   var completedSessions =
@@ -109,81 +119,9 @@ class HomeController extends GetxController {
     }
   }
 
-  // void _loadDummyData() {
-  //   sessions.assignAll([
-  //     Session(
-  //       type: "Training",
-  //       dateTime: 'Thu, May 9 • 7:00 AM',
-  //       location: "Main Field",
-  //       coach: "Sarah Johnson",
-  //     ),
-  //     Session(
-  //       type: "Match",
-  //       dateTime: 'Thu, May 9 • 7:00 AM',
-  //       location: "Stadium A",
-  //       coach: "Mike Roberts",
-  //     ),
-  //     Session(
-  //       type: "Match vs Rebels",
-  //       dateTime: 'Thu, May 9 • 7:00 AM',
-  //       location: "Stadium A",
-  //       coach: "Mike Roberts",
-  //       opponent: "Rebels",
-  //     ),
-  //     Session(
-  //       type: "Personal",
-  //       dateTime: 'Thu, May • 9 7:00 AM',
-  //       location: "GymX",
-  //       coach: "Mike Roberts",
-  //     ),
-  //   ]);
-  // }
-
   /// Approval section
   var approvals = <Approval>[].obs;
   var pendingCount = 0.obs;
-
-  // void _loadDummyApprovals() {
-  //   approvals.assignAll([
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'Alice Johnson',
-  //       email: 'alice@example.com',
-  //       role: 'Player',
-  //     ),
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'John Doe',
-  //       email: 'jonh@example.com',
-  //       role: 'Player',
-  //     ),
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'Emma Wilson',
-  //       email: 'emma@example.com',
-  //       role: 'Player',
-  //     ),
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'Neymar Jr.',
-  //       email: 'neymar@example.com',
-  //       role: 'Player',
-  //     ),
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'Christiano Ronaldo',
-  //       email: 'ronaldo@example.com',
-  //       role: 'Player',
-  //     ),
-  //     Approval(
-  //       imagePath: AppImages.onboardingFourth,
-  //       name: 'Lionel Messi',
-  //       email: 'messi@example.com',
-  //       role: 'Player',
-  //     ),
-  //   ]);
-  //   pendingCount.value = approvals.length;
-  // }
 
   void approveItem(int index) {
     approvals.removeAt(index);
