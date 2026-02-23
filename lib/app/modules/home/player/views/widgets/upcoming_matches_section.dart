@@ -1,9 +1,8 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/services/storage_service/storage_service.dart';
 import '../../../../../core/urls/urls.dart';
@@ -20,11 +19,12 @@ class UpcomingMatchesSection extends StatefulWidget {
 
 class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
   // Track attendance status for each session
-  final Map<String, String?> attendanceStatus = {}; // sessionId -> 'attending'/'not-attending'/null
+  final Map<String, String?> attendanceStatus =
+      {}; // sessionId -> 'attending'/'not-attending'/null
   final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text
 
   // API variables
-  late Dio _dio;
+  late dio.Dio _dio;
   final storageService = StorageService();
   List<dynamic> upcomingMatches = [];
   bool isLoading = true;
@@ -33,8 +33,8 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
   @override
   void initState() {
     super.initState();
-    _dio = Dio(
-      BaseOptions(
+    _dio = dio.Dio(
+      dio.BaseOptions(
         baseUrl: Urls.baseUrl,
         connectTimeout: const Duration(seconds: 90),
         receiveTimeout: const Duration(seconds: 90),
@@ -49,8 +49,12 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
 
     // Handle MongoDB ObjectId string format: ObjectId("...") or ObjectId('...')
     if (str.startsWith("ObjectId(") || str.startsWith("ObjectId('")) {
-      final start = str.indexOf('"') + 1 > 0 ? str.indexOf('"') + 1 : str.indexOf("'") + 1;
-      final end = str.lastIndexOf('"') > 0 ? str.lastIndexOf('"') : str.lastIndexOf("'");
+      final start = str.indexOf('"') + 1 > 0
+          ? str.indexOf('"') + 1
+          : str.indexOf("'") + 1;
+      final end = str.lastIndexOf('"') > 0
+          ? str.lastIndexOf('"')
+          : str.lastIndexOf("'");
       if (start > 0 && end > start) {
         return str.substring(start, end);
       }
@@ -69,31 +73,93 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       final token = storageService.authToken;
       final teamId = storageService.teamId;
       final playerId = storageService.playerId;
+      final role = storageService.userRole;
+      final userId = storageService.userId;
 
-      if (token == null || token.isEmpty) throw Exception('Missing authentication token');
-      if (teamId == null || teamId.isEmpty) throw Exception('Missing team ID');
-      if (playerId == null || playerId.isEmpty) throw Exception('Missing player ID - Please log in again');
+      if (token == null || token.isEmpty)
+        throw Exception('Missing authentication token');
 
-      final normalizedPlayerId = playerId.toString().trim();
+      final normalizedPlayerId = playerId?.toString().trim();
 
       attendanceStatus.clear();
       reasonForAbsence.clear();
 
-      final response = await _dio.get(
-        Urls.getTeamMatchSessions(teamId),
-        options: Options(headers: {
-          'Authorization': token.startsWith('Bearer') ? token : 'Bearer $token'
-        }),
+      final effectiveUserId = (role == 'parent') ? (userId ?? playerId) : null;
+
+      debugPrint(
+        '🔍 _fetchUpcomingMatches: role=$role, teamId=$teamId, effectiveUserId=$effectiveUserId',
       );
 
+      dio.Response response;
+
+      if (role == 'parent' && effectiveUserId != null) {
+        debugPrint(
+          '📡 Calling Parent Matches API: ${Urls.getUpcomingMatches(effectiveUserId)}',
+        );
+        response = await _dio.get(
+          Urls.getUpcomingMatches(effectiveUserId),
+          options: dio.Options(
+            headers: {
+              'Authorization': token.startsWith('Bearer')
+                  ? token
+                  : 'Bearer $token',
+            },
+          ),
+        );
+      } else {
+        if (teamId == null || teamId.isEmpty)
+          throw Exception('Missing team ID');
+        debugPrint(
+          '📡 Calling Team Matches API: ${Urls.getTeamMatchSessions(teamId)}',
+        );
+        response = await _dio.get(
+          Urls.getTeamMatchSessions(teamId),
+          options: dio.Options(
+            headers: {
+              'Authorization': token.startsWith('Bearer')
+                  ? token
+                  : 'Bearer $token',
+            },
+          ),
+        );
+      }
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
       if (response.statusCode == 200) {
         final data = response.data;
-        final allMatches = data is List ? data : data['data'] ?? [];
+        if (role == 'parent') {
+          debugPrint('📥 Parent API Response: $data');
+        }
+
+        List<dynamic> allMatches = [];
+
+        if (role == 'parent') {
+          // Parent API structure: data['data']['data']
+          final innerData = data is Map ? data['data'] : null;
+          if (innerData is Map && innerData['data'] is List) {
+            allMatches = innerData['data'];
+          } else if (data is Map && data['data'] is List) {
+            // Fallback if structure is slightly different
+            allMatches = data['data'];
+          }
+        } else {
+          allMatches = data is List
+              ? data
+              : (data is Map ? (data['data'] ?? []) : []);
+        }
+
+        debugPrint('📊 Processing ${allMatches.length} matches');
 
         final now = DateTime.now();
+        final startOfToday = DateTime(now.year, now.month, now.day);
         final matches = <dynamic>[];
 
         for (var session in allMatches) {
+          if (session is! Map) {
+            debugPrint('⚠️ Skipping invalid match session: $session');
+            continue;
+          }
+
           DateTime dateTime;
           try {
             dateTime = DateTime.parse(session['datetime']?.toString() ?? '');
@@ -101,39 +167,73 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
             dateTime = DateTime.now();
           }
 
-          if (dateTime.isAfter(now)) {
+          // Show matches from the last 2 days to include recent ones (for parents/testing)
+          final windowStart = (role == 'parent')
+              ? now.subtract(const Duration(days: 2))
+              : startOfToday;
+
+          if (dateTime.isAfter(windowStart)) {
             matches.add(session);
 
             final sessionIdRaw = session['_id'] ?? session['id'] ?? '';
             final sessionId = _normalizeId(sessionIdRaw);
 
             if (sessionId.isNotEmpty) {
-              final attendanceList = session['attendance'];
-              if (attendanceList is List) {
-                for (var record in attendanceList) {
-                  if (record is! Map) continue;
-
-                  String? recordPlayerId;
-                  final playerIdField = record['playerId'] ?? record['player_id'] ?? record['player'];
-
-                  if (playerIdField is String) {
-                    recordPlayerId = playerIdField.trim();
-                  } else if (playerIdField is Map) {
-                    recordPlayerId = (playerIdField['_id'] ?? playerIdField['id'])?.toString().trim();
-                  }
-
-                  if (recordPlayerId == normalizedPlayerId) {
-                    final isAttending = record['isAttending'];
-                    if (isAttending == true) {
-                      attendanceStatus[sessionId] = 'attending';
-                    } else if (isAttending == false) {
-                      attendanceStatus[sessionId] = 'not-attending';
-                      final reason = record['absenceReason']?.toString().trim();
-                      if (reason != null && reason.isNotEmpty) {
-                        reasonForAbsence[sessionId] = reason;
-                      }
+              if (role == 'parent') {
+                // Restore parent-view attendance from 'players' array
+                final playersList = session['players'];
+                if (playersList is List && playersList.isNotEmpty) {
+                  // For now, we look for the first child's attendance
+                  // This will be refined to show all children in a future update
+                  final record = playersList.first;
+                  final isAttending = record['isAttending'];
+                  if (isAttending == true) {
+                    attendanceStatus[sessionId] = 'attending';
+                  } else if (isAttending == false) {
+                    attendanceStatus[sessionId] = 'not-attending';
+                    final reason = record['absenceReason']?.toString().trim();
+                    if (reason != null && reason.isNotEmpty) {
+                      reasonForAbsence[sessionId] = reason;
                     }
-                    break;
+                  }
+                }
+              } else {
+                // Player-view attendance from 'attendance' list
+                final attendanceList = session['attendance'];
+                if (attendanceList is List) {
+                  for (var record in attendanceList) {
+                    if (record is! Map) continue;
+
+                    String? recordPlayerId;
+                    final playerIdField =
+                        record['playerId'] ??
+                        record['player_id'] ??
+                        record['player'];
+
+                    if (playerIdField is String) {
+                      recordPlayerId = playerIdField.trim();
+                    } else if (playerIdField is Map) {
+                      recordPlayerId =
+                          (playerIdField['_id'] ?? playerIdField['id'])
+                              ?.toString()
+                              .trim();
+                    }
+
+                    if (recordPlayerId == normalizedPlayerId) {
+                      final isAttending = record['isAttending'];
+                      if (isAttending == true) {
+                        attendanceStatus[sessionId] = 'attending';
+                      } else if (isAttending == false) {
+                        attendanceStatus[sessionId] = 'not-attending';
+                        final reason = record['absenceReason']
+                            ?.toString()
+                            .trim();
+                        if (reason != null && reason.isNotEmpty) {
+                          reasonForAbsence[sessionId] = reason;
+                        }
+                      }
+                      break;
+                    }
                   }
                 }
               }
@@ -145,18 +245,21 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
         setState(() {
           upcomingMatches = matches;
 
-          if (upcomingMatches.isEmpty) {
+          // Only show dummy data if the API returns absolutely nothing
+          if (upcomingMatches.isEmpty && allMatches.isEmpty) {
             upcomingMatches = [
               {
                 '_id': 'dummy_1',
                 'type': 'Match',
-                'datetime': DateTime.now().add(const Duration(days: 1)).toIso8601String(),
+                'datetime': DateTime.now()
+                    .add(const Duration(days: 1))
+                    .toIso8601String(),
                 'locationName': 'National Stadium',
                 'opponentTeamName': 'Thunder Wolves',
                 'note': 'Championship Final - Be there 1 hour early.',
                 'intensity': 'High',
                 'durationInMinutes': 90,
-                'attendance': []
+                'attendance': [],
               },
             ];
           }
@@ -173,14 +276,16 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
           {
             '_id': 'dummy_1',
             'type': 'Match',
-            'datetime': DateTime.now().add(const Duration(days: 1)).toIso8601String(),
+            'datetime': DateTime.now()
+                .add(const Duration(days: 1))
+                .toIso8601String(),
             'locationName': 'National Stadium',
             'opponentTeamName': 'Thunder Wolves',
             'note': 'Championship Final - Be there 1 hour early.',
             'intensity': 'High',
             'durationInMinutes': 90,
-            'attendance': []
-          }
+            'attendance': [],
+          },
         ];
         isLoading = false;
       });
@@ -202,7 +307,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
         child: Column(
           children: [
             SessionCardHeader(
-              title: 'Upcoming\nMatches',
+              title: 'Upcoming\nMatches ',
               emoji: '🏆 ',
               subtitle: 'Scheduled matches',
             ),
@@ -244,15 +349,22 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                     final description = session['note'] ?? '';
                     final opponent = session['opponentTeamName'] ?? '';
 
-                    final rawIntensity = (session['intensity'] ?? 'unknown').toString().trim().toLowerCase();
+                    final rawIntensity = (session['intensity'] ?? 'unknown')
+                        .toString()
+                        .trim()
+                        .toLowerCase();
                     final intensity = rawIntensity.isNotEmpty
-                        ? rawIntensity[0].toUpperCase() + rawIntensity.substring(1)
+                        ? rawIntensity[0].toUpperCase() +
+                              rawIntensity.substring(1)
                         : 'Unknown';
 
                     final duration = session['durationInMinutes'] ?? 0;
 
                     return Container(
-                      margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      margin: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 8.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8.r),
@@ -266,7 +378,10 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                             Row(
                               children: [
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w,
+                                    vertical: 4.h,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.red[100],
                                     borderRadius: BorderRadius.circular(4.r),
@@ -283,7 +398,10 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                 const Spacer(),
                                 Text(
                                   '📅 ${dateTime.toString().split(' ')[0]}',
-                                  style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
+                                  ),
                                 ),
                               ],
                             ),
@@ -300,27 +418,82 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                   ),
                                 ),
                               ),
+
+                            // If parent, show which child(ren) this match is for
+                            if (storageService.userRole == 'parent')
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 8.h),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.child_care,
+                                      size: 14.sp,
+                                      color: Colors.blue[700],
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Expanded(
+                                      child: Text(
+                                        () {
+                                          final players = session['players'];
+                                          if (players is List &&
+                                              players.isNotEmpty) {
+                                            final names = players
+                                                .map((p) {
+                                                  final pi = p['player'];
+                                                  if (pi is Map) {
+                                                    return '${pi['firstName'] ?? ''} ${pi['lastName'] ?? ''}'
+                                                        .trim();
+                                                  }
+                                                  return 'Child';
+                                                })
+                                                .join(', ');
+                                            return 'For: $names';
+                                          }
+                                          return 'For: My Children';
+                                        }(),
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.blue[700],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             if (description.isNotEmpty)
                               Text(
                                 description,
-                                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             SizedBox(height: 6.h),
                             Text(
                               '📍 $location',
-                              style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey[600],
+                              ),
                             ),
                             SizedBox(height: 6.h),
                             Row(
                               children: [
                                 Text(
                                   '⏱️ ${duration}min',
-                                  style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
+                                  ),
                                 ),
                                 SizedBox(width: 12.w),
                                 Text(
                                   '💪 $intensity',
-                                  style: TextStyle(fontSize: 12.sp, color: Colors.grey[600]),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey[600],
+                                  ),
                                 ),
                               ],
                             ),
@@ -338,8 +511,14 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
                                         elevation: 0,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
                                       onPressed: () {
                                         // ScaffoldMessenger.of(context).showSnackBar(
@@ -349,12 +528,19 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                           Routes.UPCOMING_MATCH_VIEW,
                                           arguments: {'matchId': sessionId},
                                         );
-
                                       },
-                                      icon: Icon(Icons.visibility, color: Colors.white, size: 16.sp),
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        color: Colors.white,
+                                        size: 16.sp,
+                                      ),
                                       label: Text(
                                         'View',
-                                        style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.white),
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -364,20 +550,38 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.amber[100],
                                         elevation: 0,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
                                       onPressed: () {
-                                        _showAttendanceDialog(context, sessionId);
+                                        _showAttendanceDialog(
+                                          context,
+                                          sessionId,
+                                        );
                                       },
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Text(
                                             'Mark Attendance',
-                                            style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.grey[800]),
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey[800],
+                                            ),
                                           ),
-                                          Icon(Icons.arrow_drop_down, color: Colors.grey[800], size: 18.r),
+                                          Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.grey[800],
+                                            size: 18.r,
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -392,36 +596,70 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.blue,
                                         elevation: 0,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
                                       ),
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('View coming soon')),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
                                         );
                                       },
-                                      icon: Icon(Icons.visibility, size: 16.sp, color: Colors.white),
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: Colors.white,
+                                      ),
                                       label: Text(
                                         'View',
-                                        style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.white),
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   SizedBox(width: 8.w),
                                   Expanded(
                                     child: GestureDetector(
-                                      onTap: () => _showAttendanceDialog(context, sessionId),
+                                      onTap: () => _showAttendanceDialog(
+                                        context,
+                                        sessionId,
+                                      ),
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 10.w,
+                                          vertical: 8.h,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.orange[50],
-                                          borderRadius: BorderRadius.circular(6.r),
-                                          border: Border.all(color: Colors.orange[300]!, width: 1),
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.orange[300]!,
+                                            width: 1,
+                                          ),
                                         ),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.cancel, color: Colors.orange[700], size: 16.r),
+                                            Icon(
+                                              Icons.cancel,
+                                              color: Colors.orange[700],
+                                              size: 16.r,
+                                            ),
                                             SizedBox(width: 6.w),
                                             Expanded(
                                               child: Text(
@@ -442,110 +680,180 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                 ],
                               )
                             else if (status == 'attending')
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.blue,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                          padding: EdgeInsets.symmetric(vertical: 8.h),
-                                        ),
-                                        onPressed: () {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('View coming soon')),
-                                          );
-                                        },
-                                        icon: Icon(Icons.visibility, size: 16.sp, color: Colors.white),
-                                        label: Text(
-                                          'View',
-                                          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.white),
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Expanded(
-                                      child: GestureDetector(
-                                        onTap: () => _showAttendanceDialog(context, sessionId),
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                                          decoration: BoxDecoration(
-                                            color: Colors.green[50],
-                                            borderRadius: BorderRadius.circular(6.r),
-                                            border: Border.all(color: Colors.green[300]!, width: 1),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Icon(Icons.check_circle, color: Colors.green, size: 16.r),
-                                              SizedBox(width: 6.w),
-                                              Text(
-                                                'Attending',
-                                                style: TextStyle(
-                                                  fontSize: 12.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: Colors.green[700],
-                                                ),
-                                              ),
-                                            ],
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
                                           ),
                                         ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                              // Fallback - show buttons even if status is unexpected value
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      width: 100.w,
-                                      child: ElevatedButton.icon(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.blue,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                          padding: EdgeInsets.symmetric(vertical: 8.h),
-                                        ),
-                                        onPressed: () {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('View coming soon')),
-                                          );
-                                        },
-                                        icon: Icon(Icons.visibility, color: Colors.white, size: 16.sp),
-                                        label: Text(
-                                          'View',
-                                          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.white),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.amber[100],
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
-                                          padding: EdgeInsets.symmetric(vertical: 8.h),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: Colors.white,
+                                      ),
+                                      label: Text(
+                                        'View',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
                                         ),
-                                        onPressed: () {
-                                          _showAttendanceDialog(context, sessionId);
-                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () => _showAttendanceDialog(
+                                        context,
+                                        sessionId,
+                                      ),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 10.w,
+                                          vertical: 8.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green[50],
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.green[300]!,
+                                            width: 1,
+                                          ),
+                                        ),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
-                                            Text(
-                                              'Mark Attendance (?)',
-                                              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.grey[800]),
+                                            Icon(
+                                              Icons.check_circle,
+                                              color: Colors.green,
+                                              size: 16.r,
                                             ),
-                                            Icon(Icons.arrow_drop_down, color: Colors.grey[800], size: 18.r),
+                                            SizedBox(width: 6.w),
+                                            Text(
+                                              'Attending',
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.green[700],
+                                              ),
+                                            ),
                                           ],
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
+                              )
+                            else
+                              // Fallback - show buttons even if status is unexpected value
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 100.w,
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blue,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('View coming soon'),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        color: Colors.white,
+                                        size: 16.sp,
+                                      ),
+                                      label: Text(
+                                        'View',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.amber[100],
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.h,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        _showAttendanceDialog(
+                                          context,
+                                          sessionId,
+                                        );
+                                      },
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Mark Attendance (?)',
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey[800],
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.grey[800],
+                                            size: 18.r,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                           ],
                         ),
                       ),
@@ -577,7 +885,9 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       context: context,
       builder: (dialogContext) => Dialog(
         insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
         child: StatefulBuilder(
           builder: (context, setDialogState) => Column(
             mainAxisSize: MainAxisSize.min,
@@ -595,7 +905,11 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                 child: Text(
                   'Mark as\nAttendance',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               SingleChildScrollView(
@@ -611,7 +925,9 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.yellow[100],
                             elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
                             padding: EdgeInsets.symmetric(vertical: 12.h),
                           ),
                           onPressed: () {
@@ -622,7 +938,11 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                           },
                           child: Text(
                             'Attendant',
-                            style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: Colors.black),
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
                           ),
                         ),
                       ),
@@ -631,12 +951,17 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: selectedAttendance == 'not-attending' ? Colors.orange[100] : Colors.orange[50],
+                            backgroundColor:
+                                selectedAttendance == 'not-attending'
+                                ? Colors.orange[100]
+                                : Colors.orange[50],
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r),
                               side: BorderSide(
-                                color: selectedAttendance == 'not-attending' ? Colors.orange[300]! : Colors.orange[200]!,
+                                color: selectedAttendance == 'not-attending'
+                                    ? Colors.orange[300]!
+                                    : Colors.orange[200]!,
                                 width: 1,
                               ),
                             ),
@@ -652,9 +977,17 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                             children: [
                               Text(
                                 'Not Attendant',
-                                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: Colors.orange[700]),
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.orange[700],
+                                ),
                               ),
-                              Icon(Icons.arrow_drop_down, color: Colors.orange[700], size: 20.r),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: Colors.orange[700],
+                                size: 20.r,
+                              ),
                             ],
                           ),
                         ),
@@ -663,7 +996,10 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                       if (selectedAttendance == 'not-attending')
                         Container(
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey[300]!, width: 1),
+                            border: Border.all(
+                              color: Colors.grey[300]!,
+                              width: 1,
+                            ),
                             borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: Column(
@@ -675,10 +1011,18 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                   children: [
                                     Text(
                                       'Reason for Absence:',
-                                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: Colors.grey[800]),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.grey[800],
+                                      ),
                                     ),
                                     const Spacer(),
-                                    Icon(Icons.arrow_drop_down, color: Colors.grey[600], size: 20.r),
+                                    Icon(
+                                      Icons.arrow_drop_down,
+                                      color: Colors.grey[600],
+                                      size: 20.r,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -693,16 +1037,30 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                                   },
                                   child: Container(
                                     color: isSelected ? Colors.blue[50] : null,
-                                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 10.h,
+                                    ),
                                     child: Row(
                                       children: [
-                                        if (reason != 'Others') Text('• ', style: TextStyle(fontSize: 14.sp, color: Colors.grey[600])),
+                                        if (reason != 'Others')
+                                          Text(
+                                            '• ',
+                                            style: TextStyle(
+                                              fontSize: 14.sp,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
                                         Text(
                                           reason,
                                           style: TextStyle(
                                             fontSize: 12.sp,
-                                            color: isSelected ? Colors.blue : Colors.grey[700],
-                                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                            color: isSelected
+                                                ? Colors.blue
+                                                : Colors.grey[700],
+                                            fontWeight: isSelected
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
                                           ),
                                         ),
                                       ],
@@ -725,27 +1083,43 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondaryColor,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
                     onPressed: selectedAttendance == null
                         ? null
                         : () {
-                      if (selectedAttendance == 'not-attending') {
-                        if (selectedReason == null || selectedReason!.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please select a reason for absence'), backgroundColor: Colors.orange),
-                          );
-                          return;
-                        }
-                      }
+                            if (selectedAttendance == 'not-attending') {
+                              if (selectedReason == null ||
+                                  selectedReason!.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please select a reason for absence',
+                                    ),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                                return;
+                              }
+                            }
 
-                      _submitAttendance(sessionId, selectedAttendance!, selectedReason);
-                      Navigator.pop(dialogContext);
-                    },
+                            _submitAttendance(
+                              sessionId,
+                              selectedAttendance!,
+                              selectedReason,
+                            );
+                            Navigator.pop(dialogContext);
+                          },
                     child: Text(
                       'Done',
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -757,9 +1131,15 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
     );
   }
 
-  Future<void> _submitAttendance(String sessionId, String status, String? reason) async {
+  Future<void> _submitAttendance(
+    String sessionId,
+    String status,
+    String? reason,
+  ) async {
     try {
-      debugPrint('📤 Submitting Match Attendance: ID=$sessionId, Status=$status');
+      debugPrint(
+        '📤 Submitting Match Attendance: ID=$sessionId, Status=$status',
+      );
 
       if (sessionId.contains('dummy')) {
         if (!mounted) return;
@@ -770,13 +1150,18 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Dummy match attendance updated locally'), backgroundColor: Colors.blue, duration: Duration(seconds: 2)),
+          const SnackBar(
+            content: Text('Dummy match attendance updated locally'),
+            backgroundColor: Colors.blue,
+            duration: Duration(seconds: 2),
+          ),
         );
         return;
       }
 
       final token = storageService.authToken;
-      if (token == null || token.isEmpty) throw Exception('Missing authentication token');
+      if (token == null || token.isEmpty)
+        throw Exception('Missing authentication token');
 
       final requestBody = <String, dynamic>{
         'isAttending': status == 'attending',
@@ -792,8 +1177,12 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       final response = await _dio.put(
         Urls.submitMatchPlayerResponse(sessionId),
         data: requestBody,
-        options: Options(
-          headers: {'Authorization': token.startsWith('Bearer') ? token : 'Bearer $token'},
+        options: dio.Options(
+          headers: {
+            'Authorization': token.startsWith('Bearer')
+                ? token
+                : 'Bearer $token',
+          },
           contentType: 'application/json',
         ),
       );
@@ -811,7 +1200,11 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Match attendance marked successfully'), backgroundColor: Colors.green, duration: Duration(seconds: 2)),
+          const SnackBar(
+            content: Text('Match attendance marked successfully'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
         );
       } else {
         throw Exception('Failed with status: ${response.statusCode}');
@@ -820,11 +1213,15 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       debugPrint('❌ Error submitting match attendance: $e');
       if (mounted) {
         String errorMsg = 'Failed to submit attendance';
-        if (e is DioException) {
+        if (e is dio.DioException) {
           errorMsg = e.response?.data?['message'] ?? e.message ?? errorMsg;
         }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMsg), backgroundColor: Colors.red, duration: const Duration(seconds: 3)),
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
         );
       }
     }

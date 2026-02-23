@@ -64,4 +64,10 @@ class Urls {
   static String createChild() => '/user/add-child';
   static String updateChild(String? childId) => '/user/child/$childId';
   static String deleteChild(String? childId) => '/user/child/$childId';
+
+  //get parent upcomming matches
+  static String getUpcomingMatches(String? parentId) =>
+      '/matchSession/children/$parentId';
+  static String getUpcomingCompletedSessions(String? parentId) =>
+      '/sessions/children/$parentId';
 }
