@@ -209,40 +209,7 @@ class TeamModulesView extends GetView<TeamModulesController> {
                   ),
                 ],
 
-                /// -------------------- Pending Members --------------------
-                if (controller.pendingMembers.isNotEmpty) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 16.h,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Pending Requests (${controller.pendingMembers.length})',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey[700],
-                        ),
-                      ),
-                    ),
-                  ),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    itemCount: controller.pendingMembers.length,
-                    itemBuilder: (context, index) {
-                      final member = controller.pendingMembers[index];
-                      return _buildPendingMemberCard(
-                        context,
-                        member.fullName,
-                        member.email,
-                      );
-                    },
-                  ),
-                ],
+                // Pending requests section removed — handled in Requests page
               ],
             ] else ...[
               /// -------------------- Leaderboard Page --------------------
@@ -435,87 +402,6 @@ class TeamModulesView extends GetView<TeamModulesController> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPendingMemberCard(
-    BuildContext context,
-    String fullName,
-    String email,
-  ) {
-    final theme = Theme.of(context).textTheme;
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 8.h),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.amber[200] ?? Colors.orange),
-        borderRadius: BorderRadius.circular(16.r),
-        color: Colors.amber[50],
-      ),
-      child: Row(
-        children: [
-          // Avatar with initials
-          Container(
-            height: 50.h,
-            width: 50.h,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.orange, width: 2.w),
-              color: Colors.orange.withOpacity(0.2),
-            ),
-            child: Center(
-              child: Text(
-                _getInitials(fullName),
-                style: theme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18.sp,
-                  color: Colors.orange,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fullName,
-                  style: theme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16.sp,
-                    color: AppColors.textColor,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  email,
-                  style: theme.bodySmall?.copyWith(
-                    color: AppColors.greyColor,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Text(
-              'PENDING',
-              style: theme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 11.sp,
-                color: Colors.orange,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

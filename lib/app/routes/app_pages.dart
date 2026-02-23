@@ -71,6 +71,9 @@ import '../modules/setting/modules/views/setting_modules_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/team/leader_board/modules/bindings/leader_board_modules_binding.dart';
 import '../modules/team/leader_board/modules/views/leader_board_modules_view.dart';
+import '../modules/calender/calender/views/team_calender_view.dart';
+import '../modules/calender/calender/views/player_calender_view.dart';
+import '../modules/calender/calender/views/parent_calender_view.dart';
 import '../modules/team/match_log/modules/bindings/match_log_modules_binding.dart';
 import '../modules/team/match_log/modules/views/match_log_modules_view.dart';
 import '../modules/team/match_log_details/modules/bindings/match_log_details_modules_binding.dart';
@@ -282,6 +285,9 @@ class AppPages {
       page: () => LeaderBoardModulesView(),
       binding: LeaderBoardModulesBinding(),
     ),
+    GetPage(name: _Paths.TEAM_CALENDER, page: () => TeamCalenderView()),
+    GetPage(name: _Paths.PLAYER_CALENDER, page: () => PlayerCalenderView()),
+    GetPage(name: _Paths.PARENT_CALENDER, page: () => ParentCalenderView()),
     GetPage(
       name: _Paths.NOTICE_BOARD_MODULES,
       page: () => NoticeBoardModulesView(),
