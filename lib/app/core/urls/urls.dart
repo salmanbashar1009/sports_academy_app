@@ -68,4 +68,6 @@ class Urls {
   //get parent upcomming matches
   static String getUpcomingMatches(String? parentId) =>
       '/matchSession/children/$parentId';
+  static String getUpcomingCompletedSessions(String? parentId) =>
+      '/sessions/children/$parentId';
 }

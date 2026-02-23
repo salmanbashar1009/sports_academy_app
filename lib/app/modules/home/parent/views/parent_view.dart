@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
@@ -214,16 +215,111 @@ class _ParentViewState extends State<ParentView> {
 
               ///Upcoming match block
               const UpcomingMatchesSection(),
-              SizedBox(height: 30.h),
+              // SizedBox(height: 30.h),
+              Padding(
+                padding: EdgeInsetsGeometry.all(15),
+                child: Text(
+                  'Sesstions Summary',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
 
-              ///Upcoming session block
-              const UpcomingSessionsSection(),
-              SizedBox(height: 30.h),
+              /// Session Tabs Slider
+              GetX<ParentController>(
+                builder: (controller) {
+                  return Container(
+                    padding: const EdgeInsets.all(4.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: AppColors.whiteOpacity.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(30.0),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        _buildTab(
+                          context,
+                          label: 'Upcoming',
+                          isSelected:
+                              controller.selectedTab.value ==
+                              ParentSessionTab.upcoming,
+                          onTap: () => controller.setSelectedTab(
+                            ParentSessionTab.upcoming,
+                          ),
+                        ),
+                        _buildTab(
+                          context,
+                          label: 'Completed',
+                          isSelected:
+                              controller.selectedTab.value ==
+                              ParentSessionTab.completed,
+                          onTap: () => controller.setSelectedTab(
+                            ParentSessionTab.completed,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: 20.h),
 
               ///Completed session block
               // const CompletedSessionsSection(),
               SizedBox(height: 100.h),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTab(
+    BuildContext context, {
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final Color backgroundColor = isSelected
+        ? AppColors.primaryColor
+        : AppColors.transparent;
+    final Color contentColor = isSelected
+        ? AppColors.textColor
+        : AppColors.lightGreyColor;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 40.0.h,
+          padding: EdgeInsets.symmetric(horizontal: 10.0.w),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(30.0.r),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      spreadRadius: 0,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: contentColor,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                fontSize: 14.sp,
+                fontFamily: "Poppins",
+              ),
+            ),
           ),
         ),
       ),
