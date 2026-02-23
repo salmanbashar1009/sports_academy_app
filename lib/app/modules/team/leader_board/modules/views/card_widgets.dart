@@ -202,7 +202,7 @@ class SimpleTeamPlayerCard extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
 
-                // Name and Email
+                // Name (email/ID removed per UI request)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,13 +216,6 @@ class SimpleTeamPlayerCard extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        record.email ?? '',
-                        style: theme.bodySmall?.copyWith(
-                          color: AppColors.greyColor,
-                          fontSize: 12.sp,
-                        ),
-                      ),
                     ],
                   ),
                 ),

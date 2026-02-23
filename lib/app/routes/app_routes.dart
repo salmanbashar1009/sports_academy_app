@@ -37,6 +37,9 @@ abstract class _Paths {
   static const ARCHIVE_SEASON = '/archive-season';
   static const UPCOMING_MATCH_VIEW = '/upcoming-match-view';
   static const CALENDER = '/calender';
+  static const TEAM_CALENDER = '/calender-team';
+  static const PLAYER_CALENDER = '/calender-player';
+  static const PARENT_CALENDER = '/calender-parent';
   static const ANALYTICS = '/analytics';
   static const ATTENDEES_DETAILS = '/attendees-details';
   static const COMPLETED_MATCH = '/completed-match';

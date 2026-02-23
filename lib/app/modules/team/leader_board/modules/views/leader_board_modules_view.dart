@@ -121,6 +121,9 @@ class LeaderBoardModulesView extends GetView<LeaderBoardModulesController> {
               );
             },
           ),
+
+          // Bottom spacer so last list items are not obscured by persistent nav bars
+          SizedBox(height: 65.h),
         ],
       );
     });

@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/services/storage_service/storage_service.dart';
+import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 import '../models/calendar_session_model.dart';
 
 class CalenderController extends GetxController {
   final StorageService _storageService = StorageService();
+  final ApiService _apiService = ApiService();
 
   // Observable variables
   final isMonthView = true.obs;
@@ -76,10 +79,153 @@ class CalenderController extends GetxController {
 
   // Fetch sessions from API
   Future<void> fetchSessions() async {
-    // TODO: Implement calendar API call
-    // This method needs to be re-implemented with proper API integration
-    debugPrint('⚠️ fetchSessions() API not yet implemented');
-    isLoading.value = false;
+    try {
+      isLoading.value = true;
+
+      final team = teamId.value ?? _storageService.teamId;
+      final player = playerId.value ?? _storageService.playerId;
+
+      if (team == null) {
+        debugPrint('⚠️ fetchSessions() skipped: teamId is null');
+        sessions.clear();
+        return;
+      }
+
+      // Build query params similar to other controllers
+      final year = currentDate.value.year;
+      final month = currentDate.value.month;
+      final firstDayOfMonth = DateTime(year, month, 1);
+      final daysDifference = currentDate.value
+          .difference(firstDayOfMonth)
+          .inDays;
+      final week = (daysDifference / 7).floor() + 1;
+
+      final queryParams = <String, String>{
+        'teamId': team,
+        'view': isMonthView.value ? 'month' : 'week',
+        'year': year.toString(),
+        'month': month.toString(),
+        'week': week.toString(),
+      };
+
+      if (player != null) queryParams['playerId'] = player;
+
+      debugPrint('📅 Fetching calendar sessions with params: $queryParams');
+
+      final response = await _apiService.get<Map<String, dynamic>>(
+        path: Urls.calendarSessions,
+        query: queryParams,
+      );
+
+      if (response == null) {
+        debugPrint('⚠️ calendar sessions response was null');
+        sessions.clear();
+        return;
+      }
+
+      // Parse response into CalendarSession objects
+      final parsed = CalendarSessionResponse.fromJson(response);
+
+      // Filter sessions according to user role
+      final filtered = await _filterSessionsForRole(parsed.data);
+
+      sessions.value = filtered;
+      debugPrint('✅ Loaded ${sessions.length} calendar sessions (filtered)');
+    } catch (e) {
+      debugPrint('❌ Error in fetchSessions(): $e');
+      sessions.clear();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Filter sessions based on the stored user role
+  Future<List<CalendarSession>> _filterSessionsForRole(
+    List<CalendarSession> all,
+  ) async {
+    final role = _storageService.userRole.toLowerCase();
+
+    // Coach / admin: show all team sessions
+    if (role == 'coach' || role == 'admin' || role == 'manager') {
+      return all;
+    }
+
+    // Player: filter sessions by playerId or assignedPlayers
+    if (role == 'player') {
+      final pid = playerId.value ?? _storageService.playerId;
+      if (pid == null) return [];
+      return all.where((s) {
+        if (s.playerId != null && s.playerId == pid) return true;
+        if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
+          return true;
+        return false;
+      }).toList();
+    }
+
+    // Parent: try to use stored playerId(s) or fetch children
+    if (role == 'parent') {
+      // Check if a playerId was provided in storage
+      final pid = playerId.value ?? _storage_service_getPlayerId();
+      if (pid != null) {
+        return all.where((s) {
+          if (s.playerId != null && s.playerId == pid) return true;
+          if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
+            return true;
+          return false;
+        }).toList();
+      }
+
+      // Otherwise fetch children from API and filter by their IDs
+      try {
+        final resp = await _api_service_getChildrenSafe();
+        if (resp == null) return [];
+        final childIds = <String>[];
+        final data = resp['data'];
+        if (data is List) {
+          for (final item in data) {
+            if (item is Map<String, dynamic>) {
+              final id = item['_id'] ?? item['id'];
+              if (id != null) childIds.add(id.toString());
+            }
+          }
+        }
+
+        if (childIds.isEmpty) return [];
+
+        return all.where((s) {
+          if (s.playerId != null && childIds.contains(s.playerId)) return true;
+          if (s.assignedPlayers != null &&
+              s.assignedPlayers!.any((p) => childIds.contains(p)))
+            return true;
+          return false;
+        }).toList();
+      } catch (_) {
+        return [];
+      }
+    }
+
+    // Default fallback: show team sessions
+    return all;
+  }
+
+  String? _storage_service_getPlayerId() {
+    return _storageService.playerId;
+  }
+
+  // Safe wrapper to call ApiService.getChildren without throwing
+  Future<Map<String, dynamic>?> _api_service_getChildrenSafe() async {
+    try {
+      return await _api_service_getChildren();
+    } catch (e) {
+      debugPrint('❌ Failed to fetch children: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> _api_service_getChildren() async {
+    return await _apiService.get<Map<String, dynamic>>(
+      path: Urls.getChildren(),
+    );
   }
 
   // Generate calendar days for the current month
