@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../../core/urls/urls.dart';
 
 class ParentController extends GetxController {
   //TODO: Implement ParentController
@@ -68,12 +69,19 @@ class ParentController extends GetxController {
     try {
       final teamId = await storage.read(key: 'teamId');
 
-      if (teamId == null) {
-        debugPrint('❌ Team ID not found');
-        return;
+      final userId = await storage.read(key: 'userId');
+      final role = await storage.read(key: 'role');
+      final playerIdValue = await storage.read(key: 'playerId');
+
+      final parentId = (role == 'parent') ? (userId ?? playerIdValue) : userId;
+
+      if (parentId == null) {
+        debugPrint('❌ Parent ID not found for parent-view matches');
+        // If teamId is present, we might want to continue for general sessions,
+        // but for parent match API we need an ID.
       }
 
-      debugPrint('📋 Fetching ALL sessions for team: $teamId');
+      debugPrint('📋 Fetching ALL sessions for team: $teamId, userId: $userId');
 
       // Fetch from both endpoints
       final allSessionsResponse = await _api.get<Map<String, dynamic>>(
@@ -81,11 +89,13 @@ class ParentController extends GetxController {
       );
 
       final matchSessionsResponse = await _api.get<Map<String, dynamic>>(
-        path: '/matchSession/team/$teamId',
+        path: parentId != null
+            ? Urls.getUpcomingMatches(parentId)
+            : '/matchSession/team/$teamId',
       );
 
-      debugPrint('📥 All Sessions Response received');
-      debugPrint('📥 Match Sessions Response received');
+      debugPrint('📥 All Sessions Response received: $allSessionsResponse');
+      debugPrint('📥 Match Sessions Response received: $matchSessionsResponse');
 
       final List<dynamic> allSessionsData = [];
 
@@ -99,11 +109,13 @@ class ParentController extends GetxController {
         }
       }
 
-      // Add match sessions
+      // Add match sessions (Parent API structure has matches list inside data['data'])
       if (matchSessionsResponse != null &&
           matchSessionsResponse['data'] != null) {
         final data = matchSessionsResponse['data'];
-        if (data is List) {
+        if (data is Map && data['data'] is List) {
+          allSessionsData.addAll(data['data']);
+        } else if (data is List) {
           allSessionsData.addAll(data);
         } else {
           allSessionsData.add(data);

@@ -25,6 +25,7 @@ class StorageService {
   String? get authToken => _box.read(_authTokenKey);
   String? get teamId => _box.read(_teamIdKey);
   String? get playerId => _box.read(_playerIdKey);
+  String? get userId => _box.read('userId');
   String? get sport => _box.read(_sportKey);
 
   String get userRole {
