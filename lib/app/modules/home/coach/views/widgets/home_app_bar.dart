@@ -1,11 +1,10 @@
-import 'package:bikelog_strive_app/app/core/constants/app_icons.dart';
 import 'package:bikelog_strive_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../routes/app_pages.dart';
+// import '../../../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 
 class HomeAppBar extends StatelessWidget {
   const HomeAppBar({super.key});
@@ -15,186 +14,169 @@ class HomeAppBar extends StatelessWidget {
     final profileController = Get.find<ProfileController>();
 
     return AppBar(
-      elevation: 4,
-      shadowColor: Colors.black.withAlpha(30),
-      surfaceTintColor: Colors.transparent,
-      leadingWidth: 0,
       toolbarHeight: 70.h,
       title: Obx(() {
         final user = profileController.userResponse.value;
 
-        // Get name from API data first, then fall back to storage data
-        String displayName = 'User';
-        if (user?.data?.firstName != null && user?.data?.lastName != null) {
-          displayName = '${user?.data?.firstName} ${user?.data?.lastName}'
-              .trim();
-        } else if (profileController.storageFirstName.value.isNotEmpty ||
-            profileController.storageLastName.value.isNotEmpty) {
-          displayName =
-              '${profileController.storageFirstName.value} ${profileController.storageLastName.value}'
-                  .trim();
-        }
+        String displayName =
+            user?.data?.firstName ?? profileController.storageFirstName.value;
+        if (displayName.isEmpty) displayName = 'Coach';
 
-        // Get image URL from API data first, then fall back to storage data
-        String? imageUrl = user?.data?.imageUrl;
-        if ((imageUrl == null || imageUrl.isEmpty) &&
-            profileController.storageImageUrl.value.isNotEmpty) {
-          imageUrl = profileController.storageImageUrl.value;
-        }
+        String? imageUrl =
+            user?.data?.imageUrl ??
+            (profileController.storageImageUrl.value.isNotEmpty
+                ? profileController.storageImageUrl.value
+                : null);
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            /// avatar
-            GestureDetector(
-              onTap: () {
-                // Get.toNamed(Routes.profile);
-              },
-              child: Container(
-                height: 40.h,
-                width: 40.h,
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primaryColor, width: 2.w),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(25),
-                      spreadRadius: 0.5,
-                      blurRadius: 3,
-                      offset: Offset(1, 2),
+        final String greeting = _getGreeting();
+
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: 8.h),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              /// Profile - Circular
+              GestureDetector(
+                onTap: () => Get.toNamed('/profile'),
+                child: Container(
+                  height: 48.h,
+                  width: 48.h,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.secondaryColor.withOpacity(0.1),
+                      width: 1.5.r,
                     ),
-                  ],
+                  ),
+                  child: _buildProfileImage(imageUrl),
                 ),
-                child: _buildProfileImage(imageUrl),
               ),
-            ),
-            SizedBox(width: 8.w),
+              SizedBox(width: 12.w),
 
-            /// title and subtitle
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16.sp,
-                      color: Colors.black,
-                    ),
-                  ),
-                  4.verticalSpace,
-                  Text(
-                    'Team Management Dashboard',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 9.sp,
-                      color: Color(0xFF6A7282),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 6.w),
-
-            /// add session button only for coach end
-            GestureDetector(
-              onTap: () {
-                Get.toNamed(Routes.addNewSession);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFC8A9D8), Color(0xFF6F6F6F)],
-                  ),
-                  borderRadius: BorderRadius.circular(8.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(25),
-                      blurRadius: 4.r,
-                      offset: const Offset(1, 2),
-                    ),
-                  ],
-                ),
+              /// Info Section
+              Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.add, color: Color(0xFF7C6EBD), size: 16.r),
                     Text(
-                      'Add Session',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 8.sp,
+                      greeting,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      displayName.capitalizeFirst ?? displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textColor,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      'Team Dashboard',
+                      style: TextStyle(
+                        fontSize: 9.sp,
+                        fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryColor,
+                        color: AppColors.secondaryColor,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            SizedBox(width: 4.w),
 
-            GestureDetector(
-              onTap: () {
-                Get.toNamed(Routes.NOTICE_BOARD_MODULES);
-              },
-              child: Container(
-                width: 38.w,
-                height: 38.w,
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: Color(0xFFBBBBBC),
-                  borderRadius: BorderRadius.circular(8.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(25),
-                      blurRadius: 4.r,
-                      offset: const Offset(1, 2),
-                    ),
-                  ],
-                ),
-                child: Image.asset(
-                  AppIcons.noticeMic,
-                ), // notice icon for coach & notification icon for player
+              /// Actions
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildAddButton(),
+                  SizedBox(width: 8.w),
+                  _buildAppBarAction(
+                    onTap: () => Get.toNamed('/notice-board'),
+                    icon: Icons.campaign_rounded,
+                    color: const Color(0xFFF59E0B),
+                  ),
+                  SizedBox(width: 6.w),
+                  _buildAppBarAction(
+                    onTap: () => Get.toNamed('/notification'),
+                    icon: Icons.notifications_none_rounded,
+                    color: AppColors.secondaryColor,
+                  ),
+                ],
               ),
-            ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning,';
+    if (hour < 17) return 'Good Afternoon,';
+    return 'Good Evening,';
+  }
+
+  Widget _buildAddButton() {
+    return GestureDetector(
+      onTap: () => Get.toNamed('/add-new-session'),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: AppColors.secondaryColor,
+          borderRadius: BorderRadius.circular(10.r),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.secondaryColor.withOpacity(0.3),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_rounded, size: 14.r, color: Colors.white),
             SizedBox(width: 4.w),
-            //notification
-            GestureDetector(
-              onTap: () => Get.toNamed('/notification'),
-              child: Container(
-                width: 50,
-                height: 45,
-                decoration: BoxDecoration(
-                  color: Color(0xFFBABABB),
-                  borderRadius: BorderRadius.circular(10.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 8.r,
-                      offset: Offset(0, 4.h),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.notifications_none,
-                  size: 20.r,
-                  color: Colors.white,
-                ),
+            Text(
+              'Add Session',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 10.sp,
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
-        );
-      }),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBarAction({
+    required VoidCallback onTap,
+    required IconData icon,
+    required Color color,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(6.r),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.08),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 16.r, color: color),
+      ),
     );
   }
 
@@ -228,8 +210,6 @@ class HomeAppBar extends StatelessWidget {
 
   Widget _buildPersonIcon() {
     return Container(
-      // width: 20,
-      // height: 20,
       decoration: BoxDecoration(
         color: Colors.grey.shade200,
         shape: BoxShape.circle,

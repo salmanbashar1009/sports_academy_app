@@ -33,7 +33,6 @@ class InviteMembersTabViewBody extends StatelessWidget {
             color: Color(0xFF1E546E),
           ),
         ),
-        _buildTypeToggle(context),
         _buildCodeDisplay(context),
         Text(
           'Or Send Invite by Email',
@@ -49,6 +48,17 @@ class InviteMembersTabViewBody extends StatelessWidget {
           radius: 8.r,
           controller: controller.emailController.value,
         ),
+        Obx(
+          () => Utils.customDropdownContainer(
+            context: context,
+            title: 'Select Role',
+            value: controller.selectedRole.value,
+            items: controller.roles,
+            onChanged: (val) {
+              if (val != null) controller.selectedRole.value = val;
+            },
+          ),
+        ),
       ],
     );
   }
@@ -59,61 +69,14 @@ class InviteMembersTabViewBody extends StatelessWidget {
       spacing: 16.h,
       children: [
         Text(
-          'Select Invite Type',
+          'Generate Invite Code',
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: Color(0xFF1E546E),
           ),
         ),
-        _buildTypeToggle(context),
         _buildCodeDisplay(context),
       ],
-    );
-  }
-
-  Widget _buildTypeToggle(BuildContext context) {
-    return Row(
-      spacing: 12.w,
-      children: [
-        _buildTypeButton(context, 'Team'),
-        _buildTypeButton(context, 'Parents'),
-      ],
-    );
-  }
-
-  Widget _buildTypeButton(BuildContext context, String type) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => controller.selectedInviteType.value = type,
-        child: Obx(
-          () => Container(
-            padding: EdgeInsets.symmetric(vertical: 12.h),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: controller.selectedInviteType.value == type
-                    ? AppColors.secondaryColor
-                    : Color(0xFFD1D5DC),
-                width: 2,
-              ),
-              borderRadius: BorderRadius.circular(8.r),
-              color: controller.selectedInviteType.value == type
-                  ? AppColors.secondaryColor.withOpacity(0.1)
-                  : Colors.transparent,
-            ),
-            child: Center(
-              child: Text(
-                type,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: controller.selectedInviteType.value == type
-                      ? AppColors.secondaryColor
-                      : Color(0xFF6B7280),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -127,19 +90,21 @@ class InviteMembersTabViewBody extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Obx(
-            () {
-              debugPrint('Displaying Invite Code: ${controller.currentInviteCode}');
-              return Text(
-                controller.currentInviteCode.isEmpty ? 'Waiting for code...' : controller.currentInviteCode,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 2,
-                ),
-              );
-            }
-          ),
+          Obx(() {
+            debugPrint(
+              'Displaying Invite Code: ${controller.currentInviteCode}',
+            );
+            return Text(
+              controller.currentInviteCode.isEmpty
+                  ? 'Waiting for code...'
+                  : controller.currentInviteCode,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            );
+          }),
           SizedBox(height: 12.h),
           Row(
             spacing: 10.w,

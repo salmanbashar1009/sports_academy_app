@@ -26,9 +26,64 @@ class CalendarSessionResponse {
 
     // Case 1: data is a List
     if (data is List) {
-      sessions = data
-          .map((item) => CalendarSession.fromJson(item as Map<String, dynamic>))
-          .toList();
+      for (var item in data) {
+        if (item is Map<String, dynamic>) {
+          // Check if this is the new structure with "date", "sessions", "matches"
+          if (item.containsKey('date') &&
+              (item.containsKey('sessions') || item.containsKey('matches'))) {
+            final dateStr = item['date']?.toString();
+
+            // Process sessions
+            if (item['sessions'] is List) {
+              final dateSessions = (item['sessions'] as List)
+                  .map((s) {
+                    if (s is Map<String, dynamic>) {
+                      // Inject date if missing
+                      if (s['date'] == null &&
+                          s['dateTime'] == null &&
+                          s['datetime'] == null &&
+                          dateStr != null) {
+                        s['date'] = dateStr;
+                      }
+                      return CalendarSession.fromJson(s);
+                    }
+                    return null;
+                  })
+                  .whereType<CalendarSession>()
+                  .toList();
+              sessions.addAll(dateSessions);
+            }
+
+            // Process matches
+            if (item['matches'] is List) {
+              final dateMatches = (item['matches'] as List)
+                  .map((m) {
+                    if (m is Map<String, dynamic>) {
+                      // Inject date if missing
+                      if (m['date'] == null &&
+                          m['datetime'] == null &&
+                          m['dateTime'] == null &&
+                          dateStr != null) {
+                        m['date'] = dateStr;
+                      }
+                      // Matches might not have "type" field, so we ensure it's set
+                      if (m['type'] == null) {
+                        m['type'] = 'match';
+                      }
+                      return CalendarSession.fromJson(m);
+                    }
+                    return null;
+                  })
+                  .whereType<CalendarSession>()
+                  .toList();
+              sessions.addAll(dateMatches);
+            }
+          } else {
+            // Original list structure
+            sessions.add(CalendarSession.fromJson(item));
+          }
+        }
+      }
     }
     // Case 2: data is a Map (organized by date like "2026-01-08": [...])
     else if (data is Map<String, dynamic>) {
@@ -90,7 +145,7 @@ class CalendarSession {
     return CalendarSession(
       id: json['_id'] ?? json['id'] ?? '',
       type: _determineSessionType(json),
-      date: _parseDate(json['dateTime'] ?? json['date']),
+      date: _parseDate(json['dateTime'] ?? json['date'] ?? json['datetime']),
       startTime: json['startTime']?.toString(),
       endTime: json['endTime']?.toString(),
       location: json['location']?.toString(),
@@ -118,7 +173,8 @@ class CalendarSession {
 
     // Infer from other fields
     if (json['exercises'] != null) return 'gym';
-    if (json['opponent'] != null) return 'match';
+    if (json['opponent'] != null || json['opponentTeamName'] != null)
+      return 'match';
     if (json['intensity'] != null) {
       final intensity = json['intensity'].toString().toLowerCase();
       if (intensity.contains('recovery')) return 'recovery';

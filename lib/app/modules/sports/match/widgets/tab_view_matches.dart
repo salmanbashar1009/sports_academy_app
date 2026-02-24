@@ -1,6 +1,6 @@
-import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'match_tab_slider.dart';
 
@@ -11,22 +11,26 @@ class TabViewMatches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      elevation: 2,
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            const MatchTabSlider(),
-            const SizedBox(height: 12),
-            TabContent(showViewAll: showViewAll ?? false),
-          ],
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(8),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          SizedBox(height: 16.h),
+          const MatchTabSlider(),
+          SizedBox(height: 12.h),
+          TabContent(showViewAll: showViewAll ?? false),
+          SizedBox(height: 16.h),
+        ],
       ),
     );
   }

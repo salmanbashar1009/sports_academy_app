@@ -1,19 +1,13 @@
-import 'dart:ui';
+import '../../../modules/calender/calender/models/calendar_session_model.dart';
 
 class EventWeekModel {
   final String day;
   final String date;
-  final String? eventType;
-  final String? time;
-  final String? location;
-  final Color? color;
+  final List<CalendarSession> sessions;
 
   EventWeekModel({
     required this.day,
     required this.date,
-    this.eventType,
-    this.time,
-    this.location,
-    this.color,
+    this.sessions = const [],
   });
 }

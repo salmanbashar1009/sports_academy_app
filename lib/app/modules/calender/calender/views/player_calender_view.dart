@@ -185,7 +185,7 @@ class PlayerCalenderView extends GetView<CalenderController> {
                                 textColor: session.type.toLowerCase() == 'gym'
                                     ? Colors.white
                                     : Colors.black,
-                                onTap: () {},
+                                onTap: () => controller.viewSession(session),
                               ),
                             );
                           }).toList(),

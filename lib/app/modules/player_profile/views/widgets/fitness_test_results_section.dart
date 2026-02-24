@@ -703,12 +703,12 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
 
   /// Show edit dialog for fitness test
   void _showEditDialog(FitnessTest test, String discipline) {
-    final controller = Get.find<PlayerProfileController>();
     final profileId = widget.profile.id?.toString() ?? '';
 
     // Create a map with test data for the edit dialog
     final testData = {
-      '_id': '', // ID would be needed from API response, using empty for now
+      'id': test.id,
+      '_id': test.id,
       'testName': test.testName,
       'score': test.score,
       'date': test.date.toIso8601String(),
@@ -719,7 +719,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     showDialog(
       context: context,
       builder: (context) => EditFitnessTestDialog(
-        controller: controller,
+        controller: _controller,
         testData: testData,
         profileId: profileId,
         onSuccess: () {
@@ -742,18 +742,29 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              // Delete functionality would go here
-              Fluttertoast.showToast(
-                msg: 'Delete functionality coming soon',
-                backgroundColor: Colors.grey,
+
+              final success = await _controller.deleteFitnessTestResult(
+                test.id,
               );
+
+              if (success) {
+                Fluttertoast.showToast(
+                  msg: 'Fitness test deleted successfully',
+                  backgroundColor: Colors.green,
+                );
+                widget.onRefresh?.call();
+              } else {
+                Fluttertoast.showToast(
+                  msg: _controller.errorMessage.value.isNotEmpty
+                      ? _controller.errorMessage.value
+                      : 'Failed to delete fitness test',
+                  backgroundColor: Colors.red,
+                );
+              }
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Colors.grey.shade700),
-            ),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

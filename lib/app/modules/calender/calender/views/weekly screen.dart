@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get.dart';
 
-import '../../../../data/models/calendar/EventWeekModel.dart';
-import '../controllers/WeeklyScheduleController.dart';
 import '../controllers/calender_controller.dart';
+import '../controllers/WeeklyScheduleController.dart';
+import '../models/calendar_session_model.dart';
+import '../../../../data/models/calendar/EventWeekModel.dart';
 import 'widgets/legend_widget.dart';
 
 class WeeklyScheduleScreen extends StatelessWidget {
@@ -31,9 +30,9 @@ class WeeklyScheduleScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Upcoming Week',
-                style: TextStyle(
+              Text(
+                controller.weekRangeText,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -47,7 +46,7 @@ class WeeklyScheduleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Event Cards
+          // Event Cards Grouped by Day
           controller.isLoading.value
               ? const Center(child: CircularProgressIndicator())
               : ListView.builder(
@@ -55,12 +54,13 @@ class WeeklyScheduleScreen extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: controller.events.length,
                   itemBuilder: (context, index) {
+                    final dayEvents = controller.events[index];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12.0),
-                      child: EventCard(
-                        event: controller.events[index],
-                        onTap: () =>
-                            controller.onEventTap(controller.events[index]),
+                      child: DayEventTile(
+                        dayEvents: dayEvents,
+                        onSessionTap: controller.onEventTap,
+                        controller: controller,
                       ),
                     );
                   },
@@ -73,15 +73,22 @@ class WeeklyScheduleScreen extends StatelessWidget {
   }
 }
 
-// ==================== EVENT CARD WIDGET ====================
-class EventCard extends StatelessWidget {
-  final EventWeekModel event;
-  final VoidCallback? onTap;
+class DayEventTile extends StatelessWidget {
+  final EventWeekModel dayEvents;
+  final Function(CalendarSession) onSessionTap;
+  final WeeklyScheduleController controller;
 
-  const EventCard({super.key, required this.event, this.onTap});
+  const DayEventTile({
+    super.key,
+    required this.dayEvents,
+    required this.onSessionTap,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
+    bool hasMultiple = dayEvents.sessions.length > 1;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -95,97 +102,163 @@ class EventCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Left side - Day and Date sass
-                SizedBox(
-                  width: 70,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        event.day,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        event.date,
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: dayEvents.sessions.isEmpty
+            ? _buildSimpleTile('No events', null, null, null)
+            : hasMultiple
+            ? ExpansionTile(
+                title: _buildTileHeader(
+                  '${dayEvents.sessions.length} Events',
+                  null,
+                  null,
                 ),
-
-                // Middle - Event Type
-                Expanded(
-                  child: event.eventType != null
-                      ? Row(
-                          children: [
-                            Container(
-                              width: 9,
-                              height: 9,
-                              decoration: BoxDecoration(
-                                color: event.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              event.eventType!,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
-                        )
-                      : Text(
-                          'No events',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[400],
-                          ),
-                        ),
+                children: dayEvents.sessions.map((session) {
+                  return ListTile(
+                    onTap: () => onSessionTap(session),
+                    leading: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: controller.getSessionColor(session.type),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    title: Text(
+                      controller.formatSessionType(session.type),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      session.locationName ?? session.location ?? 'TBD',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                    trailing: Text(
+                      session.timeRange,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              )
+            : _buildSimpleTile(
+                controller.formatSessionType(dayEvents.sessions.first.type),
+                dayEvents.sessions.first.timeRange,
+                dayEvents.sessions.first.locationName ??
+                    dayEvents.sessions.first.location,
+                () => onSessionTap(dayEvents.sessions.first),
+                color: controller.getSessionColor(
+                  dayEvents.sessions.first.type,
                 ),
+              ),
+      ),
+    );
+  }
 
-                // Right side - Time and Location
-                if (event.time != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        event.time!,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        event.location!,
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+  Widget _buildSimpleTile(
+    String title,
+    String? time,
+    String? location,
+    VoidCallback? onTap, {
+    Color? color,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: _buildTileHeader(title, time, location, color: color),
+      ),
+    );
+  }
+
+  Widget _buildTileHeader(
+    String title,
+    String? time,
+    String? location, {
+    Color? color,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Left - Date
+        SizedBox(
+          width: 60,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                dayEvents.day,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                dayEvents.date.split(' ').first, // Just the day number
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+            ],
           ),
         ),
-      ),
+
+        // Middle - Session Info
+        Expanded(
+          child: Row(
+            children: [
+              if (color != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: title == 'No events'
+                      ? Colors.grey[400]
+                      : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Right - Time/Location
+        if (time != null)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                time,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (location != null)
+                Text(
+                  location.length > 15
+                      ? '${location.substring(0, 12)}...'
+                      : location,
+                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

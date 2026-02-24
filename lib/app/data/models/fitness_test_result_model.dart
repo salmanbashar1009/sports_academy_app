@@ -43,6 +43,7 @@ class FitnessDiscipline {
 }
 
 class FitnessTest {
+  final String id;
   final String testName;
   final double score;
   final DateTime date;
@@ -50,6 +51,7 @@ class FitnessTest {
   final double? change; // Performance change percentage
 
   FitnessTest({
+    required this.id,
     required this.testName,
     required this.score,
     required this.date,
@@ -69,6 +71,7 @@ class FitnessTest {
     }
 
     return FitnessTest(
+      id: json['_id'] ?? '',
       testName: json['testName'] ?? '',
       score: (json['score'] as num?)?.toDouble() ?? 0.0,
       date: parsedDate,

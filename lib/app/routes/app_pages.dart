@@ -57,6 +57,8 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile_parts/about_us/bindings/about_us_binding.dart';
 import '../modules/profile_parts/about_us/views/about_us_view.dart';
+import '../modules/profile_parts/edit_team_name/bindings/edit_team_name_binding.dart';
+import '../modules/profile_parts/edit_team_name/views/edit_team_name_view.dart';
 import '../modules/profile_parts/archive_season/bindings/archive_season_binding.dart';
 import '../modules/profile_parts/archive_season/views/archive_season_view.dart';
 import '../modules/profile_parts/chat/modules/bindings/chat_modules_binding.dart';
@@ -367,6 +369,11 @@ class AppPages {
       page: () => const AttendeesDetailsView(),
       binding: AttendeesDetailsBinding(),
       transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: _Paths.EDIT_TEAM_NAME,
+      page: () => const EditTeamNameView(),
+      binding: EditTeamNameBinding(),
     ),
   ];
 }

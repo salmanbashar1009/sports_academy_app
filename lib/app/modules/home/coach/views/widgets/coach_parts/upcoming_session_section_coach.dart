@@ -1,11 +1,11 @@
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_card_coach.dart';
+import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/session_tab_slider.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/session_card_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../../../../core/constants/app_colors.dart';
-import '../../../../../../routes/app_pages.dart';
+// import '../../../../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 import '../../../controllers/home_controller.dart';
 
 class UpcomingSessionSection extends StatelessWidget {
@@ -15,95 +15,35 @@ class UpcomingSessionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
-      color: AppColors.primaryColor,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(8),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: EdgeInsets.only(top: 12.h),
+        padding: EdgeInsets.symmetric(vertical: 16.h),
         child: Column(
           children: [
             SessionCardHeader(
               onViewAll: () {
-                // Navigate to view all sessions page
-                Get.toNamed(Routes.allSessions);
+                Get.toNamed('/all-sessions');
               },
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 16.h),
+
             // Session tab slider (Upcoming / Completed)
-            Obx(() {
-              final isUpcoming =
-                  controller.selectedSessionTab.value == SessionTab.upcoming;
-              return Container(
-                margin: EdgeInsets.symmetric(horizontal: 12.w),
-                padding: EdgeInsets.all(4.h),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteOpacity,
-                  borderRadius: BorderRadius.circular(30.r),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => controller.setSelectedSessionTab(
-                          SessionTab.upcoming,
-                        ),
-                        child: Container(
-                          height: 36.h,
-                          decoration: BoxDecoration(
-                            color: isUpcoming
-                                ? AppColors.primaryColor
-                                : AppColors.transparent,
-                            borderRadius: BorderRadius.circular(30.r),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Upcoming',
-                            style: TextStyle(
-                              color: isUpcoming
-                                  ? AppColors.textColor
-                                  : AppColors.lightGreyColor,
-                              fontWeight: isUpcoming
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => controller.setSelectedSessionTab(
-                          SessionTab.completed,
-                        ),
-                        child: Container(
-                          height: 36.h,
-                          decoration: BoxDecoration(
-                            color: !isUpcoming
-                                ? AppColors.primaryColor
-                                : AppColors.transparent,
-                            borderRadius: BorderRadius.circular(30.r),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Completed',
-                            style: TextStyle(
-                              color: !isUpcoming
-                                  ? AppColors.textColor
-                                  : AppColors.lightGreyColor,
-                              fontWeight: !isUpcoming
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-            SizedBox(height: 8.h),
+            const SessionTabSlider(),
+
+            SizedBox(height: 16.h),
+
             Obx(() {
               final isUpcoming =
                   controller.selectedSessionTab.value == SessionTab.upcoming;
@@ -114,22 +54,37 @@ class UpcomingSessionSection extends StatelessWidget {
 
               if (displaySessions.isEmpty) {
                 return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24.h),
-                  child: Text(
-                    'No upcoming sessions',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                  padding: EdgeInsets.symmetric(vertical: 40.h),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.event_busy_rounded,
+                        size: 48.r,
+                        color: Colors.grey[300],
+                      ),
+                      SizedBox(height: 12.h),
+                      Text(
+                        isUpcoming
+                            ? 'No upcoming sessions'
+                            : 'No completed sessions',
+                        style: TextStyle(
+                          color: Colors.grey[500],
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }
 
-              return ListView.builder(
+              return ListView.separated(
                 shrinkWrap: true,
-                // ✅ makes it take only the space it needs
                 physics: const NeverScrollableScrollPhysics(),
-                // ✅ disable inner scroll
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 itemCount: displaySessions.length,
+                separatorBuilder: (context, index) =>
+                    Divider(height: 1.h, color: Colors.grey[100]),
                 itemBuilder: (context, index) {
                   final session = displaySessions[index];
                   return SessionCard(

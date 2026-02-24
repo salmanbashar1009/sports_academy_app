@@ -66,6 +66,7 @@ abstract class _Paths {
   static const sessionDetails = '/session-details';
   static const PARENT = '/parent';
   static const MEDICALINFO = '/medicalinfo';
+  static const EDIT_TEAM_NAME = '/edit-team-name';
 }
 
 abstract class Routes {
@@ -128,4 +129,5 @@ abstract class Routes {
   static const sessionDetails = _Paths.sessionDetails;
   static const PARENT = _Paths.PARENT;
   static const MEDICALINFO = _Paths.MEDICALINFO;
+  static const EDIT_TEAM_NAME = _Paths.EDIT_TEAM_NAME;
 }

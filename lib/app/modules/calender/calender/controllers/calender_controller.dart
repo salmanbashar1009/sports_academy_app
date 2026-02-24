@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../core/services/storage_service/storage_service.dart';
 import '../../../../core/services/api_services/api_service.dart';
 import '../../../../core/urls/urls.dart';
+import '../../../../routes/app_pages.dart';
 import '../models/calendar_session_model.dart';
 
 class CalenderController extends GetxController {
@@ -31,7 +32,6 @@ class CalenderController extends GetxController {
     super.onInit();
     // Initialize selected date to today
     selectedDate.value = DateTime.now();
-    // Don't initialize calendar days yet - wait for sessions to load
     // Setup watchers
     ever(sessions, (_) => _updateCalendarDays());
     ever(currentDate, (_) => _updateCalendarDays());
@@ -42,8 +42,7 @@ class CalenderController extends GetxController {
   // Load user data from storage
   void _loadUserData() {
     teamId.value = _storageService.teamId;
-    // You might need to add playerId to storage service
-    // For now, we'll fetch it when needed
+    playerId.value = _storageService.playerId;
     fetchSessions();
   }
 
@@ -66,17 +65,6 @@ class CalenderController extends GetxController {
     return '${months[currentDate.value.month - 1]} ${currentDate.value.year}';
   }
 
-  // Get current week number
-  int get currentWeekNumber {
-    final firstDayOfMonth = DateTime(
-      currentDate.value.year,
-      currentDate.value.month,
-      1,
-    );
-    final daysDifference = currentDate.value.difference(firstDayOfMonth).inDays;
-    return (daysDifference / 7).floor() + 1;
-  }
-
   // Fetch sessions from API
   Future<void> fetchSessions() async {
     try {
@@ -91,29 +79,34 @@ class CalenderController extends GetxController {
         return;
       }
 
-      // Build query params similar to other controllers
-      final year = currentDate.value.year;
-      final month = currentDate.value.month;
-      final firstDayOfMonth = DateTime(year, month, 1);
-      final daysDifference = currentDate.value
-          .difference(firstDayOfMonth)
-          .inDays;
-      final week = (daysDifference / 7).floor() + 1;
-
       final queryParams = <String, String>{
-        'teamId': team,
         'view': isMonthView.value ? 'month' : 'week',
-        'year': year.toString(),
-        'month': month.toString(),
-        'week': week.toString(),
+        'year': currentDate.value.year.toString(),
       };
+
+      if (isMonthView.value) {
+        queryParams['month'] = currentDate.value.month.toString();
+        queryParams['value'] = currentDate.value.month.toString();
+      } else {
+        final weekOfYear = _getWeekOfYear(currentDate.value);
+        queryParams['value'] = weekOfYear.toString();
+        debugPrint('📅 Week of year decided: $weekOfYear');
+      }
 
       if (player != null) queryParams['playerId'] = player;
 
       debugPrint('📅 Fetching calendar sessions with params: $queryParams');
 
+      final String path;
+      if (_storageService.isStaff) {
+        path = Urls.getTeamCalendar(team);
+      } else {
+        path = Urls.calendarSessions;
+        queryParams['teamId'] = team;
+      }
+
       final response = await _apiService.get<Map<String, dynamic>>(
-        path: Urls.calendarSessions,
+        path: path,
         query: queryParams,
       );
 
@@ -123,10 +116,7 @@ class CalenderController extends GetxController {
         return;
       }
 
-      // Parse response into CalendarSession objects
       final parsed = CalendarSessionResponse.fromJson(response);
-
-      // Filter sessions according to user role
       final filtered = await _filterSessionsForRole(parsed.data);
 
       sessions.value = filtered;
@@ -139,47 +129,94 @@ class CalenderController extends GetxController {
     }
   }
 
-  // Filter sessions based on the stored user role
+  int _getWeekOfYear(DateTime date) {
+    // Week starts on Sunday. Week 1 contains January 1st.
+    DateTime firstDayOfYear = DateTime(date.year, 1, 1);
+    int firstSundayOffset = (7 - (firstDayOfYear.weekday % 7)) % 7;
+    DateTime firstSunday = firstDayOfYear.add(
+      Duration(days: firstSundayOffset),
+    );
+
+    if (date.isBefore(firstSunday)) {
+      return 1;
+    }
+
+    int daysSinceFirstSunday = date.difference(firstSunday).inDays;
+    return (daysSinceFirstSunday / 7).floor() + 2;
+  }
+
+  void viewSession(CalendarSession session) {
+    if (session.id.isEmpty) {
+      debugPrint('[Calender] ❌ ERROR: Session ID is empty!');
+      Get.snackbar(
+        'Error',
+        'Session ID is empty. Cannot load session details.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    final isCompleted = session.date.isBefore(now);
+
+    if (session.type.toLowerCase() == 'match') {
+      if (isCompleted) {
+        debugPrint('[Calender] Navigating to COMPLETED_MATCH: ${session.id}');
+        Get.toNamed(Routes.COMPLETED_MATCH, arguments: {'matchId': session.id});
+      } else {
+        debugPrint(
+          '[Calender] Navigating to UPCOMING_MATCH_VIEW: ${session.id}',
+        );
+        Get.toNamed(
+          Routes.UPCOMING_MATCH_VIEW,
+          arguments: {'matchId': session.id},
+        );
+      }
+    } else {
+      debugPrint('[Calender] Navigating to session details: ${session.id}');
+      Get.toNamed(
+        Routes.sessionDetails,
+        arguments: {'sessionId': session.id, 'sessionType': session.type},
+      );
+    }
+  }
+
   Future<List<CalendarSession>> _filterSessionsForRole(
     List<CalendarSession> all,
   ) async {
     final role = _storageService.userRole.toLowerCase();
 
-    // Coach / admin / staff roles: show all team sessions
     if (_storageService.isStaff) {
       return all;
     }
 
-    // Player: filter sessions by playerId or assignedPlayers
     if (role == 'player') {
       final pid = playerId.value ?? _storageService.playerId;
       if (pid == null) return [];
       return all.where((s) {
         if (s.playerId != null && s.playerId == pid) return true;
-        if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid)) {
+        if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
           return true;
-        }
         return false;
       }).toList();
     }
 
-    // Parent: try to use stored playerId(s) or fetch children
     if (role == 'parent') {
-      // Check if a playerId was provided in storage
-      final pid = playerId.value ?? _storage_service_getPlayerId();
+      final pid = playerId.value ?? _storageService.playerId;
       if (pid != null) {
         return all.where((s) {
           if (s.playerId != null && s.playerId == pid) return true;
-          if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid)) {
+          if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
             return true;
-          }
           return false;
         }).toList();
       }
 
-      // Otherwise fetch children from API and filter by their IDs
       try {
-        final resp = await _api_service_getChildrenSafe();
+        final resp = await _apiService.get<Map<String, dynamic>>(
+          path: Urls.getChildren(),
+        );
         if (resp == null) return [];
         final childIds = <String>[];
         final data = resp['data'];
@@ -197,9 +234,8 @@ class CalenderController extends GetxController {
         return all.where((s) {
           if (s.playerId != null && childIds.contains(s.playerId)) return true;
           if (s.assignedPlayers != null &&
-              s.assignedPlayers!.any((p) => childIds.contains(p))) {
+              s.assignedPlayers!.any((p) => childIds.contains(p)))
             return true;
-          }
           return false;
         }).toList();
       } catch (_) {
@@ -207,31 +243,9 @@ class CalenderController extends GetxController {
       }
     }
 
-    // Default fallback: show team sessions
     return all;
   }
 
-  String? _storage_service_getPlayerId() {
-    return _storageService.playerId;
-  }
-
-  // Safe wrapper to call ApiService.getChildren without throwing
-  Future<Map<String, dynamic>?> _api_service_getChildrenSafe() async {
-    try {
-      return await _api_service_getChildren();
-    } catch (e) {
-      debugPrint('❌ Failed to fetch children: $e');
-      return null;
-    }
-  }
-
-  Future<Map<String, dynamic>?> _api_service_getChildren() async {
-    return await _apiService.get<Map<String, dynamic>>(
-      path: Urls.getChildren(),
-    );
-  }
-
-  // Generate calendar days for the current month
   void _updateCalendarDays() {
     final firstDayOfMonth = DateTime(
       currentDate.value.year,
@@ -247,7 +261,6 @@ class CalenderController extends GetxController {
 
     final days = <Map<String, dynamic>>[];
 
-    // Previous month days to fill the first week
     final prevMonthDays = DateTime(
       currentDate.value.year,
       currentDate.value.month,
@@ -264,7 +277,6 @@ class CalenderController extends GetxController {
       });
     }
 
-    // Current month days with events
     for (int i = 1; i <= lastDayOfMonth.day; i++) {
       days.add({
         'day': i,
@@ -276,7 +288,6 @@ class CalenderController extends GetxController {
       });
     }
 
-    // Next month days to complete the grid (6 weeks = 42 days)
     final remainingDays = 42 - days.length;
     for (int i = 1; i <= remainingDays; i++) {
       days.add({
@@ -290,10 +301,8 @@ class CalenderController extends GetxController {
     }
 
     calendarDays.value = days;
-    debugPrint('📅 Calendar days updated: ${days.length} days');
   }
 
-  // Check if a specific day has a session of a specific type
   bool _hasSessionOnDay(int day, String type) {
     return sessions.any(
       (session) =>
@@ -302,7 +311,6 @@ class CalenderController extends GetxController {
     );
   }
 
-  // Get sessions for a specific day
   List<CalendarSession> getSessionsForDay(int day) {
     return sessions
         .where(
@@ -315,9 +323,7 @@ class CalenderController extends GetxController {
         .toList();
   }
 
-  // Get sessions for the selected date or all current month sessions
   List<CalendarSession> getSelectedDateSessions() {
-    // If a specific date is selected, return sessions for that date only
     if (isDateSelected.value && selectedDate.value != null) {
       return sessions
           .where(
@@ -329,8 +335,6 @@ class CalenderController extends GetxController {
           )
           .toList();
     }
-
-    // Otherwise, return all sessions for the current month
     return sessions
         .where(
           (session) =>
@@ -340,64 +344,28 @@ class CalenderController extends GetxController {
         .toList();
   }
 
-  // Get events for a specific day (formatted for UI)
-  List<Map<String, dynamic>> getEventsForDay(int day) {
-    final daySessions = getSessionsForDay(day);
-    return daySessions.map((session) {
-      return {
-        'type': session.type,
-        'title': _formatSessionTitle(session.type),
-        'time': session.timeRange,
-        'location': session.location ?? 'Location not specified',
-        'session': session,
-      };
-    }).toList();
-  }
-
-  String _formatSessionTitle(String type) {
-    switch (type.toLowerCase()) {
-      case 'training':
-        return 'Training';
-      case 'gym':
-        return 'GYM';
-      case 'match':
-        return 'Match';
-      case 'recovery':
-        return 'Recovery';
-      default:
-        return type;
-    }
-  }
-
-  /// Get active session types for the current month with their colors
-  /// Only includes session types that have at least one session in the current period
   Map<String, Color> getActiveSessionTypes() {
     const sessionTypeColors = {
-      'training': Color(0xFF4CAF50),
-      'match': Color(0xFF2196F3),
-      'gym': Color(0xFFFFC107),
-      'recovery': Color(0xFF9C27B0),
+      'training': Color(0xFF2F7FA6),
+      'match': Color(0xFF2F7FA6),
+      'gym': Color(0xFF2F7FA6),
+      'recovery': Color(0xFF2F7FA6),
     };
 
     final activeTypes = <String, Color>{};
-
-    // Get all sessions for current month
     final monthSessions = sessions.where(
       (session) =>
           session.date.month == currentDate.value.month &&
           session.date.year == currentDate.value.year,
     );
 
-    // Check which types have sessions
     for (final session in monthSessions) {
       final type = session.type.toLowerCase();
-      if (sessionTypeColors.containsKey(type) &&
-          !activeTypes.containsKey(_formatSessionTitle(type))) {
-        activeTypes[_formatSessionTitle(type)] = sessionTypeColors[type]!;
+      if (sessionTypeColors.containsKey(type)) {
+        activeTypes[_capitalize(type)] = sessionTypeColors[type]!;
       }
     }
 
-    // If no sessions found, return all types as default
     if (activeTypes.isEmpty) {
       return {
         'Training': sessionTypeColors['training']!,
@@ -406,51 +374,51 @@ class CalenderController extends GetxController {
         'Recovery': sessionTypeColors['recovery']!,
       };
     }
-
     return activeTypes;
   }
 
-  // Toggle between month and week view
+  String _capitalize(String s) =>
+      s.isEmpty ? '' : s[0].toUpperCase() + s.substring(1);
+
   void setViewMode(bool isMonth) {
     isMonthView.value = isMonth;
-    fetchSessions(); // Refetch when view changes
+    fetchSessions();
   }
 
-  // Navigate to previous month
   void previousMonth() {
-    currentDate.value = DateTime(
-      currentDate.value.year,
-      currentDate.value.month - 1,
-    );
+    if (isMonthView.value) {
+      currentDate.value = DateTime(
+        currentDate.value.year,
+        currentDate.value.month - 1,
+      );
+    } else {
+      currentDate.value = currentDate.value.subtract(const Duration(days: 7));
+    }
     fetchSessions();
   }
 
-  // Navigate to next month
   void nextMonth() {
-    currentDate.value = DateTime(
-      currentDate.value.year,
-      currentDate.value.month + 1,
-    );
+    if (isMonthView.value) {
+      currentDate.value = DateTime(
+        currentDate.value.year,
+        currentDate.value.month + 1,
+      );
+    } else {
+      currentDate.value = currentDate.value.add(const Duration(days: 7));
+    }
     fetchSessions();
   }
 
-  // Select a specific date
   void selectDate(DateTime date) {
     selectedDate.value = date;
     isDateSelected.value = true;
-    debugPrint(
-      '📍 Selected date: ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-    );
   }
 
-  // Clear date selection (show all sessions)
   void clearDateSelection() {
     selectedDate.value = null;
     isDateSelected.value = false;
-    debugPrint('🔄 Cleared date selection - showing all sessions');
   }
 
-  // Check if a date is today
   bool isToday(int day) {
     final today = DateTime.now();
     return currentDate.value.year == today.year &&
@@ -458,21 +426,13 @@ class CalenderController extends GetxController {
         day == today.day;
   }
 
-  // Set player ID (call this when you have the player ID)
   void setPlayerId(String id) {
     playerId.value = id;
     fetchSessions();
   }
 
-  // Set team ID (call this when you have the team ID)
   void setTeamId(String id) {
     teamId.value = id;
     fetchSessions();
-  }
-
-  @override
-  void onClose() {
-    // Clean up resources if needed
-    super.onClose();
   }
 }

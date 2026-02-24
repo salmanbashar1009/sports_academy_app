@@ -8,7 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import '../../../core/services/api_services/api_response/api_response.dart';
 import '../../../core/urls/urls.dart';
-import '../../../routes/app_pages.dart';
+// import '../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 
 class ProfileController extends GetxController {
   //Implement ProfileController
@@ -21,13 +21,13 @@ class ProfileController extends GetxController {
   void navigateToSportsPage(String value) {
     switch (value) {
       case 'Hurling':
-        Get.toNamed(Routes.MATCH);
+        Get.toNamed('/match');
       case 'Rugby':
-        Get.toNamed(Routes.MATCH);
+        Get.toNamed('/match');
       case "Football":
-        Get.toNamed(Routes.MATCH);
+        Get.toNamed('/match');
       default:
-        Get.toNamed(Routes.MATCH);
+        Get.toNamed('/match');
     }
   }
 
@@ -215,5 +215,11 @@ class ProfileController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Refresh both storage and API data
+  Future<void> refreshProfile() async {
+    await _loadUserDataFromStorage();
+    await getUserById();
   }
 }

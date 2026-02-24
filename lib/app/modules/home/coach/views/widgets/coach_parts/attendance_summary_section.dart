@@ -20,7 +20,7 @@ class AttendanceSummaryWidget extends StatelessWidget {
       }
 
       final data = controller.attendanceData.value;
-      
+
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
@@ -30,7 +30,9 @@ class AttendanceSummaryWidget extends StatelessWidget {
               child: Utils.statCard(
                 context: context,
                 title: 'Matches',
-                value: data != null ? '${data.matchAverage.toStringAsFixed(0)}%' : '--%',
+                value: data != null
+                    ? '${data.matchAverage.toStringAsFixed(0)}%'
+                    : '--%',
                 imagePath: AppIcons.rebelsIcon,
                 gradient: _getGradientColor('Matches'),
                 textColor: _getTextColor('Matches'),
@@ -44,7 +46,9 @@ class AttendanceSummaryWidget extends StatelessWidget {
             Expanded(
               child: Utils.statCard(
                 title: 'Training',
-                value: data != null ? '${data.trainingAverage.toStringAsFixed(0)}%' : '--%',
+                value: data != null
+                    ? '${data.trainingAverage.toStringAsFixed(0)}%'
+                    : '--%',
                 imagePath: AppIcons.trainingIcon,
                 context: context,
                 gradient: _getGradientColor("Training"),
@@ -59,7 +63,9 @@ class AttendanceSummaryWidget extends StatelessWidget {
             Expanded(
               child: Utils.statCard(
                 title: 'Overall',
-                value: data != null ? '${data.overallAverage.toStringAsFixed(0)}%' : '--%',
+                value: data != null
+                    ? '${data.overallAverage.toStringAsFixed(0)}%'
+                    : '--%',
                 imagePath: AppIcons.personal,
                 context: context,
                 gradient: _getGradientColor('Overall'),
@@ -101,27 +107,27 @@ class AttendanceSummaryWidget extends StatelessWidget {
     switch (title) {
       case 'Matches':
         return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFD4EDDA), Color(0xFFEDF7EF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
         );
       case 'Training':
         return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF3E5F5), Color(0xFFE1BEE7)],
         );
       case 'Overall':
         return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFE5D9), Color(0xFFFFF5F0)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF3E0), Color(0xFFFFE0B2)],
         );
       default:
         return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFE5D4ED), Color(0xFFF5EEFA)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.grey[100]!, Colors.grey[300]!],
         );
     }
   }
@@ -129,26 +135,17 @@ class AttendanceSummaryWidget extends StatelessWidget {
   Color _getTextColor(String title) {
     switch (title) {
       case 'Matches':
-        return Color(0xFF2D5016).withAlpha(179);
+        return Color(0xFF00695C);
       case 'Training':
-        return Color(0xFF79573F).withAlpha(179);
+        return Color(0xFF6A1B9A);
       case 'Overall':
-        return Color(0xFF6B4423).withAlpha(179);
+        return Color(0xFFEF6C00);
       default:
-        return Color(0xFF79573F).withAlpha(179);
+        return Colors.black87;
     }
   }
 
   Color _getValueAndIconColor(String title) {
-    switch (title) {
-      case 'Matches':
-        return Color(0xFF2D5016);
-      case 'Training':
-        return Color(0xFF79573F);
-      case 'Overall':
-        return Color(0xFF6B4423);
-      default:
-        return Color(0xFF79573F);
-    }
+    return _getTextColor(title);
   }
 }

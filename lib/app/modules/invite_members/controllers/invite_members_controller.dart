@@ -10,7 +10,7 @@ import '../../../core/urls/urls.dart';
 class InviteMembersController extends GetxController {
   // Implement InviteMembersController
 
-  var selectedRole = 'Coach'.obs;
+  var selectedRole = 'Management Members'.obs;
   var selectedAccess = 'Coach'.obs;
   var emailController = TextEditingController().obs;
   var isLoading = false.obs;
@@ -21,14 +21,7 @@ class InviteMembersController extends GetxController {
   var teamInvitationToken = ''.obs;
   var parentInviteCode = ''.obs;
 
-  final List<String> roles = [
-    'Coach',
-    'Player',
-    'Selector',
-    'KitMan',
-    'Stat',
-    'StrengthCoach',
-  ];
+  final List<String> roles = ['Management Members', 'Player'];
   final storage = const FlutterSecureStorage();
 
   /// tab bar state managers
@@ -58,7 +51,7 @@ class InviteMembersController extends GetxController {
 
       // Try to get invitation token from storage first (saved during login)
       final storedToken = await storage.read(key: 'invitationToken');
-      
+
       if (storedToken != null && storedToken.isNotEmpty) {
         teamInvitationToken.value = storedToken;
         debugPrint('✅ Team invitation token loaded from storage: $storedToken');
@@ -75,10 +68,10 @@ class InviteMembersController extends GetxController {
       }
 
       // If we already have the token from storage, we might not need to fetch it again immediately,
-      // but it's good practice to refresh it if needed. 
+      // but it's good practice to refresh it if needed.
       // However, per user request "response theke ... dekhabe", showing the stored one is priority.
       // We will still fetch to ensure it's up to date, but the UI should populate instantly.
-      
+
       var headers = {
         'Authorization': 'Bearer $authToken',
         'Content-Type': 'application/json',
@@ -97,10 +90,10 @@ class InviteMembersController extends GetxController {
         // Extract and save team invitation token
         final newToken = data['invitationToken'] ?? '';
         teamInvitationToken.value = newToken;
-        
+
         // Update storage with fresh token
         if (newToken.isNotEmpty) {
-           await storage.write(key: 'invitationToken', value: newToken);
+          await storage.write(key: 'invitationToken', value: newToken);
         }
 
         debugPrint('✅ Team invitation token fetched & updated successfully');
@@ -141,12 +134,19 @@ class InviteMembersController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Get token from secure storage
+      // Get token and teamId from secure storage
       final token = await storage.read(key: 'auth_token');
+      final teamId = await storage.read(key: 'teamId');
 
       if (token == null || token.isEmpty) {
         debugPrint('Error: No authentication token found');
         Get.snackbar('Error', 'Authentication failed. Please login again.');
+        return false;
+      }
+
+      if (teamId == null || teamId.isEmpty) {
+        debugPrint('Error: No team ID found');
+        Get.snackbar('Error', 'Team ID not found. Please log in again.');
         return false;
       }
 
@@ -155,24 +155,39 @@ class InviteMembersController extends GetxController {
         'Content-Type': 'application/json',
       };
 
-      var data = json.encode({"email": email, "role": role.toLowerCase()});
+      // Payload expects lowercase roles: "player" | "coach"
+      final apiRole = (role == 'Management Members')
+          ? 'coach'
+          : role.toLowerCase();
+
+      var data = json.encode({"email": email, "role": apiRole});
 
       var dio = Dio();
+      final url = '${Urls.baseUrl}${Urls.inviteMember(teamId)}';
+      debugPrint('🚀 Sending invite to: $url');
+      debugPrint('📦 Payload: $data');
+
       var response = await dio.request(
-        '${Urls.baseUrl}/team/invite',
+        url,
         options: Options(method: 'POST', headers: headers),
         data: data,
       );
 
       if (response.statusCode == 200) {
-        debugPrint('Invite sent successfully: ${json.encode(response.data)}');
+        debugPrint('✅ Invite sent successfully: ${json.encode(response.data)}');
         return true;
       } else {
-        debugPrint('Error: ${response.statusMessage}');
+        debugPrint('❌ Error: ${response.statusMessage}');
         return false;
       }
     } catch (e) {
-      debugPrint('Exception: $e');
+      debugPrint('❌ Exception while sending invite: $e');
+      if (e is DioException) {
+        debugPrint('Dio Error Detail: ${e.response?.data}');
+        final errorMsg =
+            e.response?.data['message'] ?? 'Failed to send invitation';
+        Get.snackbar('Error', errorMsg);
+      }
       return false;
     } finally {
       isLoading.value = false;

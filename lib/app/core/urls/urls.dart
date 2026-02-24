@@ -32,10 +32,14 @@ class Urls {
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
+  static String updateTeam(String? teamId) => '/team/$teamId';
+  static String inviteMember(String? teamId) => '/team/$teamId/invite';
   static String getTeamMatchAnalysis(String teamId) =>
       '/matchSession/team/$teamId/teamMatchAnalysis';
 
   // Calendar API
+  static String getTeamCalendar(String? teamId) =>
+      '$baseUrl/calender/team/$teamId';
   static const String calendarSessions = '$baseUrl/calendar/sessions';
 
   // Notifications API

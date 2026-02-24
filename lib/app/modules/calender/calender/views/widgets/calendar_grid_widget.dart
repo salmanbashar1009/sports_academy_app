@@ -44,17 +44,8 @@ class CalendarGridWidget extends StatelessWidget {
     Color backgroundColor = Colors.transparent;
     bool hasSessions = false;
 
-    if (hasTraining) {
-      backgroundColor = const Color(0xFF4CAF50); // Green
-      hasSessions = true;
-    } else if (hasMatch) {
-      backgroundColor = const Color(0xFF2196F3); // Blue
-      hasSessions = true;
-    } else if (hasGym) {
-      backgroundColor = const Color(0xFFFFC107); // Yellow
-      hasSessions = true;
-    } else if (hasRecovery) {
-      backgroundColor = const Color(0xFFFFC107); // Yellow
+    if (hasTraining || hasMatch || hasGym || hasRecovery) {
+      backgroundColor = const Color(0xFF2F7FA6); // AppColors.secondaryColor
       hasSessions = true;
     }
 
@@ -110,7 +101,7 @@ class CalendarGridWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 color: hasSessions
-                    ? Colors.black
+                    ? Colors.white
                     : isCurrentMonth
                     ? Colors.black
                     : Colors.grey[400],

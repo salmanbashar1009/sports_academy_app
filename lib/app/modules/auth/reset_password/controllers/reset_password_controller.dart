@@ -113,15 +113,16 @@ class ResetPasswordController extends GetxController {
   Future<bool> changePassword() async {
     debugPrint("\n🔵 ===== CHANGE PASSWORD STARTED =====");
     debugPrint("🔒 Old Password: ${oldPasswordController.text}");
-    debugPrint("🔒 New Password: ${passwordController.text}");
+    debugPrint("🔒 New Password: ${newPasswordController.text}");
+    debugPrint("🔒 Confirm Password: ${confirmNewPasswordController.text}");
 
     // Validation
     if (oldPasswordController.text.isEmpty) {
-      Utils.showErrorMsg(msg: "Please enter your old password");
+      Utils.showErrorMsg(msg: "Please enter your current password");
       return false;
     }
 
-    if (passwordController.text.isEmpty) {
+    if (newPasswordController.text.isEmpty) {
       Utils.showErrorMsg(msg: "Please enter a new password");
       return false;
     }
@@ -131,20 +132,25 @@ class ResetPasswordController extends GetxController {
       return false;
     }
 
-    if (passwordController.text != confirmPasswordController.text) {
+    if (newPasswordController.text != confirmNewPasswordController.text) {
       Utils.showErrorMsg(msg: "Passwords don't match");
       return false;
     }
 
     try {
       isLoading.value = true;
-      debugPrint("⏳ Calling API...");
+      debugPrint("⏳ Calling Change Password API...");
+
+      // Get token from secure storage
+      final storage = ApiService().storage;
+      final token = await storage.read(key: 'accessToken');
 
       final response = await ApiService().post(
         path: Urls.changePassword,
+        token: token,
         data: {
           "oldPassword": oldPasswordController.text,
-          "newPassword": passwordController.text,
+          "newPassword": newPasswordController.text,
         },
       );
 

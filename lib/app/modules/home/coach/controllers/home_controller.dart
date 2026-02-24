@@ -10,7 +10,7 @@ import '../../../../core/services/api_services/api_service.dart';
 import '../../../team/team_player_&_profile/modules/data/models/team_response_model.dart';
 import '../../../../data/models/home/player_model.dart';
 import '../../../../data/models/home/session_model.dart';
-import '../../../../routes/app_pages.dart';
+// import '../../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 
 enum SessionTab { upcoming, completed }
 
@@ -164,7 +164,7 @@ class HomeController extends GetxController {
   void editSession(UpcomingSession session) {
     // Navigate to create session form with session data for editing
     Get.toNamed(
-      Routes.addNewSession,
+      '/add-new-session',
       arguments: {
         'sessionId': session.id,
         'sessionType': session.type, // Match, GYM, Recovery, Training
@@ -268,7 +268,7 @@ class HomeController extends GetxController {
 
     debugPrint('[Navigation] Navigating to session details...');
     Get.toNamed(
-      Routes.sessionDetails,
+      '/session-details',
       arguments: {
         'sessionId': session.id,
         'sessionType': session.type, // Match, GYM, Recovery, Training

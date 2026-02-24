@@ -5,22 +5,20 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/utils/utils.dart';
 import '../../controllers/reset_password_controller.dart';
 
-
 class ChangePasswordInputFields extends StatefulWidget {
   const ChangePasswordInputFields({super.key, required this.controller});
 
   final ResetPasswordController controller;
 
   @override
-  State<ChangePasswordInputFields> createState() => _ChangePasswordInputFieldsState();
+  State<ChangePasswordInputFields> createState() =>
+      _ChangePasswordInputFieldsState();
 }
 
 class _ChangePasswordInputFieldsState extends State<ChangePasswordInputFields> {
-
-  bool _isPasswordVisible = false;
+  bool _isCurrentPasswordVisible = false;
+  bool _isNewPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -38,21 +36,26 @@ class _ChangePasswordInputFieldsState extends State<ChangePasswordInputFields> {
           controller: widget.controller.oldPasswordController,
           icon: Icons.lock_outline,
           hintText: '********',
-          obscureText: !_isPasswordVisible,
+          obscureText: !_isCurrentPasswordVisible,
           onChanged: (value) {
-            widget.controller.validatePassword(value);
-            debugPrint("🔒 Password typed: $value");
+            debugPrint("🔒 Current Password typed: $value");
           },
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
-                _isPasswordVisible = !_isPasswordVisible;
+                _isCurrentPasswordVisible = !_isCurrentPasswordVisible;
               });
             },
-            child: Icon(_isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,color: AppColors.greyColor.withAlpha(100),size: 16.r),
+            child: Icon(
+              _isCurrentPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              color: AppColors.greyColor.withAlpha(100),
+              size: 16.r,
+            ),
           ),
         ),
-        SizedBox(height: 20.h,),
+        SizedBox(height: 20.h),
         Text(
           'New Password',
           style: Theme.of(
@@ -64,23 +67,27 @@ class _ChangePasswordInputFieldsState extends State<ChangePasswordInputFields> {
           controller: widget.controller.newPasswordController,
           icon: Icons.lock_outline,
           hintText: '********',
-          obscureText: !_isConfirmPasswordVisible,
+          obscureText: !_isNewPasswordVisible,
           onChanged: (value) {
-            debugPrint("🔒 Confirm Password typed: $value");
+            widget.controller.validatePassword(value);
+            debugPrint("🔒 New Password typed: $value");
           },
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
-                _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                _isNewPasswordVisible = !_isNewPasswordVisible;
               });
             },
-            child: Icon(_isConfirmPasswordVisible ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+            child: Icon(
+              _isNewPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
               color: AppColors.greyColor.withAlpha(100),
-              size: 16.r,),
+              size: 16.r,
+            ),
           ),
         ),
-        SizedBox(height: 20.h,),
+        SizedBox(height: 20.h),
         Text(
           'Confirm Password',
           style: Theme.of(
@@ -97,18 +104,21 @@ class _ChangePasswordInputFieldsState extends State<ChangePasswordInputFields> {
             debugPrint("🔒 Confirm Password typed: $value");
           },
           suffixIcon: GestureDetector(
-            onTap: (){
+            onTap: () {
               setState(() {
                 _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
               });
             },
-            child: Icon(_isConfirmPasswordVisible ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+            child: Icon(
+              _isConfirmPasswordVisible
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
               color: AppColors.greyColor.withAlpha(100),
-              size: 16.r,),
+              size: 16.r,
+            ),
           ),
         ),
-        SizedBox(height: 20.h,),
+        SizedBox(height: 20.h),
       ],
     );
   }

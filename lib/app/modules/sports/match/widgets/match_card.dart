@@ -2,6 +2,7 @@
 
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MatchCard extends StatelessWidget {
   final String clubName;
@@ -27,7 +28,7 @@ class MatchCard extends StatelessWidget {
     required this.categoryLabel,
     this.resultLabel = '',
     this.onTap,
-    this.buttonTitle ,
+    this.buttonTitle,
     this.buttonColor,
     // this.onView,
     this.leadingIcon = Icons.sports_cricket,
@@ -36,21 +37,21 @@ class MatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15.0),
+      padding: EdgeInsets.only(bottom: 16.h),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.completedMatchCardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.strokeColor),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.grey[100]!),
           boxShadow: [
             BoxShadow(
-              color: AppColors.blackOpacity.withOpacity(0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+              color: Colors.black.withAlpha(5),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -58,121 +59,97 @@ class MatchCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    color: AppColors.completedMatchIconBg,
+                  width: 40.w,
+                  height: 40.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryColor.withAlpha(20),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     leadingIcon,
-                    size: 18,
-                    color: AppColors.completedMatchIcon,
+                    size: 20.r,
+                    color: AppColors.secondaryColor,
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: Text(
                     clubName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.completedMatchTitle,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textColor,
                     ),
                   ),
                 ),
-
                 if (statusLabel.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: statusColor,
-                      borderRadius: BorderRadius.circular(16),
+                      color: statusColor.withAlpha(200),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Text(
                       statusLabel,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.completedMatchStatusText,
-                        fontWeight: FontWeight.w500,
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
               ],
             ),
 
-            const SizedBox(height: 14),
+            SizedBox(height: 16.h),
 
             // Info rows
-            _infoRow(text: dateLabel, icon: Icons.calendar_today_outlined),
-            _infoRow(text: locationLabel, icon: Icons.location_on_outlined),
-            _infoRow(text: categoryLabel, icon: Icons.emoji_events_outlined),
-            resultLabel.isEmpty
-                ? SizedBox.shrink()
-                : _infoRow(
-                    text: resultLabel,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+            _infoRow(text: dateLabel, icon: Icons.calendar_today_rounded),
+            _infoRow(text: locationLabel, icon: Icons.location_on_rounded),
+            _infoRow(text: categoryLabel, icon: Icons.emoji_events_rounded),
 
-            // Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onTap,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: buttonColor ?? AppColors.completedMatchEditButtonBg,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: AppColors.completedMatchEditButtonBorder,
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: Text(
-                      buttonTitle ?? 'View & Edit',
-                      style: const TextStyle(
-                        color: AppColors.completedMatchEditButtonText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+            if (resultLabel.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(bottom: 16.h),
+                child: Center(
+                  child: Text(
+                    resultLabel,
+                    style: TextStyle(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.secondaryColor,
                     ),
                   ),
                 ),
-                // const SizedBox(width: 14),
-                // Expanded(
-                //   child: ElevatedButton(
-                //     onPressed: onView,
-                //     style: ElevatedButton.styleFrom(
-                //       elevation: 0,
-                //       backgroundColor: AppColors.completedMatchViewButtonBg,
-                //       shape: RoundedRectangleBorder(
-                //         borderRadius: BorderRadius.circular(12),
-                //         side: BorderSide(
-                //           color: AppColors.completedMatchViewButtonBorder,
-                //         ),
-                //       ),
-                //       padding: const EdgeInsets.symmetric(vertical: 14),
-                //     ),
-                //     child: const Text(
-                //       'View',
-                //       style: TextStyle(
-                //         color: AppColors.completedMatchViewButtonText,
-                //         fontSize: 16,
-                //         fontWeight: FontWeight.w600,
-                //       ),
-                //     ),
-                //   ),
-                // ),
-              ],
+              ),
+
+            // Buttons
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onTap,
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor:
+                      buttonColor ?? AppColors.secondaryColor.withAlpha(20),
+                  foregroundColor: AppColors.secondaryColor,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                ),
+                child: Text(
+                  buttonTitle ?? 'View & Edit',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -182,21 +159,19 @@ class MatchCard extends StatelessWidget {
 
   Widget _infoRow({required String text, IconData? icon, TextStyle? style}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
         children: [
-          icon != null
-              ? Icon(icon, size: 18, color: AppColors.completedMatchInfoIcon)
-              : const SizedBox.shrink(),
-          const SizedBox(width: 10),
+          if (icon != null) Icon(icon, size: 16.r, color: Colors.grey[400]),
+          SizedBox(width: 10.w),
           Expanded(
             child: Text(
               text,
               style:
                   style ??
-                  const TextStyle(
-                    fontSize: 15,
-                    color: AppColors.completedMatchInfoText,
+                  TextStyle(
+                    fontSize: 13.sp,
+                    color: Colors.grey[600],
                     fontWeight: FontWeight.w500,
                   ),
             ),

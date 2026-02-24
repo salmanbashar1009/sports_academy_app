@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+// import 'package:bikelog_strive_app/app/routes/app_pages.dart'; // Removed to avoid circular dependency
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -18,6 +18,7 @@ class ApiService {
 
   late final Dio _dio;
   final _storage = const FlutterSecureStorage();
+  FlutterSecureStorage get storage => _storage;
   static const String _tokenKey = 'auth_token';
 
   ApiService._internal() {
@@ -194,7 +195,7 @@ class ApiService {
   // LOGOUT
   // --------------------------------------------------------------
   Future<void> logout() async {
-    Get.offAllNamed(Routes.splash);
+    Get.offAllNamed('/splash');
     await _storage.delete(key: _tokenKey);
     try {
       final storageService = StorageService();
@@ -205,7 +206,7 @@ class ApiService {
   void _handleUnauthorized() async {
     await logout();
 
-    if (Get.currentRoute != Routes.signIn) {
+    if (Get.currentRoute != '/sign-in') {
       Get.snackbar(
         'Please login again.',
         '',
