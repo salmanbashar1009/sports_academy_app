@@ -13,10 +13,6 @@ class EditTeamNameController extends GetxController {
   final apiService = ApiService();
   final secureStorage = const FlutterSecureStorage();
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   void setInitialTeamName(String name) {
     teamNameController.text = name;

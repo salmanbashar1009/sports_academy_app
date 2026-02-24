@@ -196,8 +196,9 @@ class CalenderController extends GetxController {
       if (pid == null) return [];
       return all.where((s) {
         if (s.playerId != null && s.playerId == pid) return true;
-        if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
+        if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid)) {
           return true;
+        }
         return false;
       }).toList();
     }
@@ -207,8 +208,9 @@ class CalenderController extends GetxController {
       if (pid != null) {
         return all.where((s) {
           if (s.playerId != null && s.playerId == pid) return true;
-          if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid))
+          if (s.assignedPlayers != null && s.assignedPlayers!.contains(pid)) {
             return true;
+          }
           return false;
         }).toList();
       }
@@ -234,8 +236,9 @@ class CalenderController extends GetxController {
         return all.where((s) {
           if (s.playerId != null && childIds.contains(s.playerId)) return true;
           if (s.assignedPlayers != null &&
-              s.assignedPlayers!.any((p) => childIds.contains(p)))
+              s.assignedPlayers!.any((p) => childIds.contains(p))) {
             return true;
+          }
           return false;
         }).toList();
       } catch (_) {

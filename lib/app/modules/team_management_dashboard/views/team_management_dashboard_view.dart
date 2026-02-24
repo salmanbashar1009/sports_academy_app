@@ -5,7 +5,6 @@ import 'package:bikelog_strive_app/app/modules/home/player/views/player_view.dar
 import 'package:bikelog_strive_app/app/modules/home/parent/views/parent_view.dart';
 import 'package:bikelog_strive_app/app/modules/notice_board/modules/views/notice_board_modules_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
-import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -47,7 +46,7 @@ class TeamManagementDashboardView
       pages = [
         const PlayerView(),
         CalenderView(),
-        const MatchView(),
+        AnalyticsView(),
         NoticeBoardModulesView(),
         ProfileView(),
       ];
@@ -58,7 +57,7 @@ class TeamManagementDashboardView
       pages = [
         const ParentView(),
         CalenderView(),
-        const MatchView(),
+        AnalyticsView(),
         NoticeBoardModulesView(),
         ProfileView(),
       ];

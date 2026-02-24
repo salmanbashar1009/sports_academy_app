@@ -96,12 +96,28 @@ class SessionFormApiService {
         debugPrint('✅ Match session created successfully!');
         return true;
       } else {
-        debugPrint('❌ API ERROR: ${response.statusCode}');
-        debugPrint('Response: ${response.data}');
+        final errorData = response.data;
+        if (errorData is Map) {
+          final errorSources = errorData['errorSources'];
+          if (errorSources is List && errorSources.isNotEmpty) {
+            final firstError = errorSources.first;
+            if (firstError is Map && firstError.containsKey('message')) {
+              String msg = firstError['message'].toString();
+              if (firstError.containsKey('path')) {
+                String path = firstError['path']
+                    .toString()
+                    .replaceAll('body.', '')
+                    .replaceAll(RegExp(r'\[\d+\]'), '');
+                msg = '$path: $msg';
+              }
+              SessionFormValidators.showError(msg);
+              return false;
+            }
+          }
+        }
+
         final errorMsg = response.data?['message'] ?? 'Unknown error';
-        SessionFormValidators.showError(
-          'Error ${response.statusCode}: $errorMsg',
-        );
+        SessionFormValidators.showError(errorMsg);
         return false;
       }
     } catch (e, stack) {
@@ -134,11 +150,24 @@ class SessionFormApiService {
         debugPrint('✅ Session created successfully!');
         return true;
       } else {
-        final errorMsg = response?['message'] ?? 'Failed to create session';
         final errorSources = response?['errorSources'];
-        if (errorSources != null) {
-          debugPrint('🔴 Validation Error Sources: $errorSources');
+        if (errorSources is List && errorSources.isNotEmpty) {
+          final firstError = errorSources.first;
+          if (firstError is Map && firstError.containsKey('message')) {
+            String msg = firstError['message'].toString();
+            if (firstError.containsKey('path')) {
+              String path = firstError['path']
+                  .toString()
+                  .replaceAll('body.', '')
+                  .replaceAll(RegExp(r'\[\d+\]'), '');
+              msg = '$path: $msg';
+            }
+            SessionFormValidators.showError(msg);
+            return false;
+          }
         }
+
+        final errorMsg = response?['message'] ?? 'Failed to create session';
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -148,11 +177,27 @@ class SessionFormApiService {
 
       // Try to extract validation details from exception
       if (e is ApiException && e.data != null) {
-        debugPrint('🔴 API Exception Data: ${e.data}');
-        if (e.data is Map) {
-          final errorSources = e.data?['errorSources'];
-          if (errorSources != null) {
-            debugPrint('🔴 Error Sources: $errorSources');
+        final errorData = e.data;
+        if (errorData is Map) {
+          final errorSources = errorData['errorSources'];
+          if (errorSources is List && errorSources.isNotEmpty) {
+            final firstError = errorSources.first;
+            if (firstError is Map && firstError.containsKey('message')) {
+              String msg = firstError['message'].toString();
+              if (firstError.containsKey('path')) {
+                String path = firstError['path']
+                    .toString()
+                    .replaceAll('body.', '')
+                    .replaceAll(RegExp(r'\[\d+\]'), '');
+                msg = '$path: $msg';
+              }
+              SessionFormValidators.showError(msg);
+              return false;
+            }
+          }
+          if (errorData.containsKey('message')) {
+            SessionFormValidators.showError(errorData['message'].toString());
+            return false;
           }
         }
       }
@@ -209,6 +254,23 @@ class SessionFormApiService {
         debugPrint('✅ Session updated successfully!');
         return true;
       } else {
+        final errorSources = response?['errorSources'];
+        if (errorSources is List && errorSources.isNotEmpty) {
+          final firstError = errorSources.first;
+          if (firstError is Map && firstError.containsKey('message')) {
+            String msg = firstError['message'].toString();
+            if (firstError.containsKey('path')) {
+              String path = firstError['path']
+                  .toString()
+                  .replaceAll('body.', '')
+                  .replaceAll(RegExp(r'\[\d+\]'), '');
+              msg = '$path: $msg';
+            }
+            SessionFormValidators.showError(msg);
+            return false;
+          }
+        }
+
         final errorMsg = response?['message'] ?? 'Failed to update session';
         SessionFormValidators.showError(errorMsg);
         return false;
@@ -250,12 +312,28 @@ class SessionFormApiService {
         debugPrint('✅ Match session updated successfully!');
         return true;
       } else {
-        debugPrint('❌ API ERROR: ${response.statusCode}');
-        debugPrint('Response: ${response.data}');
+        final errorData = response.data;
+        if (errorData is Map) {
+          final errorSources = errorData['errorSources'];
+          if (errorSources is List && errorSources.isNotEmpty) {
+            final firstError = errorSources.first;
+            if (firstError is Map && firstError.containsKey('message')) {
+              String msg = firstError['message'].toString();
+              if (firstError.containsKey('path')) {
+                String path = firstError['path']
+                    .toString()
+                    .replaceAll('body.', '')
+                    .replaceAll(RegExp(r'\[\d+\]'), '');
+                msg = '$path: $msg';
+              }
+              SessionFormValidators.showError(msg);
+              return false;
+            }
+          }
+        }
+
         final errorMsg = response.data?['message'] ?? 'Unknown error';
-        SessionFormValidators.showError(
-          'Error ${response.statusCode}: $errorMsg',
-        );
+        SessionFormValidators.showError(errorMsg);
         return false;
       }
     } catch (e, stack) {

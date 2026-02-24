@@ -173,8 +173,9 @@ class CalendarSession {
 
     // Infer from other fields
     if (json['exercises'] != null) return 'gym';
-    if (json['opponent'] != null || json['opponentTeamName'] != null)
+    if (json['opponent'] != null || json['opponentTeamName'] != null) {
       return 'match';
+    }
     if (json['intensity'] != null) {
       final intensity = json['intensity'].toString().toLowerCase();
       if (intensity.contains('recovery')) return 'recovery';

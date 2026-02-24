@@ -100,10 +100,12 @@ class HandOverController extends GetxController {
       isLoading.value = true;
 
       final Map<String, dynamic> data = {};
-      if (oldPasswordController.text.isNotEmpty)
+      if (oldPasswordController.text.isNotEmpty) {
         data["oldPassword"] = oldPasswordController.text;
-      if (passwordController.text.isNotEmpty)
+      }
+      if (passwordController.text.isNotEmpty) {
         data["newPassword"] = passwordController.text;
+      }
 
       // If we have other fields like email or team name, we might need a different endpoint,
       // but for now we follow the user's specific request for the change-password API.

@@ -66,6 +66,7 @@ class Utils {
     ValueChanged<String>? onChanged,
     bool? readOnly,
     double? fontSize,
+    bool isRequired = false, // ← ADD THIS
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,6 +311,7 @@ class Utils {
     String? hintText,
     Color backgroundColor = Colors.white,
     Color selectedColor = AppColors.secondaryColor,
+    bool isRequired = false, // ← ADD THIS
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

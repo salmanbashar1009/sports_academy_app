@@ -12,28 +12,17 @@ class SessionFormValidators {
     required String sessionType,
     required String? opponentTeam,
     required TimeOfDay? meetTime,
+    required String locationName,
+    required int duration,
+    String? strengthSessionType,
+    String? customGymType,
   }) {
-    // Check date/time
+    // Only keeping absolute minimum for logical consistency
     if (selectedDate == null || selectedTime == null) {
       return 'Please select date and time';
     }
 
-    // Check players
-    if (players.isEmpty) {
-      return 'Please select at least one player';
-    }
-
-    // Check note - REMOVED mandatory validation and 10-char limit as requested
-    // Note is now optional.
-
-    // For match sessions, validate opponent (meetAt time is now optional)
-    if (sessionType == 'Match') {
-      if (opponentTeam?.trim().isEmpty ?? true) {
-        return 'Please enter opponent team name';
-      }
-    }
-
-    return null; // All validations passed
+    return null; // All validations passed or deferred to API
   }
 
   /// Validate intensity value
@@ -53,7 +42,7 @@ class SessionFormValidators {
       toastLength: Toast.LENGTH_LONG,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 3,
-      backgroundColor: Colors.red[600],
+      backgroundColor: Colors.red[600]?.withOpacity(0.7),
       textColor: Colors.white,
       fontSize: 14.0,
     );
@@ -66,7 +55,7 @@ class SessionFormValidators {
       toastLength: Toast.LENGTH_LONG,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 3,
-      backgroundColor: const Color(0xFF81C784),
+      backgroundColor: const Color(0xFF81C784).withOpacity(0.7),
       textColor: Colors.white,
       fontSize: 14.0,
     );

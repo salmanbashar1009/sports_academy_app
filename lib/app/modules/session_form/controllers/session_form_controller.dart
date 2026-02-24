@@ -587,6 +587,10 @@ class SessionFormController extends GetxController {
         sessionType: state.selectedSessionType.value,
         opponentTeam: opponentTeamController.text,
         meetTime: state.meetTime.value,
+        locationName: locationController.text,
+        duration: state.selectedDuration.value,
+        strengthSessionType: state.strengthSessionType.value,
+        customGymType: state.customGymType.value,
       );
 
       if (validationError != null) {
@@ -739,7 +743,13 @@ class SessionFormController extends GetxController {
       isReminder: state.setReminder.value,
       isRepeat: state.repeatSession.value && state.repeatDates.isNotEmpty,
       repeatDates: state.repeatDates.toList(),
-      subType: sessionType == 'gym' ? state.selectedExercises.join(',') : null,
+      subType: sessionType == 'gym'
+          ? (state.strengthSessionType.value == 'Others'
+                ? state.customGymType.value
+                : state.strengthSessionType.value)
+          : (state.selectedExercises.isNotEmpty
+                ? state.selectedExercises.join(',')
+                : null),
     );
 
     final formDataJson = SessionFormDataBuilder.sessionDataToFormDataJson(
@@ -841,7 +851,13 @@ class SessionFormController extends GetxController {
       isReminder: state.setReminder.value,
       isRepeat: state.repeatSession.value && state.repeatDates.isNotEmpty,
       repeatDates: state.repeatDates.toList(),
-      subType: sessionType == 'gym' ? state.selectedExercises.join(',') : null,
+      subType: sessionType == 'gym'
+          ? (state.strengthSessionType.value == 'Others'
+                ? state.customGymType.value
+                : state.strengthSessionType.value)
+          : (state.selectedExercises.isNotEmpty
+                ? state.selectedExercises.join(',')
+                : null),
     );
 
     final formDataJson = SessionFormDataBuilder.sessionDataToFormDataJson(
