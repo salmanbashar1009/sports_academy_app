@@ -34,6 +34,19 @@ class StorageService {
     return role;
   }
 
+  bool get isStaff {
+    final role = userRole.toLowerCase();
+    return [
+      'coach',
+      'admin',
+      'selector',
+      'stat',
+      'strengthcoach',
+    ].contains(role);
+  }
+
+  bool get isAdministrativeRole => isStaff;
+
   Future<void> saveAuthToken(String token) async =>
       await _box.write(_authTokenKey, token);
 

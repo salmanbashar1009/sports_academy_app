@@ -62,9 +62,9 @@ class TeamManagementDashboardView
         NoticeBoardModulesView(),
         ProfileView(),
       ];
-    } else {
+    } else if (storage.isStaff) {
       debugPrint(
-        '👨‍💼 Building COACH pages: [Home, Calendar, Sports, Analytics, Profile]',
+        '👨‍💼 Building STAFF pages: [Home, Calendar, Sports, Analytics, Profile]',
       );
       pages = [
         HomeView(),
@@ -73,6 +73,9 @@ class TeamManagementDashboardView
         AnalyticsView(),
         ProfileView(),
       ];
+    } else {
+      // Fallback for any other roles
+      pages = [const PlayerView(), CalenderView(), ProfileView()];
     }
 
     debugPrint('📦 Total pages: ${pages.length}');

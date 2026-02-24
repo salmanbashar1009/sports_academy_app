@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
-import 'package:get/get.dart';
-import '../../controllers/session_details_controller.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
   final List<Map<String, dynamic>> attendanceList;
@@ -37,40 +35,26 @@ class AttendeesSectionWidget extends StatelessWidget {
                       color: AppColors.textColor,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      final controller = Get.find<SessionDetailsController>();
-                      Get.toNamed(
-                        Routes.ATTENDEES_DETAILS,
-                        arguments: controller.sessionData.toJson(),
-                      );
-                    },
-                    child: Text(
-                      'View All',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textColor,
-                      ),
-                    ),
-                  ),
                 ],
               ),
               SizedBox(height: 8.h),
             ],
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Row(
-              children: [
-                ...List.generate(attendanceList.length, (index) {
+        attendanceList.isEmpty
+            ? Center(
+                child: Text(
+                  'No players attending',
+                  style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                ),
+              )
+            : CarouselSlider.builder(
+                itemCount: attendanceList.length,
+                itemBuilder: (context, index, realIndex) {
                   final attendance = attendanceList[index];
                   final firstName =
-                      attendance['playerId']['firstName'] ?? 'Player';
-                  final lastName = attendance['playerId']['lastName'] ?? '';
+                      attendance['playerId']?['firstName'] ?? 'Player';
+                  final lastName = attendance['playerId']?['lastName'] ?? '';
                   final playerName = lastName.isNotEmpty
                       ? '$firstName $lastName'
                       : firstName;
@@ -94,11 +78,16 @@ class AttendeesSectionWidget extends StatelessWidget {
                       ),
                     ],
                   );
-                }),
-              ],
-            ),
-          ),
-        ),
+                },
+                options: CarouselOptions(
+                  height: 90.h,
+                  viewportFraction: 0.22,
+                  enableInfiniteScroll: false,
+                  disableCenter: true,
+                  padEnds: false,
+                  scrollDirection: Axis.horizontal,
+                ),
+              ),
         SizedBox(height: 12.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),

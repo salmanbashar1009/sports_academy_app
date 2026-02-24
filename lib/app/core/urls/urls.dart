@@ -36,7 +36,7 @@ class Urls {
       '/matchSession/team/$teamId/teamMatchAnalysis';
 
   // Calendar API
-  static const String calendarSessions = '$baseUrl/calender/sessions';
+  static const String calendarSessions = '$baseUrl/calendar/sessions';
 
   // Notifications API
   static const String notifications = '$baseUrl/notifications';

@@ -48,7 +48,6 @@ class MedicalinfoView extends GetView<MedicalinfoController> {
   Widget build(BuildContext context) {
     final ctrl = controller;
     final storage = StorageService();
-    final role = storage.userRole.toLowerCase();
 
     return Scaffold(
       appBar: AppBar(
@@ -73,7 +72,7 @@ class MedicalinfoView extends GetView<MedicalinfoController> {
                 ),
                 Row(
                   children: [
-                    if (role == 'coach')
+                    if (storage.isStaff)
                       ElevatedButton.icon(
                         onPressed: () =>
                             _showAddDialog(context, 'Medical Info', (text) {

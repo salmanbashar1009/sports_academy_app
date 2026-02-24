@@ -91,8 +91,9 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                   final isAtt = rec['isAttending'];
                   if (isAtt == true) attendanceStatus[sid] = 'attending';
                   if (isAtt == false) attendanceStatus[sid] = 'not-attending';
-                  if (rec['absenceReason'] != null)
+                  if (rec['absenceReason'] != null) {
                     reasonForAbsence[sid] = rec['absenceReason'];
+                  }
                 }
               }
             }
@@ -254,13 +255,14 @@ class _AllSessionsViewState extends State<AllSessionsView> {
 
                 return GestureDetector(
                   onLongPress: () {
-                    if (widget.sessionType == 'upcoming')
+                    if (widget.sessionType == 'upcoming') {
                       _showCancelSessionDialog(
                         context,
                         sessionId,
                         sType,
                         session,
                       );
+                    }
                   },
                   child: Container(
                     margin: EdgeInsets.symmetric(

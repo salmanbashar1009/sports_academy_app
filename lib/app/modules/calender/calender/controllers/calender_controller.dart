@@ -145,8 +145,8 @@ class CalenderController extends GetxController {
   ) async {
     final role = _storageService.userRole.toLowerCase();
 
-    // Coach / admin: show all team sessions
-    if (role == 'coach' || role == 'admin' || role == 'manager') {
+    // Coach / admin / staff roles: show all team sessions
+    if (_storageService.isStaff) {
       return all;
     }
 
