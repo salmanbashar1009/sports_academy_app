@@ -231,21 +231,27 @@ class SessionFormController extends GetxController {
         for (var player in playersList) {
           if (player is Map<String, dynamic>) {
             // Extract player ID - handle both 'playerId' (attendance/match) and direct structure
-            var playerId = player['playerId'];
+            var playerObj = player['playerId'] ?? player['userId'] ?? player;
             String extractedId = '';
 
-            if (playerId is Map<String, dynamic>) {
-              extractedId = playerId['_id'] ?? '';
-            } else if (playerId is String) {
-              extractedId = playerId;
-            } else if (player.containsKey('_id') && playerId == null) {
-              // If no playerId, try the root _id
-              extractedId = player['_id'] ?? '';
+            if (playerObj is Map<String, dynamic>) {
+              extractedId = (playerObj['_id'] ?? playerObj['id'] ?? '')
+                  .toString();
+            } else if (playerObj is String) {
+              extractedId = playerObj;
             }
 
             if (extractedId.isNotEmpty && !playerIds.contains(extractedId)) {
-              playerIds.add(extractedId);
-              debugPrint('✅ Added player: $extractedId');
+              // Final check: Is this truly a user ID or an attendance record ID?
+              // In attendance lists, the root '_id' is the record ID.
+              // If playerObj was the root record, we might have grabbed the wrong ID.
+              if (player.containsKey('playerId') &&
+                  extractedId == player['_id']) {
+                debugPrint('⚠️ Ignored attendance record ID: $extractedId');
+              } else {
+                playerIds.add(extractedId);
+                debugPrint('✅ Added player ID: $extractedId');
+              }
             }
           }
         }
@@ -355,37 +361,63 @@ class SessionFormController extends GetxController {
         '✅ Found ${approvedMembers.length} approved members out of ${members.length} total',
       );
 
-      final processedPlayers = approvedMembers.map((m) {
-        debugPrint('🔍 Processing member: $m');
+      final processedPlayers = approvedMembers
+          .map((m) {
+            debugPrint('🔍 Processing member: $m');
 
-        if (m.containsKey('userId') && m['userId'] is Map<String, dynamic>) {
-          final userData = m['userId'] as Map<String, dynamic>;
-          final playerId = userData['_id'] ?? '';
-          debugPrint('  → userId is nested Map, extracted _id: $playerId');
-          return {
-            'userId': playerId,
-            'name':
-                '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
-                    .trim(),
-            'position': userData['position'] ?? m['position'] ?? '',
-            'status': (m['status'] ?? '').toString().toLowerCase(),
-          };
-        } else {
-          final playerId =
-              (m['_id'] ?? (m['userId'] is String ? m['userId'] : ''))
-                  .toString();
-          debugPrint('  → userId is direct, extracted id: $playerId');
-          return {
-            'userId': playerId,
-            'name':
-                (m['name'] ?? '${m['firstName'] ?? ''} ${m['lastName'] ?? ''}')
-                    .toString()
-                    .trim(),
-            'position': (m['position'] ?? '').toString(),
-            'status': (m['status'] ?? '').toString().toLowerCase(),
-          };
-        }
-      }).toList();
+            String playerId = '';
+            String name = '';
+            String position = (m['position'] ?? '').toString();
+            String status = (m['status'] ?? '').toString().toLowerCase();
+
+            // 1. Try to get User ID and Data from 'userId' field (most common)
+            if (m['userId'] != null) {
+              if (m['userId'] is Map<String, dynamic>) {
+                final userData = m['userId'] as Map<String, dynamic>;
+                playerId = userData['_id'] ?? userData['id'] ?? '';
+                name =
+                    '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
+                        .trim();
+                if (name.isEmpty) name = (userData['name'] ?? '').toString();
+                if (userData.containsKey('position'))
+                  position = userData['position'].toString();
+              } else if (m['userId'] is String) {
+                playerId = m['userId'].toString();
+              }
+            }
+
+            // 2. Fallback to direct 'User' object or root fields if 'userId' failed
+            if (playerId.isEmpty) {
+              if (m['User'] != null && m['User'] is Map<String, dynamic>) {
+                final userData = m['User'] as Map<String, dynamic>;
+                playerId = userData['_id'] ?? userData['id'] ?? '';
+                name =
+                    '${userData['firstName'] ?? ''} ${userData['lastName'] ?? ''}'
+                        .trim();
+              }
+            }
+
+            // 3. Final fallbacks for name and ID
+            if (name.isEmpty) {
+              name =
+                  (m['name'] ??
+                          '${m['firstName'] ?? ''} ${m['lastName'] ?? ''}')
+                      .toString()
+                      .trim();
+            }
+
+            // IMPORTANT: NEVER fallback to m['_id'] if it's the membership record ID
+            // The API wants User IDs for sessions.
+
+            return {
+              'userId': playerId,
+              'name': name,
+              'position': position,
+              'status': status,
+            };
+          })
+          .where((p) => (p['userId'] as String).isNotEmpty)
+          .toList();
 
       debugPrint(
         '📋 Processed ${processedPlayers.length} approved players for selection',

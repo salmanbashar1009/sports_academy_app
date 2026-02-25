@@ -58,6 +58,8 @@ class Urls {
   static String submitMatchPlayerResponse(String? matchId) =>
       '/matchSession/$matchId/playerResponse';
   static String deleteMatchSession(String? matchId) => '/matchSession/$matchId';
+  static String updateAttendance(String? sessionId, String? attendanceId) =>
+      '/sessions/attendance/$sessionId/$attendanceId';
 
   static String getUpcommingCompletedSessions(
     String? teamId,

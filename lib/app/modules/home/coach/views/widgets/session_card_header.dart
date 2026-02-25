@@ -29,20 +29,21 @@ class SessionCardHeader extends StatelessWidget {
                   Text(
                     emoji,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 25.sp,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18.sp,
                       color: AppColors.textColor,
                     ),
                   ),
                 ],
               ),
-              Spacer(),
+              const Spacer(),
               if (onViewAll != null)
                 TextButton(
                   onPressed: onViewAll,

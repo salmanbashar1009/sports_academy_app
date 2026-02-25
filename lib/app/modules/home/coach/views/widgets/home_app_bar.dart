@@ -93,12 +93,9 @@ class HomeAppBar extends StatelessWidget {
                 ),
               ),
 
-              /// Actions
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildAddButton(),
-                  SizedBox(width: 8.w),
                   _buildAppBarAction(
                     onTap: () => Get.toNamed('/notice-board'),
                     icon: Icons.campaign_rounded,
@@ -126,42 +123,6 @@ class HomeAppBar extends StatelessWidget {
     return 'Good Evening,';
   }
 
-  Widget _buildAddButton() {
-    return GestureDetector(
-      onTap: () => Get.toNamed('/add-new-session'),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: AppColors.secondaryColor,
-          borderRadius: BorderRadius.circular(10.r),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.secondaryColor.withOpacity(0.3),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add_rounded, size: 14.r, color: Colors.white),
-            SizedBox(width: 4.w),
-            Text(
-              'Add Session',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 10.sp,
-                fontFamily: 'Poppins',
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildAppBarAction({
     required VoidCallback onTap,
     required IconData icon,
@@ -170,12 +131,12 @@ class HomeAppBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(6.r),
+        padding: EdgeInsets.all(8.r),
         decoration: BoxDecoration(
           color: color.withOpacity(0.08),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 16.r, color: color),
+        child: Icon(icon, size: 24.r, color: color),
       ),
     );
   }

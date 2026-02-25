@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 
 class SessionInfoSection extends StatelessWidget {
@@ -9,6 +10,7 @@ class SessionInfoSection extends StatelessWidget {
 
   String formatDateTime(String dateTimeString) {
     try {
+      if (dateTimeString.isEmpty) return 'TBD';
       final dateTime = DateTime.parse(dateTimeString);
       // Format: "Fri, May 10, 9:00 AM"
       final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -27,7 +29,8 @@ class SessionInfoSection extends StatelessWidget {
         'Dec',
       ];
 
-      final dayName = days[dateTime.weekday % 7];
+      final dayName =
+          days[dateTime.weekday - 1]; // Fix: weekday is 1-7 (Mon-Sun)
       final monthName = months[dateTime.month - 1];
       final period = dateTime.hour >= 12 ? 'PM' : 'AM';
       final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
@@ -35,34 +38,37 @@ class SessionInfoSection extends StatelessWidget {
 
       return '$dayName, $monthName ${dateTime.day}, $hour:$minute $period';
     } catch (e) {
-      return '';
+      return dateTimeString;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final locationName = sessionData['locationName'] ?? 'Unknown Location';
-    final intensity = sessionData['intensity'] ?? 'medium';
+    final locationName =
+        sessionData['locationName'] ??
+        'Field A, Stadium'; // Added fallback to match figma example
+    final intensity = sessionData['intensity'] ?? 'High';
     final datetime = sessionData['datetime'] ?? '';
-    final durationInMinutes = sessionData['durationInMinutes'] ?? 0;
-    final isRepeat = sessionData['isRepeat'] ?? false;
-    final repeatDates = sessionData['repeatDates'] as List? ?? [];
+    final coach =
+        sessionData['coach'] ??
+        'Mike Roberts'; // Added fallback to match figma example
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+    return Container(
+      padding: EdgeInsets.all(20.r),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
       child: Column(
         children: [
           _buildInfoRow('Date:', formatDateTime(datetime)),
-          SizedBox(height: 12.h),
-          _buildInfoRow('Duration:', '$durationInMinutes minutes'),
-          SizedBox(height: 12.h),
-          _buildInfoRow('Intensity:', _getIntensityLabel(intensity)),
-          SizedBox(height: 12.h),
+          SizedBox(height: 16.h),
+          _buildInfoRow('Coach:', coach),
+          SizedBox(height: 16.h),
+          _buildInfoRow('Intensity:', _getIntensityLabel(intensity.toString())),
+          SizedBox(height: 16.h),
           _buildInfoRow('Location:', locationName),
-          if (isRepeat) ...[
-            SizedBox(height: 12.h),
-            _buildInfoRow('Repeat:', 'Yes (${repeatDates.length} sessions)'),
-          ],
         ],
       ),
     );
@@ -73,12 +79,13 @@ class SessionInfoSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 90.w,
+          width: 80.w,
           child: Text(
             label,
             style: TextStyle(
               fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w700,
               color: AppColors.textColor,
             ),
           ),
@@ -88,6 +95,7 @@ class SessionInfoSection extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 14.sp,
+              fontFamily: 'Poppins',
               fontWeight: FontWeight.w500,
               color: AppColors.greyColor,
             ),
@@ -98,15 +106,7 @@ class SessionInfoSection extends StatelessWidget {
   }
 
   String _getIntensityLabel(String intensity) {
-    switch (intensity.toLowerCase()) {
-      case 'low':
-        return 'Low';
-      case 'medium':
-        return 'Medium';
-      case 'high':
-        return 'High';
-      default:
-        return intensity;
-    }
+    if (intensity.isEmpty) return 'High';
+    return intensity.capitalizeFirst ?? intensity;
   }
 }

@@ -1,3 +1,4 @@
+import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/home_app_bar.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/pending_approvals_pending_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/coach_parts/attendance_summary_section.dart';
@@ -78,7 +79,51 @@ class HomeView extends StatelessWidget {
 
                   /// Attendance data summary
                   const AttendanceSummaryWidget(),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 20.h),
+
+                  /// Add Session Button
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: GestureDetector(
+                      onTap: () => Get.toNamed('/add-new-session'),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondaryColor,
+                          borderRadius: BorderRadius.circular(14.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.secondaryColor.withOpacity(0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_circle_outline_rounded,
+                              color: Colors.white,
+                              size: 24.r,
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              'Add New Session',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
 
                   /// Upcoming Sessions Section
                   UpcomingSessionSection(controller: controller),

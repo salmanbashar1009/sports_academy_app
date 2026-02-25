@@ -96,27 +96,7 @@ class SessionFormApiService {
         debugPrint('✅ Match session created successfully!');
         return true;
       } else {
-        final errorData = response.data;
-        if (errorData is Map) {
-          final errorSources = errorData['errorSources'];
-          if (errorSources is List && errorSources.isNotEmpty) {
-            final firstError = errorSources.first;
-            if (firstError is Map && firstError.containsKey('message')) {
-              String msg = firstError['message'].toString();
-              if (firstError.containsKey('path')) {
-                String path = firstError['path']
-                    .toString()
-                    .replaceAll('body.', '')
-                    .replaceAll(RegExp(r'\[\d+\]'), '');
-                msg = '$path: $msg';
-              }
-              SessionFormValidators.showError(msg);
-              return false;
-            }
-          }
-        }
-
-        final errorMsg = response.data?['message'] ?? 'Unknown error';
+        final errorMsg = _parseErrorResponse(response.data);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -150,24 +130,7 @@ class SessionFormApiService {
         debugPrint('✅ Session created successfully!');
         return true;
       } else {
-        final errorSources = response?['errorSources'];
-        if (errorSources is List && errorSources.isNotEmpty) {
-          final firstError = errorSources.first;
-          if (firstError is Map && firstError.containsKey('message')) {
-            String msg = firstError['message'].toString();
-            if (firstError.containsKey('path')) {
-              String path = firstError['path']
-                  .toString()
-                  .replaceAll('body.', '')
-                  .replaceAll(RegExp(r'\[\d+\]'), '');
-              msg = '$path: $msg';
-            }
-            SessionFormValidators.showError(msg);
-            return false;
-          }
-        }
-
-        final errorMsg = response?['message'] ?? 'Failed to create session';
+        final errorMsg = _parseErrorResponse(response);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -177,29 +140,9 @@ class SessionFormApiService {
 
       // Try to extract validation details from exception
       if (e is ApiException && e.data != null) {
-        final errorData = e.data;
-        if (errorData is Map) {
-          final errorSources = errorData['errorSources'];
-          if (errorSources is List && errorSources.isNotEmpty) {
-            final firstError = errorSources.first;
-            if (firstError is Map && firstError.containsKey('message')) {
-              String msg = firstError['message'].toString();
-              if (firstError.containsKey('path')) {
-                String path = firstError['path']
-                    .toString()
-                    .replaceAll('body.', '')
-                    .replaceAll(RegExp(r'\[\d+\]'), '');
-                msg = '$path: $msg';
-              }
-              SessionFormValidators.showError(msg);
-              return false;
-            }
-          }
-          if (errorData.containsKey('message')) {
-            SessionFormValidators.showError(errorData['message'].toString());
-            return false;
-          }
-        }
+        final errorMsg = _parseErrorResponse(e.data);
+        SessionFormValidators.showError(errorMsg);
+        return false;
       }
 
       SessionFormValidators.showError('An error occurred');
@@ -254,24 +197,7 @@ class SessionFormApiService {
         debugPrint('✅ Session updated successfully!');
         return true;
       } else {
-        final errorSources = response?['errorSources'];
-        if (errorSources is List && errorSources.isNotEmpty) {
-          final firstError = errorSources.first;
-          if (firstError is Map && firstError.containsKey('message')) {
-            String msg = firstError['message'].toString();
-            if (firstError.containsKey('path')) {
-              String path = firstError['path']
-                  .toString()
-                  .replaceAll('body.', '')
-                  .replaceAll(RegExp(r'\[\d+\]'), '');
-              msg = '$path: $msg';
-            }
-            SessionFormValidators.showError(msg);
-            return false;
-          }
-        }
-
-        final errorMsg = response?['message'] ?? 'Failed to update session';
+        final errorMsg = _parseErrorResponse(response);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -312,27 +238,7 @@ class SessionFormApiService {
         debugPrint('✅ Match session updated successfully!');
         return true;
       } else {
-        final errorData = response.data;
-        if (errorData is Map) {
-          final errorSources = errorData['errorSources'];
-          if (errorSources is List && errorSources.isNotEmpty) {
-            final firstError = errorSources.first;
-            if (firstError is Map && firstError.containsKey('message')) {
-              String msg = firstError['message'].toString();
-              if (firstError.containsKey('path')) {
-                String path = firstError['path']
-                    .toString()
-                    .replaceAll('body.', '')
-                    .replaceAll(RegExp(r'\[\d+\]'), '');
-                msg = '$path: $msg';
-              }
-              SessionFormValidators.showError(msg);
-              return false;
-            }
-          }
-        }
-
-        final errorMsg = response.data?['message'] ?? 'Unknown error';
+        final errorMsg = _parseErrorResponse(response.data);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -341,5 +247,88 @@ class SessionFormApiService {
       SessionFormValidators.showError('Network error: $e');
       return false;
     }
+  }
+
+  /// Map API internal field names to user-friendly display names
+  String _getFriendlyFieldName(String path) {
+    // Remove 'body.' prefix and skip indices like '[0]'
+    final cleanPath = path
+        .replaceAll('body.', '')
+        .replaceAll(RegExp(r'\[\d+\]'), '');
+
+    switch (cleanPath) {
+      case 'locationName':
+        return 'location';
+      case 'dateTime':
+      case 'datetime':
+        return 'date and time';
+      case 'intensity':
+        return 'intensity';
+      case 'durationInMinutes':
+        return 'duration';
+      case 'note':
+        return 'notes';
+      case 'assignPlayers':
+      case 'attendance':
+        return 'players';
+      case 'opponentTeamName':
+        return 'opponent team';
+      case 'competition':
+        return 'competition';
+      case 'teamId':
+        return 'team';
+      case 'type':
+        return 'session type';
+      case 'sport':
+        return 'sport';
+      default:
+        // Fallback: convert camelCase to spaces and lowercase
+        return cleanPath
+            .replaceAllMapped(
+              RegExp(r'([A-Z])'),
+              (match) => ' ${match.group(0)}',
+            )
+            .trim()
+            .toLowerCase();
+    }
+  }
+
+  /// Parse the error response data to a user-friendly message
+  String _parseErrorResponse(dynamic errorData) {
+    if (errorData is Map) {
+      // 1. Check for structured error collections (Zod/Express style)
+      final errorSources = errorData['errorSources'];
+      if (errorSources is List && errorSources.isNotEmpty) {
+        final firstError = errorSources.first;
+        if (firstError is Map) {
+          final message = firstError['message']?.toString().toLowerCase() ?? '';
+          final path = firstError['path']?.toString() ?? '';
+
+          if (path.isNotEmpty) {
+            final field = _getFriendlyFieldName(path);
+
+            // Check if it's a "required" error or technical "nudge" error
+            if (message.contains('required') ||
+                message.contains('undefined') ||
+                message.contains('invalid input') ||
+                message.contains('expected')) {
+              return 'Missing $field';
+            }
+
+            // Otherwise combine field and message in a clean way
+            return '$field: $message';
+          }
+
+          if (message.isNotEmpty) return message;
+        }
+      }
+
+      // 2. Check for a direct 'message' field
+      if (errorData.containsKey('message')) {
+        return errorData['message'].toString();
+      }
+    }
+
+    return 'An error occurred';
   }
 }
