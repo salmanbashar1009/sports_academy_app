@@ -71,7 +71,7 @@ class FitnessTest {
     }
 
     return FitnessTest(
-      id: json['_id'] ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       testName: json['testName'] ?? '',
       score: (json['score'] as num?)?.toDouble() ?? 0.0,
       date: parsedDate,

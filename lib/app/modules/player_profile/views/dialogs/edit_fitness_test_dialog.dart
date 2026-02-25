@@ -541,10 +541,19 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
           ? customTestTypeController.text
           : selectedTestType!;
 
-      final testId =
+      String testId =
           widget.testData['_id']?.toString() ??
           widget.testData['id']?.toString() ??
           '';
+
+      if (testId.isEmpty) {
+        Fluttertoast.showToast(
+          msg: 'Error: Test ID is missing. Cannot update.',
+          backgroundColor: Colors.red,
+        );
+        setState(() => isLoading = false);
+        return;
+      }
 
       final success = await widget.controller.updateFitnessTestResult(
         testId: testId,
