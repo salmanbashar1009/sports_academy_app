@@ -24,6 +24,7 @@ class CommonInputSection extends StatelessWidget {
             context: context,
             width: MediaQuery.of(context).size.width * 0.9,
             title: 'Member',
+            isRequired: false,
             value: controller.selectedMember.value,
             items: controller.members,
             onChanged: isEditing
@@ -42,6 +43,7 @@ class CommonInputSection extends StatelessWidget {
             context: context,
             width: MediaQuery.of(context).size.width * 0.9,
             title: 'Session Type',
+            isRequired: false,
             value: controller.selectedSessionType.value,
             items: controller.sessionTypes,
             onChanged: isEditing
@@ -63,6 +65,7 @@ class CommonInputSection extends StatelessWidget {
                       context: context,
                       width: MediaQuery.of(context).size.width * 0.9,
                       title: 'Gym Type',
+                      isRequired: false,
                       value: controller.strengthSessionType.value,
                       items: controller.gymCategories,
                       onChanged: isEditing

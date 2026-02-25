@@ -24,6 +24,7 @@ class NotesAndAttchMediaSection extends StatelessWidget {
               controller: controller.notesController,
               context: context,
               title: 'Notes / Instructions',
+              isRequired: false,
               hintText: 'Add any additional notes...',
               maxLine: 3,
             ),

@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/controllers/session_form_controller.dart';
-import 'package:bikelog_strive_app/app/modules/add_new_session/views/widgets/upcoming_session_card.dart';
 import 'package:bikelog_strive_app/app/modules/session_form/views/session_form_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -48,59 +47,7 @@ class AddNewSessionView extends GetView<AddNewSessionController> {
 
                           if (isGym) return const SizedBox.shrink();
 
-                          return Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 24.w),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Upcoming Sessions',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.copyWith(
-                                            color: AppColors.greyColor,
-                                          ),
-                                    ),
-                                    GestureDetector(
-                                      child: Text(
-                                        'Team',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.copyWith(
-                                              color: AppColors.secondaryColor,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Obx(
-                                  () => ListView.builder(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: controller.sessions.length,
-                                    itemBuilder: (context, index) {
-                                      final session =
-                                          controller.sessions[index];
-                                      return UpcomingSessionCard(
-                                        session: session,
-                                        onEdit: () =>
-                                            controller.editSession(session.id),
-                                        onDelete: () => controller
-                                            .deleteSession(session.id),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: 30.h),
-                              ],
-                            ),
-                          );
+                          return const SizedBox.shrink(); // Removed Upcoming Sessions
                         }),
                       ],
                     ),

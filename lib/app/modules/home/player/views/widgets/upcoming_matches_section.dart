@@ -76,8 +76,9 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       final role = storageService.userRole;
       final userId = storageService.userId;
 
-      if (token == null || token.isEmpty)
+      if (token == null || token.isEmpty) {
         throw Exception('Missing authentication token');
+      }
 
       final normalizedPlayerId = playerId?.toString().trim();
 
@@ -107,8 +108,9 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
           ),
         );
       } else {
-        if (teamId == null || teamId.isEmpty)
+        if (teamId == null || teamId.isEmpty) {
           throw Exception('Missing team ID');
+        }
         debugPrint(
           '📡 Calling Team Matches API: ${Urls.getTeamMatchSessions(teamId)}',
         );
@@ -306,11 +308,7 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
         padding: EdgeInsets.only(top: 12.h),
         child: Column(
           children: [
-            SessionCardHeader(
-              title: 'Upcoming\nMatches ',
-              emoji: '🏆 ',
-              subtitle: 'Scheduled matches',
-            ),
+            SessionCardHeader(title: 'Upcoming\nMatches ', emoji: '🏆 '),
             SizedBox(height: 8.h),
             if (isLoading)
               Padding(
@@ -1160,8 +1158,9 @@ class _UpcomingMatchesSectionState extends State<UpcomingMatchesSection> {
       }
 
       final token = storageService.authToken;
-      if (token == null || token.isEmpty)
+      if (token == null || token.isEmpty) {
         throw Exception('Missing authentication token');
+      }
 
       final requestBody = <String, dynamic>{
         'isAttending': status == 'attending',

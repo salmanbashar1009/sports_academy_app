@@ -1,6 +1,5 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
 import 'package:bikelog_strive_app/app/modules/home/coach/views/widgets/stat_card.dart';
-import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_sessions_section.dart';
 import 'package:bikelog_strive_app/app/modules/home/player/views/widgets/upcoming_matches_section.dart';
 import 'package:bikelog_strive_app/app/core/utils/utils.dart';
 import 'package:flutter/material.dart';

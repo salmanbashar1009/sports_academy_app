@@ -4,7 +4,7 @@ import 'package:bikelog_strive_app/app/modules/profile_parts/management_members/
 import 'package:bikelog_strive_app/app/modules/profile_parts/my_children/bindings/my_children_binding.dart';
 import 'package:bikelog_strive_app/app/modules/profile_parts/my_children/views/my_children_view.dart';
 
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
+// import 'package:bikelog_strive_app/app/routes/app_pages.dart'; // Removed to avoid circular dependency
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -23,6 +23,8 @@ class InfoTileColumn extends StatelessWidget {
     return Obx(() {
       final user = controller.userResponse.value;
 
+      final roleLower = controller.storageRole.value.toLowerCase();
+
       return Column(
         children: [
           // Sports - just display the sport name
@@ -32,6 +34,21 @@ class InfoTileColumn extends StatelessWidget {
             valueText: controller.storageSport.value.isNotEmpty
                 ? controller.storageSport.value
                 : user?.data?.sport,
+          ),
+
+          // Team - display team name and navigate to edit
+          buildInfoTile(
+            context: context,
+            title: 'Team',
+            valueText: controller.storageTeamName.value.isNotEmpty
+                ? controller.storageTeamName.value
+                : user?.data?.teamName,
+            onTap: () {
+              final teamName = controller.storageTeamName.value.isNotEmpty
+                  ? controller.storageTeamName.value
+                  : user?.data?.teamName;
+              Get.toNamed('/edit-team-name', arguments: teamName);
+            },
           ),
 
           // Child section - only show for parents
@@ -47,6 +64,16 @@ class InfoTileColumn extends StatelessWidget {
               },
             ),
 
+          // Player-only: Medical Info
+          if (roleLower == 'player' || roleLower == 'parent')
+            buildInfoTile(
+              context: context,
+              title: 'Medical Info',
+              onTap: () {
+                Get.toNamed('/medicalinfo');
+              },
+            ),
+
           buildInfoTile(
             context: context,
             title: 'Chat',
@@ -55,47 +82,36 @@ class InfoTileColumn extends StatelessWidget {
               //   context,
               //   MaterialPageRoute(builder: (context) => ChatModulesView()),
               // );
-              Get.toNamed(Routes.CHAT_MODULES);
+              Get.toNamed('/chat');
             },
           ),
-          buildInfoTile(
-            context: context,
-            title: 'Request',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => RequestView()),
-              // );
-              Get.toNamed(Routes.PLAYER_REQUEST);
-            },
-          ),
-          buildInfoTile(
-            context: context,
-            title: 'Hand Over',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => const HandOverView()),
-              // );
-              Get.to(() => HandOverView());
-            },
-          ),
-          buildInfoTile(
-            context: context,
-            title: 'Management Members',
-            onTap: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (context) => const ManagementMembersView(),
-              //   ),
-              // );
-              Get.to(
-                () => const ManagementMembersView(),
-                binding: ManagementMembersBinding(),
-              );
-            },
-          ),
+          // Admin/Coach-only actions
+          if (roleLower == 'admin') ...[
+            buildInfoTile(
+              context: context,
+              title: 'Request',
+              onTap: () {
+                Get.toNamed('/player-request');
+              },
+            ),
+            buildInfoTile(
+              context: context,
+              title: 'Hand Over',
+              onTap: () {
+                Get.to(() => HandOverView());
+              },
+            ),
+            buildInfoTile(
+              context: context,
+              title: 'Management Members',
+              onTap: () {
+                Get.to(
+                  () => const ManagementMembersView(),
+                  binding: ManagementMembersBinding(),
+                );
+              },
+            ),
+          ],
           if (user?.data?.role == 'admin')
             buildInfoTile(
               context: context,
@@ -106,14 +122,14 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'Terms Of Service',
             onTap: () {
-              Get.toNamed(Routes.TERMS_OF_SERVICE);
+              Get.toNamed('/terms-of-service');
             },
           ),
           buildInfoTile(
             context: context,
             title: 'Privacy Policy',
             onTap: () {
-              Get.toNamed(Routes.PRIVACY);
+              Get.toNamed('/privacy');
             },
           ),
 
@@ -121,7 +137,7 @@ class InfoTileColumn extends StatelessWidget {
             context: context,
             title: 'About us',
             onTap: () {
-              Get.toNamed(Routes.ABOUT_US);
+              Get.toNamed('/about-us');
             },
           ),
           buildInfoTile(
@@ -132,7 +148,7 @@ class InfoTileColumn extends StatelessWidget {
               //   context,
               //   MaterialPageRoute(builder: (context) => SettingModulesView()),
               // );
-              Get.toNamed(Routes.SETTING_MODULES);
+              Get.toNamed('/setting');
             },
           ),
 

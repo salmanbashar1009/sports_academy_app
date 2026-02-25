@@ -66,6 +66,7 @@ class Utils {
     ValueChanged<String>? onChanged,
     bool? readOnly,
     double? fontSize,
+    bool isRequired = false, // ← ADD THIS
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +96,7 @@ class Utils {
               hintText: hintText,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.greyColor.withAlpha(200),
-                fontSize: fontSize ?? 14.sp
+                fontSize: fontSize ?? 14.sp,
               ),
               suffixIcon: suffixIcon,
             ),
@@ -235,7 +236,8 @@ class Utils {
           children: [
             iconPath != null
                 ? Image.asset(iconPath, width: 40.w)
-                : icon != null ? Container(
+                : icon != null
+                ? Container(
                     width: 40.w,
                     height: 40.h,
                     alignment: Alignment.center,
@@ -251,14 +253,9 @@ class Utils {
                       shape: BoxShape.circle,
                       border: Border.all(color: Color(0xFF1E546E), width: 2.w),
                     ),
-                    child:
-                        child ??
-                        Icon(
-                          icon ,
-                          color: Colors.white,
-                          size: 20.r,
-                        ),
-                  ) : SizedBox.shrink(),
+                    child: child ?? Icon(icon, color: Colors.white, size: 20.r),
+                  )
+                : SizedBox.shrink(),
             SizedBox(width: 10.w),
             Flexible(
               child: Column(
@@ -314,6 +311,7 @@ class Utils {
     String? hintText,
     Color backgroundColor = Colors.white,
     Color selectedColor = AppColors.secondaryColor,
+    bool isRequired = false, // ← ADD THIS
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,76 +419,76 @@ class Utils {
     bool? isViewButtonVisible = false,
     String? imagePath,
   }) {
-    return Container(
-      margin: margin,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(6.r),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 4.r,
-            color: Colors.black.withAlpha(20),
-            offset: Offset(0.w, 4.h),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10.sp,
-                      color: textColor,
-                    ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: margin,
+        padding: EdgeInsets.all(12.r),
+        decoration: BoxDecoration(
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(16.r),
+          boxShadow: [
+            BoxShadow(
+              blurRadius: 15.r,
+              color: (valueAndIconColor ?? Colors.black).withAlpha(30),
+              offset: Offset(0, 8.h),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 32.w,
+                  height: 32.w,
+                  padding: EdgeInsets.all(6.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(180),
+                    shape: BoxShape.circle,
                   ),
-                  Text(
-                    value,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(color: valueAndIconColor),
-                  ),
-                ],
-              ),
-              Spacer(),
-              Container(
-                width: 24.w,
-                height: 24.h,
-                padding: EdgeInsets.all(3.r),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withAlpha(153),
-                  gradient: circleGradient,
+                  child: imagePath != null
+                      ? Image.asset(imagePath)
+                      : Icon(icon, color: valueAndIconColor, size: 18.r),
                 ),
-                child: imagePath != null
-                    ? Image.asset(imagePath)
-                    : Icon(icon, color: valueAndIconColor, size: 16.r),
-              ),
-            ],
-          ),
-          isViewButtonVisible == true
-              ? GestureDetector(
-                  onTap: onTap ?? () {},
-                  child: Text(
-                    'View',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w600,
-                      color: valueAndIconColor,
-                    ),
+                if (isViewButtonVisible == true)
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 12.r,
+                    color: (valueAndIconColor ?? textColor)?.withAlpha(150),
                   ),
-                )
-              : SizedBox.shrink(),
-        ],
+              ],
+            ),
+            SizedBox(height: 12.h),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.w800,
+                    color: valueAndIconColor,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: textColor?.withAlpha(200) ?? Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

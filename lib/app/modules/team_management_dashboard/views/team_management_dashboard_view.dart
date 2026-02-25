@@ -5,7 +5,6 @@ import 'package:bikelog_strive_app/app/modules/home/player/views/player_view.dar
 import 'package:bikelog_strive_app/app/modules/home/parent/views/parent_view.dart';
 import 'package:bikelog_strive_app/app/modules/notice_board/modules/views/notice_board_modules_view.dart';
 import 'package:bikelog_strive_app/app/modules/profile/views/profile_view.dart';
-import 'package:bikelog_strive_app/app/modules/sports/match/views/match_view.dart';
 import 'package:bikelog_strive_app/app/modules/team_management_dashboard/views/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -47,7 +46,7 @@ class TeamManagementDashboardView
       pages = [
         const PlayerView(),
         CalenderView(),
-        const MatchView(),
+        AnalyticsView(),
         NoticeBoardModulesView(),
         ProfileView(),
       ];
@@ -58,13 +57,13 @@ class TeamManagementDashboardView
       pages = [
         const ParentView(),
         CalenderView(),
-        const MatchView(),
+        AnalyticsView(),
         NoticeBoardModulesView(),
         ProfileView(),
       ];
-    } else {
+    } else if (storage.isStaff) {
       debugPrint(
-        '👨‍💼 Building COACH pages: [Home, Calendar, Sports, Analytics, Profile]',
+        '👨‍💼 Building STAFF pages: [Home, Calendar, Sports, Analytics, Profile]',
       );
       pages = [
         HomeView(),
@@ -73,6 +72,9 @@ class TeamManagementDashboardView
         AnalyticsView(),
         ProfileView(),
       ];
+    } else {
+      // Fallback for any other roles
+      pages = [const PlayerView(), CalenderView(), ProfileView()];
     }
 
     debugPrint('📦 Total pages: ${pages.length}');

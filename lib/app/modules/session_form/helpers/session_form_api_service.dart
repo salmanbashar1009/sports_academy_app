@@ -96,12 +96,8 @@ class SessionFormApiService {
         debugPrint('✅ Match session created successfully!');
         return true;
       } else {
-        debugPrint('❌ API ERROR: ${response.statusCode}');
-        debugPrint('Response: ${response.data}');
-        final errorMsg = response.data?['message'] ?? 'Unknown error';
-        SessionFormValidators.showError(
-          'Error ${response.statusCode}: $errorMsg',
-        );
+        final errorMsg = _parseErrorResponse(response.data);
+        SessionFormValidators.showError(errorMsg);
         return false;
       }
     } catch (e, stack) {
@@ -134,11 +130,7 @@ class SessionFormApiService {
         debugPrint('✅ Session created successfully!');
         return true;
       } else {
-        final errorMsg = response?['message'] ?? 'Failed to create session';
-        final errorSources = response?['errorSources'];
-        if (errorSources != null) {
-          debugPrint('🔴 Validation Error Sources: $errorSources');
-        }
+        final errorMsg = _parseErrorResponse(response);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -148,13 +140,9 @@ class SessionFormApiService {
 
       // Try to extract validation details from exception
       if (e is ApiException && e.data != null) {
-        debugPrint('🔴 API Exception Data: ${e.data}');
-        if (e.data is Map) {
-          final errorSources = e.data?['errorSources'];
-          if (errorSources != null) {
-            debugPrint('🔴 Error Sources: $errorSources');
-          }
-        }
+        final errorMsg = _parseErrorResponse(e.data);
+        SessionFormValidators.showError(errorMsg);
+        return false;
       }
 
       SessionFormValidators.showError('An error occurred');
@@ -209,7 +197,7 @@ class SessionFormApiService {
         debugPrint('✅ Session updated successfully!');
         return true;
       } else {
-        final errorMsg = response?['message'] ?? 'Failed to update session';
+        final errorMsg = _parseErrorResponse(response);
         SessionFormValidators.showError(errorMsg);
         return false;
       }
@@ -250,12 +238,8 @@ class SessionFormApiService {
         debugPrint('✅ Match session updated successfully!');
         return true;
       } else {
-        debugPrint('❌ API ERROR: ${response.statusCode}');
-        debugPrint('Response: ${response.data}');
-        final errorMsg = response.data?['message'] ?? 'Unknown error';
-        SessionFormValidators.showError(
-          'Error ${response.statusCode}: $errorMsg',
-        );
+        final errorMsg = _parseErrorResponse(response.data);
+        SessionFormValidators.showError(errorMsg);
         return false;
       }
     } catch (e, stack) {
@@ -263,5 +247,88 @@ class SessionFormApiService {
       SessionFormValidators.showError('Network error: $e');
       return false;
     }
+  }
+
+  /// Map API internal field names to user-friendly display names
+  String _getFriendlyFieldName(String path) {
+    // Remove 'body.' prefix and skip indices like '[0]'
+    final cleanPath = path
+        .replaceAll('body.', '')
+        .replaceAll(RegExp(r'\[\d+\]'), '');
+
+    switch (cleanPath) {
+      case 'locationName':
+        return 'location';
+      case 'dateTime':
+      case 'datetime':
+        return 'date and time';
+      case 'intensity':
+        return 'intensity';
+      case 'durationInMinutes':
+        return 'duration';
+      case 'note':
+        return 'notes';
+      case 'assignPlayers':
+      case 'attendance':
+        return 'players';
+      case 'opponentTeamName':
+        return 'opponent team';
+      case 'competition':
+        return 'competition';
+      case 'teamId':
+        return 'team';
+      case 'type':
+        return 'session type';
+      case 'sport':
+        return 'sport';
+      default:
+        // Fallback: convert camelCase to spaces and lowercase
+        return cleanPath
+            .replaceAllMapped(
+              RegExp(r'([A-Z])'),
+              (match) => ' ${match.group(0)}',
+            )
+            .trim()
+            .toLowerCase();
+    }
+  }
+
+  /// Parse the error response data to a user-friendly message
+  String _parseErrorResponse(dynamic errorData) {
+    if (errorData is Map) {
+      // 1. Check for structured error collections (Zod/Express style)
+      final errorSources = errorData['errorSources'];
+      if (errorSources is List && errorSources.isNotEmpty) {
+        final firstError = errorSources.first;
+        if (firstError is Map) {
+          final message = firstError['message']?.toString().toLowerCase() ?? '';
+          final path = firstError['path']?.toString() ?? '';
+
+          if (path.isNotEmpty) {
+            final field = _getFriendlyFieldName(path);
+
+            // Check if it's a "required" error or technical "nudge" error
+            if (message.contains('required') ||
+                message.contains('undefined') ||
+                message.contains('invalid input') ||
+                message.contains('expected')) {
+              return 'Missing $field';
+            }
+
+            // Otherwise combine field and message in a clean way
+            return '$field: $message';
+          }
+
+          if (message.isNotEmpty) return message;
+        }
+      }
+
+      // 2. Check for a direct 'message' field
+      if (errorData.containsKey('message')) {
+        return errorData['message'].toString();
+      }
+    }
+
+    return 'An error occurred';
   }
 }

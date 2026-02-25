@@ -16,13 +16,9 @@ class AllSessionsView extends StatefulWidget {
 }
 
 class _AllSessionsViewState extends State<AllSessionsView> {
-  // Track attendance status for each session
-  final Map<String, String?> attendanceStatus =
-      {}; // sessionId -> 'attending'/'not-attending'
-  final Map<String, String> reasonForAbsence = {}; // sessionId -> reason text
-  final Map<String, String?> dialogSelectedReason = {};
+  final Map<String, String?> attendanceStatus = {};
+  final Map<String, String> reasonForAbsence = {};
 
-  // API variables
   late Dio _dio;
   final storageService = StorageService();
   List<dynamic> sessions = [];
@@ -32,14 +28,21 @@ class _AllSessionsViewState extends State<AllSessionsView> {
   @override
   void initState() {
     super.initState();
-    _dio = Dio(
-      BaseOptions(
-        baseUrl: Urls.baseUrl,
-        connectTimeout: const Duration(seconds: 90),
-        receiveTimeout: const Duration(seconds: 90),
-      ),
-    );
+    _dio = Dio(BaseOptions(baseUrl: Urls.baseUrl));
     _fetchSessions();
+  }
+
+  Future<Response?> _safeGet(String url, String token) async {
+    try {
+      final res = await _dio.get(
+        url,
+        options: Options(headers: {'Authorization': token}),
+      );
+      return res;
+    } catch (e) {
+      debugPrint('GET error for $url: $e');
+      return null;
+    }
   }
 
   Future<void> _fetchSessions() async {
@@ -49,129 +52,73 @@ class _AllSessionsViewState extends State<AllSessionsView> {
         errorMessage = null;
       });
 
-      // Get credentials
       final token = storageService.authToken;
       final teamId = storageService.teamId;
       final playerId = storageService.playerId;
 
-      if (token == null || token.isEmpty) {
-        throw Exception('Missing authentication token');
-      }
-      if (teamId == null || teamId.isEmpty) throw Exception('Missing team ID');
-      if (playerId == null || playerId.isEmpty) {
-        throw Exception('Missing player ID');
+      if (token == null || teamId == null || playerId == null) {
+        throw Exception('Missing auth/team/player info');
       }
 
-      // Use the new player-specific API endpoint
-      final response = await _safeGet(
+      final resp = await _safeGet(
         Urls.getUpcommingCompletedSessions(teamId, playerId),
         token,
       );
-
-      debugPrint('🔍 API Response received: ${response != null}');
-
       final allSessions = <dynamic>[];
-
-      if (response != null) {
-        final data = response.data;
-        debugPrint('🔍 Response data type: ${data.runtimeType}');
-        debugPrint('🔍 Response data: $data');
-
+      if (resp != null) {
+        final data = resp.data;
         final list = data is List ? data : data['data'] ?? [];
-        if (list is List) {
-          allSessions.addAll(list);
-          debugPrint(
-            '✅ Extracted ${list.length} sessions from getUpcommingCompletedSessions',
-          );
-        }
-      } else {
-        debugPrint('❌ Response is null');
+        if (list is List) allSessions.addAll(list);
       }
 
-      debugPrint('🔍 Total sessions before filtering: ${allSessions.length}');
-      debugPrint('🔍 Looking for sessionType: ${widget.sessionType}');
-
-      final filteredSessions = <dynamic>[];
-
-      for (var session in allSessions) {
-        // Filter based on status field from API
-        final status = session['status']?.toString().toLowerCase() ?? '';
-        debugPrint(
-          '🔍 Session status: "$status" (sessionType: ${widget.sessionType})',
-        );
-
-        // For completed sessions, only show sessions with status "completed"
-        // For upcoming sessions, show sessions that are NOT completed
-        final matchesRequest = widget.sessionType == 'completed'
+      final filtered = <dynamic>[];
+      for (var s in allSessions) {
+        final status = s['status']?.toString().toLowerCase() ?? '';
+        final matches = widget.sessionType == 'completed'
             ? status == 'completed'
             : status != 'completed';
+        if (!matches) continue;
 
-        debugPrint('🔍 Matches request: $matchesRequest');
-
-        if (matchesRequest) {
-          filteredSessions.add(session);
-
-          // Extract attendance status
-          final sessionId = session['_id'] ?? session['id'] ?? '';
-          if (sessionId.isNotEmpty) {
-            final attendanceList = session['attendance'];
-            if (attendanceList is List) {
-              dynamic currentPlayerAttendance;
-              for (var record in attendanceList) {
-                if (record is Map) {
-                  final recordPlayerId =
-                      record['player']?['_id'] ?? record['playerId'];
-                  if (recordPlayerId == playerId) {
-                    currentPlayerAttendance = record;
-                    break;
-                  }
-                }
-              }
-
-              if (currentPlayerAttendance != null) {
-                final isAttending = currentPlayerAttendance['isAttending'];
-                final absenceReason = currentPlayerAttendance['absenceReason'];
-                if (isAttending == true) {
-                  attendanceStatus[sessionId] = 'attending';
-                } else if (isAttending == false) {
-                  attendanceStatus[sessionId] = 'not-attending';
-                  if (absenceReason != null) {
-                    reasonForAbsence[sessionId] = absenceReason;
+        // attendance
+        final sid = s['_id'] ?? s['id'] ?? '';
+        if (sid.isNotEmpty) {
+          final attendance = s['attendance'];
+          if (attendance is List) {
+            for (var rec in attendance) {
+              if (rec is Map) {
+                final pid = rec['player']?['_id'] ?? rec['playerId'];
+                if (pid == playerId) {
+                  final isAtt = rec['isAttending'];
+                  if (isAtt == true) attendanceStatus[sid] = 'attending';
+                  if (isAtt == false) attendanceStatus[sid] = 'not-attending';
+                  if (rec['absenceReason'] != null) {
+                    reasonForAbsence[sid] = rec['absenceReason'];
                   }
                 }
               }
             }
           }
         }
+
+        filtered.add(s);
       }
 
-      // Sort sessions by datetime
       if (widget.sessionType == 'upcoming') {
-        filteredSessions.sort((a, b) {
-          final dateA = DateTime.parse(
-            a['datetime'] ?? DateTime.now().toIso8601String(),
-          );
-          final dateB = DateTime.parse(
-            b['datetime'] ?? DateTime.now().toIso8601String(),
-          );
-          return dateA.compareTo(dateB);
+        filtered.sort((a, b) {
+          final da = DateTime.tryParse(a['datetime'] ?? '') ?? DateTime.now();
+          final db = DateTime.tryParse(b['datetime'] ?? '') ?? DateTime.now();
+          return da.compareTo(db);
         });
       } else {
-        filteredSessions.sort((a, b) {
-          final dateA = DateTime.parse(
-            a['datetime'] ?? DateTime.now().toIso8601String(),
-          );
-          final dateB = DateTime.parse(
-            b['datetime'] ?? DateTime.now().toIso8601String(),
-          );
-          return dateB.compareTo(dateA);
+        filtered.sort((a, b) {
+          final da = DateTime.tryParse(a['datetime'] ?? '') ?? DateTime.now();
+          final db = DateTime.tryParse(b['datetime'] ?? '') ?? DateTime.now();
+          return db.compareTo(da);
         });
       }
 
-      debugPrint('✅ Final filtered sessions count: ${filteredSessions.length}');
-
       setState(() {
-        sessions = filteredSessions;
+        sessions = filtered;
         isLoading = false;
       });
     } catch (e) {
@@ -179,9 +126,7 @@ class _AllSessionsViewState extends State<AllSessionsView> {
       setState(() {
         errorMessage = 'Failed to load sessions: $e';
         isLoading = false;
-        sessions = [];
       });
-      debugPrint('❌ Error fetching sessions: $e');
     }
   }
 
@@ -189,23 +134,17 @@ class _AllSessionsViewState extends State<AllSessionsView> {
     try {
       final token = storageService.authToken;
       if (token == null) return;
-
       final isMatch = sessionType.toLowerCase().contains('match');
       final endpoint = isMatch
           ? Urls.deleteMatchSession(sessionId)
           : Urls.deleteSession(sessionId);
-
-      final response = await _dio.delete(
+      final resp = await _dio.delete(
         endpoint,
         options: Options(headers: {'Authorization': token}),
       );
-
-      if (response.statusCode == 200) {
+      if (resp.statusCode == 200) {
         setState(() {
-          sessions.removeWhere((s) {
-            final id = s['_id'] ?? s['id'];
-            return id == sessionId;
-          });
+          sessions.removeWhere((s) => (s['_id'] ?? s['id']) == sessionId);
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -229,27 +168,25 @@ class _AllSessionsViewState extends State<AllSessionsView> {
   ) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Cancel Session'),
-          content: Text(
-            'Are you sure you want to cancel this ${session['type']} session?',
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cancel Session'),
+        content: Text(
+          'Are you sure you want to cancel this ${session['type']} session?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('No'),
           ),
-          actions: [
-            TextButton(
-              child: const Text('No'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            TextButton(
-              child: const Text('Yes', style: TextStyle(color: Colors.red)),
-              onPressed: () {
-                Navigator.of(context).pop();
-                _deleteSession(sessionId, sessionType);
-              },
-            ),
-          ],
-        );
-      },
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              _deleteSession(sessionId, sessionType);
+            },
+            child: const Text('Yes', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -276,10 +213,13 @@ class _AllSessionsViewState extends State<AllSessionsView> {
         ),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : errorMessage != null
+          ? const Center(child: CircularProgressIndicator())
+          : (errorMessage != null)
           ? Center(
-              child: Text(errorMessage!, style: TextStyle(color: Colors.red)),
+              child: Text(
+                errorMessage!,
+                style: const TextStyle(color: Colors.red),
+              ),
             )
           : sessions.isEmpty
           ? Center(
@@ -304,9 +244,9 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                 final session = sessions[index];
                 final sessionId = session['_id'] ?? session['id'] ?? '';
                 final status = attendanceStatus[sessionId];
-                final sessionType = session['type'] ?? 'Session';
+                final sType = session['type'] ?? 'Session';
                 final dateTime = session['datetime'] != null
-                    ? DateTime.parse(session['datetime'])
+                    ? DateTime.tryParse(session['datetime']) ?? DateTime.now()
                     : DateTime.now();
                 final location = session['locationName'] ?? 'TBD';
                 final description = session['note'] ?? '';
@@ -315,12 +255,11 @@ class _AllSessionsViewState extends State<AllSessionsView> {
 
                 return GestureDetector(
                   onLongPress: () {
-                    // Only allow cancelling upcoming sessions
                     if (widget.sessionType == 'upcoming') {
                       _showCancelSessionDialog(
                         context,
                         sessionId,
-                        sessionType,
+                        sType,
                         session,
                       );
                     }
@@ -336,16 +275,14 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                       border: Border.all(color: Colors.grey[300]!, width: 1),
                     ),
                     child: GestureDetector(
-                      onTap: () {
-                        Get.toNamed(
-                          '/session-page',
-                          arguments: {
-                            'sessionId': sessionId,
-                            'sessionType': sessionType,
-                            'isPlayerView': true,
-                          },
-                        );
-                      },
+                      onTap: () => Get.toNamed(
+                        '/session-page',
+                        arguments: {
+                          'sessionId': sessionId,
+                          'sessionType': sType,
+                          'isPlayerView': true,
+                        },
+                      ),
                       child: Padding(
                         padding: EdgeInsets.all(12.w),
                         child: Column(
@@ -363,7 +300,7 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                     borderRadius: BorderRadius.circular(4.r),
                                   ),
                                   child: Text(
-                                    sessionType,
+                                    sType,
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w600,
@@ -410,7 +347,7 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                 ),
                                 SizedBox(width: 12.w),
                                 Text(
-                                  '💪 ${intensity[0].toUpperCase()}${intensity.substring(1)}',
+                                  '💪 ${intensity.isNotEmpty ? '${intensity[0].toUpperCase()}${intensity.substring(1)}' : 'Unknown'}',
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     color: Colors.grey[600],
@@ -419,11 +356,9 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                               ],
                             ),
                             SizedBox(height: 12.h),
-                            // ATTENDANCE SECTION
-                            Divider(height: 1, color: Colors.grey[300]),
+                            const Divider(height: 1, color: Colors.grey),
                             SizedBox(height: 10.h),
-                            if (status == null)
-                              // No status set - Show View button
+                            if (status == null) ...[
                               Row(
                                 children: [
                                   Expanded(
@@ -437,20 +372,15 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                             6.r,
                                           ),
                                         ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 8.h,
-                                          horizontal: 12.w,
-                                        ),
                                       ),
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('View coming soon'),
+                                      onPressed: () =>
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
                                           ),
-                                        );
-                                      },
                                       icon: Icon(
                                         Icons.visibility,
                                         size: 16.sp,
@@ -467,8 +397,8 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                     ),
                                   ),
                                 ],
-                              )
-                            else if (status == 'attending')
+                              ),
+                            ] else if (status == 'attending') ...[
                               Row(
                                 children: [
                                   Expanded(
@@ -481,19 +411,15 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                             6.r,
                                           ),
                                         ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 8.h,
-                                        ),
                                       ),
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('View coming soon'),
+                                      onPressed: () =>
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
                                           ),
-                                        );
-                                      },
                                       icon: Icon(Icons.visibility, size: 16.sp),
                                       label: Text(
                                         'View',
@@ -505,125 +431,98 @@ class _AllSessionsViewState extends State<AllSessionsView> {
                                     ),
                                   ),
                                   SizedBox(width: 8.w),
-                                  Expanded(
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 12.w,
-                                        vertical: 8.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.green[50],
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 8.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green[50],
+                                      borderRadius: BorderRadius.circular(6.r),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle,
+                                          color: Colors.green[700],
+                                          size: 16.sp,
                                         ),
-                                        border: Border.all(
-                                          color: Colors.green[300]!,
-                                          width: 1,
+                                        SizedBox(width: 8.w),
+                                        Text(
+                                          'Attending',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green[800],
+                                          ),
                                         ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.check_circle,
-                                            color: Colors.green,
-                                            size: 16.r,
-                                          ),
-                                          SizedBox(width: 6.w),
-                                          Expanded(
-                                            child: Text(
-                                              'Attending',
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.green[700],
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                      ],
                                     ),
                                   ),
                                 ],
-                              )
-                            else if (status == 'not-attending')
+                              ),
+                            ] else if (status == 'not-attending') ...[
                               Row(
                                 children: [
                                   Expanded(
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.blue,
+                                        backgroundColor:
+                                            AppColors.secondaryColor,
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(
                                             6.r,
                                           ),
                                         ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 8.h,
-                                        ),
                                       ),
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('View coming soon'),
+                                      onPressed: () =>
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('View coming soon'),
+                                            ),
                                           ),
-                                        );
-                                      },
-                                      icon: Icon(Icons.visibility, size: 16.sp),
+                                      icon: Icon(
+                                        Icons.visibility,
+                                        size: 16.sp,
+                                        color: AppColors.primaryColor,
+                                      ),
                                       label: Text(
                                         'View',
                                         style: TextStyle(
                                           fontSize: 12.sp,
+                                          color: AppColors.primaryColor,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
                                   ),
                                   SizedBox(width: 8.w),
-                                  Expanded(
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 10.w,
-                                        vertical: 8.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.cancel,
-                                            color: Colors.white,
-                                            size: 16.r,
-                                          ),
-                                          SizedBox(width: 6.w),
-                                          Expanded(
-                                            child: Text(
-                                              'Not Attending',
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 8.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[50],
+                                      borderRadius: BorderRadius.circular(6.r),
+                                    ),
+                                    child: Text(
+                                      reasonForAbsence[sessionId] ??
+                                          'Not attending',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: Colors.orange[800],
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
+                            ] else ...[
+                              const SizedBox.shrink(),
+                            ],
                           ],
                         ),
                       ),
@@ -633,19 +532,5 @@ class _AllSessionsViewState extends State<AllSessionsView> {
               },
             ),
     );
-  }
-
-  Future<Response?> _safeGet(String url, String token) async {
-    try {
-      debugPrint('🚀 Requesting: $url');
-      final response = await _dio.get(
-        url,
-        options: Options(headers: {'Authorization': token}),
-      );
-      return response;
-    } catch (e) {
-      debugPrint('❌ Error fetching $url: $e');
-      return null;
-    }
   }
 }

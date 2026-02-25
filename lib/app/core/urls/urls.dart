@@ -32,11 +32,15 @@ class Urls {
   static String updateMatchByID(String? matchId) =>
       '/matchSession/$matchId'; // publish instructions
   static String getTeamMembers(String? teamId) => '/team/$teamId';
+  static String updateTeam(String? teamId) => '/team/$teamId';
+  static String inviteMember(String? teamId) => '/team/$teamId/invite';
   static String getTeamMatchAnalysis(String teamId) =>
       '/matchSession/team/$teamId/teamMatchAnalysis';
 
   // Calendar API
-  static const String calendarSessions = '$baseUrl/calender/sessions';
+  static String getTeamCalendar(String? teamId) =>
+      '$baseUrl/calender/team/$teamId';
+  static const String calendarSessions = '$baseUrl/calendar/sessions';
 
   // Notifications API
   static const String notifications = '$baseUrl/notifications';
@@ -54,6 +58,8 @@ class Urls {
   static String submitMatchPlayerResponse(String? matchId) =>
       '/matchSession/$matchId/playerResponse';
   static String deleteMatchSession(String? matchId) => '/matchSession/$matchId';
+  static String updateAttendance(String? sessionId, String? attendanceId) =>
+      '/sessions/attendance/$sessionId/$attendanceId';
 
   static String getUpcommingCompletedSessions(
     String? teamId,

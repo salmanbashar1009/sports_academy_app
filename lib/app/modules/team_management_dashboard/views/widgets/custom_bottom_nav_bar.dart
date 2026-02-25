@@ -24,8 +24,8 @@ class CustomBottomNavBar extends StatelessWidget {
       return [
         {'icon': AppIcons.home, 'label': 'Home'},
         {'icon': AppIcons.calender, 'label': 'Session'},
-        {'icon': AppIcons.sports, 'label': 'Sports'},
-        {'icon': AppIcons.noticeBoard, 'label': 'Noticeboard'},
+        {'icon': AppIcons.stat, 'label': 'Stats'},
+        {'icon': AppIcons.noticeBoard, 'label': 'Notice'},
         {'icon': AppIcons.profile, 'label': 'Profile'},
       ];
     } else {
@@ -68,7 +68,7 @@ class CustomBottomNavBar extends StatelessWidget {
             final isSelected = controller.selectedIndex.value == index;
 
             return SizedBox(
-              width: 55.w,
+              width: 55.r,
               child: GestureDetector(
                 onTap: () {
                   // Prevent selecting tabs beyond available pages

@@ -19,6 +19,7 @@ class MatchSection extends StatelessWidget {
           () => Utils.customDropdownContainer(
             context: context,
             title: "Opponent",
+            isRequired: false,
             value: controller.state.selectedOpponent.value.isEmpty
                 ? null
                 : controller.state.selectedOpponent.value,

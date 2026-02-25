@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../../core/constants/app_colors.dart';
-import '../../../../../../routes/app_pages.dart';
+// import '../../../../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 import '../../../../../../modules/team_management_dashboard/controllers/team_management_dashboard_controller.dart';
 import '../../../controllers/home_controller.dart';
 
@@ -26,7 +26,7 @@ class TeamRosterSection extends StatelessWidget {
               controller: controller,
               onViewAll: () {
                 // Navigate to team management dashboard and select Team tab
-                Get.toNamed(Routes.TEAM_MODULES_VIEW);
+                Get.toNamed('/team-modules-view');
                 // Set the tab to Team (index 2)
                 Future.delayed(const Duration(milliseconds: 100), () {
                   final dashboardController =
@@ -56,9 +56,7 @@ class TeamRosterSection extends StatelessWidget {
                     index: index,
                     onTap: () {
                       // Navigate to player profile with playerId as query parameter
-                      Get.toNamed(
-                        '${Routes.PLAYER_PROFILE}?playerId=${player.id}',
-                      );
+                      Get.toNamed('/player-profile?playerId=${player.id}');
                     },
                   );
                 },

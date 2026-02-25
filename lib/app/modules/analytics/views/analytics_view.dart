@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../controllers/analytics_controller.dart';
 import 'package:bikelog_strive_app/app/modules/analytics/controllers/individual_analysis_controller.dart';
+import '../../../routes/app_pages.dart';
 
 class AnalyticsView extends GetView<AnalyticsController> {
   const AnalyticsView({super.key});
@@ -334,77 +335,86 @@ class _FitnessAnalyticsTabState extends State<FitnessAnalyticsTab> {
         ? Color(0xFFC0C0C0)
         : Color(0xFFCD7F32);
 
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xFFE0E0E0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: medalColor.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(50),
-            ),
-            child: Center(
-              child: Text(
-                score.rank.toString(),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: medalColor,
+    return GestureDetector(
+      onTap: () {
+        debugPrint('🎯 Navigating to player profile: ${score.playerId}');
+        Get.toNamed(
+          Routes.PLAYER_PROFILE,
+          parameters: {'playerId': score.playerId},
+        );
+      },
+      child: Container(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Color(0xFFE0E0E0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: medalColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(50),
+              ),
+              child: Center(
+                child: Text(
+                  score.rank.toString(),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: medalColor,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    score.fullName,
+                    style: context.textTheme.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    score.date.toString().split(' ')[0],
+                    style: context.textTheme.bodySmall!.copyWith(
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  score.fullName,
+                  score.score.toStringAsFixed(2),
                   style: context.textTheme.bodyMedium!.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 4),
-                Text(
-                  score.date.toString().split(' ')[0],
-                  style: context.textTheme.bodySmall!.copyWith(
-                    color: Colors.grey,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2F7FA6),
                   ),
                 ),
+                if (score.change != null)
+                  Text(
+                    '${score.change! > 0 ? '+' : ''}${score.change!.toStringAsFixed(2)}%',
+                    style: context.textTheme.bodySmall!.copyWith(
+                      color: score.change! > 0 ? Colors.green : Colors.red,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                score.score.toStringAsFixed(2),
-                style: context.textTheme.bodyMedium!.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2F7FA6),
-                ),
-              ),
-              if (score.change != null)
-                Text(
-                  '${score.change! > 0 ? '+' : ''}${score.change!.toStringAsFixed(2)}%',
-                  style: context.textTheme.bodySmall!.copyWith(
-                    color: score.change! > 0 ? Colors.green : Colors.red,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
-import '../../../../routes/app_pages.dart';
+// import '../../../../routes/app_pages.dart'; // Removed to avoid circular dependency
 
 class ProfileButtonColumn extends StatelessWidget {
   const ProfileButtonColumn({super.key});
@@ -30,7 +30,7 @@ class ProfileButtonColumn extends StatelessWidget {
             fontSize: 16.sp,
             textColor: AppColors.primaryColor,
             onTap: () {
-              Get.toNamed(Routes.editProfile);
+              Get.toNamed('/edit-profile');
             },
           ),
         ),
@@ -42,7 +42,7 @@ class ProfileButtonColumn extends StatelessWidget {
           textColor: AppColors.textColor,
           fontSize: 16.sp,
           onTap: () {
-            Get.toNamed(Routes.inviteMembers);
+            Get.toNamed('/invite-members');
           },
         ),
         Utils.primaryButton(
@@ -54,7 +54,7 @@ class ProfileButtonColumn extends StatelessWidget {
           borderColor: Color(0xFFDB8B03),
           fontSize: 16.sp,
           onTap: () {
-            Get.toNamed(Routes.ARCHIVE_SEASON);
+            Get.toNamed('/archive-season');
           },
         ),
       ],

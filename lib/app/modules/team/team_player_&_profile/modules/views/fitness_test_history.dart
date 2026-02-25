@@ -186,9 +186,16 @@ class FitnessTestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4EC),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFE5D9), width: 2),
+        border: Border.all(color: const Color(0xFFFFE5D9), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(10),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -232,9 +239,9 @@ class FitnessTestCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         color: isPositive
-                            ? const Color(0xFF4CAF50)
+                            ? const Color(0xFF10B981)
                             : const Color(0xFFE57373),
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],

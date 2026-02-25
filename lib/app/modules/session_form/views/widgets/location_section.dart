@@ -27,6 +27,7 @@ class LocationSection extends StatelessWidget {
                 controller: controller.locationController,
                 context: context,
                 title: 'Location',
+                isRequired: false,
                 hintText: 'Enter Location',
               ),
             ),

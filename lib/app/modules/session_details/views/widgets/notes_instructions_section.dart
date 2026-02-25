@@ -9,29 +9,41 @@ class NotesInstructionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Notes / Instructions',
             style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
+              fontSize: 16.sp,
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w700,
               color: AppColors.textColor,
             ),
           ),
-          SizedBox(height: 8.h),
-          Text(
-            notes.isNotEmpty ? notes : 'No notes available',
-            textAlign: TextAlign.left,
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w400,
-              color: AppColors.greyColor,
-              height: 1.5,
+          SizedBox(height: 12.h),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(16.r),
+            constraints: BoxConstraints(minHeight: 100.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+            ),
+            child: Text(
+              notes.isNotEmpty
+                  ? notes
+                  : 'Focus on recovery & hydration post-session.',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF6B7280),
+                height: 1.5,
+              ),
             ),
           ),
         ],

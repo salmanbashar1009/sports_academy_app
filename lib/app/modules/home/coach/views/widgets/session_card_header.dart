@@ -7,14 +7,12 @@ class SessionCardHeader extends StatelessWidget {
   final VoidCallback? onViewAll;
   final String title;
   final String emoji;
-  final String subtitle;
 
   const SessionCardHeader({
     super.key,
     this.onViewAll,
-    this.title = 'Upcoming\nSessions',
+    this.title = 'Sessions',
     this.emoji = '🗓️ ',
-    this.subtitle = 'This Week',
   });
 
   @override
@@ -31,20 +29,21 @@ class SessionCardHeader extends StatelessWidget {
                   Text(
                     emoji,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 35.sp,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18.sp,
                       color: AppColors.textColor,
                     ),
                   ),
                 ],
               ),
-              Spacer(),
+              const Spacer(),
               if (onViewAll != null)
                 TextButton(
                   onPressed: onViewAll,
@@ -57,13 +56,6 @@ class SessionCardHeader extends StatelessWidget {
                   ),
                 ),
             ],
-          ),
-          Text(
-            subtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF79573F),
-            ),
           ),
         ],
       ),

@@ -1,8 +1,7 @@
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/attendance_status_widget.dart';
-import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/coach_action_widget.dart';
+
 import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/player_card.dart';
-import 'package:bikelog_strive_app/app/modules/attendees_details/views/widgets/quick_filter_widget.dart';
+
 import 'package:bikelog_strive_app/app/shared_widgets/dynamic_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -93,16 +92,7 @@ class AttendeesDetailsView extends GetView<AttendeesDetailsController> {
                         },
                       );
                     }),
-                    Obx(
-                      () => AttendanceStatusWidget(
-                        attendingCount: controller.attendingPlayers.length,
-                        notAttendingCount:
-                            controller.notAttendingPlayers.length,
-                        pendingCount: controller.pendingPlayers.length,
-                      ),
-                    ),
-                    const CoachActionsWidget(),
-                    const QuickFiltersWidget(),
+
                     SizedBox(height: 24.h),
                   ],
                 ),

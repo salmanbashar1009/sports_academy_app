@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../core/services/api_services/api_service.dart';
-import '../../../../core/services/storage_service/storage_service.dart';
-import '../../../../core/urls/urls.dart';
+import '../controllers/calender_controller.dart';
 import '../../../../data/models/calendar/EventWeekModel.dart';
 import '../models/calendar_session_model.dart';
 
 class WeeklyScheduleController extends GetxController {
-  final ApiService _apiService = ApiService();
-  final StorageService _storageService = StorageService();
+  final CalenderController _calendarController = Get.find<CalenderController>();
 
   // Observable list of events
   final RxList<EventWeekModel> events = <EventWeekModel>[].obs;
@@ -17,361 +14,149 @@ class WeeklyScheduleController extends GetxController {
   // Selected event for details
   final Rx<EventWeekModel?> selectedEvent = Rx<EventWeekModel?>(null);
 
-  // Loading state
-  final RxBool isLoading = false.obs;
+  // Loading state (sync with calendar controller)
+  RxBool get isLoading => _calendarController.isLoading;
+
+  // Week range text for display
+  String get weekRangeText {
+    final currentDate = _calendarController.currentDate.value;
+    final weekStart = currentDate.subtract(
+      Duration(days: currentDate.weekday % 7),
+    );
+    final weekEnd = weekStart.add(const Duration(days: 6));
+
+    if (weekStart.month == weekEnd.month) {
+      return '${_getMonthName(weekStart.month)} ${weekStart.day} - ${weekEnd.day}, ${weekStart.year}';
+    } else {
+      return '${_getMonthName(weekStart.month)} ${weekStart.day} - ${_getMonthName(weekEnd.month)} ${weekEnd.day}, ${weekStart.year}';
+    }
+  }
 
   @override
   void onInit() {
     super.onInit();
-    loadEvents();
+    // Watch for session changes in the main calendar controller
+    ever(_calendarController.sessions, (_) => _updateEvents());
+    ever(_calendarController.currentDate, (_) => _updateEvents());
+    _updateEvents();
   }
 
-  // Load events from API
-  Future<void> loadEvents() async {
-    isLoading.value = true;
+  // Update events list from calendar sessions
+  void _updateEvents() {
+    final sessions = _calendarController.sessions;
+    final currentDate = _calendarController.currentDate.value;
 
-    try {
-      final teamId = _storageService.teamId;
-      final playerId = _storageService.playerId;
-
-      if (teamId == null) {
-        debugPrint('⚠️ Team ID not found');
-        isLoading.value = false;
-        return;
-      }
-
-      // Get current date
-      final now = DateTime.now();
-      final year = now.year;
-      final month = now.month;
-
-      // Calculate week number
-      final firstDayOfMonth = DateTime(year, month, 1);
-      final daysDifference = now.difference(firstDayOfMonth).inDays;
-      final weekNumber = (daysDifference / 7).floor() + 1;
-
-      debugPrint(
-        '📅 Loading week events for: Year=$year, Month=$month, Week=$weekNumber',
-      );
-
-      // Build query parameters
-      final queryParams = {
-        'teamId': teamId,
-        'view': 'week',
-        'year': year.toString(),
-        'month': month.toString(),
-        'week': weekNumber.toString(),
-      };
-
-      if (playerId != null) {
-        queryParams['playerId'] = playerId;
-      }
-
-      debugPrint('🔗 API Params: $queryParams');
-
-      final response = await _apiService.get<Map<String, dynamic>>(
-        path: Urls.calendarSessions,
-        query: queryParams,
-      );
-
-      if (response != null) {
-        debugPrint('📦 API Response received');
-        final sessionResponse = CalendarSessionResponse.fromJson(response);
-
-        // Convert CalendarSession to EventWeekModel
-        _convertSessionsToEvents(sessionResponse.data);
-        debugPrint('✅ Loaded ${events.length} events for the week');
-      }
-    } catch (e) {
-      debugPrint('❌ Error loading week events: $e');
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  // Convert CalendarSession list to EventWeekModel list
-  void _convertSessionsToEvents(List<CalendarSession> sessions) {
     final weekEvents = <EventWeekModel>[];
     final daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-    // Get start of week (Sunday)
-    final now = DateTime.now();
-    final weekStart = now.subtract(Duration(days: now.weekday % 7));
+    // Get start of week (Sunday) for the current calendar date
+    final weekStart = currentDate.subtract(
+      Duration(days: currentDate.weekday % 7),
+    );
 
     // Initialize all 7 days of the week
-    final weekDates = <int, DateTime>{}; // day of month -> DateTime
+    final weekDates = <int, DateTime>{}; // day of year -> DateTime
     for (int i = 0; i < 7; i++) {
       final date = weekStart.add(Duration(days: i));
       final dayName = daysOfWeek[i];
       final formattedDate = '${date.day} ${_getMonthName(date.month)}';
 
-      weekDates[date.day] = date; // Store for matching
+      // Use a unique key for date matching: year * 1000 + dayOfYear
+      final dayKey = date.year * 1000 + _getDayOfYear(date);
+      weekDates[dayKey] = date;
 
-      weekEvents.add(EventWeekModel(day: dayName, date: formattedDate));
+      weekEvents.add(
+        EventWeekModel(day: dayName, date: formattedDate, sessions: []),
+      );
     }
 
     // Add sessions to corresponding days
     for (final session in sessions) {
-      // Match session date with week dates more accurately
-      final sessionDayOfMonth = session.date.day;
+      final dayKey = session.date.year * 1000 + _getDayOfYear(session.date);
 
-      if (weekDates.containsKey(sessionDayOfMonth)) {
+      if (weekDates.containsKey(dayKey)) {
+        final date = weekDates[dayKey]!;
         final eventIndex = weekEvents.indexWhere(
-          (e) => e.date.contains(sessionDayOfMonth.toString()),
+          (e) =>
+              e.date == '${date.day} ${_getMonthName(date.month)}' &&
+              e.day == daysOfWeek[date.weekday % 7],
         );
 
         if (eventIndex != -1) {
-          final color = _getSessionColor(session.type);
-          final displayType = _formatSessionType(session.type);
-
-          weekEvents[eventIndex] = EventWeekModel(
-            day: weekEvents[eventIndex].day,
-            date: weekEvents[eventIndex].date,
-            eventType: displayType,
-            time: _formatTime(session.startTime, session.endTime),
-            location: session.locationName ?? session.location ?? 'TBD',
-            color: color,
-          );
+          weekEvents[eventIndex].sessions.add(session);
         }
       }
+    }
+
+    // Sort sessions by time for each day
+    for (var event in weekEvents) {
+      event.sessions.sort((a, b) {
+        if (a.startTime == null) return 1;
+        if (b.startTime == null) return -1;
+        return a.startTime!.compareTo(b.startTime!);
+      });
     }
 
     events.value = weekEvents;
   }
 
+  int _getDayOfYear(DateTime date) {
+    return date.difference(DateTime(date.year, 1, 1)).inDays + 1;
+  }
+
   // Get color for session type
-  Color _getSessionColor(String type) {
+  Color getSessionColor(String type) {
     switch (type.toLowerCase()) {
       case 'training':
-        return Colors.green;
+        return const Color(0xFF2F7FA6);
       case 'match':
-        return Colors.blue;
+        return const Color(0xFF2F7FA6);
       case 'gym':
-        return Colors.orange;
+        return const Color(0xFF2F7FA6);
       case 'recovery':
-        return Colors.purple;
+        return const Color(0xFF2F7FA6);
       default:
         return Colors.grey;
     }
   }
 
   // Format session type display name
-  String _formatSessionType(String type) {
+  String formatSessionType(String type) {
     switch (type.toLowerCase()) {
       case 'training':
         return 'Training';
       case 'gym':
-        return 'Personal';
+        return 'GYM';
       case 'match':
         return 'Match';
       case 'recovery':
         return 'Recovery';
       default:
-        return type;
+        return type.toUpperCase();
     }
-  }
-
-  // Format time range
-  String _formatTime(String? startTime, String? endTime) {
-    if (startTime == null && endTime == null) return '';
-    if (startTime == null) return endTime!;
-    if (endTime == null) return startTime;
-    return '$startTime - $endTime';
   }
 
   // Get month name
   String _getMonthName(int month) {
     const months = [
-      'January',
-      'February',
-      'March',
-      'April',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
       'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return months[month - 1];
   }
 
-  // Handle event tap
-  void onEventTap(EventWeekModel event) {
-    if (event.eventType != null) {
-      selectedEvent.value = event;
-      showEventDetails(event);
-    }
+  // Handle event tap - delegate to main controller for navigation
+  void onEventTap(CalendarSession session) {
+    _calendarController.viewSession(session);
   }
-
-  // Show event details in bottom sheet
-  void showEventDetails(EventWeekModel event) {
-    Get.bottomSheet(
-      Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header with event type indicator
-            Row(
-              children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: event.color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  event.eventType ?? '',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Date
-            _buildDetailRow(
-              Icons.calendar_today,
-              '${event.day}, ${event.date}',
-            ),
-            const SizedBox(height: 12),
-
-            // Time
-            if (event.time != null)
-              _buildDetailRow(Icons.access_time, event.time!),
-            if (event.time != null) const SizedBox(height: 12),
-
-            // Location
-            if (event.location != null)
-              _buildDetailRow(Icons.location_on, event.location!),
-
-            const SizedBox(height: 24),
-
-            // Action buttons
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Get.back(),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text('Close'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Handle edit action
-                      Get.back();
-                      Get.snackbar(
-                        'Edit Event',
-                        'Edit functionality will be implemented',
-                        snackPosition: SnackPosition.BOTTOM,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: event.color,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text('Edit'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      isScrollControlled: true,
-    );
-  }
-
-  Widget _buildDetailRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Colors.grey[600]),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(fontSize: 15, color: Colors.grey[800]),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Add new event
-  void addEvent(EventWeekModel event) {
-    events.add(event);
-    Get.snackbar(
-      'Success',
-      'Event added successfully',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-    );
-  }
-
-  // Update event
-  void updateEvent(int index, EventWeekModel event) {
-    if (index >= 0 && index < events.length) {
-      events[index] = event;
-      Get.snackbar(
-        'Success',
-        'Event updated successfully',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.blue,
-        colorText: Colors.white,
-      );
-    }
-  }
-
-  // Delete event
-  void deleteEvent(int index) {
-    if (index >= 0 && index < events.length) {
-      events.removeAt(index);
-      Get.snackbar(
-        'Success',
-        'Event deleted successfully',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    }
-  }
-
-  // Filter events by type
-  List<EventWeekModel> getEventsByType(String type) {
-    return events.where((e) => e.eventType == type).toList();
-  }
-
-  // Get events count
-  int get totalEvents => events.where((e) => e.eventType != null).length;
-  int get matchCount => events.where((e) => e.eventType == 'Match').length;
-  int get trainingCount =>
-      events.where((e) => e.eventType == 'Training').length;
-  int get personalCount =>
-      events.where((e) => e.eventType == 'Personal').length;
 }

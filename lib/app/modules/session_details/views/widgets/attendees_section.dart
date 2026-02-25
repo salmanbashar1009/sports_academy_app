@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bikelog_strive_app/app/core/constants/app_colors.dart';
-import 'package:bikelog_strive_app/app/routes/app_pages.dart';
-import 'package:get/get.dart';
-import '../../controllers/session_details_controller.dart';
 
 class AttendeesSectionWidget extends StatelessWidget {
   final List<Map<String, dynamic>> attendanceList;
@@ -18,126 +14,112 @@ class AttendeesSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Players Attending ',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textColor,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      final controller = Get.find<SessionDetailsController>();
-                      Get.toNamed(
-                        Routes.ATTENDEES_DETAILS,
-                        arguments: controller.sessionData.toJson(),
-                      );
-                    },
-                    child: Text(
-                      'View All',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-            ],
-          ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Row(
-              children: [
-                ...List.generate(attendanceList.length, (index) {
-                  final attendance = attendanceList[index];
-                  final firstName =
-                      attendance['playerId']['firstName'] ?? 'Player';
-                  final lastName = attendance['playerId']['lastName'] ?? '';
-                  final playerName = lastName.isNotEmpty
-                      ? '$firstName $lastName'
-                      : firstName;
-                  return Column(
-                    children: [
-                      _buildAttendeeAvatar(playerName, index, attendance),
-                      SizedBox(height: 8.h),
-                      SizedBox(
-                        width: 70.w,
-                        child: Text(
-                          playerName,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Row(
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.all(20.r),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7F2), // Light peach background
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFFFE4D4), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Attendees',
                 style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 16.sp,
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textColor,
                 ),
               ),
-              GestureDetector(
-                onTap: onViewAll,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.people_outline,
-                      size: 16.sp,
-                      color: AppColors.primaryColor,
+              if (onViewAll != null)
+                GestureDetector(
+                  onTap: onViewAll,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
                     ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      'View all',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.primaryColor,
-                      ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                  ],
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.people_alt_outlined,
+                          size: 16.r,
+                          color: const Color(0xFF2F7FA6),
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'View all',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF2F7FA6),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
-        ),
-      ],
+          SizedBox(height: 20.h),
+          attendanceList.isEmpty
+              ? Center(
+                  child: Text(
+                    'No players attending',
+                    style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                  ),
+                )
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: List.generate(attendanceList.length, (index) {
+                      final attendance = attendanceList[index];
+                      final firstName =
+                          attendance['playerId']?['firstName'] ?? 'Player';
+                      final lastName =
+                          attendance['playerId']?['lastName'] ?? '';
+                      final playerName =
+                          '$firstName${lastName.isNotEmpty ? ' ${lastName[0]}.' : ''}';
+
+                      return Padding(
+                        padding: EdgeInsets.only(right: 16.w),
+                        child: Column(
+                          children: [
+                            _buildAttendeeAvatar(playerName, index, attendance),
+                            SizedBox(height: 8.h),
+                            Text(
+                              playerName,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF6B7280),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+        ],
+      ),
     );
   }
 
@@ -146,56 +128,52 @@ class AttendeesSectionWidget extends StatelessWidget {
     int index,
     Map<String, dynamic> attendance,
   ) {
-    final colors = [AppColors.secondaryColor.withAlpha(200)];
-
-    final initials = name
-        .split(' ')
-        .map((e) => e.isNotEmpty ? e[0] : '')
-        .join()
-        .toUpperCase();
-
     // Determine attendance status
     final isAttending = attendance['isAttending'];
-    String statusIconPath;
+
+    return Stack(
+      children: [
+        Container(
+          width: 60.w,
+          height: 60.w,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFFE5E7EB), // Grey background for the icon
+          ),
+          child: Icon(
+            Icons.person_rounded,
+            size: 40.r,
+            color: const Color(0xFF9CA3AF), // Darker grey for the icon
+          ),
+        ),
+        // Status indicator badge
+        Positioned(bottom: 0, right: 0, child: _statusIndicator(isAttending)),
+      ],
+    );
+  }
+
+  Widget _statusIndicator(bool? isAttending) {
+    Color bgColor;
+    IconData icon;
 
     if (isAttending == null) {
-      statusIconPath = 'assets/status/pending.svg';
+      bgColor = const Color(0xFFFBBF24); // Yellow/Clock
+      icon = Icons.access_time_filled;
     } else if (isAttending == true) {
-      statusIconPath = 'assets/status/accepted.svg';
+      bgColor = const Color(0xFF10B981); // Green/Check
+      icon = Icons.check_circle;
     } else {
-      statusIconPath = 'assets/status/denied.svg';
+      bgColor = const Color(0xFFEF4444); // Red/Cross
+      icon = Icons.cancel;
     }
 
-    return Padding(
-      padding: EdgeInsets.only(right: 8.w),
-      child: Stack(
-        children: [
-          Container(
-            width: 56.w,
-            height: 56.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colors[index % colors.length],
-            ),
-            child: Center(
-              child: Text(
-                initials.length > 2 ? initials.substring(0, 2) : initials,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-          // Status indicator badge - SVG icon
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: SvgPicture.asset(statusIconPath, width: 24.w, height: 24.w),
-          ),
-        ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
       ),
+      child: Icon(icon, size: 18.r, color: bgColor),
     );
   }
 }

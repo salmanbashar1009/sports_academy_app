@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/utils.dart';
+import '../../../../core/services/storage_service/storage_service.dart';
 import '../controllers/notice_board_modules_controller.dart';
 
 class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
@@ -25,14 +26,22 @@ class NoticeBoardModulesView extends GetView<NoticeBoardModulesController> {
         child: Column(
           children: [
             // Fixed App Bar
-            Utils.buildAppBarTitle(
-              context: context,
-              title: 'Notice Board',
-              textColor: AppColors.secondaryColor,
-              backgroundColor: AppColors.primaryColor,
-              // iconPath: AppIcons.noticeIcon,
-              elevation: 0,
-              showBackButton: false
+            Builder(
+              builder: (context) {
+                final role = StorageService().userRole.toLowerCase();
+                final bool isPlayerOrParent =
+                    role == 'player' || role == 'parent';
+
+                return Utils.buildAppBarTitle(
+                  context: context,
+                  title: 'Notice Board',
+                  textColor: AppColors.secondaryColor,
+                  backgroundColor: AppColors.primaryColor,
+                  // iconPath: AppIcons.noticeIcon,
+                  elevation: 0,
+                  showBackButton: !isPlayerOrParent,
+                );
+              },
             ),
 
             // The rest of the page is now scrollable

@@ -592,9 +592,16 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Color(0xFFFFF4EC),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Color(0xFFFFE5D9), width: 1),
+        border: Border.all(color: const Color(0xFFFFE5D9), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(5),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -629,13 +636,25 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                     color: AppColors.secondaryColor,
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Score: ${test.score} | Change: ${test.changePercentage}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey.shade700,
+                SizedBox(height: 6.h),
+                RichText(
+                  text: TextSpan(
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontFamily: 'Poppins',
+                      color: Colors.grey.shade700,
+                    ),
+                    children: [
+                      TextSpan(text: 'Score: ${test.score} | '),
+                      const TextSpan(text: 'Change: '),
+                      TextSpan(
+                        text: test.changePercentage,
+                        style: const TextStyle(
+                          color: Color(0xFF10B981),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (test.note != null && test.note!.isNotEmpty)
@@ -703,12 +722,12 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
 
   /// Show edit dialog for fitness test
   void _showEditDialog(FitnessTest test, String discipline) {
-    final controller = Get.find<PlayerProfileController>();
     final profileId = widget.profile.id?.toString() ?? '';
 
     // Create a map with test data for the edit dialog
     final testData = {
-      '_id': '', // ID would be needed from API response, using empty for now
+      'id': test.id,
+      '_id': test.id,
       'testName': test.testName,
       'score': test.score,
       'date': test.date.toIso8601String(),
@@ -719,7 +738,7 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     showDialog(
       context: context,
       builder: (context) => EditFitnessTestDialog(
-        controller: controller,
+        controller: _controller,
         testData: testData,
         profileId: profileId,
         onSuccess: () {
@@ -742,18 +761,29 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              // Delete functionality would go here
-              Fluttertoast.showToast(
-                msg: 'Delete functionality coming soon',
-                backgroundColor: Colors.grey,
+
+              final success = await _controller.deleteFitnessTestResult(
+                test.id,
               );
+
+              if (success) {
+                Fluttertoast.showToast(
+                  msg: 'Fitness test deleted successfully',
+                  backgroundColor: Colors.green,
+                );
+                widget.onRefresh?.call();
+              } else {
+                Fluttertoast.showToast(
+                  msg: _controller.errorMessage.value.isNotEmpty
+                      ? _controller.errorMessage.value
+                      : 'Failed to delete fitness test',
+                  backgroundColor: Colors.red,
+                );
+              }
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Colors.grey.shade700),
-            ),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

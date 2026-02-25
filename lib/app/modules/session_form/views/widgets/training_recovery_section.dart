@@ -22,7 +22,7 @@ class TrainingRecoverySection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Duration (optional)',
+              'Duration',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 fontSize: 16.sp,
                 color: AppColors.greyColor,
@@ -102,6 +102,7 @@ class TrainingRecoverySection extends StatelessWidget {
               () => Utils.customDropdownContainer(
                 context: context,
                 title: 'Intensity',
+                isRequired: false,
                 width: MediaQuery.of(context).size.width * 0.9,
                 value: controller.selectedIntensity.value,
                 items: controller.intensity,

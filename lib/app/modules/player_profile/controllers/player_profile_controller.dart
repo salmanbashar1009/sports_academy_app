@@ -38,12 +38,19 @@ class PlayerProfileController extends GetxController {
   }
 
   Future<void> fetchUserProfile(String userId) async {
+    if (userId.isEmpty) {
+      debugPrint('⚠️ Cannot fetch profile: userId is empty');
+      return;
+    }
+
     try {
       isLoading.value = true;
       errorMessage.value = '';
 
       debugPrint('📋 Fetching user profile for ID: $userId');
 
+      // Use the helper from Urls if possible, or build path relative to baseUrl
+      // Using relative path WITHOUT leading slash to ensure Dio appends to baseUrl properly
       final response = await _api.get<Map<String, dynamic>>(
         path: '/user/$userId',
       );
@@ -63,8 +70,14 @@ class PlayerProfileController extends GetxController {
         debugPrint('❌ No data received from API');
       }
     } catch (e) {
-      errorMessage.value = 'Error fetching profile: $e';
-      debugPrint('❌ Error fetching user profile: $e');
+      // If we already have profile data, maybe just show a toast instead of blocking the whole page
+      if (userProfile.value != null) {
+        debugPrint('❌ Error refreshing profile: $e');
+        // Optional: show a toast
+      } else {
+        errorMessage.value = 'Error fetching profile: $e';
+        debugPrint('❌ Error fetching user profile: $e');
+      }
     } finally {
       isLoading.value = false;
     }
@@ -372,7 +385,8 @@ class PlayerProfileController extends GetxController {
       isAddingFitnessTest.value = true;
       errorMessage.value = '';
 
-      debugPrint('📤 Adding fitness test result for player: $playerId');
+      final String url = '${Urls.baseUrl}/fitness/$playerId/fitness-tests';
+      debugPrint('📤 Adding fitness test result for player: $url');
 
       final Map<String, dynamic> data = {
         'discipline': discipline,
@@ -384,69 +398,34 @@ class PlayerProfileController extends GetxController {
 
       debugPrint('📊 Fitness Test Data: $data');
 
-      // Use the correct API endpoint
-      final String url = '${Urls.baseUrl}/fitness/$playerId/fitness-tests';
-      debugPrint('🔗 Fitness Test URL: $url');
-
-      // Get authorization token from secure storage
+      // Get authorization token
       final token = await _storage.read(key: 'auth_token');
       if (token == null || token.isEmpty) {
-        errorMessage.value =
-            'Authorization token not found. Please login again.';
-        debugPrint('❌ Auth Error: ${errorMessage.value}');
+        errorMessage.value = 'Authorization token not found.';
         return false;
       }
-
-      debugPrint('🔐 Using auth token: ${token.substring(0, 20)}...');
 
       final response = await _dio.post(
         url,
         data: data,
         options: Options(
-          method: 'POST',
-          contentType: Headers.jsonContentType,
           headers: {'Authorization': token},
-          validateStatus: (status) => true, // Accept all status codes
+          validateStatus: (status) => true,
         ),
       );
 
-      debugPrint('📥 Fitness Test Response Status: ${response.statusCode}');
-      debugPrint('📥 Fitness Test Response: ${response.data}');
-
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final jsonData = response.data;
-
-        if (jsonData is Map<String, dynamic>) {
-          if (jsonData['success'] == true) {
-            debugPrint('✅ Fitness test result added successfully');
-            debugPrint('📋 Added Test: ${jsonData['data']?['testName']}');
-
-            // Refresh the profile and analytics to get updated data
-            await fetchUserProfile(playerId);
-
-            return true;
-          } else {
-            errorMessage.value =
-                jsonData['message'] ?? 'Failed to add fitness test result';
-            debugPrint('❌ API Error: ${errorMessage.value}');
-            return false;
-          }
-        } else {
-          errorMessage.value = 'Invalid response format';
-          debugPrint('❌ Invalid response format');
-          return false;
-        }
+        debugPrint('✅ Fitness test result added successfully');
+        await fetchFitnessTestResults(playerId);
+        return true;
       } else {
-        errorMessage.value =
-            'Error ${response.statusCode}: ${response.statusMessage}';
-        debugPrint('❌ HTTP Error: ${errorMessage.value}');
-        debugPrint('Response: ${response.data}');
+        errorMessage.value = response.data?['message'] ?? 'Failed to add test';
+        debugPrint('❌ API Error: ${response.statusCode}');
         return false;
       }
-    } catch (e, stackTrace) {
-      errorMessage.value = 'Error adding fitness test: $e';
-      debugPrint('❌ Exception: $e');
-      debugPrint('StackTrace: $stackTrace');
+    } catch (e) {
+      debugPrint('❌ Exception adding test: $e');
+      errorMessage.value = e.toString();
       return false;
     } finally {
       isAddingFitnessTest.value = false;
@@ -585,6 +564,92 @@ class PlayerProfileController extends GetxController {
     } catch (e) {
       errorMessage.value = 'Error deleting injury: ${e.toString()}';
       debugPrint('❌ Exception: ${errorMessage.value}');
+      return false;
+    }
+  }
+
+  Future<bool> updateFitnessTestResult({
+    required String testId,
+    required String discipline,
+    required String testName,
+    required double score,
+    required String date,
+    required String note,
+  }) async {
+    try {
+      isAddingFitnessTest.value = true;
+      errorMessage.value = '';
+
+      final String url = '${Urls.baseUrl}/fitness/fitness-tests/$testId';
+      debugPrint('📤 Updating fitness test result: $url');
+
+      final Map<String, dynamic> data = {
+        'discipline': discipline,
+        'testName': testName,
+        'score': score,
+        'date': date,
+        'note': note,
+      };
+
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        errorMessage.value = 'Authorization token not found.';
+        return false;
+      }
+
+      final response = await _dio.patch(
+        url,
+        data: data,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('✅ Fitness test result updated successfully');
+        await fetchFitnessTestResults(playerId);
+        return true;
+      } else {
+        errorMessage.value =
+            response.data?['message'] ?? 'Failed to update test';
+        debugPrint('❌ API Error: ${response.statusCode}');
+        return false;
+      }
+    } catch (e) {
+      debugPrint('❌ Error updating fitness test: $e');
+      errorMessage.value = e.toString();
+      return false;
+    } finally {
+      isAddingFitnessTest.value = false;
+    }
+  }
+
+  Future<bool> deleteFitnessTestResult(String testId) async {
+    try {
+      final String url = '${Urls.baseUrl}/fitness/fitness-tests/$testId';
+      debugPrint('📤 Deleting fitness test: $url');
+
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) return false;
+
+      final response = await _dio.delete(
+        url,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        debugPrint('✅ Fitness test deleted successfully');
+        await fetchFitnessTestResults(playerId);
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      debugPrint('❌ Error deleting fitness test: $e');
       return false;
     }
   }

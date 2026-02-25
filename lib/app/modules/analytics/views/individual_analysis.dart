@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/utils.dart';
 import '../../../data/models/analytics/player_analytics_model.dart';
 import '../controllers/individual_analysis_controller.dart';
+import '../../../routes/app_pages.dart';
 
 class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
   const IndividualAnalysisScreen({super.key});
@@ -62,59 +63,67 @@ class IndividualAnalysisScreen extends GetView<IndividualAnalysisController> {
           child: Column(
             children: [
               // Player Header with Avatar
-              Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Color(0xff2F7FA6).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Color(0xFF2F7FA6),
-                      backgroundImage:
-                          controller.playerImageUrl != null &&
-                              controller.playerImageUrl!.isNotEmpty
-                          ? NetworkImage(controller.playerImageUrl!)
-                          : null,
-                      child:
-                          controller.playerImageUrl == null ||
-                              controller.playerImageUrl!.isEmpty
-                          ? Text(
-                              controller.playerName.isNotEmpty
-                                  ? controller.playerName[0].toUpperCase()
-                                  : '?',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
+              GestureDetector(
+                onTap: () {
+                  Get.toNamed(
+                    Routes.PLAYER_PROFILE,
+                    parameters: {'playerId': controller.playerId},
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Color(0xff2F7FA6).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: Color(0xFF2F7FA6),
+                        backgroundImage:
+                            controller.playerImageUrl != null &&
+                                controller.playerImageUrl!.isNotEmpty
+                            ? NetworkImage(controller.playerImageUrl!)
+                            : null,
+                        child:
+                            controller.playerImageUrl == null ||
+                                controller.playerImageUrl!.isEmpty
+                            ? Text(
+                                controller.playerName.isNotEmpty
+                                    ? controller.playerName[0].toUpperCase()
+                                    : '?',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )
+                            : null,
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              controller.playerName,
+                              style: context.textTheme.titleLarge!.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
-                            )
-                          : null,
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            controller.playerName,
-                            style: context.textTheme.titleLarge!.copyWith(
-                              fontWeight: FontWeight.bold,
                             ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Player Analytics',
-                            style: context.textTheme.bodyMedium!.copyWith(
-                              color: Colors.grey,
+                            SizedBox(height: 4),
+                            Text(
+                              'Player Analytics',
+                              style: context.textTheme.bodyMedium!.copyWith(
+                                color: Colors.grey,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               SizedBox(height: 20),

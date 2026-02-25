@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../controllers/player_profile_controller.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/urls/urls.dart';
 
 class EditFitnessTestDialog extends StatefulWidget {
   final PlayerProfileController controller;
@@ -536,64 +533,53 @@ class _EditFitnessTestDialogState extends State<EditFitnessTestDialog> {
 
       setState(() => isLoading = true);
 
-      try {
-        final storage = const FlutterSecureStorage();
-        final token = await storage.read(key: 'auth_token');
+      // Use custom values or selected values
+      final disciplineToSave = selectedDiscipline == 'Custom'
+          ? customDisciplineController.text
+          : selectedDiscipline!;
+      final testTypeToSave = selectedDiscipline == 'Custom'
+          ? customTestTypeController.text
+          : selectedTestType!;
 
-        if (token == null || token.isEmpty) {
-          Fluttertoast.showToast(
-            msg: 'Authorization token not found',
-            backgroundColor: Colors.red,
-          );
-          setState(() => isLoading = false);
-          return;
-        }
+      String testId =
+          widget.testData['_id']?.toString() ??
+          widget.testData['id']?.toString() ??
+          '';
 
-        // Use custom values or selected values
-        final disciplineToSave = selectedDiscipline == 'Custom'
-            ? customDisciplineController.text
-            : selectedDiscipline!;
-        final testTypeToSave = selectedDiscipline == 'Custom'
-            ? customTestTypeController.text
-            : selectedTestType!;
-
-        final dio = Dio();
-        final testId = widget.testData['_id']?.toString() ?? '';
-
-        final response = await dio.patch(
-          '${Urls.baseUrl}/fitness/${widget.profileId}/fitness-tests/$testId',
-          options: Options(
-            headers: {
-              'Authorization': token,
-              'Content-Type': 'application/json',
-            },
-          ),
-          data: {
-            'discipline': disciplineToSave,
-            'testName': testTypeToSave,
-            'score': double.parse(scoreController.text),
-            'date': selectedDate.toIso8601String(),
-            'note': noteController.text,
-          },
-        );
-
-        setState(() => isLoading = false);
-
-        if (response.statusCode == 200) {
-          Fluttertoast.showToast(
-            msg: 'Fitness test updated successfully!',
-            backgroundColor: Colors.green,
-          );
-          widget.onSuccess?.call();
-          Navigator.pop(context);
-        }
-      } catch (e) {
-        setState(() => isLoading = false);
+      if (testId.isEmpty) {
         Fluttertoast.showToast(
-          msg: 'Failed to update test: ${e.toString()}',
+          msg: 'Error: Test ID is missing. Cannot update.',
           backgroundColor: Colors.red,
         );
-        debugPrint('Update error: $e');
+        setState(() => isLoading = false);
+        return;
+      }
+
+      final success = await widget.controller.updateFitnessTestResult(
+        testId: testId,
+        discipline: disciplineToSave,
+        testName: testTypeToSave,
+        score: double.parse(scoreController.text),
+        date: selectedDate.toIso8601String(),
+        note: noteController.text,
+      );
+
+      setState(() => isLoading = false);
+
+      if (success) {
+        Fluttertoast.showToast(
+          msg: 'Fitness test updated successfully!',
+          backgroundColor: Colors.green,
+        );
+        widget.onSuccess?.call();
+        Navigator.pop(context);
+      } else {
+        Fluttertoast.showToast(
+          msg: widget.controller.errorMessage.value.isNotEmpty
+              ? widget.controller.errorMessage.value
+              : 'Failed to update test',
+          backgroundColor: Colors.red,
+        );
       }
     }
   }

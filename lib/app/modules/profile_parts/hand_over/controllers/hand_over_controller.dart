@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-
 import '../../../../core/services/api_services/api_service.dart';
+import '../../../profile/controllers/profile_controller.dart';
 
 class HandOverController extends GetxController {
   final emailController = TextEditingController();
@@ -11,6 +11,32 @@ class HandOverController extends GetxController {
   final teamNameController = TextEditingController();
 
   final isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadCurrentData();
+  }
+
+  void _loadCurrentData() {
+    if (Get.isRegistered<ProfileController>()) {
+      final profileCtrl = Get.find<ProfileController>();
+      final user = profileCtrl.userResponse.value?.data;
+
+      // Populate controllers with existing data from storage or user response
+      teamNameController.text = profileCtrl.storageTeamName.value.isNotEmpty
+          ? profileCtrl.storageTeamName.value
+          : (user?.teamName ?? '');
+
+      emailController.text = profileCtrl.storageEmail.value.isNotEmpty
+          ? profileCtrl.storageEmail.value
+          : (user?.email ?? '');
+
+      debugPrint(
+        '📦 Hand Over - Loaded Current Data: ${teamNameController.text}, ${emailController.text}',
+      );
+    }
+  }
 
   // Password visibility
   final isOldPasswordVisible = false.obs;
@@ -24,12 +50,14 @@ class HandOverController extends GetxController {
 
   final ApiService _apiService = ApiService();
 
-  void toggleOldPasswordVisibility() => isOldPasswordVisible.value = !isOldPasswordVisible.value;
-  void toggleNewPasswordVisibility() => isNewPasswordVisible.value = !isNewPasswordVisible.value;
+  void toggleOldPasswordVisibility() =>
+      isOldPasswordVisible.value = !isOldPasswordVisible.value;
+  void toggleNewPasswordVisibility() =>
+      isNewPasswordVisible.value = !isNewPasswordVisible.value;
 
   bool validate() {
     bool isValid = true;
-    
+
     // Clear previous errors
     emailError.value = '';
     oldPasswordError.value = '';
@@ -37,7 +65,8 @@ class HandOverController extends GetxController {
     teamNameError.value = '';
 
     // Passwords validation only triggers if at least one password field is not empty
-    if (oldPasswordController.text.isNotEmpty || passwordController.text.isNotEmpty) {
+    if (oldPasswordController.text.isNotEmpty ||
+        passwordController.text.isNotEmpty) {
       if (oldPasswordController.text.isEmpty) {
         oldPasswordError.value = 'Old password is required';
         isValid = false;
@@ -48,10 +77,13 @@ class HandOverController extends GetxController {
         isValid = false;
       } else {
         // Regex for at least one uppercase, one lowercase, one number, one symbol, and min 6 characters
-        final passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$');
-        
+        final passwordRegex = RegExp(
+          r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$',
+        );
+
         if (!passwordRegex.hasMatch(passwordController.text)) {
-          newPasswordError.value = 'Password must contain at least one uppercase, one lowercase, one number, one symbol, and be at least 6 characters long';
+          newPasswordError.value =
+              'Password must contain at least one uppercase, one lowercase, one number, one symbol, and be at least 6 characters long';
           isValid = false;
         }
       }
@@ -68,14 +100,20 @@ class HandOverController extends GetxController {
       isLoading.value = true;
 
       final Map<String, dynamic> data = {};
-      if (oldPasswordController.text.isNotEmpty) data["oldPassword"] = oldPasswordController.text;
-      if (passwordController.text.isNotEmpty) data["newPassword"] = passwordController.text;
-      
+      if (oldPasswordController.text.isNotEmpty) {
+        data["oldPassword"] = oldPasswordController.text;
+      }
+      if (passwordController.text.isNotEmpty) {
+        data["newPassword"] = passwordController.text;
+      }
+
       // If we have other fields like email or team name, we might need a different endpoint,
       // but for now we follow the user's specific request for the change-password API.
       // If the user wants to update email/team name here too, we can add that logic.
 
-      if (data.isEmpty && teamNameController.text.isEmpty && emailController.text.isEmpty) {
+      if (data.isEmpty &&
+          teamNameController.text.isEmpty &&
+          emailController.text.isEmpty) {
         Get.snackbar('Info', 'Apply at least one change');
         return;
       }
@@ -120,7 +158,7 @@ class HandOverController extends GetxController {
         backgroundColor: Colors.green.shade100,
         snackPosition: SnackPosition.BOTTOM,
       );
-      
+
       // Clear password fields for security
       oldPasswordController.clear();
       passwordController.clear();
