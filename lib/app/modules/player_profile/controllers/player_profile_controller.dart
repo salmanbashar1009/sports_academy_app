@@ -385,7 +385,8 @@ class PlayerProfileController extends GetxController {
       isAddingFitnessTest.value = true;
       errorMessage.value = '';
 
-      debugPrint('📤 Adding fitness test result for player: $playerId');
+      final String url = '${Urls.baseUrl}/fitness/$playerId/fitness-tests';
+      debugPrint('📤 Adding fitness test result for player: $url');
 
       final Map<String, dynamic> data = {
         'discipline': discipline,
@@ -397,31 +398,34 @@ class PlayerProfileController extends GetxController {
 
       debugPrint('📊 Fitness Test Data: $data');
 
-      // Get authorization token from secure storage
+      // Get authorization token
       final token = await _storage.read(key: 'auth_token');
       if (token == null || token.isEmpty) {
-        errorMessage.value =
-            'Authorization token not found. Please login again.';
-        debugPrint('❌ Auth Error: ${errorMessage.value}');
+        errorMessage.value = 'Authorization token not found.';
         return false;
       }
 
-      final response = await _api.post<Map<String, dynamic>>(
-        path: '/fitness/$playerId/fitness-tests',
+      final response = await _dio.post(
+        url,
         data: data,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true,
+        ),
       );
 
-      if (response != null && response['success'] == true) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         debugPrint('✅ Fitness test result added successfully');
-        errorMessage.value = ''; // Success: clear any previous error
-        await fetchUserProfile(playerId);
+        await fetchFitnessTestResults(playerId);
         return true;
       } else {
-        debugPrint('❌ API Error adding test');
+        errorMessage.value = response.data?['message'] ?? 'Failed to add test';
+        debugPrint('❌ API Error: ${response.statusCode}');
         return false;
       }
     } catch (e) {
       debugPrint('❌ Exception adding test: $e');
+      errorMessage.value = e.toString();
       return false;
     } finally {
       isAddingFitnessTest.value = false;
@@ -576,7 +580,8 @@ class PlayerProfileController extends GetxController {
       isAddingFitnessTest.value = true;
       errorMessage.value = '';
 
-      debugPrint('📤 Updating fitness test result: $testId');
+      final String url = '${Urls.baseUrl}/fitness/fitness-tests/$testId';
+      debugPrint('📤 Updating fitness test result: $url');
 
       final Map<String, dynamic> data = {
         'discipline': discipline,
@@ -586,22 +591,34 @@ class PlayerProfileController extends GetxController {
         'note': note,
       };
 
-      final response = await _api.patch<Map<String, dynamic>>(
-        path: '/fitness/fitness-tests/$testId',
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) {
+        errorMessage.value = 'Authorization token not found.';
+        return false;
+      }
+
+      final response = await _dio.patch(
+        url,
         data: data,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true,
+        ),
       );
 
-      if (response != null) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         debugPrint('✅ Fitness test result updated successfully');
-        errorMessage.value = ''; // Success
         await fetchFitnessTestResults(playerId);
         return true;
       } else {
-        debugPrint('❌ Failed to update fitness test result');
+        errorMessage.value =
+            response.data?['message'] ?? 'Failed to update test';
+        debugPrint('❌ API Error: ${response.statusCode}');
         return false;
       }
     } catch (e) {
       debugPrint('❌ Error updating fitness test: $e');
+      errorMessage.value = e.toString();
       return false;
     } finally {
       isAddingFitnessTest.value = false;
@@ -610,15 +627,22 @@ class PlayerProfileController extends GetxController {
 
   Future<bool> deleteFitnessTestResult(String testId) async {
     try {
-      debugPrint('📤 Deleting fitness test: $testId');
+      final String url = '${Urls.baseUrl}/fitness/fitness-tests/$testId';
+      debugPrint('📤 Deleting fitness test: $url');
 
-      final response = await _api.delete<Map<String, dynamic>>(
-        path: '/fitness/fitness-tests/$testId',
+      final token = await _storage.read(key: 'auth_token');
+      if (token == null || token.isEmpty) return false;
+
+      final response = await _dio.delete(
+        url,
+        options: Options(
+          headers: {'Authorization': token},
+          validateStatus: (status) => true,
+        ),
       );
 
-      if (response != null) {
+      if (response.statusCode == 200 || response.statusCode == 204) {
         debugPrint('✅ Fitness test deleted successfully');
-        errorMessage.value = ''; // Success
         await fetchFitnessTestResults(playerId);
         return true;
       } else {

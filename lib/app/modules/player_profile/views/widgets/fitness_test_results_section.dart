@@ -592,9 +592,16 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Color(0xFFFFF4EC),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Color(0xFFFFE5D9), width: 1),
+        border: Border.all(color: const Color(0xFFFFE5D9), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(5),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -629,13 +636,25 @@ class _FitnessTestResultsSectionState extends State<FitnessTestResultsSection> {
                     color: AppColors.secondaryColor,
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Score: ${test.score} | Change: ${test.changePercentage}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey.shade700,
+                SizedBox(height: 6.h),
+                RichText(
+                  text: TextSpan(
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontFamily: 'Poppins',
+                      color: Colors.grey.shade700,
+                    ),
+                    children: [
+                      TextSpan(text: 'Score: ${test.score} | '),
+                      const TextSpan(text: 'Change: '),
+                      TextSpan(
+                        text: test.changePercentage,
+                        style: const TextStyle(
+                          color: Color(0xFF10B981),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (test.note != null && test.note!.isNotEmpty)
